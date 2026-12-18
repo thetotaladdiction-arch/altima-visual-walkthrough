@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 384" width="760" height="384" role="img" aria-labelledby="boot-title boot-desc" stroke-linecap="round" stroke-linejoin="round">
+<title id="boot-title">Inspect the door sleeve at both ends</title>
+<desc id="boot-desc">The body and door are joined by a corrugated rubber sleeve. A possible solid multi-pin connector is highlighted on the body side. The contact pattern is symbolic. Check both ends before routing.</desc>
+<defs><linearGradient id="ice" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ffffff"/>
+<stop offset="50%" stop-color="#e4eef2"/>
+<stop offset="100%" stop-color="#c2d7e0"/>
+</linearGradient><linearGradient id="ink" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#36586c"/>
+<stop offset="50%" stop-color="#122f43"/>
+<stop offset="100%" stop-color="#092638"/>
+</linearGradient><linearGradient id="tube" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#92adbb"/>
+<stop offset="33%" stop-color="#36586c"/>
+<stop offset="67%" stop-color="#122f43"/>
+<stop offset="100%" stop-color="#36586c"/>
+</linearGradient><linearGradient id="glass" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#90b6c8"/>
+<stop offset="50%" stop-color="#416579"/>
+<stop offset="100%" stop-color="#214459"/>
+</linearGradient><linearGradient id="metal" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#92adbb"/>
+<stop offset="50%" stop-color="#ffffff"/>
+<stop offset="100%" stop-color="#aac4cd"/>
+</linearGradient><linearGradient id="green" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#96e5cf"/>
+<stop offset="50%" stop-color="#00786c"/>
+<stop offset="100%" stop-color="#00574c"/>
+</linearGradient><pattern id="cut" patternUnits="userSpaceOnUse" width="8" height="8" patternTransform="rotate(38)"><rect width="8" height="8" fill="#d2e2e8"/>
+<path d="M0 0V8" stroke="#91aeba" stroke-width="2"/>
+</pattern></defs>
+<rect x="0" y="0" width="760" height="384" rx="0" fill="#edf4f6" stroke="none" stroke-width="2" />
+<text x="92" y="44" font-family="Arial,Helvetica,sans-serif" font-size="28" font-weight="700" fill="#122f43" text-anchor="middle">Body</text><text x="380" y="44" font-family="Arial,Helvetica,sans-serif" font-size="28" font-weight="700" fill="#00786c" text-anchor="middle">Flexible sleeve</text><text x="668" y="44" font-family="Arial,Helvetica,sans-serif" font-size="28" font-weight="700" fill="#122f43" text-anchor="middle">Door</text><path d="M36 79H158L197 123V242L158 282H36Z" fill="url(#ice)" stroke="#122f43" stroke-width="3" />
+<path d="M49 92H150L182 130V236L149 269H49Z" fill="none" stroke="#92adbb" stroke-width="2" />
+<path d="M160 87L184 133V231L160 272" fill="none" stroke="#ffffff" stroke-width="3" />
+<circle cx="70" cy="116" r="11" fill="url(#metal)" stroke="#122f43" stroke-width="2" />
+<circle cx="70" cy="116" r="5.720000000000001" fill="#637f90" stroke="#122f43" stroke-width="1.5" />
+<path d="M67 117.2l6 -2.4" fill="none" stroke="#ffffff" stroke-width="1.5" />
+<circle cx="70" cy="245" r="11" fill="url(#metal)" stroke="#122f43" stroke-width="2" />
+<circle cx="70" cy="245" r="5.720000000000001" fill="#637f90" stroke="#122f43" stroke-width="1.5" />
+<path d="M67 246.2l6 -2.4" fill="none" stroke="#ffffff" stroke-width="1.5" />
+<g transform="translate(760 0) scale(-1 1)"><path d="M36 79H158L197 123V242L158 282H36Z" fill="url(#ice)" stroke="#122f43" stroke-width="3" />
+<path d="M49 92H150L182 130V236L149 269H49Z" fill="none" stroke="#92adbb" stroke-width="2" />
+<path d="M160 87L184 133V231L160 272" fill="none" stroke="#ffffff" stroke-width="3" />
+<circle cx="70" cy="116" r="11" fill="url(#metal)" stroke="#122f43" stroke-width="2" />
+<circle cx="70" cy="116" r="5.720000000000001" fill="#637f90" stroke="#122f43" stroke-width="1.5" />
+<path d="M67 117.2l6 -2.4" fill="none" stroke="#ffffff" stroke-width="1.5" />
+<circle cx="70" cy="245" r="11" fill="url(#metal)" stroke="#122f43" stroke-width="2" />
+<circle cx="70" cy="245" r="5.720000000000001" fill="#637f90" stroke="#122f43" stroke-width="1.5" />
+<path d="M67 246.2l6 -2.4" fill="none" stroke="#ffffff" stroke-width="1.5" />
+</g><path d="M212 149L241 136Q380 151 519 136L548 149V209L519 222Q380 208 241 222L212 209Z" fill="url(#tube)" stroke="#122f43" stroke-width="3.5" />
+<rect x="240" y="135" width="27" height="87" rx="11" fill="url(#tube)" stroke="#122f43" stroke-width="2.4" />
+<path d="M246 148q2 -9 13 -7" fill="none" stroke="#d4e3e9" stroke-width="2.7" />
+<rect x="263.1" y="137.53559301157287" width="27" height="81.92881397685426" rx="11" fill="url(#tube)" stroke="#122f43" stroke-width="2.4" />
+<path d="M269.1 150.53559301157287q2 -9 13 -7" fill="none" stroke="#d4e3e9" stroke-width="2.7" />
+<rect x="286.2" y="139.86576735710037" width="27" height="77.26846528579927" rx="11" fill="url(#tube)" stroke="#122f43" stroke-width="2.4" />
+<path d="M292.2 152.86576735710037q2 -9 13 -7" fill="none" stroke="#d4e3e9" stroke-width="2.7" />
+<rect x="309.3" y="141.80174616918833" width="27" height="73.39650766162333" rx="11" fill="url(#tube)" stroke="#122f43" stroke-width="2.4" />
+<path d="M315.3 154.80174616918833q2 -9 13 -7" fill="none" stroke="#d4e3e9" stroke-width="2.7" />
+<rect x="332.4" y="143.18668795819067" width="27" height="70.62662408361865" rx="11" fill="url(#tube)" stroke="#122f43" stroke-width="2.4" />
+<path d="M338.4 156.18668795819067q2 -9 13 -7" fill="none" stroke="#d4e3e9" stroke-width="2.7" />
+<rect x="355.5" y="143.90839297692838" width="27" height="69.18321404614323" rx="11" fill="url(#tube)" stroke="#122f43" stroke-width="2.4" />
+<path d="M361.5 156.90839297692838q2 -9 13 -7" fill="none" stroke="#d4e3e9" stroke-width="2.7" />
+<rect x="378.6" y="143.90839297692838" width="27" height="69.18321404614323" rx="11" fill="url(#tube)" stroke="#122f43" stroke-width="2.4" />
+<path d="M384.6 156.90839297692838q2 -9 13 -7" fill="none" stroke="#d4e3e9" stroke-width="2.7" />
+<rect x="401.70000000000005" y="143.18668795819067" width="27" height="70.62662408361865" rx="11" fill="url(#tube)" stroke="#122f43" stroke-width="2.4" />
+<path d="M407.70000000000005 156.18668795819067q2 -9 13 -7" fill="none" stroke="#d4e3e9" stroke-width="2.7" />
+<rect x="424.8" y="141.80174616918833" width="27" height="73.39650766162333" rx="11" fill="url(#tube)" stroke="#122f43" stroke-width="2.4" />
+<path d="M430.8 154.80174616918833q2 -9 13 -7" fill="none" stroke="#d4e3e9" stroke-width="2.7" />
+<rect x="447.9" y="139.86576735710037" width="27" height="77.26846528579927" rx="11" fill="url(#tube)" stroke="#122f43" stroke-width="2.4" />
+<path d="M453.9 152.86576735710037q2 -9 13 -7" fill="none" stroke="#d4e3e9" stroke-width="2.7" />
+<rect x="471" y="137.53559301157287" width="27" height="81.92881397685426" rx="11" fill="url(#tube)" stroke="#122f43" stroke-width="2.4" />
+<path d="M477 150.53559301157287q2 -9 13 -7" fill="none" stroke="#d4e3e9" stroke-width="2.7" />
+<rect x="494.1" y="135" width="27" height="87" rx="11" fill="url(#tube)" stroke="#122f43" stroke-width="2.4" />
+<path d="M500.1 148q2 -9 13 -7" fill="none" stroke="#d4e3e9" stroke-width="2.7" />
+<rect x="204" y="127" width="27" height="105" rx="8" fill="url(#tube)" stroke="#122f43" stroke-width="3" />
+<rect x="201" y="123" width="13" height="113" rx="5" fill="url(#green)" stroke="#122f43" stroke-width="2.5" />
+<g transform="translate(760 0) scale(-1 1)"><rect x="204" y="127" width="27" height="105" rx="8" fill="url(#tube)" stroke="#122f43" stroke-width="3" />
+<rect x="201" y="123" width="13" height="113" rx="5" fill="url(#green)" stroke="#122f43" stroke-width="2.5" />
+</g><rect x="551" y="118" width="14" height="122" rx="6" fill="url(#tube)" stroke="#122f43" stroke-width="2.5" />
+<rect x="559" y="110" width="16" height="138" rx="6" fill="url(#green)" stroke="#122f43" stroke-width="2.5" />
+<rect x="116" y="125" width="77" height="109" rx="17" fill="url(#ink)" stroke="#122f43" stroke-width="3" />
+<rect x="124" y="133" width="59" height="91" rx="11" fill="#122f43" stroke="#ffffff" stroke-width="2.5" />
+<rect x="142" y="121" width="25" height="13" rx="3" fill="#122f43" stroke="none" stroke-width="2" />
+<rect x="133" y="144" width="10" height="12" rx="2" fill="#f6ba4b" stroke="none" stroke-width="2" />
+<rect x="149" y="144" width="10" height="12" rx="2" fill="#f6ba4b" stroke="none" stroke-width="2" />
+<rect x="165" y="144" width="10" height="12" rx="2" fill="#f6ba4b" stroke="none" stroke-width="2" />
+<rect x="133" y="164" width="10" height="12" rx="2" fill="#f6ba4b" stroke="none" stroke-width="2" />
+<rect x="149" y="164" width="10" height="12" rx="2" fill="#f6ba4b" stroke="none" stroke-width="2" />
+<rect x="165" y="164" width="10" height="12" rx="2" fill="#f6ba4b" stroke="none" stroke-width="2" />
+<rect x="133" y="184" width="10" height="12" rx="2" fill="#f6ba4b" stroke="none" stroke-width="2" />
+<rect x="149" y="184" width="10" height="12" rx="2" fill="#f6ba4b" stroke="none" stroke-width="2" />
+<rect x="165" y="184" width="10" height="12" rx="2" fill="#f6ba4b" stroke="none" stroke-width="2" />
+<rect x="133" y="204" width="10" height="12" rx="2" fill="#f6ba4b" stroke="none" stroke-width="2" />
+<rect x="149" y="204" width="10" height="12" rx="2" fill="#f6ba4b" stroke="none" stroke-width="2" />
+<rect x="165" y="204" width="10" height="12" rx="2" fill="#f6ba4b" stroke="none" stroke-width="2" />
+<circle cx="154" cy="179" r="73" fill="none" stroke="#f6ba4b" stroke-width="5" />
+<path d="M380 58V142" fill="none" stroke="#ffffff" stroke-width="7" />
+<path d="M380 58V142" fill="none" stroke="#00786c" stroke-width="3" />
+<circle cx="380" cy="142" r="6" fill="#ffffff" stroke="#00786c" stroke-width="4" />
+<path d="M300 264H241L205 232" fill="none" stroke="#ffffff" stroke-width="7" />
+<path d="M300 264H241L205 232" fill="none" stroke="#122f43" stroke-width="3" />
+<circle cx="205" cy="232" r="6" fill="#ffffff" stroke="#122f43" stroke-width="4" />
+<text x="310" y="273" font-family="Arial,Helvetica,sans-serif" font-size="26" font-weight="700" fill="#122f43" text-anchor="start">Possible plug</text><rect x="21" y="320" width="718" height="52" rx="12" fill="#122f43" stroke="none" stroke-width="2" />
+<text x="380" y="355" font-family="Arial,Helvetica,sans-serif" font-size="27" font-weight="700" fill="#ffffff" text-anchor="middle">Solid plug in the way? Stop. Never drill through it.</text></svg>

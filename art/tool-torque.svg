@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 190" width="320" height="190" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+  <linearGradient id="steel" x2="0" y2="1">
+    <stop stop-color="#6c71b4"/><stop offset=".14" stop-color="#c6d4f5"/>
+    <stop offset=".22" stop-color="#fff"/><stop offset=".37" stop-color="#d5ffff"/>
+    <stop offset=".38" stop-color="#8ba4cf"/><stop offset=".59" stop-color="#7886b2"/>
+    <stop offset=".6" stop-color="#282949"/><stop offset=".8" stop-color="#4f4984"/>
+    <stop offset="1" stop-color="#bab3ff"/>
+  </linearGradient>
+  <linearGradient id="lathe">
+    <stop stop-color="#4f4c7a"/><stop offset=".13" stop-color="#928cd9"/>
+    <stop offset=".14" stop-color="#efffff"/><stop offset=".32" stop-color="#c9ecff"/>
+    <stop offset=".33" stop-color="#869aca"/><stop offset=".54" stop-color="#7380b1"/>
+    <stop offset=".55" stop-color="#2e2d51"/><stop offset=".84" stop-color="#685b96"/>
+    <stop offset=".86" stop-color="#d8eaff"/><stop offset="1" stop-color="#827ab7"/>
+  </linearGradient>
+  <linearGradient id="grip" x2=".05" y2="1">
+    <stop stop-color="#7d70ae"/><stop offset=".17" stop-color="#454669"/>
+    <stop offset=".45" stop-color="#252941"/><stop offset=".5" stop-color="#101225"/>
+    <stop offset=".96" stop-color="#292349"/><stop offset="1" stop-color="#7067ab"/>
+  </linearGradient>
+</defs>
+<g transform="translate(58 43) rotate(23)" stroke="#080919" stroke-width="3.6">
+  <!-- Six point socket, presented open end towards the viewer. -->
+  <path d="M-14 8H14V37H-14Z" fill="url(#lathe)"/>
+  <path d="M-19 28Q0 21 19 28V41L25 46V76C25 94-25 94-25 76V46L-19 41Z" fill="url(#lathe)"/>
+  <path d="M-18 33Q-2 42 18 33M-22 45Q0 57 22 45" fill="none" stroke="#292544" stroke-width="2.6"/>
+  <path d="M-23 49Q-2 61 23 49" fill="none" stroke="#e6feff" stroke-width="1.8"/>
+  <path d="M-23 57Q0 69 23 57M-23 60Q0 72 23 60" fill="none" stroke="#433f6e" stroke-width="1.4"/>
+  <ellipse cy="76" rx="25" ry="14" fill="url(#steel)" stroke-width="2.8"/>
+  <path d="M-17 76L-9 68H9L17 76L9 84H-9Z" fill="#13152a" stroke-width="2"/>
+  <path d="M-15 76L-8 69H7L14 76L9 78L5 75H-7L-11 79Z" fill="#575583" stroke="none"/>
+  <!-- Beam and tapered neck. -->
+  <path d="M16-17H47L63-12H163L171 11H63L48 17H16Z" fill="url(#steel)"/>
+  <path d="M50-14V14M56-13V13" fill="none" stroke="#393859" stroke-width="2.2"/>
+  <path d="M61-9H129L114-6H63Z" fill="#fff" stroke="none"/>
+  <path d="M69 4L95 8H68ZM123 8L134 2H158V8Z" fill="#7f6fb1" stroke="none"/>
+  <!-- Micrometer scale and witness line. -->
+  <path d="M91-11V10M98-11V9M105-11V9M112-11V10" stroke="#53648d" stroke-width="1.25"/>
+  <path d="M90-1H157" stroke-width="1.8"/>
+  <path d="M96 -1v-8" stroke-width="1.45"/>
+  <path d="M101.4 -1v-4" stroke-width="1.45"/>
+  <path d="M106.8 -1v-8" stroke-width="1.45"/>
+  <path d="M112.2 -1v-4" stroke-width="1.45"/>
+  <path d="M117.6 -1v-8" stroke-width="1.45"/>
+  <path d="M123 -1v-4" stroke-width="1.45"/>
+  <path d="M128.4 -1v-8" stroke-width="1.45"/>
+  <path d="M133.8 -1v-4" stroke-width="1.45"/>
+  <path d="M139.2 -1v-8" stroke-width="1.45"/>
+  <path d="M144.6 -1v-4" stroke-width="1.45"/>
+  <path d="M104 0L113 2L104 3Z" stroke="none" fill="#6ff5df"/>
+  <path d="M146-17Q152-19 161-18L170-15L170 15L162 18L146 17Q150 0 146-17Z" fill="url(#steel)"/>
+  <path d="M148-2L155-6V2Z" stroke="none" fill="#ff997a"/>
+  <path d="M157 -13h8" stroke-width="1.6"/>
+  <path d="M157 -8h5" stroke-width="1.6"/>
+  <path d="M157 -3h8" stroke-width="1.6"/>
+  <path d="M157 2h5" stroke-width="1.6"/>
+  <path d="M157 7h8" stroke-width="1.6"/>
+  <path d="M157 12h5" stroke-width="1.6"/>
+  <!-- Locking collar and ribbed non-slip grip. -->
+  <path d="M241-15H258Q267-15 267 0T258 15H241Z" fill="url(#steel)"/>
+  <ellipse cx="259" rx="6" ry="12" fill="#3c345b" stroke-width="2"/>
+  <path d="M257-7L260-5V4L256 7Z" fill="#080a19" stroke="none"/>
+  <path d="M165-20L176-22L188-19H224L236-22L247-19Q257-3 247 19L237 22L223 19H188L176 22L165 20Q172 0 165-20Z" fill="url(#grip)"/>
+  <path d="M165-19L175-20Q182-1 175 20L165 19Q172 0 165-19ZM236-20L245-18Q254 0 245 18L236 20Q245 0 236-20Z" fill="#35c9bc" stroke-width="2.4"/>
+  <path d="M168-15H174M239-15H245" stroke="#d4ffff" stroke-width="3"/>
+  <path d="M167 8H176L175 18H167ZM239 8H248L244 17H239Z" fill="#247382" stroke="none"/>
+  <path d="M182-13q4 10 0 25" stroke-width="2.2" fill="none"/>
+  <path d="M187.75-13q4 10 0 25" stroke-width="2.2" fill="none"/>
+  <path d="M193.5-13q4 10 0 25" stroke-width="2.2" fill="none"/>
+  <path d="M199.25-13q4 10 0 25" stroke-width="2.2" fill="none"/>
+  <path d="M205-13q4 10 0 25" stroke-width="2.2" fill="none"/>
+  <path d="M210.75-13q4 10 0 25" stroke-width="2.2" fill="none"/>
+  <path d="M216.5-13q4 10 0 25" stroke-width="2.2" fill="none"/>
+  <path d="M222.25-13q4 10 0 25" stroke-width="2.2" fill="none"/>
+  <path d="M228-13q4 10 0 25" stroke-width="2.2" fill="none"/>
+  <path d="M184-15H223L205-12H185Z" fill="#b4abff" stroke="none"/>
+  <path d="M185-6H231L233 6H187Z" fill="#15182b" stroke-width="1.7"/>
+  <path d="M190-3H227L216 0H191Z" fill="#6ff5df" stroke="none"/>
+  <!-- Round ratchet gear and reversing lever. -->
+  <path d="M-35-6Q-32-28 1-27L35-17L40 1L33 20Q20 33 1 34Q-30 34-35 10Z" fill="url(#lathe)"/>
+  <ellipse cy="-5" rx="35" ry="25" fill="url(#steel)"/>
+  <ellipse cy="-6" rx="27" ry="19" fill="#252942" stroke-width="2.5"/>
+  <path d="M-24-7Q-17-25 6-22L-7-17Z" fill="#7067ad" stroke="none"/>
+  <ellipse cx="-5" cy="-6" rx="15" ry="10" fill="url(#steel)" stroke-width="2.2"/>
+  <ellipse cx="-5" cy="-9" rx="11.5" ry="6.8" fill="#afbde8" stroke="#e8ffff" stroke-width="2.2"/>
+  <path d="M10-4Q9-10 16-10L29-2L25 6L12 2Z" fill="url(#grip)" stroke-width="2.4"/>
+  <path d="M16-7L26-2" stroke="#b5a2ff" stroke-width="2.4"/>
+  <path d="M-31-12Q-24-30 6-28" stroke="#f2ffff" stroke-width="2.6" fill="none"/>
+  <path d="M-29-27L-21-21L-21-34L-18-23L-6-23L-17-19L-15-8L-21-17L-32-15L-23-20Z" fill="#fff" stroke="none"/>
+</g>
+</svg>

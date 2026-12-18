@@ -1,0 +1,14 @@
+Altima DIY guide narration
+
+This guide uses synthetic American English speech generated locally with
+Kokoro-82M v1.0 and the af_heart voice. The guide includes recorded audio
+and playback timings. The model, voice weights and software stay separate.
+
+The Kokoro-82M model from hexgrad and the ONNX conversion from ONNX
+Community use the Apache License, Version 2.0. See LICENSE-APACHE-2.0.txt.
+https://huggingface.co/hexgrad/Kokoro-82M
+https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/tree/1939ad2a8e416c0acfeecc08a694d14ef25f2231
+
+The local text processing used Phonemizer.js 1.2.1 by Xenova and eSpeak NG.
+https://github.com/xenova/phonemizer.js
+https://github.com/espeak-ng/espeak-ng

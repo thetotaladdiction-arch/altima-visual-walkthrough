@@ -1,0 +1,470 @@
+/* Altima SR · instruments, chapter photography and reading surfaces */
+:root{color-scheme:dark;--paper:#101112;--ink:#f6f5f1;--navy:#f6f5f1;--muted:#bfc0c3;--teal:#ff987f;--mint:#ffc3ad;--fresh:#ff987f;--line:#38393b;--orange:#ffc078;--stripe:#ff6745;--accent:#ff7856;--panel:#1b1c1e;--edge:#393a3d;--active:#ff6745;--quiet:#bdbfc3}
+html{background:var(--paper);-webkit-text-size-adjust:100%;scrollbar-color:#5d5d61 #141416}
+html body,html body[data-page],html body[data-page]:not(.lessonOn){background:#101112;color:#f6f5f1;font-family:DM,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;--ink:#f6f5f1;--navy:#f6f5f1;--teal:#ff987f;--line:#38393b;--accent:#ff7856}
+html body :is(button,select,input,a,summary){-webkit-tap-highlight-color:transparent}
+html body :is(a,button,input,select,textarea,summary):focus-visible{outline:2px solid #ff9679;outline-offset:2px}
+html body a{color:#ff987f;text-underline-offset:.2em}
+html body>.site-header,html body .studio.lesson .lessonBar{background:#141516;color:#faf9f7;border:0;box-shadow:inset 0 -1px 0 #343537}
+html body .site-header .header-inner{min-height:60px;padding:7px max(16px,env(safe-area-inset-right)) 7px max(16px,env(safe-area-inset-left));gap:10px;grid-template-columns:minmax(min-content,1fr) auto minmax(min-content,1fr)}
+html body .site-header .pageName{grid-column:2;grid-row:1;font-size:1.15rem;line-height:1.12;letter-spacing:-.025em;max-width:48vw;font-weight:720}
+html body .site-header #returnTask,html body .studio.lesson .lessonBar .overviewLink{grid-row:1;grid-column:1;display:inline-flex;align-items:center;min-height:44px;justify-self:start;background:transparent;color:#f1f1ef;padding:4px 6px 4px 0;gap:4px;font-size:.995rem;font-weight:610;letter-spacing:-.02em;border:none}
+html body .studio.lesson .lessonBar .overviewLink svg{width:20px}
+html body .site-header #returnTask:before{margin:0 1px 0 4px;width:9px;height:9px}
+html body .site-header #backGuide{grid-column:3;grid-row:1;color:#ffab90;border-radius:8px;background:#2a211e;border:1px solid #5c3d34;font-weight:660;min-height:43px;letter-spacing:-.01em}
+html body .site-header #returnTask[hidden],html body .studio.lesson .lessonBar button[hidden],html body .studio.lesson .transport button[hidden]{display:none!important}
+html body .studio.lesson .lessonBar:after{background:#ff6745;transform:none;height:2px}
+html body .studio.lesson .lessonBar :is(.openSteps,.openPrefs){display:inline-flex;align-items:center;border:1px solid #424347;box-shadow:inset 0 1px 0 #ffffff05;background:#232425;color:#f8f7f4;border-radius:9px;gap:7px;min-height:44px;padding:7px 12px;font-size:1rem;letter-spacing:-.02em;font-weight:620}
+html body .studio.lesson .lessonBar :is(.openSteps,.openPrefs) svg{display:block;color:#ff987f;width:17px;height:17px}
+html body .studio.lesson .lessonBar .openSteps svg{width:20px;height:20px}
+html body .studio.lesson .lessonBar button:hover,html body .site-header #backGuide:hover{background:#39393a}
+html body .studio.lesson .lessonBar .lessonName b{font-size:.84rem;color:#ff987f;letter-spacing:.075em;font-weight:690}
+html body .studio.lesson .lessonBar .lessonName span{font-weight:675;letter-spacing:-.018em;color:#fcfbfa}
+html body .studio.lesson .lessonBar .lessonName span:after{border-color:#aaa9a7;width:.38em;height:.38em}
+html body .studio.lesson .lessonBar .lessonName{min-width:0}
+body .lesson .lessonName:focus-within{outline-color:#ff987f}
+html body .studio.lesson .lessonBar{padding-inline:max(15px,env(safe-area-inset-left)) max(15px,env(safe-area-inset-right));min-height:62px;gap:9px}
+@media(max-width:520px){
+ html body .site-header .header-inner{padding-right:max(10px,env(safe-area-inset-right));padding-left:max(10px,env(safe-area-inset-left));gap:5px}
+ html body .site-header .pageName{font-size:1.075rem;max-width:44vw}
+ html body .studio.lesson .lessonBar{padding-inline:12px;gap:7px}
+ html body .studio.lesson .lessonBar :is(.openSteps,.openPrefs){padding:6px 10px;font-size:.995rem}
+ html body .studio.lesson .lessonBar :is(.openSteps,.openPrefs) svg{display:none}
+ html body .studio.lesson .lessonBar .lessonName b{font-size:.8rem;letter-spacing:.065em}
+ html body .studio.lesson .lessonBar .lessonName span{font-size:1rem}
+}
+@media(max-width:365px){
+ html body .studio.lesson .lessonBar{gap:5px;padding-inline:9px}
+ html body .studio.lesson .lessonBar :is(.openSteps,.openPrefs){font-size:.93rem;padding-inline:7px}
+ html body .site-header .header-inner :is(#returnTask,#backGuide),html body .studio.lesson .lessonBar .overviewLink{font-size:.925rem}
+ html body .site-header .pageName{font-size:1rem}
+}
+@media(max-height:450px) and (orientation:landscape){
+ html body .studio.lesson .lessonBar,html body .site-header .header-inner{min-height:52px;padding-block:4px}
+}
+body.inSteps main #library{padding:0 0 28px}
+body.inSteps main .searchRow{position:relative;top:0;min-height:48px;border:1px solid #393a3c;box-shadow:none;background:#202123;color:#bbbcc0;border-radius:11px;margin:15px 0;display:flex;align-items:center;gap:10px;padding:0 15px}
+body.inSteps main .searchRow:focus-within{border-color:#ff987f;outline:0}
+body.inSteps main #stepSearch{color:#faf8f6;background:none;padding:9px 0;font-size:1rem;border:0;outline:none;letter-spacing:-.01em;height:46px}
+body.inSteps main #stepSearch::placeholder{color:#bdbec2;opacity:1}
+body.inSteps main .chapterRail{display:grid;gap:13px}
+.topicBlock{border-radius:14px;overflow:hidden;background:#1a1b1d;border:1px solid #393a3b;position:relative;isolation:isolate}
+.topicBlock.here{border-color:#be684d}
+.topicCover{position:relative}
+.chapterRail .chapterPhoto{position:relative;display:flex;align-items:center;min-height:126px;isolation:isolate;overflow:hidden;background:#181819;color:#fff;border:0;text-align:left;text-decoration:none;padding:21px 18px;cursor:pointer;width:100%;border-radius:0;line-height:1.17}
+.chapterPhoto img{width:67%;height:100%;position:absolute;right:0;top:0;object-fit:cover;object-position:50% 55%;z-index:-3}
+.chapterPhoto:after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#1b1c1e 0%,#1b1c1e 34%,#1b1c1ed9 47%,#14141444 72%,#1414140d 100%),linear-gradient(0deg,#09090973,transparent 48%)}
+.chapterCopy{position:relative;display:grid;gap:9px;width:63%}
+.chapterCopy small,.menuGroups h2{font-size:.83rem;font-weight:685;line-height:1.3;color:#ff9c80;letter-spacing:.075em;text-transform:uppercase;font-variant-numeric:tabular-nums}
+.chapterCopy strong{font-size:clamp(1.18rem,3.8vw,1.48rem);line-height:1.14;letter-spacing:-.025em;font-weight:720;color:#fff;text-wrap:balance;text-shadow:0 1px 6px #0009}
+.chapterPlus{position:absolute;right:13px;top:50%;transform:translateY(-50%);width:37px;height:37px;border-radius:50%;border:1px solid #ffffff63;display:grid;place-items:center;background:#141414c9;color:#fff;backdrop-filter:blur(8px)}
+.chapterPhoto[aria-expanded=true] .vertical{display:none}
+.chapterRail .chapterPhoto:focus-visible,.chapterRail .playIntro:focus-visible{outline-offset:-3px}
+.chapterPhoto:hover .chapterPlus,.chapterPhoto[aria-expanded=true] .chapterPlus{background:#ff7955;color:#181310;border-color:#ff7955}
+.topicBlock[data-index="0"] .chapterPhoto{min-height:166px;align-items:flex-start;padding:20px 18px 72px}
+.topicBlock[data-index="0"] .chapterPhoto img{object-position:30% 56%;width:70%}
+.topicBlock[data-index="0"] .chapterPhoto:after{background:linear-gradient(90deg,#19191a 3%,#19191a 30%,#19191abc 43%,#17171910 83%),linear-gradient(0deg,#06060799,transparent 52%)}
+.topicBlock[data-index="0"] .chapterPlus{top:12px;transform:none}
+.topicBlock[data-index="1"] .chapterPhoto img{object-position:68% 55%}
+.topicBlock[data-index="2"] .chapterPhoto img{object-position:81% 24%}
+.topicBlock[data-index="3"] .chapterPhoto img{object-position:45% 58%}
+.topicBlock .playIntro{position:absolute;bottom:16px;left:17px;display:inline-flex;gap:7px;align-items:center;border-radius:9px;background:#ff7553;color:#17100e;min-height:45px;font-weight:740;letter-spacing:-.02em;padding:9px 15px 9px 10px;box-shadow:0 1px 0 #ffffff35 inset;text-decoration:none;font-size:1rem}
+.topicSteps[hidden]{display:none}
+.topicSteps{padding:2px 14px 9px;background:#18191b}
+body.inSteps .hits{background:#18191b;border:1px solid #343538;color:#faf9f7}
+body.inSteps .hits p{color:#c0c1c3}
+body.inSteps #routeResults .indexRow{color:#f7f6f3;border-color:#333436;background:none;gap:12px;font-size:1.015rem;line-height:1.35;min-height:56px;letter-spacing:-.012em}
+body.inSteps #routeResults .indexRow:hover,body.inSteps #routeResults .indexRow[aria-current]{background:#2a2421;color:#ffb098}
+body.inSteps #routeResults .indexNum{color:#cdced1;background:#292a2d;border-radius:7px;font-size:.94rem;min-width:32px}
+body.inSteps #routeResults [aria-current] .indexNum{background:#ff835e;color:#191110}
+@media(min-width:790px){
+ body.inSteps main{width:min(94%,1070px);max-width:none}
+ body.inSteps .chapterRail{grid-template-columns:1fr 1fr;align-items:start}
+ .topicBlock .chapterPhoto{min-height:166px}
+}
+@media(max-width:365px){
+ .chapterRail .chapterPhoto{min-height:113px;padding:15px}
+ .chapterCopy strong{font-size:1.12rem}
+ .chapterCopy{width:68%}
+ .chapterPlus{right:10px;width:34px;height:34px}
+}
+
+/* Keep controls and instructions in one visual field, even in full-screen. */
+html body .studio.lesson,html body .studio.lesson .transport:not([hidden]),html body .studio.lesson .guideTools:not([hidden]) .lessonNav,html body .studio.lesson .studyTools:not([hidden]) .play-line{background:#17181a!important;color:#f6f5f1;border-color:#343538!important;box-shadow:none!important}
+html body .studio.lesson :is(.transport,.guideTools,.studyTools) :is(.lessonText p,.studyNote,.subtitle,.studyTitle,.speechline){color:#faf9f6!important;background:transparent!important}
+html body .studio.lesson :is(.lessonTag strong,.timeStamp,.studyClock,.studyCaption,.studyCaption strong,.studyTitle strong){color:#ff9e81!important;font-variant-numeric:tabular-nums}
+html body .studio.lesson .transport .lessonTag strong:before{background:#ff6745!important}
+html body .studio.lesson .transport :is(.lessonNav,.play-line) button,html body .studio.lesson .transport :is(.hearDetail,.viewResult,.reverseRead,.checkActions a,.checkActions label){border:1px solid #49494b!important;background:#262729!important;color:#fffefa!important;font-weight:640;box-shadow:none!important;border-radius:11px}
+html body .studio.lesson .transport :is(.lessonNav,.play-line) button.run{background:#ff7654!important;color:#1b0e0a!important;border-color:#ff7654!important}
+html body .studio.lesson .transport :is(.lessonNav,.play-line) button.run svg{fill:currentColor}
+html body .studio.lesson .transport :is(.lessonNav,.play-line) button:is(.motionNext,.lessonNext){background:#363638!important;border-color:#555557!important}
+html body .studio.lesson .transport :is(.lessonNav,.play-line) button:not(:disabled):hover{filter:brightness(1.16)}
+html body .studio.lesson .transport :is(.lessonNav,.play-line) button:disabled{opacity:.48}
+html body .studio.lesson .seek,html body .studio.lesson input[type=checkbox]{accent-color:#ff7e5a}
+html body .studio.lesson :is(.scopeHint,.previewAlert){background:#332820;color:#ffdfba;border-color:#f5ac67}
+html body .studio.lesson :is(.scopeHint,.previewAlert) a{color:#ffc58a}
+html body .studio.lesson:not(.light-rig) .model-shell:has(.live){background:radial-gradient(ellipse at 47% 47%,#a4a3a1 0%,#79797a 32%,#434447 65%,#26272a 94%)}
+html body .studio.lesson .model-shell :is(.view-tools,.rigTools) button,html body .studio.lesson .viewSelect{background:#18191bec;color:#fff;border:1px solid #ffffff59;border-radius:10px;box-shadow:0 2px 8px #0002}
+html body .studio.lesson .viewSelect{appearance:none;-webkit-appearance:none;padding-right:30px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff9979' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-position:calc(100% - 7px) center;background-repeat:no-repeat;background-size:18px}
+html body .studio.lesson .viewSelect option{background:#232325;color:#fff}
+html body .studio.lesson .model-shell .view-tools button:is(:focus-visible,:hover){background:#353638}
+#directory .profileLink{background:#1d1e20;border:1px solid var(--edge);border-radius:15px;color:#fffefa;min-height:96px}
+#directory .profileLink img{height:100%;min-height:96px;mix-blend-mode:normal;object-fit:cover;mask-image:linear-gradient(to right,black 64%,transparent)}
+#directory .profileLink em,#directory .menuGroups svg{color:#ff9071}
+#directory .profileLink small,html body footer,html body footer p{color:#bbbdc0}
+#directory .menuGroups h2{color:#bbbdc0;font-size:.81rem;letter-spacing:.11em}
+#directory .menuGroups a{color:#f8f7f4;border-color:#353639;font-weight:575;letter-spacing:-.01em}
+#directory :is(.profileLink,.menuGroups) i{color:#a6a7a9}
+#directory :is(.profileLink,.menuGroups a):is(:hover,:focus-visible){background-color:#2b2c2e}
+html body footer{background:#101112;border-color:#343537}
+
+
+/* Reference pages */
+main > :is(#welcome, #shoppingPanel, #recordsPanel, #finishPanel, .referencePage),
+body[data-page="toolbox"] main #library,
+body.detailsOn main #guideArea {
+  --ref-card: #1b1c1e;
+  --ref-field: #252629;
+  --ref-border: #38393b;
+  --ref-text: #f6f5f1;
+  --ref-muted: #bfc0c3;
+  --ref-link: #ff987f;
+  --ref-action: #ff6745;
+  --ref-mat: #ebe9e4;
+  --ref-warning: #34261a;
+  --ref-warning-text: #ffce99;
+  --ref-warning-line: #bf834b;
+  color: var(--ref-text);
+}
+
+main > :is(#shoppingPanel, #recordsPanel, #finishPanel) {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+main > :is(#welcome, #shoppingPanel, #recordsPanel, #finishPanel, .referencePage) a,
+body.detailsOn main #guideArea a {
+  color: var(--ref-link);
+}
+
+main > :is(#shoppingPanel, #recordsPanel, #finishPanel, .referencePage) :is(a, button, summary, input, select, textarea):focus-visible,
+body.detailsOn main #guideArea :is(a, button):focus-visible,
+body[data-page="toolbox"] main .toolChoice:focus-visible {
+  outline: 2px solid var(--ref-link);
+  outline-offset: 2px;
+}
+
+main > :is(#recordsPanel, #finishPanel) :is(.proof, .comparisonPage fieldset),
+main > .referencePage :is(.preferences label, label.jumpCue) {
+  border-color: var(--ref-border);
+}
+
+main #recordsPanel :is(.comparisonPage > p, .comparisonPage label) {
+  color: var(--ref-muted);
+}
+
+main #recordsPanel :is(.comparisonPage legend, .checkMenu a),
+main #finishPanel > h1 {
+  color: var(--ref-text);
+}
+
+main #recordsPanel :is(.saveState, .checkMenu small),
+main #finishPanel > .eyebrow {
+  color: var(--ref-link);
+}
+
+main #recordsPanel .checkMenu a {
+  border-color: var(--ref-border);
+  padding-inline: 10px;
+  column-gap: 12px;
+}
+
+main #recordsPanel .checkMenu a b {
+  color: var(--ref-muted);
+}
+
+main #recordsPanel .checkMenu a:hover {
+  background: var(--ref-card);
+}
+
+main > :is(#recordsPanel, .referencePage) input[type="checkbox"] {
+  accent-color: var(--ref-action);
+}
+
+main #recordsPanel :is(.comparisonPage input, .notes textarea),
+main #shoppingPanel #sceneQuery,
+main > .referencePage .quickBody :is(.quickPace, .jumpCue select) {
+  color: var(--ref-text);
+  background: var(--ref-field);
+  border: 1px solid var(--ref-border);
+}
+
+main #recordsPanel :is(input, textarea)::placeholder,
+main #shoppingPanel #sceneQuery::placeholder {
+  color: var(--ref-muted);
+  opacity: 1;
+}
+
+main #shoppingPanel .partRow,
+body[data-page="toolbox"] main .toolChoice,
+main #shoppingPanel .diagramList a,
+main #shoppingPanel .motionCard {
+  color: var(--ref-text);
+  background: var(--ref-card);
+  border: 1px solid var(--ref-border);
+  border-radius: 10px;
+  padding-inline: 12px;
+}
+
+main #shoppingPanel .partRow {
+  padding-inline: 0;
+}
+
+main #shoppingPanel .partRow[open] {
+  border-color: #795247;
+}
+
+main #shoppingPanel :is(.partRow summary, .diagramList strong, .motionLead),
+body[data-page="toolbox"] main .toolChoice {
+  color: var(--ref-text);
+}
+
+main #shoppingPanel :is(.partRow summary small, .diagramList small, .diagramFile span),
+main #shoppingPanel :is(.motionGroup small, #sceneCount, .saveStatus) {
+  color: var(--ref-muted);
+}
+
+main #shoppingPanel .partRow[open] summary,
+main #shoppingPanel :is(.partRow summary:hover, .diagramList a:hover),
+body[data-page="toolbox"] main .toolChoice:hover {
+  background: var(--ref-field);
+}
+
+main #shoppingPanel .partRow summary::after {
+  background: var(--ref-field);
+  color: var(--ref-link);
+}
+
+main #shoppingPanel .partRow[open] summary::after {
+  background: var(--ref-action);
+  color: #101112;
+}
+
+main #shoppingPanel :is(.partRow summary img, .diagramList img, .diagramZoom img),
+body[data-page="toolbox"] main .toolChoice img,
+main > .referencePage :is(.tool-thumb, .detailFrame),
+body.detailsOn main #guideArea .tool-thumb {
+  background: var(--ref-mat);
+}
+
+main #shoppingPanel .diagramList {
+  margin-top: 14px;
+  gap: 8px 12px;
+}
+
+main #shoppingPanel .diagramPages {
+  color: var(--ref-text);
+}
+
+body main #shoppingPanel .diagramPanel {
+  background: transparent;
+}
+
+main #shoppingPanel :is(.diagramDemos a, .diagramFile, .diagramFiles .masterPack) {
+  border-color: var(--ref-border);
+}
+
+main #shoppingPanel :is(.diagramList a, .diagramDemos a, .diagramFile)::after {
+  border-color: var(--ref-link);
+}
+
+main #shoppingPanel :is(.diagramFile strong, .sceneTop a, .motionLead .eyebrow) {
+  color: var(--ref-link);
+}
+
+main #shoppingPanel :is(.diagramShortcuts a, .diagramZoom, .diagramSources a, .motionLinks a),
+main > :is(#welcome, #shoppingPanel, #recordsPanel, #finishPanel) .quick-links a,
+main > .referencePage .quickBody :is(a, button),
+body.detailsOn main #guideArea .quick-links a {
+  background: var(--ref-field);
+  border: 1px solid var(--ref-border);
+  color: var(--ref-text);
+}
+
+main #shoppingPanel :is(.diagramShortcuts a, .diagramZoom, .diagramSources a, .motionLinks a):hover,
+main > :is(#welcome, #shoppingPanel, #recordsPanel, #finishPanel) .quick-links a:hover,
+main > .referencePage .quickBody :is(a, button):hover,
+body.detailsOn main #guideArea .quick-links a:hover {
+  background: #303134;
+  border-color: #626366;
+  color: var(--ref-text);
+}
+
+main #shoppingPanel .motionLead img {
+  background: var(--ref-mat);
+}
+
+body[data-page="image"] main #imageView,
+body[data-page="image"] main #imageView button {
+  background: #101112;
+}
+
+main > .referencePage,
+main > #welcome :is(.project-status, .vinHome),
+main #shoppingPanel .proofNote,
+body.detailsOn main #guideArea :is(.tool-row, .proofNote, .split > div:first-child),
+main > .referencePage .tool-row {
+  color: var(--ref-text);
+  background: var(--ref-card);
+  border: 1px solid var(--ref-border);
+  box-shadow: none;
+}
+
+main > .referencePage {
+  padding: clamp(15px, 3vw, 28px);
+}
+
+main > .referencePage.largerType .quickBody {
+  font-size: 1.35rem;
+}
+
+main > .referencePage .quickBody h3,
+main > .referencePage .whenCue,
+body.detailsOn main #guideArea :is(.whenCue, .readLink, .image-label, .viewer-top .eyebrow, .help-copy .eyebrow, .step-sources a),
+main #shoppingPanel .specSizes dd,
+main > #welcome :is(.vinHome span, .status-intro .eyebrow, .landing-copy .eyebrow, .route-overview b) {
+  color: var(--ref-link);
+}
+
+main > .referencePage .tool-row p,
+body.detailsOn main #guideArea :is(.tool-row p, .evidence, .supply, .action-note, .step-sources strong),
+main > #welcome :is(.saveStatus, .lede, .status-card p, .status-intro > p:last-child) {
+  color: var(--ref-muted);
+}
+
+main #shoppingPanel .specSizes > div,
+main > #welcome .route-overview,
+body.detailsOn main #guideArea :is(.ref-layout, .viewer-top, .action-list li, .step-sources) {
+  border-color: var(--ref-border);
+}
+
+main #shoppingPanel.partList .paymentNote,
+main #shoppingPanel .scopeHint,
+main > #welcome .fit-gate,
+body.detailsOn main #guideArea :is(.scopeHint, .caution, .check-card.stop, .split > div + div) {
+  color: var(--ref-warning-text);
+  background: var(--ref-warning);
+  border-color: var(--ref-warning-line);
+}
+
+main > #welcome .fit-gate p,
+body.detailsOn main #guideArea .check-card.stop strong {
+  color: var(--ref-warning-text);
+}
+
+main > #welcome .status-card {
+  color: var(--ref-text);
+  background: var(--ref-field);
+  border-color: var(--ref-border);
+}
+
+main > #welcome .status-number {
+  color: var(--ref-link);
+}
+
+body.detailsOn main #guideArea :is(.step-viewer, .step-article) {
+  color: var(--ref-text);
+  background: transparent;
+}
+
+body.detailsOn main #guideArea .step-main .task-list .in-focus,
+body.detailsOn main #guideArea :is(.check-card:not(.stop), .verified) {
+  background: var(--ref-card);
+  color: var(--ref-text);
+  border-color: var(--ref-link);
+}
+
+body.detailsOn main #guideArea :is(.check-card:not(.stop) strong, .verified strong) {
+  color: var(--ref-link);
+}
+
+body.detailsOn main #guideArea .speaking {
+  background: #533324;
+  box-shadow: 0 0 0 4px #533324;
+  color: var(--ref-text);
+}
+
+main > #welcome :is(.primary-action, .saveMaster),
+main #shoppingPanel :is(.diagramPng, .saveMaster),
+main > .referencePage .quickBody > button,
+body.detailsOn main #guideArea .action-list button {
+  background: var(--ref-action);
+  border-color: var(--ref-action);
+  color: #101112;
+}
+
+main > #welcome :is(.primary-action, .saveMaster):hover,
+main #shoppingPanel :is(.diagramPng, .saveMaster):hover,
+main > .referencePage .quickBody > button:hover,
+body.detailsOn main #guideArea .action-list button:hover {
+  background: var(--ref-link);
+  border-color: var(--ref-link);
+  color: #101112;
+}
+
+main #shoppingPanel .motionGuided {
+  margin-top: 6px;
+  padding: 0;
+  background: transparent;
+  color: var(--ref-link);
+}
+
+main > #welcome .status-number {
+  display: none;
+}
+
+main > #welcome .ownerCar button {
+  background: #1b1c1e;
+  color: var(--ref-text);
+  border-color: #777779;
+}
+
+main > #welcome .ownerCar button:hover {
+  background: var(--ref-field);
+}
+
+body.detailsOn main #guideArea .visual-frame {
+  background: var(--ref-mat);
+}
+
+body.detailsOn main #guideArea .photo-options button {
+  background: var(--ref-field);
+  color: var(--ref-text);
+  border: 1px solid var(--ref-border);
+}
+
+body.detailsOn main #guideArea .photo-options [aria-pressed="true"] {
+  background: var(--ref-action);
+  color: #101112;
+  border-color: var(--ref-action);
+}
+
+body[data-page="image"] main #imageView button:focus-visible {
+  outline: 2px solid #ff987f;
+  outline-offset: -3px;
+}
+
+body.inSteps main #library #stepSearch::placeholder{color:#bebec0;opacity:1}
+body.inSteps #routeResults .indexRow[aria-current]{box-shadow:inset 3px 0 #ff7958}
+html body .studio.lesson.wide-view .viewMenu select.viewSelect{padding-inline:9px 28px;min-width:124px}
+html body .studio.lesson .model-shell .live~.model-flag,html body .studio.lesson .model-shell .cutaway figcaption{background:#17181ad9;color:#f8f8f6;border-radius:6px}
+html body .studio.lesson .model-shell .live~.model-flag:before{background:#ff8e70}
+html body .studio.lesson:not(.wide-view) .transport .studyCaption{color:#ffac94}
+html body .studio.lesson .model-shell.cut .view-tools button[data-camera=expand]{color:white;background:#17181aec}
+
+
+html body .studio.lesson:not([hidden]) .studyTools:not([hidden]) .play-line.noPrevious.noNext{grid-template-columns:1fr;grid-template-areas:"run"}
+html body .studio.lesson:not([hidden]) a.previewAlert:not([hidden]){color:#ffdbab;background:#35271b;border-color:#7b5630}
+html body .studio.lesson .model-shell .cutaway :is(.photoBadge,.photoCredit,.sourceLabel){color:#fff;background:#17181aec}
+

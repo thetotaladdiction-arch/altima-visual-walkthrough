@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" role="img" aria-labelledby="title desc">
+  <title id="title">Altima SR trunk and hinge study</title>
+  <desc id="desc">An original rear three-quarter drawing of an Altima SR with its trunk lid open. The highlighted hinge pivot, lid sweep and slack loop illustrate moving clearance. Cable and hinge geometry are schematic.</desc>
+  <defs>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse" patternTransform="translate(24 20)">
+      <path d="M48 0H0v48" fill="none" stroke="#b5a2ff" stroke-opacity=".076" stroke-width="1.2"/>
+      <circle cx="0" cy="0" r="2" fill="#b5a2ff" opacity=".24"/>
+    </pattern>
+    <pattern id="carpet" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(-12)">
+      <path d="m2 3 2 1m7 4 2 1M3 12l1-1" stroke="#788092" opacity=".29" stroke-width="1.3" stroke-linecap="round"/>
+    </pattern>
+    <pattern id="hatch" width="13" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(43)">
+      <path d="M0 0v13" stroke="#68748f" stroke-width="2" opacity=".28"/>
+    </pattern>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 10 10">
+      <path d="m0 0 10 5-10 5 2.8-5Z" fill="#b5a2ff"/>
+    </marker>
+    <clipPath id="lid">
+      <path d="M346 389c-20-60-36-123-34-198 2-36 15-54 50-62l405-73c35-7 80 6 97 37l21 65c10 41-4 64-35 95l-94 98c-117-13-269 21-410 38Z"/>
+    </clipPath>
+    <clipPath id="opening">
+      <path d="M348 390c105-29 288-62 393-57 80 3 177 50 225 128-62 49-198 107-345 141-56 12-108 15-153-2-63-46-98-132-120-210Z"/>
+    </clipPath>
+  </defs>
+  <path fill="#111326" d="M0 0h1200v900H0z"/>
+  <path fill="url(#grid)" d="M0 0h1200v900H0z"/>
+  <path d="M47 734 835 850 1156 671M55 794l758 88 339-178M182 701l722 134m-334 30 313-194" fill="none" stroke="#39344f" stroke-width="2"/>
+  <path d="M124 755c75-43 203-85 415-108 246-30 420-7 534 34l-81 84-282 67-184 6-349-43Z" fill="#090b16" opacity=".78"/>
+  <g stroke="#090c16" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Rear glass and driver's side roof. -->
+    <path d="M74 500c12-61 95-148 196-202l80-41c84-38 190-54 262-28 61 20 110 86 159 119l-39 48c-143 33-278 57-417 152L99 567Z" fill="#383e5c"/>
+    <path d="M96 491c42-63 96-110 187-166 43-26 95-49 143-57l80 8-194 142-209 107Z" fill="#242b46"/>
+    <path d="M309 342c82-46 175-71 264-70 59 0 96 37 141 75-155 22-266 51-363 84l-44-36Z" fill="#192740"/>
+    <path d="M359 368c90-42 178-65 248-58l56 28c-132 18-235 47-307 74l-10-11Z" fill="#4d557a" stroke="none"/>
+    <path d="M109 492c112-86 171-115 222-139l-21 77-187 118Z" fill="#171f35"/>
+    <path d="M127 491c63-50 123-87 186-118l-10 24-177 124Z" fill="#465379" stroke="none"/>
+    <path d="M101 553c98-62 206-121 279-149" fill="none" stroke="#c0bbdb" stroke-width="5"/>
+    <!-- Left rear wheel and machined SR-inspired split spokes. -->
+    <g transform="translate(266 705) rotate(-18) scale(.76 1)">
+      <ellipse cx="0" cy="0" rx="88" ry="108" fill="#101322"/>
+      <ellipse cx="0" cy="0" rx="68" ry="87" fill="#282d43" stroke="#090d18" stroke-width="6"/>
+      <ellipse cx="0" cy="0" rx="57" ry="75" fill="#141b2e" stroke="#8d95ab" stroke-width="3"/>
+      <g fill="#b0b8cd" stroke="#39415c" stroke-width="3">
+        <path id="spoke" d="M-7 3 2-66l14-5 11 10-9 4-7 25 3 37-11 5Z"/>
+        <use href="#spoke" transform="rotate(72)"/><use href="#spoke" transform="rotate(144)"/>
+        <use href="#spoke" transform="rotate(216)"/><use href="#spoke" transform="rotate(288)"/>
+      </g>
+      <circle r="16" fill="#182336" stroke="#a4abc3" stroke-width="3"/>
+    </g>
+    <!-- Body silhouette and quarter panel. -->
+    <path d="M68 572c3-47 36-72 86-93l171-63 77-43 183-15 146-39c82-4 206 48 268 112 36 37 48 90 65 126l32 62c-2 44-40 80-92 99l-373 111c-37 11-70 18-115 5l-172-61-19-57c-16-59-46-93-79-94-45-2-80 57-77 125l-62-32-31-81Z" fill="#272d49"/>
+    <path d="M81 584c93-57 207-99 288-129l51-35 31 69c-97 32-177 83-250 120L92 653Z" fill="#454d72" stroke="none"/>
+    <path d="M89 586c111-59 212-93 297-126l-15 19c-108 24-210 78-277 130Z" fill="#737ba3" stroke="none"/>
+    <path d="M91 653c48-19 88-39 153-68l28-4m50-10 111 64" fill="none" stroke="#171c32" stroke-width="5"/>
+    <path d="M156 628c19-27 35-37 60-34l52 13-22 12-61 16Z" fill="#171a2d" stroke-width="5"/>
+    <path d="m187 622 46-11" fill="none" stroke="#8692ab" stroke-width="3"/>
+    <path d="M343 746c36 20 118 49 190 65l71 5 393-114c46-15 79-34 100-62-16 42-54 71-102 90L655 838c-52 18-97 24-151 5l-156-56Z" fill="#1a2037" stroke-width="6"/>
+    <path d="M467 755c59 26 117 43 174 23l362-105 41-20-35 39-359 111-113 3Z" fill="#596382" stroke="none"/>
+    <path d="M523 803c50 24 95 26 133 14l278-87-73 41-237 74c-45 10-88-3-101-42Z" fill="#1c2339" stroke="none"/>
+    <path d="M736 778c28-8 60-8 70 1 2 8-13 20-38 28-26 7-61 6-65-3-4-7 10-18 33-26Zm235-72c19-7 39-7 47 0 4 8-9 18-28 25-23 8-42 7-47-1-4-7 8-17 28-24Z" fill="#0a0e18" stroke="#7f8ca1" stroke-width="4"/>
+    <!-- Deep trunk cavity. -->
+    <path d="M348 390c105-29 288-62 393-57 80 3 177 50 225 128-62 49-198 107-345 141-56 12-108 15-153-2-63-46-98-132-120-210Z" fill="#13192b" stroke="#090b14" stroke-width="16"/>
+    <g clip-path="url(#opening)" stroke-width="6">
+      <path d="m338 376 413-69 205 143-296 171-187-15Z" fill="#252d46"/>
+      <path d="M363 390c157-52 296-67 388-54l42 89-348 69Z" fill="#171e32"/>
+      <path d="M399 427c135-44 250-67 368-63l14 17-359 78Z" fill="#46506b" stroke="none"/>
+      <path d="M466 488c81-35 191-70 309-69 65 13 117 34 163 69L620 610l-152-21Z" fill="#3e465c"/>
+      <path d="M466 488c81-35 191-70 309-69 65 13 117 34 163 69L620 610l-152-21Z" fill="url(#carpet)" stroke="none"/>
+      <path d="M399 433c21-5 90 33 112 63l29 90-57 24-84-106Z" fill="#343d56"/>
+      <path d="M405 448c51 10 79 28 112 64l15 87-56 25-71-118Z" fill="url(#carpet)" stroke="none"/>
+      <path d="M767 377c75 8 146 45 202 100l-106 47-38-73-70-23Z" fill="#30384f"/>
+      <path d="M767 377c75 8 146 45 202 100l-106 47-38-73-70-23Z" fill="url(#hatch)" stroke="none"/>
+      <path d="m500 523 45 73 98-11 196-74 61-33" fill="none" stroke="#657187" stroke-width="3"/>
+      <path d="m500 538 34 57m33-65 34 61m164-103 32 35" fill="none" stroke="#8996a8" stroke-opacity=".48" stroke-width="2"/>
+    </g>
+    <!-- The weather seal and ribbed loading sill follow the opening. -->
+    <path d="M350 391c19 72 60 167 122 204 48 19 104 13 162-3 130-34 256-85 332-132" fill="none" stroke="#101626" stroke-width="16"/>
+    <path d="M355 400c28 91 70 158 122 191 39 15 86 11 150-4 135-31 245-76 323-124" fill="none" stroke="#9ca5bd" stroke-width="3"/>
+    <path d="M472 600c47 16 101 15 165-3 134-33 252-84 335-137l27-9-1 29c-111 67-228 119-358 147-64 16-125 14-166-3Z" fill="#525d78" stroke-width="5"/>
+    <path d="m521 613 10 15m18-14 9 15m20-17 9 14m21-19 9 13m21-19 9 14m22-23 9 14m25-24 9 13m23-24 9 14m24-26 8 14m25-26 8 13m26-27 8 13m24-28 9 12m24-27 8 11m23-28 8 11" fill="none" stroke="#8996ac" stroke-width="3"/>
+    <path d="m719 583 57-19 17 9-6 13-59 18-14-9Z" fill="#192239" stroke-width="4"/>
+    <path d="m738 591-2-8 24-8 10 5-1 4" fill="none" stroke="#c9d2dc" stroke-width="4"/>
+    <!-- SR-shaped horizontal lamp, angular return and bumper character line. -->
+    <path d="M345 576c52 4 102 21 160 51l-3 35-27 7-84-36-34-28Z" fill="#3f141f"/>
+    <path d="M351 582c43 2 108 24 148 48l-1 19-21 4-86-37Z" fill="#bc354b" stroke-width="4"/>
+    <path d="M370 588c42 9 91 31 125 48l-16 5-82-31Z" fill="#ff6b76" stroke="none"/>
+    <path d="m390 617 70 31-9 11-58-26Z" fill="#db8d58" stroke-width="3"/>
+    <path d="M1002 472c28 21 37 37 46 71l-60 37-38 1-12-22Z" fill="#3f1523"/>
+    <path d="M1005 482c19 15 27 33 31 51l-72 41-12-6Z" fill="#c32e48" stroke-width="4"/>
+    <path d="m980 542 42-32 8 11-55 36Z" fill="#ff6975" stroke="none"/>
+    <path d="M520 680c51 21 90 15 139 3l286-97 36 42-306 103c-46 16-92 16-139 2Z" fill="#343d5b" stroke-width="5"/>
+    <path d="M570 704c37 14 69 10 100 0l221-72 14 22-243 78c-41 11-66 9-86-1Z" fill="#1c243b" stroke-width="4"/>
+    <path d="M533 688c46 14 81 9 124-1l232-77" fill="none" stroke="#626f96" stroke-width="3"/>
+    <!-- Raised trunk lid, hem, stamping and carpet backing. -->
+    <path d="M346 389c-20-60-36-123-34-198 2-36 15-54 50-62l405-73c35-7 80 6 97 37l21 65c10 41-4 64-35 95l-94 98c-117-13-269 21-410 38Z" fill="#444866"/>
+    <g clip-path="url(#lid)" stroke-width="5">
+      <path d="M313 180c53-41 126-46 238-66l220-49c39 0 70 16 87 34l10 31-53-12-452 83-46 17Z" fill="#71759d" stroke="none"/>
+      <path d="M320 185c45-37 127-47 206-60l217-42c44-6 73-5 91 4l17 13c-44-15-85-5-123 2l-398 99Z" fill="#b5a2ff" opacity=".68" stroke="none"/>
+      <path d="m350 224 445-89 62 15-3 50-119 128-377 50Z" fill="#262d46"/>
+      <path d="M376 244c149-31 288-64 414-80l42 13-12 29-90 97-345 55-16-58Z" fill="#171d32"/>
+      <path d="M376 244c149-31 288-64 414-80l42 13-12 29-90 97-345 55-16-58Z" fill="url(#carpet)" stroke="none"/>
+      <path d="m374 239 415-87 46 12M381 362l351-53 99-111" fill="none" stroke="#626987" stroke-width="3"/>
+      <path d="M449 233c7-1 12 5 13 12l8 49c2 10-4 19-14 21l-53 10-13-62Z" fill="#2d354e" stroke-width="4"/>
+      <path d="M484 245c57-17 173-36 250-47l-51 71-178 35Z" fill="#202840" stroke-width="4"/>
+      <path d="m504 265 209-43m-201 61 174-38" fill="none" stroke="#5c647d" stroke-width="3"/>
+      <path d="m338 342 19 40 383-47 114-123 28-59" fill="none" stroke="#9094b8" stroke-width="9"/>
+      <path d="m348 358 14 26 373-48 114-123" fill="none" stroke="#151e32" stroke-width="4"/>
+    </g>
+    <path d="M380 373 408 365c-7 24-32 37-48 53l-15-7c6-20 13-28 35-38Z" fill="#7a84a3" stroke-width="5"/>
+    <!-- Thin ghost arc for lid motion, then the visible gooseneck and cable. -->
+    <path d="M880 188c86 33 121 104 116 178" fill="none" stroke="#0d101d" stroke-width="14"/>
+    <path d="M880 188c86 33 121 104 116 178" fill="none" stroke="#b5a2ff" stroke-width="5" stroke-dasharray="12 9" marker-end="url(#arrow)"/>
+    <path d="M718 374c-15-13-8-28 7-40l40-36c18-18 27-42 33-69l19-10 17 12c-14 59-44 89-84 124l-12 29Z" fill="#555b7d" stroke-width="7"/>
+    <path d="M728 358c11-16 29-27 49-48 23-23 34-51 42-79" fill="none" stroke="#b5a2ff" stroke-width="5"/>
+    <path d="m708 364 23-13 25 13-4 30-46 14-22-14Z" fill="#526982" stroke-width="6"/>
+    <circle cx="725" cy="375" r="18" fill="#101b2a" stroke="#6ff5df" stroke-width="5"/>
+    <circle cx="725" cy="375" r="7" fill="#c1fff5" stroke="none"/>
+    <path d="M766 326c-7 28-28 61-32 83-1 19 12 32 29 27 23-5 36-31 48-52 12-24 20-44 29-64" fill="none" stroke="#090f19" stroke-width="14"/>
+    <path d="M766 326c-7 28-28 61-32 83-1 19 12 32 29 27 23-5 36-31 48-52 12-24 20-44 29-64" fill="none" stroke="#ffcb78" stroke-width="7"/>
+    <path d="m764 326 4-13m69 14 6-14" fill="none" stroke="#ffdfaa" stroke-width="9"/>
+  </g>
+  <!-- Stable annotations are independent of the rendered trim silhouettes. -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M1047 203h-90l-37 22M683 480l41-46v-34M897 454h-46l-68-24" stroke="#101322" stroke-width="10"/>
+    <path d="M1047 203h-90l-37 22" stroke="#b5a2ff" stroke-width="3"/>
+    <path d="M683 480l41-46v-34" stroke="#6ff5df" stroke-width="3"/>
+    <path d="M897 454h-46l-68-24" stroke="#ffcb78" stroke-width="3"/>
+    <circle cx="920" cy="225" r="5" fill="#b5a2ff"/>
+    <circle cx="724" cy="400" r="4" fill="#6ff5df"/>
+    <circle cx="783" cy="430" r="4" fill="#ffcb78"/>
+  </g>
+  <g font-family="Arial, sans-serif" font-weight="700" font-size="37" fill="#fff" stroke="#111326" stroke-width="8" paint-order="stroke fill" stroke-linecap="round" stroke-linejoin="round">
+    <text x="1144" y="181" text-anchor="end">Lid movement</text>
+    <text x="675" y="510" text-anchor="end">Fixed hinge</text>
+    <text x="913" y="457">Slack loop</text>
+    <text x="62" y="842" font-size="34">Illustrative cutaway</text>
+  </g>
+  <path d="M62 862h91" fill="none" stroke="#6ff5df" stroke-width="3" stroke-linecap="round"/>
+</svg>

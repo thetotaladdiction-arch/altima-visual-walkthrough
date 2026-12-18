@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="384" viewBox="0 0 760 384" role="img" aria-labelledby="ttl info">
+<title id="ttl">Paper preview of the 310 by 192 millimeter bezel</title>
+<desc id="info">Print the two pages at actual size. Check both 100 millimeter bars before joining the sheets edge to edge. The illustration is not a printing template. Only use the preview while parked.</desc>
+<rect width="760" height="384" fill="#edf4f6"/>
+<g font-family="Arial, Helvetica, sans-serif" stroke-linejoin="round" stroke-linecap="round">
+<path d="M112 69H505V311H112Z" fill="#d3e3e9" stroke="none" stroke-width="3" />
+<rect x="106" y="62" width="392" height="243" rx="2" fill="#fff" stroke="#00786c" stroke-width="3"/>
+<path d="M109 41V25M498 41V25M109 33H218M386 33H498M81 62H66M81 305H66M73 62V111M73 255V305" fill="none" stroke="#00786c" stroke-width="2.5" />
+<path d="M107 33l17 -7v14ZM498 33l-17 -7v14ZM73 62l-7 17h14ZM73 305l-7 -17h14Z" fill="#00786c" stroke="#00786c" stroke-width="1" />
+<text x="302" y="42" text-anchor="middle" font-size="29" font-weight="700" fill="#122f43">310 mm</text>
+<g transform="translate(81 183) rotate(-90)">
+<text x="0" y="0" text-anchor="middle" font-size="29" font-weight="700" fill="#122f43">192 mm</text>
+</g>
+<path d="M302 63V304" fill="none" stroke="#afc7d1" stroke-width="3" stroke-dasharray="8 8"/>
+<g transform="translate(132 93)">
+<path d="M0 0V22M145 0V22M0 12H145" fill="none" stroke="#00786c" stroke-width="4" />
+<path d="M14.5 12v6" fill="none" stroke="#00786c" stroke-width="2" />
+<path d="M29 12v6" fill="none" stroke="#00786c" stroke-width="2" />
+<path d="M43.5 12v6" fill="none" stroke="#00786c" stroke-width="2" />
+<path d="M58 12v6" fill="none" stroke="#00786c" stroke-width="2" />
+<path d="M72.5 12v12" fill="none" stroke="#00786c" stroke-width="2" />
+<path d="M87 12v6" fill="none" stroke="#00786c" stroke-width="2" />
+<path d="M101.5 12v6" fill="none" stroke="#00786c" stroke-width="2" />
+<path d="M116 12v6" fill="none" stroke="#00786c" stroke-width="2" />
+<path d="M130.5 12v6" fill="none" stroke="#00786c" stroke-width="2" />
+<text x="72.5" y="58" text-anchor="middle" font-size="26" font-weight="700" fill="#00786c">100 mm</text>
+</g>
+<g transform="translate(327 93)">
+<path d="M0 0V22M145 0V22M0 12H145" fill="none" stroke="#00786c" stroke-width="4" />
+<path d="M14.5 12v6" fill="none" stroke="#00786c" stroke-width="2" />
+<path d="M29 12v6" fill="none" stroke="#00786c" stroke-width="2" />
+<path d="M43.5 12v6" fill="none" stroke="#00786c" stroke-width="2" />
+<path d="M58 12v6" fill="none" stroke="#00786c" stroke-width="2" />
+<path d="M72.5 12v12" fill="none" stroke="#00786c" stroke-width="2" />
+<path d="M87 12v6" fill="none" stroke="#00786c" stroke-width="2" />
+<path d="M101.5 12v6" fill="none" stroke="#00786c" stroke-width="2" />
+<path d="M116 12v6" fill="none" stroke="#00786c" stroke-width="2" />
+<path d="M130.5 12v6" fill="none" stroke="#00786c" stroke-width="2" />
+<text x="72.5" y="58" text-anchor="middle" font-size="26" font-weight="700" fill="#00786c">100 mm</text>
+</g>
+<text x="302" y="208" text-anchor="middle" font-size="34" font-weight="600" fill="#122f43">Paper preview</text>
+<path d="M297 231H307V274H297Z" fill="#f6ba4b" stroke="#f6ba4b" stroke-width="0" />
+<path d="M241 251h39l-11 -9M280 251l-11 9M363 251h-39l11 -9M324 251l11 9" fill="none" stroke="#122f43" stroke-width="4" />
+<text x="620" y="85" text-anchor="middle" font-size="27" font-weight="700" fill="#00786c">Print at 100%</text>
+<text x="620" y="142" text-anchor="middle" font-size="27" font-weight="500" fill="#122f43">Check both</text>
+<text x="620" y="176" text-anchor="middle" font-size="27" font-weight="500" fill="#122f43">scale bars.</text>
+<text x="620" y="240" text-anchor="middle" font-size="27" font-weight="500" fill="#122f43">Join edges</text>
+<text x="620" y="274" text-anchor="middle" font-size="27" font-weight="500" fill="#122f43">without a gap.</text>
+<path d="M35 317 H725" fill="none" stroke="#afc7d1" stroke-width="2" />
+<text x="380" y="360" text-anchor="middle" font-size="28" font-weight="600" fill="#122f43">While parked, check the vents and hazard button.</text>
+</g>
+</svg>

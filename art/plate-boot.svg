@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-labelledby="title description">
+  <title id="title">Door boot and its seats</title>
+  <desc id="description">Illustrative cutaway of a rubber bellows between the front door and the body pillar. A solid door-side multipin plug sits at the left. The dash-side seal seats against the pillar at the right. A ghosted door outline and a curved arrow show the door's movement.</desc>
+  <defs>
+    <path id="rib" d="M0-61C16-67 35-61 46-49C57-34 62-11 62 9C62 35 51 56 34 63C18 69 1 63-10 50C5 43 12 23 12 2C12-21 8-42 0-61Z"/>
+    <path id="rib-light" d="M9-53C31-56 44-44 48-24L39-17C32-32 26-40 14-39Z"/>
+    <path id="rib-dark" d="M14 32C26 45 46 44 56 26C54 46 44 58 30 60C20 61 7 58 2 52Z"/>
+    <clipPath id="plug-face">
+      <path d="M300 357L376 364 380 474 306 486 288 462 284 380Z"/>
+    </clipPath>
+    <pattern id="body-hatch" width="20" height="20" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+      <path d="M0 0V20" stroke="#9b94ba" stroke-width="5" opacity=".28"/>
+    </pattern>
+  </defs>
+  <path fill="#111326" d="M0 0H1200V900H0Z"/>
+  <path d="M26 363L158 237 203 237M1081 593L1170 523M45 573L115 506M1103 254L1158 201" fill="none" stroke="#30364f" stroke-width="3"/>
+  <path d="M122 585L272 678 445 706 818 665 1096 564" fill="none" stroke="#35334f" stroke-width="3"/>
+  <path d="M145 568L211 623 351 667 621 682 831 646 1076 572 1022 536 750 565 491 585 307 548Z" fill="#1b1d33"/>
+
+  <!-- Pillar return and sill, with the exposed panel edge behind the seal. -->
+  <g stroke="#080b17" stroke-width="8" stroke-linejoin="round">
+    <path d="M813 270L952 186 1066 222 1092 365 1147 427 1140 528 1034 591 876 617 834 565 876 514 870 398Z" fill="#353750"/>
+    <path d="M813 270L952 186 1066 222 1016 254 900 255 858 299Z" fill="#757294"/>
+    <path d="M1016 254L1066 222 1092 365 1147 427 1112 456 1057 403Z" fill="#58576f"/>
+    <path d="M858 299L900 255 1016 254 1057 403 1112 456 1052 491 999 425 966 312 916 313 896 365Z" fill="#494b69"/>
+    <path d="M876 514L870 398 846 333 804 354 814 493 834 565Z" fill="#727498"/>
+    <path d="M834 565L876 514 1001 498 1052 491 1112 456 1147 427 1140 528 1034 591 876 617Z" fill="#454969"/>
+    <path d="M854 566L905 540 1007 526 1085 500 1040 553 915 581Z" fill="#222841"/>
+    <path d="M876 617L1034 591 1140 528 1136 562 1042 623 907 649 876 629Z" fill="#282b44"/>
+    <path d="M819 366L846 351 868 410 875 490 846 515 828 483Z" fill="url(#body-hatch)" stroke-width="4"/>
+  </g>
+  <path d="M917 274L1000 272 1034 395M906 556L1008 541M1041 565L1115 521" fill="none" stroke="#b5a2ff" stroke-opacity=".52" stroke-width="4" stroke-linecap="round"/>
+  <path d="M926 315L943 359 964 363M1034 420L1086 468M895 594L945 589" fill="none" stroke="#181a2d" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- Second door position and its swept direction, kept outside the boot. -->
+  <g fill="none" stroke="#b5a2ff" stroke-linejoin="round">
+    <path d="M71 386L152 404 231 492 256 564 226 635 148 624 77 563Z" fill="#b5a2ff" fill-opacity=".055" stroke-width="4" stroke-dasharray="16 12"/>
+    <path d="M81 438L127 451 180 521 204 589" opacity=".55" stroke-width="4" stroke-dasharray="13 11"/>
+    <path d="M234 564C230 624 199 670 155 694" stroke-width="7" stroke-linecap="round"/>
+    <path d="M175 665L154 694 189 697" stroke-width="7" stroke-linecap="round"/>
+    <path d="M254 584C250 631 232 663 212 681" opacity=".62" stroke-width="3" stroke-linecap="round"/>
+  </g>
+
+  <!-- Door hem; the molded face is shown as a closed example, not a passage. -->
+  <g stroke="#080b17" stroke-width="8" stroke-linejoin="round">
+    <path d="M76 287L175 232 296 293 336 367 318 509 277 568 168 555 87 504Z" fill="#48536a"/>
+    <path d="M76 287L175 232 296 293 248 320 155 285 104 315Z" fill="#6a7e91"/>
+    <path d="M76 287L104 315 116 477 168 555 87 504Z" fill="#2e394e"/>
+    <path d="M116 477L155 285 248 320 272 389 249 493 184 518Z" fill="#253249"/>
+    <path d="M248 320L296 293 336 367 318 509 277 568 249 493 272 389Z" fill="#627489"/>
+    <path d="M252 379L280 352 328 362 347 412 328 493 282 506 259 475Z" fill="#192538"/>
+    <path d="M284 380L300 357 376 364 406 387 410 451 380 474 306 486 288 462Z" fill="#b4b6c9"/>
+    <path d="M300 357L376 364 406 387 331 386Z" fill="#edf1fc"/>
+    <path d="M306 486L380 474 410 451 400 481 331 508 307 498Z" fill="#686b92"/>
+    <path d="M290 389L313 379 343 390 347 448 318 462 296 449Z" fill="#414766" stroke-width="5"/>
+  </g>
+  <g clip-path="url(#plug-face)" fill="#0e1427" stroke="#b5a2ff" stroke-width="2">
+    <path d="M299 399L307 395 313 398 313 409 305 414 299 411Z"/>
+    <path d="M320 392L328 391 334 396 334 406 326 410 320 406Z"/>
+    <path d="M301 422L309 418 315 421 315 431 307 436 301 433Z"/>
+    <path d="M322 415L330 414 336 418 336 429 328 433 322 429Z"/>
+    <path d="M303 444L311 440 317 443 317 451 309 455 303 451Z"/>
+    <path d="M325 437L333 436 339 440 339 449 331 453 325 449Z"/>
+  </g>
+  <path d="M124 341L132 462 175 513M165 265L220 289M267 534L284 511" fill="none" stroke="#a2c6cb" stroke-opacity=".65" stroke-width="4" stroke-linecap="round"/>
+  <path d="M307 374L333 381M351 391L377 399" fill="none" stroke="#ffcb78" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- Flexible sleeve and molded sealing lips. -->
+  <g transform="translate(374 429) rotate(-8)" stroke="#080b17" stroke-width="7" stroke-linejoin="round">
+    <path d="M-7-43L29-63 81-67 260-54 376-64 442-55 464-22 460 34 430 60 374 69 259 61 79 70 34 63 0 44Z" fill="#25334b"/>
+    <path d="M-8-42L20-58 47-55C69-40 72 40 46 55L18 60-7 45C6 27 10-22-8-42Z" fill="#384b67"/>
+    <path d="M19-55C38-36 42 32 22 55" fill="none" stroke="#6ff5df" stroke-width="6"/>
+    <path d="M55-46C82-65 125-60 161-52L335-52 372-62 401-56 418-34 413 29 396 50 363 53 287 47 158 59 89 61 53 43Z" fill="#1c263d"/>
+    <g fill="#38516c">
+      <use href="#rib" x="350" transform="translate(0 -3)"/>
+      <use href="#rib" x="307" transform="translate(0 2)"/>
+      <use href="#rib" x="262" transform="translate(0 4)"/>
+      <use href="#rib" x="216" transform="translate(0 1)"/>
+      <use href="#rib" x="170" transform="translate(0 -2)"/>
+      <use href="#rib" x="124" transform="translate(0 -4)"/>
+      <use href="#rib" x="79" transform="translate(0 -3)"/>
+    </g>
+    <g stroke="none" fill="#1e2b44">
+      <use href="#rib-dark" x="350" y="-3"/><use href="#rib-dark" x="307" y="2"/>
+      <use href="#rib-dark" x="262" y="4"/><use href="#rib-dark" x="216" y="1"/>
+      <use href="#rib-dark" x="170" y="-2"/><use href="#rib-dark" x="124" y="-4"/><use href="#rib-dark" x="79" y="-3"/>
+    </g>
+    <g stroke="none" fill="#75b8b9">
+      <use href="#rib-light" x="350" y="-3"/><use href="#rib-light" x="307" y="2"/>
+      <use href="#rib-light" x="262" y="4"/><use href="#rib-light" x="216" y="1"/>
+      <use href="#rib-light" x="170" y="-2"/><use href="#rib-light" x="124" y="-4"/><use href="#rib-light" x="79" y="-3"/>
+    </g>
+    <path d="M392-59L424-72 448-67C479-48 489 25 462 56L437 72 404 62C428 34 430-31 392-59Z" fill="#495f79"/>
+    <path d="M416-65L437-77 462-67C483-47 488 5 483 33L463 58 437 70C458 36 460-34 416-65Z" fill="#34777e"/>
+    <path d="M437-72C468-65 479-18 474 16C472 36 462 51 448 58" fill="none" stroke="#6ff5df" stroke-width="7" stroke-linecap="round"/>
+    <path d="M394 42L408 34M426 42L434 27" fill="none" stroke="#b5a2ff" stroke-opacity=".45" stroke-width="4" stroke-linecap="round"/>
+  </g>
+
+  <!-- Inked leaders leave the parts and label text clear. -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="5">
+    <path d="M63 173H275L322 223 343 354" stroke="#ffcb78"/>
+    <path d="M867 149H1136M868 149L815 199 832 326" stroke="#6ff5df"/>
+    <path d="M489 723H758M505 723L552 673 592 488" stroke="#6ff5df"/>
+    <path d="M67 778H348M119 778L147 744 157 701" stroke="#b5a2ff"/>
+  </g>
+  <g stroke="#111326" stroke-width="4">
+    <circle cx="343" cy="354" r="9" fill="#ffcb78"/>
+    <circle cx="832" cy="326" r="9" fill="#6ff5df"/>
+    <circle cx="592" cy="488" r="9" fill="#6ff5df"/>
+    <circle cx="157" cy="701" r="9" fill="#b5a2ff"/>
+  </g>
+  <g fill="#f8f8ff" font-family="system-ui, sans-serif" font-size="37" font-weight="700">
+    <text x="63" y="151">Door-side plug</text>
+    <text x="867" y="126">Dash-side seat</text>
+    <text x="489" y="776">Rubber bellows</text>
+    <text x="67" y="833">Door movement</text>
+  </g>
+</svg>

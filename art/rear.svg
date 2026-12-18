@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 384" width="760" height="384" role="img" aria-labelledby="rear-title rear-desc" stroke-linecap="round" stroke-linejoin="round">
+<title id="rear-title">Protect the loop at the trunk hinge</title>
+<desc id="rear-desc">Side cutaway of an open trunk. The example moving cable has a gentle bend to one side of a highlighted hinge pivot. The actual passage and attachment points must be verified.</desc>
+<defs><linearGradient id="ice" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ffffff"/>
+<stop offset="50%" stop-color="#e4eef2"/>
+<stop offset="100%" stop-color="#c2d7e0"/>
+</linearGradient><linearGradient id="ink" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#36586c"/>
+<stop offset="50%" stop-color="#122f43"/>
+<stop offset="100%" stop-color="#092638"/>
+</linearGradient><linearGradient id="tube" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#92adbb"/>
+<stop offset="33%" stop-color="#36586c"/>
+<stop offset="67%" stop-color="#122f43"/>
+<stop offset="100%" stop-color="#36586c"/>
+</linearGradient><linearGradient id="glass" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#90b6c8"/>
+<stop offset="50%" stop-color="#416579"/>
+<stop offset="100%" stop-color="#214459"/>
+</linearGradient><linearGradient id="metal" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#92adbb"/>
+<stop offset="50%" stop-color="#ffffff"/>
+<stop offset="100%" stop-color="#aac4cd"/>
+</linearGradient><linearGradient id="green" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#96e5cf"/>
+<stop offset="50%" stop-color="#00786c"/>
+<stop offset="100%" stop-color="#00574c"/>
+</linearGradient><pattern id="cut" patternUnits="userSpaceOnUse" width="8" height="8" patternTransform="rotate(38)"><rect width="8" height="8" fill="#d2e2e8"/>
+<path d="M0 0V8" stroke="#91aeba" stroke-width="2"/>
+</pattern></defs>
+<rect x="0" y="0" width="760" height="384" rx="0" fill="#edf4f6" stroke="none" stroke-width="2" />
+<text x="28" y="39" font-family="Arial,Helvetica,sans-serif" font-size="28" font-weight="700" fill="#00786c" text-anchor="start">Leave a slack loop</text><text x="722" y="39" font-family="Arial,Helvetica,sans-serif" font-size="28" font-weight="700" fill="#122f43" text-anchor="end">Trunk lid</text><path d="M40 101L164 160Q187 174 206 203L225 226H576L628 210H699L724 228V267Q723 284 700 288L628 295H226Q207 252 148 252Q88 252 78 295H40Z" fill="url(#ice)" stroke="#122f43" stroke-width="3" />
+<path d="M51 120L155 172Q174 184 190 207L51 193Z" fill="url(#glass)" stroke="#122f43" stroke-width="3" />
+<path d="M67 140L128 170M106 185L170 193" fill="none" stroke="#89adbd" stroke-width="3" />
+<path d="M60 225H119M70 225Q91 234 111 225" fill="none" stroke="#637f90" stroke-width="3" />
+<path d="M205 194Q237 207 265 207H578L618 192H688Q710 192 711 220L679 252L597 276H247L223 252Z" fill="url(#ink)" stroke="#122f43" stroke-width="3" />
+<path d="M534 267Q542 226 589 223H642L666 238L657 254L593 274H534Z" fill="#36586c" stroke="#92adbb" stroke-width="2" />
+<path d="M560 208L681 193Q707 192 710 219L688 232L610 229Z" fill="#f6ba4b" stroke="#122f43" stroke-width="3" />
+<path d="M600 211L685 203L697 214L676 220L624 217Z" fill="#ffffff" stroke="none" stroke-width="1" />
+<path d="M302 152L558 62Q574 55 588 65L632 105L625 120L571 83L310 173Z" fill="url(#ice)" stroke="#122f43" stroke-width="3.5" />
+<path d="M373 135L550 74M581 73L619 106" fill="none" stroke="#ffffff" stroke-width="4" />
+<path d="M595 86L623 108L622 115L594 95Z" fill="#f6ba4b" stroke="#122f43" stroke-width="2" />
+<path d="M347 226C352 201 345 185 317 169L309 157L337 148Q396 175 384 227Z" fill="url(#metal)" stroke="#122f43" stroke-width="3" />
+<path d="M359 209Q363 184 332 162" fill="none" stroke="#637f90" stroke-width="3" />
+<circle cx="365" cy="224" r="25" fill="none" stroke="#f6ba4b" stroke-width="5" />
+<circle cx="365" cy="224" r="16" fill="url(#metal)" stroke="#122f43" stroke-width="2" />
+<circle cx="365" cy="224" r="8.32" fill="#637f90" stroke="#122f43" stroke-width="1.5" />
+<path d="M362 225.2l6 -2.4" fill="none" stroke="#ffffff" stroke-width="1.5" />
+<path d="M136 222C190 226 209 170 238 214C248 232 236 255 273 255C308 256 308 221 294 199Q279 172 309 161L489 98" fill="none" stroke="#ffffff" stroke-width="17" />
+<path d="M136 222C190 226 209 170 238 214C248 232 236 255 273 255C308 256 308 221 294 199Q279 172 309 161L489 98" fill="none" stroke="#122f43" stroke-width="13" />
+<path d="M136 222C190 226 209 170 238 214C248 232 236 255 273 255C308 256 308 221 294 199Q279 172 309 161L489 98" fill="none" stroke="#00786c" stroke-width="8" />
+<path d="M136 222C190 226 209 170 238 214C248 232 236 255 273 255C308 256 308 221 294 199Q279 172 309 161L489 98" fill="none" stroke="#77ddc6" stroke-width="2" />
+<path d="M181 51L237 85L268 247" fill="none" stroke="#ffffff" stroke-width="7" />
+<path d="M181 51L237 85L268 247" fill="none" stroke="#00786c" stroke-width="3" />
+<circle cx="268" cy="247" r="6" fill="#ffffff" stroke="#00786c" stroke-width="4" />
+<path d="M674 51L650 76L609 94" fill="none" stroke="#ffffff" stroke-width="7" />
+<path d="M674 51L650 76L609 94" fill="none" stroke="#122f43" stroke-width="3" />
+<circle cx="609" cy="94" r="6" fill="#ffffff" stroke="#122f43" stroke-width="4" />
+<path d="M650 105Q685 141 682 178" fill="none" stroke="#637f90" stroke-width="4" />
+<g transform="translate(682 178) rotate(97)"><path d="M0 0L-15 -7L-12 0L-15 7Z" fill="#637f90" stroke="#637f90" stroke-width="1" />
+</g><path d="M433 236L409 236L387 230" fill="none" stroke="#ffffff" stroke-width="7" />
+<path d="M433 236L409 236L387 230" fill="none" stroke="#122f43" stroke-width="3" />
+<circle cx="387" cy="230" r="6" fill="#ffffff" stroke="#122f43" stroke-width="4" />
+<text x="444" y="245" font-family="Arial,Helvetica,sans-serif" font-size="26" font-weight="700" fill="#ffffff" text-anchor="start">Hinge</text><rect x="21" y="320" width="718" height="52" rx="12" fill="#122f43" stroke="none" stroke-width="2" />
+<text x="380" y="355" font-family="Arial,Helvetica,sans-serif" font-size="27" font-weight="700" fill="#ffffff" text-anchor="middle">Move the lid in stages. Stop if the lead pulls.</text></svg>

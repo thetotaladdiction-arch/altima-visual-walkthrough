@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1100 1220" width="1100" height="1220" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<title id="title">Altima SR factory center stack</title>
+<desc id="desc">Front view of the factory radio. Volume is left of the touchscreen and tuning is right. Two center vents flank the passenger airbag indicator and hazard button. Below the vents, the fan dial is on the left and the temperature dial on the right.</desc>
+<defs>
+  <linearGradient id="bg" x2="0" y2="1">
+    <stop stop-color="#19252b"/><stop offset=".5" stop-color="#10191e"/><stop offset="1" stop-color="#151f24"/>
+  </linearGradient>
+  <linearGradient id="rim" x1="0" y1="0" x2=".65" y2="1">
+    <stop stop-color="#cedbd8"/><stop offset=".19" stop-color="#fbf9ec"/><stop offset=".5" stop-color="#68767d"/><stop offset=".77" stop-color="#d9dfd9"/><stop offset="1" stop-color="#879397"/>
+  </linearGradient>
+  <linearGradient id="facade" x2="0" y2="1">
+    <stop stop-color="#263339"/><stop offset=".14" stop-color="#151c20"/><stop offset="1" stop-color="#070c10"/>
+  </linearGradient>
+  <linearGradient id="key" x2="0" y2="1">
+    <stop stop-color="#465157"/><stop offset=".13" stop-color="#303c43"/><stop offset="1" stop-color="#1c2429"/>
+  </linearGradient>
+  <linearGradient id="display" x2=".22" y2="1">
+    <stop stop-color="#101e35"/><stop offset=".48" stop-color="#193b5d"/><stop offset=".76" stop-color="#164975"/><stop offset="1" stop-color="#122939"/>
+  </linearGradient>
+  <radialGradient id="knob" cx=".48" cy=".25" r=".8">
+    <stop stop-color="#38474e"/><stop offset="1" stop-color="#090f14"/>
+  </radialGradient>
+  <linearGradient id="fade"><stop stop-color="#162126" stop-opacity="0"/><stop offset=".2" stop-color="#162126"/><stop offset=".8" stop-color="#162126"/><stop offset="1" stop-color="#162126" stop-opacity="0"/></linearGradient>
+  <g id="dial">
+    <circle r="42" cy="4" fill="#04080b"/>
+    <circle r="39" fill="url(#rim)" stroke="#abb9bf" stroke-width="1.4"/>
+    <circle r="36" fill="none" stroke="#38484f" stroke-dasharray="1.3 3.4" stroke-width="4" stroke-linecap="butt"/>
+    <circle r="32" fill="url(#knob)" stroke="#e0e0d8" stroke-width="2"/>
+    <circle r="28" fill="none" stroke="#11181c" stroke-width="1.3"/>
+  </g>
+  <g id="vent">
+    <path d="M95 611H477L488 719H256Q209 718 176 688Z" fill="#030708" stroke="#89979a" stroke-width="3"/>
+    <path d="M222 622v91m80-91v91m80-91v91m66-91v91" stroke="#111b20" stroke-width="8"/>
+    <path d="M115 628H478M148 658H481M179 688H484" fill="none" stroke="#344047" stroke-width="10"/>
+    <path d="M113 623H476M145 653H479M175 683H482" fill="none" stroke="#89969a" stroke-width="2.6"/>
+    <path d="M280 659Q286 636 302 636H383Q400 636 401 658L395 671H284Z" fill="url(#facade)" stroke="#0a1014" stroke-width="4"/>
+    <path d="M284 650Q289 637 303 637H382Q393 637 399 650" stroke="url(#rim)" stroke-width="6" fill="none"/>
+    <path d="M315 659H369" stroke="#647278" stroke-width="3"/>
+  </g>
+  <path id="note" d="M-8 6v-17l17-4V2m-17 4a5 4 0 1 1-5-4h5m17 0a5 4 0 1 1-5-4h5M-8-6l17-4" fill="none"/>
+  <path id="phone" d="M-13-9l6-5 6 8-4 4q2 5 8 8l4-4 8 5-4 6q-5 4-16-6T-13-9Z" fill="none"/>
+  <path id="gear" d="M-5-11l1-4h8l1 4 4 2 4-1 3 6-3 4 3 4-3 6-4-1-4 2-1 4h-8l-1-4-4-2-4 1-3-6 3-4-3-4 3-6 4 1Z M5 0a5 5 0 1 1-10 0 5 5 0 1 1 10 0" fill="none"/>
+  <path id="seat" d="M-5-10a4 4 0 1 1-8 0 4 4 0 0 1 8 0M-8-2l4 10H7l4 8M-16-3l5 15H0" fill="none"/>
+  <path id="arrow" d="M0 0H16M11-5l5 5-5 5" fill="none"/>
+  <path id="fan" d="M0-4C-4-18-4-21 5-21S15-13 5-4L1-1Z"/>
+  <g id="dot"><circle r="9" fill="#10191e" stroke="#66e7d8" stroke-width="3"/><circle r="3.8" fill="#9bfdef"/></g>
+</defs>
+<rect width="1100" height="1220" fill="url(#bg)"/>
+<!-- Low-contrast section lines indicate the surrounding dash. -->
+<path d="M0 480H1100V579H0Z" fill="url(#fade)"/>
+<path d="M0 485H159L181 464M1100 485H941L919 464M0 752H115L211 803M1100 752H985L889 803" stroke="#314047" stroke-width="3" fill="none"/>
+<g fill="none">
+  <path d="M-6 569H105L171 519H929L995 569H1106V603H1046L911 722Q868 758 809 758H291Q228 758 189 722L54 603H-6" fill="url(#key)" stroke="#58676b" stroke-width="3"/>
+  <path d="M-6 602H49L188 726Q226 763 291 763H809Q873 763 912 726L1051 602H1106" stroke="#060b0f" stroke-width="19"/>
+  <path d="M-6 603H49L188 727Q226 764 291 764H809Q873 764 912 727L1051 603H1106" stroke="url(#rim)" stroke-width="6"/>
+</g>
+<!-- Upper radio trim, capacitive display and tuner interface. -->
+<path d="M170 499L226 152Q230 121 263 121H837Q870 121 874 152L930 499Q935 526 908 540L870 571Q858 582 833 582H267Q242 582 230 571L192 540Q165 526 170 499Z" fill="#04090d" stroke="url(#rim)" stroke-width="8"/>
+<path d="M176 497L232 151Q235 127 263 127H837Q865 127 868 151L924 497Q929 526 901 526H199Q171 526 176 497Z" fill="url(#facade)" stroke="#364248" stroke-width="2"/>
+<path d="M235 152Q240 132 264 132H837Q858 132 863 152L867 179L208 346Z" fill="#f1f9f6" opacity=".035"/>
+<rect x="289" y="153" width="522" height="349" rx="8" fill="#07090f" stroke="#444f55" stroke-width="2"/>
+<rect x="296" y="160" width="508" height="335" rx="5" fill="url(#display)"/>
+<g text-anchor="middle" fill="#fbf9ee" font-size="24" font-weight="600">
+  <text x="550" y="195">FM</text><text x="752" y="195">2:41</text>
+  <path d="M297 207H803" stroke="#84ecf2" stroke-width="3"/>
+  <rect x="314" y="224" width="105" height="36" rx="18" fill="#0e2335" stroke="#9feff3" stroke-width="2"/>
+  <rect x="314" y="271" width="105" height="36" rx="18" fill="#0e2335" stroke="#9feff3" stroke-width="2"/>
+  <text x="367" y="249" font-size="20">Source</text><text x="367" y="296" font-size="19">FM Menu</text>
+  <text x="577" y="292" font-size="65" font-weight="500">87.9<tspan font-size="27"> FM</tspan></text>
+  <path d="M314 365H786M314 413H786" stroke="#c6eaf8" stroke-width="2"/>
+  <rect x="314" y="365" width="76" height="48" fill="#a1fff2" opacity=".94"/><text x="352" y="397" font-size="21" fill="#092c3c">87.9</text>
+  <rect x="393" y="365" width="76" height="48" fill="#badff3" opacity=".22"/><text x="431" y="397" font-size="21" fill="#feffff">91.5</text>
+  <rect x="472" y="365" width="76" height="48" fill="#badff3" opacity=".22"/><text x="510" y="397" font-size="21" fill="#feffff">96.3</text>
+  <rect x="551" y="365" width="76" height="48" fill="#badff3" opacity=".22"/><text x="589" y="397" font-size="21" fill="#feffff">99.5</text>
+  <rect x="630" y="365" width="76" height="48" fill="#badff3" opacity=".22"/><text x="668" y="397" font-size="21" fill="#feffff">101.1</text>
+  <rect x="709" y="365" width="76" height="48" fill="#badff3" opacity=".22"/><text x="747" y="397" font-size="21" fill="#feffff">106.3</text>
+  <path d="M297 428H803" stroke="#98c5ef" stroke-width="1.5"/>
+  <g stroke="#dff8f6" stroke-width="3" fill="none">
+    <use xlink:href="#phone" x="349" y="456"/><use xlink:href="#note" x="449" y="456"/>
+    <g transform="translate(549 456)" fill="#dff8f6" stroke="none"><rect x="-13" y="-13" width="6" height="6" rx="1"/><rect x="-13" y="-3" width="6" height="6" rx="1"/><rect x="-13" y="7" width="6" height="6" rx="1"/><rect x="-3" y="-13" width="6" height="6" rx="1"/><rect x="-3" y="-3" width="6" height="6" rx="1"/><rect x="-3" y="7" width="6" height="6" rx="1"/><rect x="7" y="-13" width="6" height="6" rx="1"/><rect x="7" y="-3" width="6" height="6" rx="1"/><rect x="7" y="7" width="6" height="6" rx="1"/></g>
+    <path d="M633 446H665V464H648L640 471V464H633Z"/><use xlink:href="#gear" x="749" y="456"/>
+    <path d="M411 486H487" stroke="#80ffde" stroke-width="5"/>
+  </g>
+</g>
+<use xlink:href="#dial" x="233" y="458"/><use xlink:href="#dial" x="867" y="458"/>
+<g text-anchor="middle" font-size="16" fill="#eaece6" font-weight="bold">
+  <text x="238" y="405">VOL</text><text x="862" y="405">TUNE</text>
+</g>
+<path d="M197 531H903L859 568Q850 575 830 575H270Q250 575 241 568Z" fill="url(#key)" stroke="#454e55" stroke-width="2"/>
+<path d="M301 532V574M391 532V574M480 532V574M614 532V574M695 532V574M805 532V574" stroke="#050a0e" stroke-width="4"/>
+<g fill="#f3f2eb" font-size="18" font-weight="bold" text-anchor="middle">
+  <text x="264" y="559" font-size="23">☀</text>
+  <path d="M340 543V561L328 552ZM326 543V561L314 552ZM352 543V561L364 552ZM366 543V561L378 552Z"/>
+  <text x="436" y="559">AUDIO</text><text x="548" y="559">MENU</text>
+  <use xlink:href="#phone" transform="translate(656 552) scale(.8)" stroke="#f3f2eb" stroke-width="3"/>
+  <text x="750" y="559">CAMERA</text><path d="M832 549H846Q856 549 856 555T846 561H837M838 543L831 549L838 555" stroke="#f3f2eb" fill="none" stroke-width="3"/>
+</g>
+<!-- Center vent pair and amber status window. -->
+<use xlink:href="#vent"/><use xlink:href="#vent" transform="translate(1100 0) scale(-1 1)"/>
+<path d="M477 610H623L611 721H489Z" fill="#12191c" stroke="url(#rim)" stroke-width="4"/>
+<path d="M485 615H615L610 664H490Z" fill="url(#key)"/>
+<g fill="#ffca72" text-anchor="middle" font-weight="bold">
+  <text x="528" y="639" font-size="22">OFF</text><text x="550" y="658" font-size="14">PASS AIR BAG</text>
+  <use xlink:href="#seat" transform="translate(571 630) scale(-.72 .72)" stroke="#ffca72" stroke-width="4"/><circle cx="559" cy="626" r="5"/>
+</g>
+<path d="M491 668H609L604 715H496Z" fill="url(#key)" stroke="#566367" stroke-width="2"/>
+<path d="M550 676L567 704H533Z" fill="none" stroke="#ff7664" stroke-width="4"/>
+<!-- Climate control bank. -->
+<path d="M170 991Q170 899 257 899H843Q930 899 930 991Q930 1083 843 1083H257Q170 1083 170 991Z" fill="url(#facade)" stroke="url(#rim)" stroke-width="6"/>
+<path d="M309 916H791L764 974H336ZM336 1006H764L791 1066H309Z" fill="url(#key)" stroke="#556168" stroke-width="2"/>
+<path d="M428 916V974M520 916V974M636 916V974M429 1006V1066M517 1006V1066M606 1006V1066M696 1006V1066" stroke="#080c10" stroke-width="5"/>
+<g stroke="#eceee7" stroke-width="3" fill="none">
+  <path d="M361 936Q383 928 405 936L399 960Q383 955 367 960ZM451 932H497V959H451Z"/>
+  <path d="M375 952q-3-4 0-9t0-9l-3 4m3-4 3 4" stroke-width="2"/><path d="M383 952q-3-4 0-9t0-9l-3 4m3-4 3 4" stroke-width="2"/><path d="M391 952q-3-4 0-9t0-9l-3 4m3-4 3 4" stroke-width="2"/><path d="M465 952q-3-4 0-9t0-9l-3 4m3-4 3 4" stroke-width="2"/><path d="M473 952q-3-4 0-9t0-9l-3 4m3-4 3 4" stroke-width="2"/><path d="M481 952q-3-4 0-9t0-9l-3 4m3-4 3 4" stroke-width="2"/>
+  <path d="M550 959L551 945L562 943L570 935H591L603 944V959ZM568 949Q586 939 591 952H571M576 947L570 952L576 956"/>
+  <use xlink:href="#seat" x="476" y="1035"/><use xlink:href="#arrow" x="499" y="1032" transform="rotate(180 499 1032)"/>
+  <use xlink:href="#seat" x="563" y="1035"/><use xlink:href="#arrow" transform="translate(586 1031) rotate(180)"/><use xlink:href="#arrow" transform="translate(583 1041) rotate(131)"/>
+  <use xlink:href="#seat" x="651" y="1035"/><use xlink:href="#arrow" transform="translate(673 1041) rotate(131)"/>
+  <use xlink:href="#seat" x="734" y="1035"/><use xlink:href="#arrow" transform="translate(754 1041) rotate(131)"/><path d="M733 1019L752 1014L749 1026"/>
+</g>
+<path d="M562 924H590M373 1014H401" stroke="#ffc462" stroke-width="6"/>
+<text x="387" y="1048" text-anchor="middle" font-size="23" font-weight="bold" fill="#f7f4ec">A/C</text>
+<use xlink:href="#dial" transform="translate(258 991) scale(2)"/><use xlink:href="#dial" transform="translate(842 991) scale(2)"/>
+<g fill="none" stroke-width="5">
+  <path d="M208 1007A53 53 0 1 1 308 1007" stroke="#d4dcd8" stroke-width="4"/>
+  <path d="M793 1007A52 52 0 0 1 836 939" stroke="#54beff"/><path d="M848 939A52 52 0 0 1 891 1007" stroke="#ff755a"/>
+  <path d="M258 935V948M842 935V948" stroke="#fff9e5"/>
+</g>
+<g transform="translate(258 979) scale(.77)" fill="#f1f2ea">
+  <use xlink:href="#fan" transform="rotate(0)"/><use xlink:href="#fan" transform="rotate(90)"/><use xlink:href="#fan" transform="rotate(180)"/><use xlink:href="#fan" transform="rotate(270)"/>
+  <circle r="4"/>
+</g>
+<g fill="#fff9eb" text-anchor="middle" font-size="20" font-weight="bold">
+  <text x="258" y="1021">OFF</text><text x="842" y="988">MAX</text><text x="842" y="1012">A/C</text>
+</g>
+<!-- Control labels remain outside the illustrated controls. -->
+<g stroke="#66e7d8" fill="none" stroke-width="3.5">
+  <path d="M550 89V142M97 387V443Q97 458 112 458H182M1003 387V443Q1003 458 988 458H918M301 811V768L340 699M778 811V788L628 691H589M258 1083V1130M842 1083V1130"/>
+</g>
+<use xlink:href="#dot" x="550" y="142"/>
+<use xlink:href="#dot" x="182" y="458"/>
+<use xlink:href="#dot" x="918" y="458"/>
+<use xlink:href="#dot" x="340" y="699"/>
+<use xlink:href="#dot" x="589" y="691"/>
+<use xlink:href="#dot" x="258" y="1083"/>
+<use xlink:href="#dot" x="842" y="1083"/>
+<g font-weight="bold" text-anchor="middle" fill="#fbf6ea" font-size="46">
+  <text x="550" y="66" font-size="50">Factory touchscreen</text>
+  <text x="97" y="363" font-size="42">Volume</text><text x="1003" y="363" font-size="42">Tuning</text>
+  <text x="301" y="861">Center vents</text><text x="778" y="861">Hazards</text>
+  <text x="258" y="1183">Fan speed</text><text x="842" y="1183">Temperature</text>
+</g>
+</svg>

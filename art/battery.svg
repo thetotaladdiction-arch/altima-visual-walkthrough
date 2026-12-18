@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="384" viewBox="0 0 760 384" role="img" aria-labelledby="ttl info">
+<title id="ttl">Identify the negative clamp</title>
+<desc id="info">Illustration of a battery with the negative clamp, the minus mark on the case and the positive terminal beneath its cover. Post locations vary. Keep the sensor and its wiring intact.</desc>
+<rect width="760" height="384" fill="#edf4f6"/>
+<g font-family="Arial, Helvetica, sans-serif" stroke-linejoin="round" stroke-linecap="round">
+<ellipse cx="378" cy="289" rx="268" ry="12" fill="#d1e1e5" stroke="none" stroke-width="3"/>
+<path d="M131 171l58 -58h448l-58 58z" fill="#d0e3e8" stroke="#122f43" stroke-width="3" />
+<path d="M579 171l58 -58v113l-58 58z" fill="#25475a" stroke="#122f43" stroke-width="3" />
+<rect x="131" y="171" width="448" height="113" rx="4" fill="#25475a" stroke="#122f43" stroke-width="3"/>
+<path d="M119 157 L180 96 H642 L586 157Z" fill="#d0e3e8" stroke="#122f43" stroke-width="3" />
+<path d="M586 157 L642 96 V119 L586 180Z" fill="#25475a" stroke="#122f43" stroke-width="3" />
+<rect x="119" y="157" width="467" height="23" rx="4" fill="#afc7d1" stroke="#122f43" stroke-width="3"/>
+<rect x="149" y="190" width="8" height="78" rx="4" fill="#486976" stroke="none" stroke-width="3"/>
+<rect x="271" y="190" width="8" height="78" rx="4" fill="#486976" stroke="none" stroke-width="3"/>
+<rect x="393" y="190" width="8" height="78" rx="4" fill="#486976" stroke="none" stroke-width="3"/>
+<rect x="515" y="190" width="8" height="78" rx="4" fill="#486976" stroke="none" stroke-width="3"/>
+<rect x="287" y="192" width="156" height="78" rx="8" fill="#fff" stroke="#afc7d1" stroke-width="3"/>
+<text x="365" y="245" text-anchor="middle" font-size="43" font-weight="700" fill="#122f43">12 V</text>
+<path d="M188 226h42" fill="none" stroke="#fff" stroke-width="8" />
+<path d="M511 226h26 M524 213v26" fill="none" stroke="#fff" stroke-width="6" />
+<path d="M304 112H474L449 141H278Z" fill="#25475a" stroke="#122f43" stroke-width="3" />
+<path d="M317 118H456L441 133H302Z" fill="#afc7d1" stroke="none" stroke-width="3" />
+<path d="M31 229 Q34 130 124 126H189" fill="none" stroke="#122f43" stroke-width="24" />
+<path d="M31 229 Q34 130 124 126H189" fill="none" stroke="#4c6674" stroke-width="9" />
+<rect x="101" y="104" width="59" height="44" rx="7" fill="#122f43" stroke="#122f43" stroke-width="3"/>
+<rect x="111" y="110" width="37" height="32" rx="3" fill="#25475a" stroke="#122f43" stroke-width="3"/>
+<path d="M114 109v33 M146 109v33" fill="none" stroke="#afc7d1" stroke-width="3" />
+<ellipse cx="215" cy="128" rx="56" ry="25" fill="#9be1d4" stroke="#00786c" stroke-width="4"/>
+<path d="M155 113H181 Q217 91 247 117 L249 134Q218 156 180 134H155Z" fill="#afc7d1" stroke="#122f43" stroke-width="3" />
+<ellipse cx="213" cy="124" rx="32" ry="16" fill="#fff" stroke="#122f43" stroke-width="3"/>
+<path d="M191 106v15q21 17 44 0v-15Z" fill="#afc7d1" stroke="#122f43" stroke-width="3" />
+<ellipse cx="213" cy="106" rx="22" ry="11" fill="#d0e3e8" stroke="#122f43" stroke-width="3"/>
+<path d="M236 120h19l8 11-8 11h-19Z" fill="#fff" stroke="#122f43" stroke-width="3" />
+<ellipse cx="250" cy="131" rx="5" ry="5" fill="#25475a" stroke="#122f43" stroke-width="3"/>
+<path d="M589 118C693 105 706 174 723 191" fill="none" stroke="#122f43" stroke-width="23" />
+<path d="M589 118C693 105 706 174 723 191" fill="none" stroke="#c67c39" stroke-width="13" />
+<path d="M485 128l34 -34h98l-34 34z" fill="#d0e3e8" stroke="#122f43" stroke-width="3" />
+<path d="M583 128l34 -34v21l-34 34z" fill="#25475a" stroke="#122f43" stroke-width="3" />
+<rect x="485" y="128" width="98" height="21" rx="4" fill="#f6ba4b" stroke="#122f43" stroke-width="3"/>
+<path d="M485 128l34-34h98l-34 34Z" fill="#f6ba4b" stroke="#122f43" stroke-width="3" />
+<path d="M539 111h26 M552 98v26" fill="none" stroke="#122f43" stroke-width="6" />
+<text x="196" y="42" text-anchor="middle" font-size="30" font-weight="700" fill="#00786c">Negative clamp</text>
+<path d="M211 56V83L239 112" fill="none" stroke="#00786c" stroke-width="3.5" />
+<ellipse cx="239" cy="112" rx="6" ry="6" fill="#00786c" stroke="#fff" stroke-width="2"/>
+<text x="548" y="42" text-anchor="middle" font-size="29" font-weight="600" fill="#122f43">Keep positive covered</text>
+<path d="M552 53V85" fill="none" stroke="#122f43" stroke-width="3" />
+<ellipse cx="552" cy="85" rx="6" ry="6" fill="#122f43" stroke="#fff" stroke-width="2"/>
+<path d="M35 317 H725" fill="none" stroke="#afc7d1" stroke-width="2" />
+<text x="380" y="360" text-anchor="middle" font-size="28" font-weight="600" fill="#122f43">Follow the minus mark on your own battery.</text>
+</g>
+</svg>

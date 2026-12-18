@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 190" width="320" height="190" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="flank" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#8994dd"/><stop offset=".13" stop-color="#d9eaff"/>
+      <stop offset=".25" stop-color="#fff"/><stop offset=".34" stop-color="#a1d5e5"/>
+      <stop offset=".63" stop-color="#6966aa"/><stop offset=".64" stop-color="#403772"/>
+      <stop offset=".9" stop-color="#302650"/><stop offset="1" stop-color="#8171c8"/>
+    </linearGradient>
+    <linearGradient id="chamber" x2="1" y2=".18">
+      <stop stop-color="#463878"/><stop offset=".54" stop-color="#131127"/><stop offset="1" stop-color="#272449"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(70 88) rotate(-21)" stroke="#0b0b20">
+    <!-- Hex shank, arbor and shoulder. -->
+    <path d="M84-10H145L153-5V5L145 10H84Z" fill="#4d467d" stroke-width="4"/>
+    <path d="M98-9H144L150-5H99Z" fill="#ebffff" stroke="none"/>
+    <path d="M100-4H150V3H100Z" fill="#9fafd7" stroke="none"/>
+    <path d="M142-8L146-4V4L142 8M135-5V4" fill="none" stroke="#696094" stroke-width="2"/>
+    <path d="M69-20H104L115-13L118-4L115 10L104 20H69Z" fill="url(#flank)" stroke-width="4"/>
+    <path d="M103-18L109-10L112 3L106 16M83-18L93-10L95 6L89 18" fill="none" stroke-width="2.5"/>
+    <path d="M95-15L101-11L105-4L105 3" fill="none" stroke="#7ffbe4" stroke-width="3"/>
+    <path d="M104-5L115-9M105 5L115 2" stroke-width="2"/>
+    <!-- Drawn-steel cup. The open end faces the viewer. -->
+    <path d="M2-48H76Q95-44 100-11Q106 27 83 45L77 48H1Z" fill="url(#flank)" stroke-width="4.5"/>
+    <path d="M14-45L74-45Q84-42 88-33L67-39H21Z" fill="#b0b8fa" stroke="none"/>
+    <path d="M24-29L77-35L89-30L45-22H27Z" fill="#fff" stroke="none"/>
+    <path d="M29-17L94-23L96-17L31-5ZM34-2L67-7L36 4Z" fill="#d5f6ff" stroke="none"/>
+    <path d="M55 17L99-3L98 16L30 37Z" fill="#7567b9" stroke="none"/>
+    <path d="M22 38L92 22L82 38L34 45L23 45Z" fill="#261e48" stroke="none"/>
+    <path d="M25 45H76Q91 37 95 16" fill="none" stroke="#9584e6" stroke-width="2.5"/>
+    <path d="M70-46Q97-23 90 14Q86 39 72 47" fill="none" stroke="#42356b" stroke-width="2.5"/>
+    <path d="M77-44Q94-27 94-6" fill="none" stroke="#f0fffd" stroke-width="2.5"/>
+    <path d="M83-37Q106-6 90 27" stroke="#68efd8" fill="none" stroke-width="3"/>
+    <!-- Recessed chip ejection slots. -->
+    <path d="M46-12H70Q80-12 76-1L72 3H47Q39 3 39-4Q39-10 46-12Z" fill="#11122a" stroke-width="2.5"/>
+    <path d="M42-2Q43 3 50 3H71L76-1" stroke="#e8fcff" stroke-width="2" fill="none"/>
+    <path d="M44-8H69L49-5Z" fill="#544d89" stroke="none"/>
+    <path d="M32-34H58Q64-34 67-27L40-26Q33-27 32-34Z" fill="#171631" stroke-width="2"/>
+    <path d="M36 26L68 24Q72 24 68 30L64 33H35Q31 32 36 26Z" fill="#101127" stroke-width="2"/>
+    <path d="M35 34H64L68 31" fill="none" stroke="#958ad6" stroke-width="1.8"/>
+    <ellipse rx="31" ry="48" fill="url(#flank)" stroke-width="4"/>
+    <ellipse rx="25" ry="41" fill="url(#chamber)" stroke-width="2.8"/>
+    <path d="M-13-33Q10-30 13-4Q15 23-5 37L10 33L21 21L25-2L17-29L5-39Z" fill="#0b0b20" stroke="none"/>
+    <path d="M-19-23Q-30 6-15 30M-18 8L-11 25" fill="none" stroke="#7168a9" stroke-width="2"/>
+    <path d="M-16-35L-10-27L-2-34L7-25L14-31L19-17L24-16L24-8L27 4L21 14L19 24L10 29L2 38L-9 33L-17 34" fill="none" stroke="#4c477a" stroke-width="2"/>
+    <path d="M-11-44L-22-46L-18-37L-32-36L-26-28L-37-22L-30-13L-39-5L-29 1L-37 12L-28 16L-31 26L-20 28L-20 39L-9 39L-5 48L5 45L10 38Q-7 44-17 23Q-26 1-18-24Q-12-41 1-43Z" fill="#8b8dc9" stroke-width="2.7"/>
+    <path d="M-20-40L-14-42L-16-35ZM-29-33L-20-35L-23-28ZM-34-21L-23-26L-25-15ZM-36-5L-24-12L-24-2ZM-33 11L-23 3L-21 13ZM-28 24L-19 19L-17 26ZM-18 37L-11 30L-8 36Z" fill="#efffff" stroke="none"/>
+    <!-- Spiral pilot flutes. -->
+    <path d="M13-8H-48L-62 0L-49 8H13Q19 1 13-8Z" fill="#534d8a" stroke-width="3.2"/>
+    <path d="M-59 0L-47-6H-39L-50 2ZM-45 6L-32-6H-24L-36 6ZM-28 6L-16-6H-8L-19 6ZM-11 6L0-6H10L-3 6Z" fill="#b7d9ed" stroke="none"/>
+    <path d="M-47-5L-51 0M-34-5L-42 2M-17-5L-25 2M-1-5L-8 2" fill="none" stroke="#fff" stroke-width="2.4"/>
+    <path d="M-31-7L-36-3L-31 2L-23-6L-18 0L-13-7L-22-10Z" fill="#090b20" stroke="none"/>
+    <path d="M-36-5L-25-11L-26-4Z" fill="#f5fdff" stroke="none"/>
+    <path d="M-8-44Q15-53 25-21M28-12Q33 18 17 37" fill="none" stroke="#d4fffa" stroke-width="2.4"/>
+  </g>
+  <!-- Sliding caliper. -->
+  <g transform="translate(196 112) rotate(-24)" stroke="#0a0b20">
+    <path d="M-81-11H116L123-6V9L117 14H-81Z" fill="#655d9f" stroke-width="4"/>
+    <path d="M-79-10H118V9H-79Z" fill="#becced" stroke="none"/>
+    <path d="M-76-9H115V-4H-76Z" fill="#f6ffff" stroke="none"/>
+    <path d="M10-9H112L108-6H10Z" fill="#6ff5df" stroke="none"/>
+    <path d="M17 7V-2M22 7V3M27 7V0M32 7V3M37 7V-2M42 7V3M47 7V0M52 7V3M57 7V-2M62 7V3M67 7V0M72 7V3M77 7V-2M82 7V3M87 7V0M92 7V3M97 7V-2M102 7V3M107 7V0" fill="none" stroke="#342b58" stroke-width="1.9"/>
+    <path d="M-82 13V-12L-70-18L-66-39L-53-24V-5L-61 6V43L-69 39Z" fill="url(#flank)" stroke-width="3.8"/>
+    <path d="M-80-9L-69-15L-65-34L-62-26L-62-5L-71 1L-66 33L-78 13Z" fill="#d4e6fa" stroke="none"/>
+    <path d="M-65 5V35M-67-27L-70-13L-79-7" fill="none" stroke="#fff" stroke-width="2.5"/>
+    <path d="M-34 44V8L-40-3V-24L-26-39L-24-19L-12-11L-14 18L-25 38Z" fill="url(#flank)" stroke-width="4"/>
+    <path d="M-31 7V39L-24 33L-23 3M-36-21L-28-34L-29-18L-35-9Z" fill="#e6fcff" stroke="none"/>
+    <path d="M-35-13L-29-17H8L15-10V14L6 20H-32L-38 12Z" fill="#2a2852" stroke-width="4"/>
+    <path d="M-31-14H7L11-10H-34Z" fill="#6ff5df" stroke="none"/>
+    <path d="M-31-7H7V9H-31Z" fill="#90f4df" stroke-width="2"/>
+    <path d="M-28-5H-9L-18 6H-28Z" fill="#effffe" stroke="none"/>
+    <path d="M-29 14H-21M-13 14H-5" stroke="#ffcb78" stroke-width="3"/>
+    <path d="M-17-18V-24H-4V-18" fill="#b5a2ff" stroke-width="3"/>
+    <path d="M-9 20V25H7L13 20V17" fill="#b8cbe4" stroke-width="3"/>
+    <path d="M-5 21V24M-1 21V24M3 21V24" stroke="#252039" stroke-width="1.4"/>
+  </g>
+  <!-- Amber hold badge. -->
+  <path d="M275 107L305 122V149Q301 168 275 180Q249 168 245 149V122Z" fill="#dc7935" stroke="#0a0b20" stroke-width="5"/>
+  <path d="M275 111L301 124V144Q297 161 275 173Q253 161 249 144V124Z" fill="#ffcb78"/>
+  <path d="M252 132V125L275 114L293 123L275 119Z" fill="#fff4ca"/>
+  <path d="M265 132V155H271V132ZM279 132V155H285V132Z" fill="#151127" stroke="#151127" stroke-width="2.5"/>
+  <path d="M29 19L32 31L44 34L32 37L29 49L26 37L14 34L26 31ZM219 45L221 52L228 54L221 56L219 63L217 56L210 54L217 52Z" fill="#a9ffef"/>
+</svg>

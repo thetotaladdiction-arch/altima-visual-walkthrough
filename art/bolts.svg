@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="384" viewBox="0 0 760 384" role="img" aria-labelledby="ttl info">
+<title id="ttl">Four radio fasteners on the 8-inch dash</title>
+<desc id="info">Metra Figure B shows the lower brackets angled inward. A loose parts tray illustrates the four fasteners as two pairs, with no positions marked. Use a 10 mm socket. Check reassembly torque separately.</desc>
+<rect width="760" height="384" fill="#edf4f6"/>
+<g font-family="Arial, Helvetica, sans-serif" stroke-linejoin="round" stroke-linecap="round">
+<text x="219" y="41" text-anchor="middle" font-size="30" font-weight="700" fill="#00786c">Angled supports</text>
+<text x="581" y="41" text-anchor="middle" font-size="30" font-weight="700" fill="#122f43">4 fasteners</text>
+<path d="M33 225L56 102Q59 77 86 77H348Q378 77 382 106L407 225Z" fill="#afc7d1" stroke="#122f43" stroke-width="3" />
+<path d="M54 215L74 111Q77 96 92 96H341Q358 96 362 111L383 215Z" fill="#fff" stroke="#122f43" stroke-width="3" />
+<path d="M89 100L117 99L173 182L187 192L165 209L146 201Z" fill="#9be1d4" stroke="#00786c" stroke-width="4" />
+<path d="M350 100L322 99L266 182L252 192L274 209L293 201Z" fill="#9be1d4" stroke="#00786c" stroke-width="4" />
+<path d="M44 185H396L418 198V242H21V198Z" fill="#122f43" stroke="#122f43" stroke-width="3" />
+<rect x="31" y="196" width="377" height="53" rx="9" fill="#25475a" stroke="#122f43" stroke-width="3"/>
+<text x="219" y="232" text-anchor="middle" font-size="28" font-weight="600" fill="#fff">Radio screen</text>
+<text x="219" y="298" text-anchor="middle" font-size="28" font-weight="600" fill="#122f43">Lower pair is hidden</text>
+<rect x="452" y="69" width="271" height="178" rx="16" fill="#afc7d1" stroke="#122f43" stroke-width="3"/>
+<rect x="461" y="78" width="253" height="160" rx="11" fill="#fff" stroke="#122f43" stroke-width="3"/>
+<path d="M461 158H714" fill="none" stroke="#afc7d1" stroke-width="2" />
+<text x="531" y="126" text-anchor="middle" font-size="27" font-weight="700" fill="#00786c">Outer</text>
+<text x="531" y="209" text-anchor="middle" font-size="27" font-weight="700" fill="#122f43">Lower</text>
+<g transform="translate(612 119) rotate(21) scale(.88)">
+<path d="M-9 -18H9V27L5 32H-5L-9 27Z" fill="#afc7d1" stroke="#122f43" stroke-width="3" />
+<path d="M-9 -4l18 -4" fill="none" stroke="#122f43" stroke-width="2" />
+<path d="M-9 1l18 -4" fill="none" stroke="#122f43" stroke-width="2" />
+<path d="M-9 6l18 -4" fill="none" stroke="#122f43" stroke-width="2" />
+<path d="M-9 11l18 -4" fill="none" stroke="#122f43" stroke-width="2" />
+<path d="M-9 16l18 -4" fill="none" stroke="#122f43" stroke-width="2" />
+<path d="M-9 21l18 -4" fill="none" stroke="#122f43" stroke-width="2" />
+<rect x="-19" y="-20" width="38" height="10" rx="3" fill="#afc7d1" stroke="#122f43" stroke-width="3"/>
+<path d="M-16 -20V-32L-9 -39H9L16 -32V-20Z" fill="#fff" stroke="#122f43" stroke-width="3" />
+<path d="M-8 -37v17M8 -37v17" fill="none" stroke="#122f43" stroke-width="2" />
+</g>
+<g transform="translate(674 119) rotate(21) scale(.88)">
+<path d="M-9 -18H9V27L5 32H-5L-9 27Z" fill="#afc7d1" stroke="#122f43" stroke-width="3" />
+<path d="M-9 -4l18 -4" fill="none" stroke="#122f43" stroke-width="2" />
+<path d="M-9 1l18 -4" fill="none" stroke="#122f43" stroke-width="2" />
+<path d="M-9 6l18 -4" fill="none" stroke="#122f43" stroke-width="2" />
+<path d="M-9 11l18 -4" fill="none" stroke="#122f43" stroke-width="2" />
+<path d="M-9 16l18 -4" fill="none" stroke="#122f43" stroke-width="2" />
+<path d="M-9 21l18 -4" fill="none" stroke="#122f43" stroke-width="2" />
+<rect x="-19" y="-20" width="38" height="10" rx="3" fill="#afc7d1" stroke="#122f43" stroke-width="3"/>
+<path d="M-16 -20V-32L-9 -39H9L16 -32V-20Z" fill="#fff" stroke="#122f43" stroke-width="3" />
+<path d="M-8 -37v17M8 -37v17" fill="none" stroke="#122f43" stroke-width="2" />
+</g>
+<g transform="translate(612 201) rotate(21) scale(.88)">
+<path d="M-9 -18H9V27L5 32H-5L-9 27Z" fill="#afc7d1" stroke="#122f43" stroke-width="3" />
+<path d="M-9 -4l18 -4" fill="none" stroke="#122f43" stroke-width="2" />
+<path d="M-9 1l18 -4" fill="none" stroke="#122f43" stroke-width="2" />
+<path d="M-9 6l18 -4" fill="none" stroke="#122f43" stroke-width="2" />
+<path d="M-9 11l18 -4" fill="none" stroke="#122f43" stroke-width="2" />
+<path d="M-9 16l18 -4" fill="none" stroke="#122f43" stroke-width="2" />
+<path d="M-9 21l18 -4" fill="none" stroke="#122f43" stroke-width="2" />
+<rect x="-19" y="-20" width="38" height="10" rx="3" fill="#afc7d1" stroke="#122f43" stroke-width="3"/>
+<path d="M-16 -20V-32L-9 -39H9L16 -32V-20Z" fill="#fff" stroke="#122f43" stroke-width="3" />
+<path d="M-8 -37v17M8 -37v17" fill="none" stroke="#122f43" stroke-width="2" />
+</g>
+<g transform="translate(674 201) rotate(21) scale(.88)">
+<path d="M-9 -18H9V27L5 32H-5L-9 27Z" fill="#afc7d1" stroke="#122f43" stroke-width="3" />
+<path d="M-9 -4l18 -4" fill="none" stroke="#122f43" stroke-width="2" />
+<path d="M-9 1l18 -4" fill="none" stroke="#122f43" stroke-width="2" />
+<path d="M-9 6l18 -4" fill="none" stroke="#122f43" stroke-width="2" />
+<path d="M-9 11l18 -4" fill="none" stroke="#122f43" stroke-width="2" />
+<path d="M-9 16l18 -4" fill="none" stroke="#122f43" stroke-width="2" />
+<path d="M-9 21l18 -4" fill="none" stroke="#122f43" stroke-width="2" />
+<rect x="-19" y="-20" width="38" height="10" rx="3" fill="#afc7d1" stroke="#122f43" stroke-width="3"/>
+<path d="M-16 -20V-32L-9 -39H9L16 -32V-20Z" fill="#fff" stroke="#122f43" stroke-width="3" />
+<path d="M-8 -37v17M8 -37v17" fill="none" stroke="#122f43" stroke-width="2" />
+</g>
+<text x="586" y="290" text-anchor="middle" font-size="29" font-weight="700" fill="#00786c">10 mm socket</text>
+<path d="M35 317 H725" fill="none" stroke="#afc7d1" stroke-width="2" />
+<text x="380" y="360" text-anchor="middle" font-size="28" font-weight="600" fill="#122f43">See Metra Figure B for the fastener locations.</text>
+</g>
+</svg>

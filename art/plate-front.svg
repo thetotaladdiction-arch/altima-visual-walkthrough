@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 900" width="1200" height="900" role="img" aria-labelledby="front-title front-desc" stroke-linejoin="round" stroke-linecap="round">
+  <title id="front-title">Front camera clearance on the Altima SR</title>
+  <desc id="front-desc">The central emblem is a reminder to leave the radar area clear. Separate illustrations show a hood latch and grille shutters. Their positions are illustrative. No mounting location or radar boundary is defined.</desc>
+  <defs>
+    <linearGradient id="front-sky" x2="0" y2="1">
+      <stop stop-color="#111326"/><stop offset=".53" stop-color="#262a51"/><stop offset="1" stop-color="#111326"/>
+    </linearGradient>
+    <linearGradient id="front-chrome" x2=".25" y2="1">
+      <stop stop-color="#f5fbff"/><stop offset=".36" stop-color="#9caac4"/><stop offset=".62" stop-color="#576786"/><stop offset=".65" stop-color="#e5efff"/><stop offset="1" stop-color="#91a5c4"/>
+    </linearGradient>
+    <pattern id="front-grid" width="90" height="48" patternUnits="userSpaceOnUse" x="15" y="10">
+      <path fill="none" stroke="#272e44" stroke-width="6" d="M-21 0H21L32 6V16L21 24H-21L-32 16V6ZM69 0H111L122 6V16L111 24H69L58 16V6ZM24 24H66L77 30V40L66 48H24L13 40V30Z"/>
+      <path fill="none" stroke="#8594ac" stroke-width="3" d="M0 2H21L30 6M60 6L69 2H90M16 31L25 26H65L74 31"/>
+      <path fill="none" stroke="#464f67" stroke-width="2" d="M0 21H18M72 21H90M25 45H65"/>
+    </pattern>
+    <g id="front-projector" stroke="#090b19">
+      <path d="M-31 3L-21-22L15-26L31-8L27 15L-10 25L-24 20Z" fill="#3b4466" stroke-width="4"/>
+      <circle r="22" fill="url(#front-chrome)" stroke-width="3"/>
+      <circle r="16" fill="#323a5a" stroke-width="4"/>
+      <circle r="10" fill="#8d9edc" stroke-width="2"/>
+      <path d="M-13 2Q-6-17 11-7L-2-1Z" fill="#fff" stroke="none"/>
+      <path d="M-10 12Q0 20 12 9" fill="none" stroke="#6ff5df" stroke-width="3"/>
+    </g>
+    <g id="front-side" stroke="#070918" stroke-width="7">
+      <!-- The outside shoulder, mirror and graphite hood. -->
+      <path d="M228 221L158 213L128 196L139 173Q170 156 208 172L230 202Z" fill="#272c48"/>
+      <path d="M136 187L158 173L200 177L219 196L185 187Z" fill="#776e9c" stroke="none"/>
+      <path d="M80 455Q66 548 83 621L103 631H211L222 617V509Z" fill="#0c0e1e"/>
+      <path d="M98 582V618M121 586V623M144 590V625M167 590V622M190 590V621" fill="none" stroke="#22233b" stroke-width="5"/>
+      <path d="M602 195L345 190L223 198L115 228Q84 241 70 295L54 414L66 529L53 568L89 597L361 617H602" fill="#353854"/>
+      <path d="M602 195L345 190L219 198L140 222L255 226L388 257L602 261Z" fill="#636988" stroke="none"/>
+      <path d="M602 211L483 207L388 215L308 202L459 250L602 250Z" fill="#838aa7" stroke="none"/>
+      <path d="M356 192L455 242L302 213L197 216L250 207L350 211Z" fill="#c1baf8" stroke="none"/>
+      <path d="M334 192L424 237L330 209L244 206M119 235L188 224L272 251" fill="none" stroke="#16182d" stroke-width="4"/>
+      <path d="M415 258L274 244L167 223L270 241L380 241Z" fill="#282a47" stroke="none"/>
+      <path d="M93 256L114 234L186 225L161 239L130 251Z" fill="#6ff5df" stroke="none"/>
+      <path d="M69 320L94 348L238 388L287 387L336 480L301 425L252 413L175 381L78 367L63 398Z" fill="#181c34" stroke="none"/>
+      <path d="M64 414L77 353L126 376L232 404L299 456L305 526L338 560L333 587L113 580L66 533Z" fill="#222741" stroke="none"/>
+      <path d="M88 383L226 405L313 472L288 470L190 418Z" fill="#596381" stroke="none"/>
+      <!-- Stepped lower intake with its recessed lattice. -->
+      <path d="M105 389L181 414L271 537L126 533L93 507Z" fill="#080b1a"/>
+      <path d="M109 397L170 418L193 454L149 437L123 428L111 501Z" fill="#393e5a" stroke="none"/>
+      <path d="M138 447L186 459M136 462L198 475M134 477L212 491M132 492L226 505M130 507L238 519" fill="none" stroke="#252b44" stroke-width="6"/>
+      <path d="M95 487L118 517L242 533L267 533L133 539L101 523Z" fill="url(#front-chrome)" stroke="none"/>
+      <path d="M62 552L89 561L257 570L341 592L602 592V620L282 609L96 596L52 571Z" fill="#0a0d1f" stroke-width="6"/>
+      <path d="M75 570L246 581L316 597L237 589L102 585Z" fill="#8d8cb1" stroke="none"/>
+      <path d="M75 577L160 590L94 586Z" fill="#6ff5df" stroke="none"/>
+      <!-- Faceted headlight with a dogleg daytime running light. -->
+      <path d="M80 251L168 254L287 270L313 322L282 353L171 337L97 316L76 289Z" fill="#0a0d1e"/>
+      <path d="M84 268L164 271L260 278L295 326L269 345L153 320L90 296Z" fill="#343852" stroke="none"/>
+      <path d="M98 278L220 281L255 325L126 307Z" fill="#070b18" stroke-width="4"/>
+      <path d="M88 279L106 281L118 307L94 299Z" fill="#ffcb78" stroke="none"/>
+      <use xlink:href="#front-projector" transform="translate(149 298) scale(.91)"/>
+      <use xlink:href="#front-projector" transform="translate(202 304) scale(.77)"/>
+      <path d="M239 300L252 305M245 310L260 316M251 322L269 328" stroke="#7284b5" stroke-width="4"/>
+      <path d="M82 257L260 270L294 324L276 320L251 283L111 269Z" fill="#6ff5df" stroke="none"/>
+      <path d="M85 259L259 273L287 315L277 310L253 279L109 266Z" fill="#faffff" stroke="none"/>
+      <path d="M117 316L258 342L279 340L268 346L170 331Z" fill="#b5a2ff" stroke="none"/>
+      <path d="M83 302L101 324L165 339L87 327Z" fill="#838caa" stroke="none"/>
+    </g>
+  </defs>
+  <rect width="1200" height="900" fill="#111326"/>
+  <path d="M0 16H1200V661H0Z" fill="url(#front-sky)"/>
+  <path d="M0 179L158 208L0 194ZM0 210L118 226L0 218ZM1200 149L1066 199L1200 170ZM1200 195L1093 219L1200 202Z" fill="#555786"/>
+  <path d="M0 361L119 379L0 371ZM1200 323L1110 348L1200 337Z" fill="#6ff5df"/>
+  <ellipse cx="600" cy="614" rx="557" ry="41" fill="#080a19"/>
+  <!-- Upper windshield, with the bodywork continuing into the mirrored wings. -->
+  <path d="M188 218L338 116Q433 69 600 75Q767 69 862 116L1012 218Z" fill="#303654" stroke="#070918" stroke-width="8"/>
+  <path d="M230 210L348 125Q453 87 600 91Q747 87 852 125L970 210Z" fill="#13182d" stroke="#080a19" stroke-width="7"/>
+  <path d="M270 194L354 129L457 106L364 182ZM514 103L572 100L449 179L394 183Z" fill="#252e4d"/>
+  <path d="M859 138L928 190L762 182L690 105Z" fill="#292845"/>
+  <use xlink:href="#front-side"/>
+  <use xlink:href="#front-side" transform="translate(1200 0) scale(-1 1)"/>
+  <path d="M564 195H636V211H564Z" fill="#636988"/>
+  <path d="M563 211H637V250H563Z" fill="#838aa7"/>
+  <path d="M265 261Q600 269 935 261L819 584Q600 600 381 584Z" fill="#060916" stroke="#060916" stroke-width="13"/>
+  <path d="M284 273Q600 281 916 273L805 570Q600 583 395 570Z" fill="url(#front-grid)"/>
+  <path d="M267 260Q600 268 933 260" stroke="#acb5cd" stroke-width="4" fill="none"/>
+  <path d="M263 308L282 328L374 556L396 578L600 584L804 578L826 556L918 328L937 308L843 566L811 593Q600 608 389 593L357 566Z" fill="url(#front-chrome)" stroke="#090b18" stroke-width="5"/>
+  <path d="M289 364L373 560L393 581L368 568ZM911 364L827 560L807 581L832 568Z" fill="#f6f9ff"/>
+  <path d="M413 590Q600 601 787 590" fill="none" stroke="#738dab" stroke-width="4"/>
+  <path d="M351 317H445L436 363H342Z" fill="#0a0d1d"/>
+  <g fill="#fff" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">
+    <text x="395" y="355" font-size="39" font-style="italic" fill="#ff585f" stroke="#ffddcb" stroke-width="2" paint-order="stroke">SR</text>
+    <circle cx="600" cy="345" r="60" fill="#060a16" stroke="#111427" stroke-width="7"/>
+    <circle cx="600" cy="345" r="50" fill="none" stroke="url(#front-chrome)" stroke-width="7"/>
+    <path d="M526 326H674V364H526Z" fill="#080b18"/>
+    <text x="600" y="357" font-size="34" textLength="136" lengthAdjust="spacingAndGlyphs">NISSAN</text>
+    <!-- The caution leader ends at the emblem, never at a proposed camera. -->
+    <path d="M600 93V271" fill="none" stroke="#0b0d20" stroke-width="12"/>
+    <path d="M600 93V271" fill="none" stroke="#ffcb78" stroke-width="5" stroke-dasharray="13 13"/>
+    <path d="M600 156L651 243H549Z" fill="#ffcb78" stroke="#101125" stroke-width="8"/>
+    <path d="M600 188V211" stroke="#111326" stroke-width="10"/>
+    <circle cx="600" cy="227" r="5.5" fill="#111326"/>
+    <text x="600" y="65" font-size="47" stroke="#111326" stroke-width="11" paint-order="stroke">Keep the radar area clear</text>
+    <!-- Separate mechanisms shown in isolation, with no placement leaders. -->
+    <g transform="translate(52 682)">
+      <path d="M24 0V29Q24 40 36 40H67Q78 40 78 29V0" fill="none" stroke="#b5a2ff" stroke-width="10"/>
+      <path d="M1 53L23 42L49 63L83 39L104 55V96L80 107H20L1 93Z" fill="#3b355f" stroke="#b5a2ff" stroke-width="5"/>
+      <path d="M28 80L17 59L25 53L53 72L68 58L86 61L58 90Z" fill="#d6ccff"/>
+      <circle cx="41" cy="77" r="9" fill="#111326" stroke="#b5a2ff" stroke-width="4"/>
+    </g>
+    <g transform="translate(634 685)">
+      <path d="M1 6H110V100H1Z" fill="#091627" stroke="#6ff5df" stroke-width="5"/>
+      <path d="M12 19H98L90 35H5ZM12 47H98L90 63H5ZM12 75H98L90 91H5Z" fill="#28716f"/>
+      <path d="M11 19H96M11 47H96M11 75H96" stroke="#6ff5df" stroke-width="6"/>
+    </g>
+    <g text-anchor="start" font-size="39">
+      <text x="186" y="721">Hood latch</text>
+      <text x="186" y="772" font-size="36" fill="#e2ddfb" font-weight="400">Keep its path clear.</text>
+      <text x="778" y="721">Grille shutters</text>
+      <text x="778" y="772" font-size="36" fill="#daf9f7" font-weight="400">Allow full travel.</text>
+    </g>
+    <path d="M54 814H1146" stroke="#3b4061" stroke-width="3"/>
+    <text x="600" y="868" font-size="35" font-weight="400">No mounting point or radar boundary is shown.</text>
+  </g>
+</svg>
