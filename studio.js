@@ -24,7 +24,7 @@ const poses={
  seams:[90,79,0,.2,0,4.95,6.8],
  look:[12,7,0,.3,0,5.5,8.2],baseline:[-16,9,0,.1,0,5.9,8.5],
  size:[10,6,0,.6,0,6.35,9],kit:[-13,10,0,.58,0,6.3,9.2],
- cover:[146,39,0,.89,-.4,4.6,7.6],screws:[174,39,0,1,-.55,4.95,7.6],
+ cover:[12,20,0,1.25,-.4,5.2,7.8],screws:[3,54,0,.95,-.6,3.5,6.6],
  mount:[-38,17,0,.61,.06,5.1,7.7],trial:[23,6,0,.43,0,6.4,9.1],
  close:[-23,12,0,.55,0,6.44,8.9],checkdrive:[12,4,0,.23,0,6.5,9],
  restore:[29,18,0,.35,-.1,6.25,8.9]
@@ -95,7 +95,10 @@ const motion={
  look:[[-14,8,0,.22,-.15,5.92,7.9],[6,4,0,.26,-.15,5.65,7.7]],
  size:[[-16,6,0,.94,.2,8.05,8],[2,5,0,.88,.2,7.23,8]],
  kit:[[-14,8,0,.99,.2,8.1,8],[7,6,0,.79,.2,7.3,8]],
- screws:[[155,33,0,1.55,-1.45,4,5.6],[184,33,0,1.55,-1.45,4,5.6]],
+ // v27: from the driver's seat leaning in, as Metra Figure B is drawn: the
+ // left pair, with the lower bolt under its inward-angled bracket. Then up
+ // over the console so both sides and the tray stay in view.
+ screws:[[-34,30,-.9,1,-.55,3.8,5.7],[-3,51,0,.95,-.6,3.5,6.6]],
  // v25: mount and trial are wider so the 13.3-inch screen stays in frame.
  mount:[[125,16,0,.54,-.3,6.7,6.6],[72,16,0,.54,-.3,6.7,6.6]],
  trial:[[-26,7,0,.55,.14,8.3,8.4],[0,5,0,.55,.14,8.1,8.4]],
@@ -138,10 +141,15 @@ function pose(id,p){
 function shot(id,p){
  if(detailIds.has(id)||testIds.has(id))return [smooth(0,1,p)*25,9+3*Math.sin(p*Math.PI),0,0,0,4.6,7.55];
  if(id==='cover'){
-  // The untrimmed center section stays in view as the lid clears the screen.
-  const open=lerpPose([126,35,0,1.25,-.84,4.8,6.55],[157,48,0,1.43,-1.06,3.92,5.84],smooth(.025,.59,p));
-  const clear=lerpPose(open,[169,34,1.26,1.64,-1.18,5.4,8.5],smooth(.618,.82,p));
-  return lerpPose(clear,[64,24,1.1,.52,-.72,6.5,8.8],smooth(.855,.993,p));
+  // v27: the owner's own view, from the passenger seat leaning in (the side
+  // Metra Figure A is drawn from). Screen, vents, hazard block, dash top and
+  // windshield base stay in frame; never a shot from the windshield side.
+  const seat=[12,20,0,1.25,-.4,5.2,7.8],find=[34,28,.45,1.45,-.6,4.3,6.6];
+  const tool=[50,30,1.6,1.25,-.5,3.4,5.1],lift=[34,30,.7,2.15,-.7,5,7];
+  let v=lerpPose(seat,find,smooth(.1,.3,p));
+  v=lerpPose(v,tool,smooth(.4,.5,p));
+  v=lerpPose(v,lift,smooth(.6,.71,p));
+  return lerpPose(v,[14,18,0,1,-.3,5.5,8.1],smooth(.82,.95,p));
  }
  if(motion[id])return lerpPose(...motion[id],smooth(.01,.89,p));
  const a=[...(poses[id]||[12,9,0,0,0,4.6,7.55])];
@@ -153,7 +161,8 @@ function shot(id,p){
 }
 // Keep a stable reference frame while pieces move.
 const inspectionAngles={
-  cover:[145,38,0,1.4,-1.05,4.4,5.95],
+  // v26: inspect the panel from the passenger seat, as in the guided view.
+  cover:[34,28,.45,1.45,-.6,4.6,7.0],
   mount:[123,23,0,.55,-.32,5.9,7.2],
   corners:[84,68,0,.12,2.3,5.1,7.25],
   mats:[90,80,0,0,0,5.95,10.8],
@@ -262,7 +271,8 @@ function softShadow(scene,car){
  }
  const canvas=document.createElement("canvas");canvas.width=canvas.height=256;
  const c=canvas.getContext("2d"),g=c.createRadialGradient(128,128,0,128,128,128);
- g.addColorStop(0,"rgba(10,27,38,.57)");g.addColorStop(.54,"rgba(21,40,48,.32)");g.addColorStop(.83,"rgba(18,45,55,.07)");g.addColorStop(1,"rgba(20,44,56,0)");
+ // v26: a neutral contact shadow instead of the blue glow.
+ g.addColorStop(0,"rgba(6,7,8,.5)");g.addColorStop(.54,"rgba(8,9,10,.26)");g.addColorStop(.83,"rgba(10,11,12,.06)");g.addColorStop(1,"rgba(10,11,12,0)");
  c.fillStyle=g;c.fillRect(0,0,256,256);
  const m=new T.Mesh(new T.PlaneGeometry(8,4),new T.MeshBasicMaterial({map:new T.CanvasTexture(canvas),depthWrite:false,transparent:true}));
  m.rotation.x=-Math.PI/2;m.position.y=-1.7;
@@ -275,15 +285,15 @@ function destroy(scene){
  materials.forEach(m=>{Object.values(m).forEach(v=>{if(v?.isTexture)textures.add(v)});m.dispose()});
  geometries.forEach(g=>g.dispose());textures.forEach(t=>t.dispose());
 }
-const sedanModule=()=>import('./models/sedan.js?v=25');
-const dashModule=()=>import('./models/dash.js?v=25');
+const sedanModule=()=>import('./models/sedan.js?v=26');
+const dashModule=()=>import('./models/dash.js?v=26');
 export async function buildModel(host,id,valid=()=>true){
  const active=()=>valid()&&host.isConnected;
  const car=carIds.has(id)&&!detailIds.has(id)&&!testIds.has(id),dash=dashIds.has(id);
  const cabin=cabinScenes[id];
  const cabinModule=cabin?await dashModule():null;
  const importContextCar=async()=> (await sedanModule()).makeSedan(T);
- const lib=await (detailIds.has(id)?import('./models/detail.js?v=25'):testIds.has(id)?import('./models/cameras.js?v=25'):car?sedanModule():dash?dashModule():import('./models/bench.js?v=25'));
+ const lib=await (detailIds.has(id)?import('./models/detail.js?v=26'):testIds.has(id)?import('./models/cameras.js?v=26'):car?sedanModule():dash?dashModule():import('./models/bench.js?v=26'));
  if(!active())return;
  init();
  const contextCar=(id==='park'||detailIds.has(id)&&id!=='length')?(await importContextCar()):null;
@@ -291,7 +301,7 @@ export async function buildModel(host,id,valid=()=>true){
  const scene=new T.Scene(), camera=new T.PerspectiveCamera(26,1,.065,300);
  const stationary=id==='look'||id==='baseline'||id==='home';
  studioLights(scene,car);renderer.toneMappingExposure=1.05;
- const survey=car && id!=="home"?await import('./models/survey.js?v=25'):null;
+ const survey=car && id!=="home"?await import('./models/survey.js?v=26'):null;
  if(!active()){destroy(scene);return}
  const rail=rails[id]||survey?.surveyRail?.(id);
  const model=detailIds.has(id)?lib.makeDetail(T,id):testIds.has(id)?lib.makeCameras(T,id):car?{root:lib.makeSedan(T)}:dash?lib.makeDash(T,id):lib.makeBench(T,id);
@@ -306,9 +316,13 @@ export async function buildModel(host,id,valid=()=>true){
  const marker=document.createElement('div');marker.className='targetSpot';marker.hidden=true;
  marker.innerHTML='<i></i><span></span>';marker.setAttribute('aria-hidden','true');host.append(marker);
  const label=marker.lastElementChild;
- canvas.setAttribute('aria-label','3D model. Drag or use arrow keys to move. Shift and drag to rotate. Pinch or scroll to zoom. Double-tap or press Home to fit.');canvas.tabIndex=0;
+ canvas.setAttribute('aria-label','3D model. Drag or use arrow keys to turn. Pinch or scroll to zoom. Two fingers, right-drag or Shift and drag to move. Double-tap or press Home to reset.');canvas.tabIndex=0;
  let az=0,el=0,zoom=1,p=0,inspecting=false,dirty=true,down=null,dead=false;
- let spoken=0,shadowReady=false,shadowStudy=false,shadowPose=-1,shadowTime=-1,shadowContext=-1,orbit=false;
+ let spoken=0,shadowReady=false,shadowStudy=false,shadowPose=-1,shadowTime=-1,shadowContext=-1;
+ // v26: one drag turns, pinch or wheel zooms, two fingers or right-drag move,
+ // all at once. pan3 is the turning pivot in world space.
+ const pan3=new T.Vector3();
+ let lastD=1,lastSpan=1,twisting=false,twistSum=0;
  const showingRemoval=()=>!!removal&&!inspecting&&cabin.show(spoken);
  function viewPose(){
   if(showingRemoval())return cabin.view(spoken);
@@ -366,6 +380,8 @@ export async function buildModel(host,id,valid=()=>true){
    const f=(dash?.36:car?.32:.135)*push;
    x=mix(x,mark.point.x,f);y=mix(y,mark.point.y,f);z=mix(z,mark.point.z,f);
   }
+  // v26: the turning pivot the viewer chose by zooming and moving.
+  x+=pan3.x;y+=pan3.y;z+=pan3.z;
   const punch=pull||timed||id==='kit'?1:1+(dash?.19:car?.13:.052)*push;
   if(rail&&!inspecting&&camera.aspect>2.24)h=Math.min(h,Math.max(w*.375,Math.min(h,24/camera.aspect)));
   const fov=rail&&!inspecting?9:26;
@@ -376,10 +392,11 @@ export async function buildModel(host,id,valid=()=>true){
   const reserved=compact?Math.min(48,.24*hpx):0;
   const room=1-reserved/Math.max(1,hpx);
   const d=Math.max(h/room,w/camera.aspect)*.5/Math.tan(camera.fov*rad/2);
+  lastD=d;lastSpan=Math.max(h,w);
   // Depth precision stays stable on phones even in a very tall viewport.
   const near=Math.max(.055,d*.14),far=d+66;
   if(near!==camera.near||far!==camera.far){camera.near=near;camera.far=far;camera.updateProjectionMatrix()}
-  grip.hidden=!(Math.abs(tx)+Math.abs(ty)+Math.abs(az)+Math.abs(el)>.001||Math.abs(zoom-1)>.001);
+  grip.hidden=!(Math.abs(tx)+Math.abs(ty)+Math.abs(az)+Math.abs(el)+pan3.length()>.001||Math.abs(zoom-1)>.001);
   if(tx||ty||reserved)camera.setViewOffset(wpx,hpx,-tx*wpx,-ty*hpx+reserved*.28,wpx,hpx);
   else if(camera.view?.enabled)camera.clearViewOffset();
   camera.position.set(x+d*Math.sin(phi)*Math.cos(alpha),y+d*Math.sin(alpha),z+d*Math.cos(phi)*Math.cos(alpha));
@@ -453,11 +470,10 @@ export async function buildModel(host,id,valid=()=>true){
    scene.environmentIntensity=(car?.79:.72)*(a==='bright'?1.4:1);
    renderer.toneMappingExposure=a==='bright'?1.17:1.05;
   }
-  if(a==='reset'){stopEase();fingers.clear();pinch=down=null;zoom=goal=1;az=el=tx=ty=0;if(orbit)orbitBtn.click();highRes()}
-  if(a==='orbit'){orbit=!orbit;canvas.classList.toggle('orbitDrag',orbit);host.querySelector('.orbitBtn')?.setAttribute('aria-pressed',String(orbit))}
+  if(a==='reset'){stopEase();fingers.clear();pinch=down=null;zoom=goal=1;az=el=tx=ty=0;pan3.set(0,0,0);twisting=false;twistSum=0;highRes()}
   if(a==='near'||a==='far'){glide((easing?goal:zoom)*(a==='near'?1.32:1/1.32));return}
-  if(a==='left'||a==='right')az+=a==='left'?22:-22;
-  if(a==='above')el=82-viewPose()[1];
+  if(a==='left'||a==='right'){centrePivot();az+=a==='left'?22:-22}
+  if(a==='above'){centrePivot();el=82-viewPose()[1]}
   redraw();
  }
  const fingers=new Map();
@@ -495,41 +511,65 @@ export async function buildModel(host,id,valid=()=>true){
  }
  function measure(){
   const [a,b]=fingers.values();
-  return [Math.max(1,Math.hypot(b[0]-a[0],b[1]-a[1])),...point((a[0]+b[0])/2,(a[1]+b[1])/2)]
+  return [Math.max(1,Math.hypot(b[0]-a[0],b[1]-a[1])),...point((a[0]+b[0])/2,(a[1]+b[1])/2),Math.atan2(b[1]-a[1],b[0]-a[0])]
  }
+ // Fold the on-screen offset into the pivot before turning, so the model
+ // turns about the part being looked at instead of swinging out of view.
+ function centrePivot(){
+  if(!tx&&!ty)return;
+  const span=2*lastD*Math.tan(camera.fov*rad/2)/(camera.zoom||1);
+  camera.updateMatrixWorld();
+  const right=new T.Vector3().setFromMatrixColumn(camera.matrixWorld,0);
+  const up=new T.Vector3().setFromMatrixColumn(camera.matrixWorld,1);
+  pan3.addScaledVector(right,-tx*span*camera.aspect).addScaledVector(up,ty*span);
+  if(pan3.length()>lastSpan*.8)pan3.setLength(lastSpan*.8);
+  tx=ty=0;
+ }
+ canvas.oncontextmenu=e=>e.preventDefault();
  canvas.onpointerdown=e=>{
-  if(e.button!==0||fingers.size>1)return;
+  if(e.button>2||fingers.size>1)return;
   stopEase();canvas.setPointerCapture(e.pointerId);
   fingers.set(e.pointerId,[e.clientX,e.clientY]);
-  down=[e.clientX,e.clientY,az,el,e.pointerId];
-  if(fingers.size===2)pinch=measure()
+  // Drag turns. Right or middle drag, or Shift and drag, moves.
+  const slide=e.pointerType!=='touch'&&(e.button===1||e.button===2)||e.shiftKey;
+  down=[e.clientX,e.clientY,az,el,e.pointerId,false,slide,false];
+  if(fingers.size===2){pinch=measure();twisting=false;twistSum=0}
  };
  canvas.onpointermove=e=>{
   if(!fingers.has(e.pointerId)||!down)return;
   const [lastX,lastY]=fingers.get(e.pointerId);
   fingers.set(e.pointerId,[e.clientX,e.clientY]);
   if(pinch&&fingers.size===2){
-   const [dist,x,y]=measure();
+   // Pinch zooms, the pair moves the view and a twist turns it, together.
+   const [dist,x,y,angle]=measure();
    if(dist>=22&&pinch[0]>=22)zoomAt(zoom*clamp(dist/pinch[0],.72,1.4),pinch[1],pinch[2],x-pinch[1],y-pinch[2]);
-   pinch=[dist,x,y];return;
+   let turn=angle-pinch[3];turn=Math.atan2(Math.sin(turn),Math.cos(turn));
+   if(dist>=40){
+    if(!twisting){twistSum+=turn;if(Math.abs(twistSum)>.07){twisting=true;centrePivot();turn=twistSum}else turn=0}
+    if(turn){az-=turn*57.3;redraw()}
+   }
+   pinch=[dist,x,y,angle];return;
   }
   if(down[4]!==e.pointerId)return;
   if(e.pointerType==='touch'&&!down[5]){
    if(Math.hypot(e.clientX-down[0],e.clientY-down[1])<5)return;
    down[5]=true;
   }
-  if(!e.shiftKey&&!orbit){
+  if(down[6]){
    zoomAt(zoom,0,0,(e.clientX-lastX)/host.clientWidth,(e.clientY-lastY)/host.clientHeight);return
   }
-  if(Math.hypot(e.clientX-down[0],e.clientY-down[1])<3)return;
+  if(!down[7]){
+   if(Math.hypot(e.clientX-down[0],e.clientY-down[1])<3)return;
+   down[7]=true;centrePivot();down[0]=e.clientX;down[1]=e.clientY;down[2]=az;down[3]=el;
+  }
   az=down[2]-(e.clientX-down[0])*.39;
   el=clamp(down[3]+(e.clientY-down[1])*.32,-53-viewPose()[1],88-viewPose()[1]);redraw()
  };
  canvas.onpointerup=canvas.onlostpointercapture=canvas.onpointercancel=e=>{
   if(!fingers.delete(e.pointerId))return;
-  pinch=null;
+  pinch=null;twisting=false;twistSum=0;
   const [left]=fingers;
-  down=left?[...left[1],az,el,left[0]]:null;
+  down=left?[...left[1],az,el,left[0],true,false,false]:null;
  };
  canvas.ondblclick=e=>{e.preventDefault();control('reset')};
   canvas.onwheel=e=>{
@@ -545,8 +585,8 @@ export async function buildModel(host,id,valid=()=>true){
   const move={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
   if(move){
    e.preventDefault();stopEase();
-   if(e.shiftKey||orbit){az-=move[0]*6;el=clamp(el+move[1]*6,-53-viewPose()[1],88-viewPose()[1]);redraw()}
-   else zoomAt(zoom,0,0,move[0]*.065,move[1]*.065);
+   if(e.shiftKey)zoomAt(zoom,0,0,move[0]*.065,move[1]*.065);
+   else{centrePivot();az-=move[0]*6;el=clamp(el+move[1]*6,-53-viewPose()[1],88-viewPose()[1]);redraw()}
    return;
   }
   const op={Home:'reset','0':'reset','+':'near','=':'near','-':'far'}[e.key];
@@ -590,10 +630,10 @@ export async function buildModel(host,id,valid=()=>true){
  }
  let phase=0,motionFrame=0,lastFrame=0;
  const hand=document.createElement('div');hand.className='cameraGesture';
- hand.innerHTML='<button class="fitBtn" type="button" aria-label="Reset view" title="Reset view"><svg viewBox="0 0 24 24"><path d="M4 5v6h6M4.1 11a8 8 0 1 1 1.1 5"/></svg></button><button type="button" class="orbitBtn" title="Switch drag between move and rotate" aria-pressed="false" aria-label="Rotate with drag"><svg viewBox="0 0 24 24"><path d="M7 12C1 5 9 1 16 8S23 24 13 19M10 18C2 24 0 13 9 7s14 1 8 7"/><circle cx="12" cy="12" r="1.4"/></svg><span>Rotate</span></button>';
- const grip=hand.firstElementChild,orbitBtn=hand.lastElementChild;
+ // v26: no Move/Rotate switch. Turning, zooming and moving all work at once.
+ hand.innerHTML='<button class="fitBtn" type="button" aria-label="Reset view" title="Reset view"><svg viewBox="0 0 24 24"><path d="M4 5v6h6M4.1 11a8 8 0 1 1 1.1 5"/></svg></button>';
+ const grip=hand.firstElementChild;
  grip.hidden=true;grip.onclick=()=>{control('reset');canvas.focus({preventScroll:true})};
- orbitBtn.onclick=()=>{control('orbit');orbitBtn.lastElementChild.textContent=orbit?'Move':'Rotate'};
  host.append(hand);
  let animate=null;
  if(id==='home'){
@@ -613,10 +653,10 @@ export async function buildModel(host,id,valid=()=>true){
   hand.prepend(animate);run(!reduceMotion)
  }
  resize();draw();
- return {control,snapshot,view:()=>({zoom,az,el,tx,ty,orbit,lesson:id,revision:24}),restoreView(v){
-  if(!v||(v.lesson&&v.lesson!==id)||(id==='cover'&&v.revision!==24)||![v.zoom,v.az,v.el,v.tx,v.ty].every(Number.isFinite))return;
+ return {control,snapshot,view:()=>({zoom,az,el,tx,ty,px:pan3.x,py:pan3.y,pz:pan3.z,lesson:id,revision:26}),restoreView(v){
+  if(!v||(v.lesson&&v.lesson!==id)||(id==='cover'&&v.revision!==26)||![v.zoom,v.az,v.el,v.tx,v.ty].every(Number.isFinite))return;
   stopEase();zoom=goal=clamp(v.zoom,.52,10);az=v.az;el=v.el;tx=v.tx;ty=v.ty;
-  if(!!v.orbit!==orbit)orbitBtn.click();
+  pan3.set(+v.px||0,+v.py||0,+v.pz||0);
   highRes();redraw()
  },hasStudy:typeof moving.study==="function",
   render(t,study=false,seconds=spoken,scrub=false){
@@ -626,7 +666,7 @@ export async function buildModel(host,id,valid=()=>true){
    else if(Math.abs(p-t)<.00003&&!dirty)return;
    p=t;dirty=true;if(scrub)redraw();else draw()
   },resize,
- dispose(){dead=true;cancelAnimationFrame(motionFrame);clearTimeout(restoreTimer);observer.disconnect();cancelAnimationFrame(tick);stopEase();clearTimeout(detailTimer);fingers.clear();hand.remove();canvas.classList.remove('orbitDrag');canvas.ondblclick=canvas.onwheel=canvas.onpointerdown=canvas.onpointermove=canvas.onpointerup=canvas.onkeydown=canvas.onlostpointercapture=canvas.onpointercancel=null;marker.remove();canvas.remove();destroy(scene);renderer.renderLists.dispose();}};
+ dispose(){dead=true;cancelAnimationFrame(motionFrame);clearTimeout(restoreTimer);observer.disconnect();cancelAnimationFrame(tick);stopEase();clearTimeout(detailTimer);fingers.clear();hand.remove();canvas.oncontextmenu=canvas.ondblclick=canvas.onwheel=canvas.onpointerdown=canvas.onpointermove=canvas.onpointerup=canvas.onkeydown=canvas.onlostpointercapture=canvas.onpointercancel=null;marker.remove();canvas.remove();destroy(scene);renderer.renderLists.dispose();}};
 }
 
 
@@ -653,7 +693,9 @@ function captureStudio(){
   const panel=new T.Mesh(new T.PlaneGeometry(...extent),new T.MeshBasicMaterial({color:new T.Color(...rgb),toneMapped:false,side:T.DoubleSide}));
   panel.position.set(...where);panel.lookAt(0,0,0);panel.rotateZ(roll);studio.add(panel);
  }
- try{return gen.fromScene(studio,.006,.2,40,{size:256})}
+ // v26: finer reflections for the shine on gloss trim, chrome and paint.
+ const size=renderer.capabilities.maxTextureSize>=8192&&innerWidth>=700?512:256;
+ try{return gen.fromScene(studio,.006,.2,40,{size})}
  finally{destroy(studio);gen.dispose()}
 }
 function studioLights(scene,car){
@@ -668,9 +710,10 @@ function studioLights(scene,car){
  const radius=car?4.12:4.8;
  Object.assign(main.shadow.camera,{left:-radius,right:radius,top:radius,bottom:-radius,near:1,far:23});
  main.shadow.camera.updateProjectionMatrix();
- const resolution=renderer.capabilities.maxTextureSize<4096||innerWidth<700?1024:1536;
+ // v26: sharper, fuller shadows (2048 on phones, 4096 where the GPU allows).
+ const resolution=renderer.capabilities.maxTextureSize>=8192&&innerWidth>=700?4096:2048;
  main.shadow.mapSize.set(resolution,resolution);
- main.shadow.normalBias=.005;main.shadow.bias=-.00013;main.shadow.radius=2.6;main.shadow.intensity=.82;
+ main.shadow.normalBias=.004;main.shadow.bias=-.0001;main.shadow.radius=resolution>2048?4.2:2.8;main.shadow.intensity=.9;
 }
 function dress(model,car){
  const paints=new Map(),seen=new Set();
@@ -680,9 +723,9 @@ function dress(model,car){
   if(!o.isMesh)return;
   if(o.material?.isMeshStandardMaterial&&!o.material.transparent&&o.material.opacity===1){
    if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();
-   // Keep macro occlusion without submitting the smallest trim to the key.
+   // v26: small parts (clips, screws, plugs) cast real shadows too.
    const scale=Math.max(o.matrixWorld.getMaxScaleOnAxis(),o.parent?.matrixWorld.getMaxScaleOnAxis()??0);
-   o.castShadow=o.geometry.boundingSphere.radius*scale>=.049;
+   o.castShadow=o.geometry.boundingSphere.radius*scale>=.012;
    o.receiveShadow=true;
   }
   if(car&&['Graphite metallic','Piano black','Smoked glazing','Tail lenses'].includes(o.material.name)){
@@ -738,49 +781,10 @@ function surfaceFinish(shader){
  diffuseColor.rgb*=1.+grit*atten*.012;`);
 }
 
-// Illustrated finish on the solid parts, leaving diagrams, displays and decals
-// in their original colours. The bands follow the actual surface in camera space.
-function inkFinish(m){
- const prior=m.onBeforeCompile, key=m.customProgramCacheKey();
- m.onBeforeCompile=function(shader,renderer){
-  prior.call(this,shader,renderer);
-  shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
-   vec3 inkN=normalize(nonPerturbedNormal);
-   vec3 inkV=normalize(vViewPosition);
-   float frontness=abs(dot(inkN,inkV));
-   vec3 keyDirection=normalize(mat3(viewMatrix)*vec3(-.56,.81,.45));
-   float exposureBand=dot(inkN,keyDirection);
-   // Graphic light cuts with screen-space antialiasing at the terminator.
-   float bandWidth=clamp(.94*fwidth(exposureBand),.008,.12);
-   float lightCut=smoothstep(.14-bandWidth,.14+bandWidth,exposureBand);
-   float topCut=smoothstep(.71-bandWidth,.71+bandWidth,exposureBand);
-   float widthInk=clamp(.88*fwidth(frontness),.008,.14);
-   float contour=1.-smoothstep(.075-widthInk,.075+widthInk,frontness);
-   float rim=(1.-smoothstep(.164-widthInk,.164+widthInk,frontness))*(1.-contour);
-   float rimSide=dot(inkN,mat3(viewMatrix)*vec3(1.,0.,0.));
-   // True-colour bands (v25): neutral shadow and light so black trim stays
-   // black, satin stays silver and the orange stitching keeps its hue.
-   vec3 lightHue=mix(vec3(.50,.52,.56),vec3(.56,.58,.60),smoothstep(-.12,.12,rimSide));
-   vec3 inkDark=vec3(.0025,.0025,.003);
-   vec3 deep=vec3(.006,.006,.007);
-   vec3 cut=mix(vec3(.36,.365,.385),vec3(.9,.905,.92),lightCut)+topCut*vec3(.30,.29,.27);
-   vec3 reflected=max(vec3(0.),outgoingLight-totalEmissiveRadiance);
-   float lum=dot(reflected,vec3(.2126,.7152,.0722));
-   float litWidth=clamp(fwidth(lum)*.83,.004,.16);
-   float hi=smoothstep(.32-litWidth,.32+litWidth,lum);
-   float streak=smoothstep(.59-litWidth,.59+litWidth,lum);
-   vec3 chroma=reflected/max(.008,lum);
-   vec3 flats=mix(reflected,diffuseColor.rgb*1.04,.30-.17*metalnessFactor);
-   vec3 shade=flats*cut+deep*(1.0-.66*lightCut);
-   shade+=vec3(.012,.012,.013)*lightCut+topCut*vec3(.026,.026,.027);
-   shade+=chroma*(.175*hi+.25*streak)*(.48+metalnessFactor*.66);
-   shade+=rim*lightHue*(.07+.13*max(0.,inkN.y));
-   shade+=totalEmissiveRadiance;
-   outgoingLight=mix(shade,inkDark,contour*.94);
-   #include <opaque_fragment>`);
- };
- m.customProgramCacheKey=()=>key+'-sr-cel25';
-}
+// v26 realistic finish. Owner, 2026-12-17: "make every single thing realistic
+// ... like it does in real life ... shadow shine". The cel bands and ink
+// outlines are gone. Light, shadow and reflections are physically based.
+function inkFinish(m){}
 
 // Reveal the relevant subassembly in front of a turntable view. The car
 // provides orientation, never a hidden mounting location or a cable route.

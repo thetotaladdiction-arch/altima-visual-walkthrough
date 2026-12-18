@@ -46,8 +46,9 @@ export function makeDash(THREE,lesson='look') {
   const rightKnob=knobs.clone(), rightTab=tabs.clone();
   const hazard=paint(0x464749), airbag=paint(0x35373c);
   const steel = paint(0x999ea6,.4,.59);
-  // Textured trim panel behind the screen (lighter than the dash pad in the photo).
-  const coverEdge=paint(0x696b6f,.66);
+  // Trim panel behind the screen: the same black grained plastic as the dash
+  // top around it (owner photo: shoulders and dash top read as one tone).
+  const coverEdge=paint(0x28292d,.7,0);
   const link=paint(0x64727b,.49,.27);
   // Radio body, brackets and the dash frame they bolt to.
   const zinc=paint(0x9ca3a8,.42,.58), bracketSteel=paint(0x8b9197,.44,.56);
@@ -274,7 +275,7 @@ export function makeDash(THREE,lesson='look') {
     charcoal,-19,186,14,7);
   for(const s of [-1,1])
     slab(body,[[228,101,3],[415,101,24],[415,45,14],[276,28,13],[228,22,4]].map(([x,y,r])=>[s*x,y,r]),
-      graphite,-12,198,8,5);
+      charcoal,-12,198,8,5);
   const sweep=mirror([[414,65,10],[414,22,4],[341,13,20],[312,4,16],[225,-70,30],[185,-80,12]]);
   slab(body,sweep,dark,-3,30,6,3);
   const trim=mirror([[412,80,8],[412,33,4],[328,18,21],[219,-63,29],[175,-70,12]]);
@@ -420,8 +421,10 @@ export function makeDash(THREE,lesson='look') {
   // Pocket under the trim panel: dark floor, a top plate towards the
   // windshield and the frame tabs the four radio bolts thread into.
   block(body,0,14,-14,456,4,118,dark,2,.5);
-  block(body,0,99,-156,456,6,50,graphite,2,.6);
-  const clipSpots=[[1,-34],[1,-110],[-1,-110],[-1,-34]].map(([s,z])=>[246*s,z]);
+  block(body,0,99,-156,456,6,50,charcoal,2,.6);
+  // Metra: four clips. Their positions are not published: one front and one
+  // rear under each shoulder is a plain guess, labelled to confirm on the car.
+  const clipSpots=[[1,-34],[1,-120],[-1,-120],[-1,-34]].map(([s,z])=>[236*s,z]);
   for(const [x,z] of clipSpots)block(body,x,101.4,z+9,15,.8,18,cavity,0);
   const UP=new T.Vector3(0,1,0), FORE=new T.Vector3(0,0,1);
   const outward=s=>new T.Vector3(.68*s,.26,.68).normalize();
@@ -429,7 +432,9 @@ export function makeDash(THREE,lesson='look') {
   // are turned inward under the ears, so their bolts face the door side and
   // the seats and cannot be seen from above (Metra Figure B).
   // Removal order: both lower bolts first, then the uppers (lead's steps).
-  const boltSeats=[[1,'lower'],[-1,'lower'],[-1,'upper'],[1,'upper']].map(([s,kind])=>kind==='upper'?
+  // Order: start on the driver's side, as Metra Figure B is drawn (left lower,
+  // right lower, right upper, left upper). Metra gives no order.
+  const boltSeats=[[-1,'lower'],[1,'lower'],[1,'upper'],[-1,'upper']].map(([s,kind])=>kind==='upper'?
     {side:s,kind,at:new T.Vector3(206*s,117,-72),axis:UP.clone()}:
     {side:s,kind,at:new T.Vector3(185*s,80,-80),axis:outward(s)});
   // A flat plate whose front face sits at `at` (less `back`) facing `axis`.
@@ -448,33 +453,105 @@ export function makeDash(THREE,lesson='look') {
     block(body,s*196,42,-74,10,58,12,frameSteel,1,.4);
   }
 
-  // Trim panel: a back shell over the screen and a wider base over the pocket.
+  // Trim panel behind the screen (Metra 99-7637 step 1 and Figure A, the
+  // owner's dash photo, a Metra product photo). From the seats it shows as a
+  // raised shoulder each side of the screen: top edge level with the middle of
+  // the glass, a seam on the silver strip below. The driver's shoulder runs
+  // out level and ends in a short, steep rounded end; the passenger shoulder
+  // slopes down from the screen to the strip (photo). Behind the screen it
+  // wraps the back of the housing at the same height and runs back level
+  // under the dash top. Its depth, back edge and clip positions are not in
+  // any source: drawn plainly and labelled to confirm on the car.
+  // Coordinates are the dash's own: +x passenger side, +z towards the seats.
   const capBody=group(cap,'Panel · as fitted',-HOOD[0],-HOOD[1],-HOOD[2]);
-  const capArm=group(capBody,'Back of the screen',0,40,18);
-  capArm.rotation.x=-.112;
-  const capBase=group(capBody,'Base over the radio pocket');
-  // Both pieces share the same 37-unit roll on the outer shoulders.
-  slab(capBase,[[268,101.5,2],[268,150,37],[-268,150,37],[-268,101.5,2]],coverEdge,-41,87,6,3);
-  for(const s of [-1,1])
-    slab(capBase,[[194,101.5,2],[268,101.5,2],[268,150,50],[194,150,6]].map(([x,y,r])=>[s*x,y,r]),coverEdge,-14,32,6,3);
-  // Seen from the side (Metra Figure A) the panel is a wedge: it hugs the
-  // upper back of the screen and slopes down to the dash top. Points are
-  // [z,y] in the screen's own frame.
-  fin(capArm,[[-48,100,2],[-48,224,4],[-66,227,14],[-126,126,18],[-126,110,2]],coverEdge,344,0,6,3);
-  const capField=graphite.clone();
-  for(const s of [-1,1])
-    fin(capArm,[[-60,118,2],[-60,212,4],[-70,214,10],[-114,134,12],[-114,124,2]],capField,1.6,s*172.4,4,.5);
-  const fragile=paint(0x4a4f54,.54);
+  const capArm=group(capBody,'Back of the screen');
+  const capBase=group(capBody,'Shoulders beside the screen');
+  const SEAM=101,CREST=170,NOTCH=197,SHOULDER=201,SKIN=3.2;
+  // Side profiles [z,y,fillet] from the front edge, over the top, to the back edge.
+  const shoulderSide=[[-15,SEAM],[-29,164,5],[-37,CREST,8],[-118,167,40],[-151,161,9],[-157,SEAM]];
+  const screenSide=[[-38,SEAM],[-45.5,163,4],[-50,CREST,5],[-118,167,40],[-151,161,9],[-157,SEAM]];
+  function sidePath(points,n=40){
+    const p=new T.Path();
+    p.moveTo(...points[0]);
+    for(let i=1;i<points.length-1;i++){
+      const [z,y,r]=points[i];
+      const near=([a,b])=>{const f=Math.min(.5,r/(Math.hypot(a-z,b-y)||1));return [z+(a-z)*f,y+(b-y)*f];};
+      p.lineTo(...near(points[i-1]));
+      p.quadraticCurveTo(z,y,...near(points[i+1]));
+    }
+    p.lineTo(...points.at(-1));
+    return p.getSpacedPoints(n).map(v=>[v.x,v.y]);
+  }
+  const shoulderCut=sidePath(shoulderSide),screenCut=sidePath(screenSide);
+  // Front view of each outer end [level to, reaches the strip at, corner share].
+  const ends={'-1':[232,277,.55],'1':[199,252,.25]};
+  function endHeight(x){
+    const [flat,foot,c]=ends[Math.sign(x)];
+    const q=clamp01((Math.abs(x)-flat)/(foot-flat)),b=1/(1-c/2);
+    return q<c?1-b*q*q/(2*c):Math.max(0,1-b*c/2-b*(q-c));
+  }
+  function clamp01(v){return Math.min(1,Math.max(0,v));}
+  const squash=(cut,k)=>cut.map(([z,y])=>[z,SEAM+(y-SEAM)*k]);
+  // The plastic is a thin shell; the inside is offset along each profile normal.
+  function inside(cut){
+    return cut.map(([z,y],i)=>{
+      const [z0,y0]=cut[Math.max(0,i-1)],[z1,y1]=cut[Math.min(cut.length-1,i+1)];
+      const l=Math.hypot(z1-z0,y1-y0)||1;
+      return [z-SKIN*(y1-y0)/l,Math.max(SEAM,y+SKIN*(z1-z0)/l)];
+    });
+  }
+  function skin(g,rows,mat,flip){
+    const n=rows[0][1].length,pos=[],idx=[];
+    for(const [x,cut] of rows)for(const [z,y] of cut)pos.push(x,y,z);
+    for(let i=0;i<rows.length-1;i++)for(let j=0;j<n-1;j++){
+      const a=i*n+j,b=a+1,c=a+n,d=c+1;
+      if(flip)idx.push(a,b,c,b,d,c);else idx.push(a,c,b,b,c,d);
+    }
+    const geo=new T.BufferGeometry();
+    geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+    geo.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(pos.length/3*2),2));
+    geo.setIndex(idx);geo.computeVertexNormals();
+    return mesh(g,geo,mat);
+  }
+  const capField=paint(0x1d1e21,.74,0); // unpainted underside of the shell
+  function panelShell(g,rows){
+    const inner=rows.map(([x,cut])=>[x,inside(cut)]);
+    skin(g,rows,coverEdge,false);
+    skin(g,inner,capField,true);
+    // Bottom edges that sit on the dash: front seam and back seam.
+    for(const j of [0,rows[0][1].length-1])
+      skin(g,rows.map(([x,cut],i)=>[x,[cut[j],inner[i][1][j]]]),coverEdge,j===0);
+  }
+  panelShell(capArm,[[-NOTCH,screenCut],[NOTCH,screenCut]]);
+  for(const s of [-1,1]){
+    const [flat,foot]=ends[s],along=[SHOULDER];
+    for(let x=SHOULDER+4;x<flat;x+=9)along.push(x);
+    for(let i=0;i<=14;i++)along.push(flat+(foot-flat)*(1-(1-i/14)**1.3));
+    const rows=[...new Set(along.map(x=>Math.round(x*10)/10))].map(x=>[s*x,squash(shoulderCut,endHeight(s*x))]);
+    // Short walls beside the screen where the shoulder meets the cut-out.
+    const wall=[[s*NOTCH,screenCut],[s*SHOULDER,shoulderCut]];
+    panelShell(capBase,s>0?rows:rows.reverse());
+    panelShell(capBase,s>0?wall:wall.reverse());
+  }
+  const fragile=paint(0x28292d,.7,0);
   const retention=paint(0xd7d1c0,.62);
-  const lipShape=profile(mirror([[173,229,19],[189,96,4]]),10);
-  lipShape.holes.push(profile(mirror([[167,223,16],[183,99,3]]),8));
-  slab(capArm,lipShape,fragile,-46.2,3,0,.5);
+  // Metra: the front of the panel is easily damaged. A slim bead traces the
+  // visible front edge so it can be highlighted; it matches the panel.
+  for(const s of [-1,1]){
+    const reach=ends[s][1]-3;
+    lip(capBase,[[s*201,166,-31],[s*201,150,-25.6],[s*201,126,-20.3],[s*201,103,-15.6]],1.1,fragile);
+    lip(capBase,[[s*202,101.9,-15.6],[s*(202+(reach-202)/3),101.9,-15.6],[s*(202+2*(reach-202)/3),101.9,-15.6],[s*reach,101.9,-15.6]],1.1,fragile);
+  }
   // One finish per clip so each can be counted as it lets go.
   const clipMats=clipSpots.map(()=>retention.clone());
   clipSpots.forEach(([x,z],i)=>{
-    block(capBase,x,97,z+8,20,8,16,coverEdge,1.5,.5);
-    block(capBase,x,88,z+6,12,10,12,clipMats[i],1.5,.4);
-    for(const k of [-1,1])block(capBase,x+k*7,86,z+6,2.4,9,9,clipMats[i],.6,.2).rotation.z=k*.35;
+    // A boss from the underside of the shell down to the clip.
+    let roof=Infinity;
+    for(const [cz,cy] of inside(squash(shoulderCut,endHeight(x))))if(Math.abs(cz-z)<=5)roof=Math.min(roof,cy);
+    if(!Number.isFinite(roof))roof=SEAM;
+    block(capBase,x,(roof+96)/2,z+5,12,roof-96+.5,10,capField,1.5,.5);
+    block(capBase,x,91,z+6,12,10,12,clipMats[i],1.5,.4);
+    for(const k2 of [-1,1])block(capBase,x+k2*7,88,z+6,2.4,9,9,clipMats[i],.6,.2).rotation.z=k2*.35;
   });
   stock.rotation.x=-.112;
   const shell=mirror([[176,229,21],[196,35,10],[170,3,9]]);
@@ -994,7 +1071,9 @@ export function makeDash(THREE,lesson='look') {
       repeats.set(m,patch);
     }
   }
-  finish([charcoal,panelGlow,coverEdge,fragile],stipple,83,.00092);
+  finish([charcoal,panelGlow],stipple,83,.00092);
+  // The trim panel matches the fine-grained dash top around it.
+  finish([coverEdge,fragile],stipple,37,.00048);
   finish([rubber,plastic,graphite,retention,dial,trayMat,slatePad,cardboard,toolNylon,plugWhite,plugGray,capField,...clipMats],stipple,41,.00032);
   finish([towel],stipple,23,.0011);
   finish([ribbon,brushed,edge,zinc],brush,94,.00042);
@@ -1140,8 +1219,10 @@ export function makeDash(THREE,lesson='look') {
       m.opacity=see?amount:1;m.depthWrite=!see||amount>.94;
     }
   }
-  // Panel tool: forked tip slides into the seam beside the passenger front clip.
-  const toolTip=new T.Vector3(250,102.5,-24), toolWay=new T.Vector3(.25,.55,1).normalize();
+  // Panel tool: forked tip under the passenger end of the panel, beside the
+  // front clip, handle towards the passenger seat. Metra gives no release
+  // point, so the guide labels it to confirm on the car.
+  const toolTip=new T.Vector3(246,101.6,-34), toolWay=new T.Vector3(.8,.38,.46).normalize();
   const toolTurn=frame(toolWay,UP.clone().addScaledVector(toolWay,-.55));
   function placeTool(insert,press,rise){
     panelTool.visible=true;
@@ -1283,17 +1364,20 @@ export function makeDash(THREE,lesson='look') {
     else{wrench.position.copy(overTray);wrench.quaternion.copy(overTurn);}
     return 4;
   }
-  // The trim panel: four clip pops, a straight lift, then a turn to show
-  // the clips. `aside` carries it off towards the passenger seat.
+  // The trim panel: four clip pops, then a lift straight up (Metra Figure A
+  // arrows). It slides back with the screen's lean so it clears the housing.
+  // `flip` turns it over so the four clips can be counted: towards the seats
+  // (toward -1, the guided view) or the windshield (+1, the study view).
+  // `aside` carries it off towards the passenger seat.
   // Clip order: passenger front, passenger rear, driver rear, driver front.
-  // `flip` turns the underside towards the windshield so all four clips can
-  // be counted from behind the screen.
-  function hoodPose(fr,br,bl,fl,lift=0,flip=0,aside=0){
+  function hoodPose(fr,br,bl,fl,lift=0,flip=0,aside=0,toward=-1){
     const free=5*Math.min(fr,br,bl,fl);
     const front=4.5*(fr+fl-br-bl),right=4.5*(fr+br-bl-fl);
-    cap.position.set(HOOD[0]+320*aside,
-      HOOD[1]+2.25*(fr+br+bl+fl)+free+190*lift+40*flip-150*aside,HOOD[2]-150*flip+190*aside);
-    cap.rotation.set(-Math.atan(front/76)+1.92*flip,0,Math.atan(right/492)-.4*aside);
+    const seats=toward<0?flip:0;
+    cap.position.set(HOOD[0]+150*seats+250*aside,
+      HOOD[1]+2.25*(fr+br+bl+fl)+free+190*lift+40*flip-150*aside,
+      HOOD[2]-24*lift+(toward<0?70:-150)*flip+190*aside);
+    cap.rotation.set(-Math.atan(front/86)+toward*1.92*flip,0,Math.atan(right/472)-.4*aside);
   }
   function supportAt(amount){
     rest.visible=amount>.002;
@@ -1333,7 +1417,7 @@ export function makeDash(THREE,lesson='look') {
   }
   // Ignition about 1.5 s into lines 1 and 5; the gauge lamp stays lit ~7 s.
   const gaugeLampAt=s=>s>=1.5&&s<8.5||s>=50.44&&s<57.44;
-  let spokenNow;
+  let spokenNow,coverStage=0;
   function pose(id,t,inspection) {
     arrange(id,t,inspection);
     const s=Number.isFinite(spokenNow)?spokenNow:clamp(Number.isFinite(t)?t:0)*(lessonEnd[id]||0);
@@ -1475,14 +1559,17 @@ export function makeDash(THREE,lesson='look') {
     }
     if (id==='cover') {
       if(inspection){
-        hoodPose(move(.03,.08),move(.06,.11),move(.09,.14),move(.12,.17),.6*move(.17,.45),move(.5,.9));
+        hoodPose(move(.03,.08),move(.06,.11),move(.09,.14),move(.12,.17),.6*move(.17,.45),move(.5,.9),0,1);
         clipMats.forEach((m,i)=>glow(m,.6*window(.55+.08*i,.6+.08*i,.86,.97)));
         glow(fragile,.5*window(.2,.3,.45,.55));
       } else {
-        // Find it, compare it with Figure A, slide the panel tool in beside
-        // the passenger front clip, then release the clips one at a time,
-        // lift straight up and turn it over to count all four clips.
+        // Find it, compare it with Figure A, slide the panel tool under the
+        // passenger end beside the front clip, then release the clips one at
+        // a time, lift straight up and turn it over to count all four clips.
+        coverStage=t;
         pulse(coverEdge,.05,.19,.5);pulse(coverEdge,.30,.40,.55);
+        // Line 5: the vents and the hazard panel stay in the dash.
+        pulse(tabs,.85,.93,.45);
         glow(fragile,.42*window(.40,.43,.44,.47)+.82*window(.595,.614,.675,.715));
         const press=move(.546,.60),fr=Math.max(.35*press,move(.651,.664));
         const br=move(.664,.676),bl=move(.676,.689),fl=move(.689,.701);
@@ -1617,6 +1704,8 @@ export function makeDash(THREE,lesson='look') {
         level.hood=move(.49,.52);
         const press=1-move(.57,.595);
         hoodPose(press,press,press,press,.6*(1-move(.52,.57)));
+        // The trim panel goes back last: lowered straight down, four clips pressed home.
+        pulse(coverEdge,.49,.60,.45);
         pulse(surround,.66,.86);
       } else if(id==='plugs'&&!inspection){
         // The bolts are already in the tray. Up and clear of the trim strip,
@@ -1754,14 +1843,20 @@ export function makeDash(THREE,lesson='look') {
       trialScreen
     ],
     cover:[
-      target('Trim panel behind the screen',capBody,0,150,-70),
-      target('Clip · start here',capBody,246,101,-34),
-      target('Fragile front edge',capArm,150,215,-47)
+      target('Trim panel behind the screen',capBody,212,166,-62),
+      // Fixed on the dash, so the marker stays put while the panel moves.
+      target('Release point · confirm on your car',body,246,102,-34),
+      // Front edge until the panel is turned over, then its clips.
+      (()=>{
+        const edge=target('Fragile front edge',capBody,214,103.5,-16);
+        const clips=target('4 clips · positions: confirm on your car',capBody,0,112,-84);
+        return ()=>coverStage>=.76?clips():edge();
+      })()
     ],
     screws:[
       // Fixed points on the dash, so the camera does not chase the tools.
-      target('Right bracket · 2 bolts',body,196,98,-76),
-      target('First bolt · test the socket',body,185,80,-80),
+      target('Left bracket · 2 bolts (Metra Figure B)',body,-196,98,-76),
+      target('First bolt · test the socket',body,-185,80,-80),
       // Between both brackets, so the left pair and the tray stay in view.
       target('Four bolts · into the tray',body,40,100,-76)
     ],

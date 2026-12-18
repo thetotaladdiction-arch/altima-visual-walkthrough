@@ -87,8 +87,8 @@ const installCopy = {
     "Stop if the clamp can spring back or the wait is unknown. Leave airbag connectors and wiring alone."
   ],
   cover: [
-    "Release the small cover behind the screen.",
-    "With power isolated, protect the console and screen. Find the small cover between the radio and windshield.",
+    "Release the trim panel wrapping the back of the screen.",
+    "With power isolated, protect the console and screen. Find the trim panel wrapping the back of the screen, a raised shoulder on each side.",
     "Match Metra Figure A. At a confirmed release point, use a plastic trim tool. Support the plastic beside the clip.",
     "Protect the thin front edge. Free one clip at a time. Lift the cover clear and count all four clips.",
     "Stop if the trim bends, turns white or differs from the drawing."
@@ -217,11 +217,11 @@ const cameraCopy={
     "Never force the lid or trap wiring in a seal. Leave the cable out if you can’t verify the path."
   ],
   door:[
-    "Protect the front door’s impact sensor.",
-    "Work on one door at a time. Confirm window position, power isolation and both waits. Locate the pressure sensor, blind spot light and restraint wiring in Nissan’s drawings.",
-    "Photograph the panel. Match each cover, screw and clip to the drawing. Support the panel as you follow Nissan’s release sequence.",
-    "Record the handle cables, switches and moisture barrier. Protect sensors, seals, drains and restraints. Keep another exit open.",
-    "Stop if you’d have to move a sensor, probe wiring or guess a clip location. Never hang the panel from wires or cables."
+    "Remove the front door panel: one 10 mm bolt, one screw, then clips. Find both covers on your 2025 door first.",
+    "With power isolated, lower the window and open the door wide. Pry out the cover behind the inside handle from its rear edge, then the cover in the armrest pull cup.",
+    "Remove the 10 mm bolt behind the handle and the screw in the pull cup. Pop the clips with a plastic tool along the bottom edge, then up both sides.",
+    "Tilt the top of the panel toward you and support it. Free both cable collars, lift the handle cable’s ball and the lock cable’s peg, then press the tab and unplug the white switch connector.",
+    "Stop if anything still holds after the bolt and screw, or you’d have to touch the impact sensor or a yellow air bag plug. Never hang the panel from its cables."
   ],
   boot:[
     "Check whether the plug fits through the door’s rubber sleeve.",

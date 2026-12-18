@@ -174,7 +174,7 @@ const studio=(()=>{
    stage.classList.add('static-view');one('.model-flag').textContent='Model still';
    one(".rotate-hint").textContent=home?"Exterior study":"Drag the timeline for narration";
   }
-  import('./studio.js?v=25').then(async lib=>{
+  import('./studio.js?v=26').then(async lib=>{
    if(!alive||serial!==version)return;
    const result=await lib.buildModel(host,id,()=>alive&&serial===version);
    if(!alive){result?.dispose();return;}

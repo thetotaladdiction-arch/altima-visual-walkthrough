@@ -64,7 +64,8 @@ export function makeBench(T, id) {
       if(!m?.isMeshStandardMaterial||m.transparent||m===glass||m.map||used.has(m)) return;
       used.add(m);
       const kind=m.userData.felt?'felt':soft.has(m)?'grip':m.metalness>.6?'turned':'molded';
-      const depth=kind==='felt'?.49:kind==='grip'?.278:kind==='molded'?.092:m===bright||m===nickel?.067:.154;
+      // v26: realistic shading shows relief plainly, so molded plastic keeps only a fine texture.
+      const depth=kind==='felt'?.49:kind==='grip'?.278:kind==='molded'?.03:m===bright||m===nickel?.067:.154;
       m.normalMap=relief(kind);
       m.normalScale.set(depth,depth);
       m.userData.nativeFinish=true;

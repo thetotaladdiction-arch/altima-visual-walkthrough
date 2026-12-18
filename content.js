@@ -111,8 +111,8 @@ step("off",1,"Isolate the battery and wait again","battery","The disconnected cl
 "Stop if the clamp can spring back or the wait is unknown. Leave air bag connectors and harnesses completely alone.",
 "‘Isolate power’ means Park, shutdown wait, clamp off and secured, then the second wait. Repeat it before changing installation wiring, including camera or display harnesses.",[off,service,om("Airbag precautions",82)]);
 step("cover",1,"Lift off the trim panel behind the screen","cap","Metra Figure A: one trim panel wraps the back of the 8-inch screen. Four clips hold it to the dash and it lifts straight up. Its front is easily damaged.","Plastic panel removal tool and two soft towels",[
-"Power stays isolated (steps 10 to 12). Drape one towel over the screen face and one over the climate panel. Work from the passenger seat, where you can see behind the screen. Find the trim panel (the small cover behind the screen), between the screen and the windshield.",
-"Compare it with Metra Figure A, drawn from the driver’s side. The black, textured panel wraps the back of the screen down to the dash top. Four clips hold it. Slide the plastic tool into the seam beside one clip and lift gently straight up.",
+"Power stays isolated (steps 10 to 12). Drape one towel over the screen face and one over the climate panel. Work from the passenger seat, where you can see behind the screen. Find the trim panel wrapping the back of the screen; its front shows as a raised shoulder on each side.",
+"Compare it with Metra Figure A, drawn from the passenger side. The black, textured panel wraps the back of the screen down to the dash top. Four clips hold it. Slide the plastic tool into the seam at a clip confirmed on your car and lift gently straight up.",
 "Hold the panel close to each clip as it pops. Release all four, one at a time, then lift the panel up and away. Lay it face up on a towel. Any clip left in the dash goes back onto the panel."],
 "All four clips are released and the panel is off in one piece. Stop if the plastic bends, cracks or turns white, or if it differs from Figure A. Leave the vents and hazard panel in place.",
 "Metra warns that the front of this panel is easily damaged, so never lever against that edge. To refit, line up all four clips and press down by hand until each snaps in. Replace any clip that breaks.",[metra,off]);
@@ -122,7 +122,7 @@ step("screws",1,"Remove the four 10 mm radio screws","bolts","Metra Figure B: tw
 "Steady the radio with one hand. Take out both lower screws first, then the two uppers, so the radio cannot drop. Put each screw in the tray as it comes out."],
 "All four screws are in the tray and the radio is steady. Pick up anything you drop before power returns. Stop if a screw will not turn or the radio shifts.",
 "10 mm is the socket size, not a tightening value. Look up the reinstall torque in the Nissan service manual, and start each screw by hand so it threads straight.",[metra,off,service]);
-step("plugs",1,"Slide the radio out and unplug it","tab","Metra: slide the radio out, then unplug and remove it. Each plug has its own release latch, and the latch side can differ between plugs.","Padded support, phone camera, tape labels and a marker",[
+step("plugs",1,"Slide the radio out and unplug it","tab","Metra: slide the radio out, then unplug and remove it. The 3D shows typical plugs; confirm the number and latches on your car.","Padded support, phone camera, tape labels and a marker",[
 "Draw the radio straight back toward the seats, a few inches at a time and only as far as the cables allow. Rest it on the padded support so no wire carries its weight.",
 "Photograph the whole back of the radio. Put a matching letter (A, B, C and so on) on each plug and on the socket it came from, including the antenna lead. Note any empty sockets.",
 "Press each latch and pull the plug by its plastic body, never by the wires. Lift the radio out and box it with its four screws and the trim panel."],
@@ -222,12 +222,12 @@ step("rear",2,"Inspect the trunk lid and rear route","rear","Protect the moving 
 "Never close against resistance or trap the wire in weatherstripping. If the path cannot be verified alone, leave the cable out.",
 "Do a final latch, release, lighting and seal check after the liner goes back. Keep the trunk closed for reverse checks.",[om("Factory camera",227),om("Rear corner radar",331),om("Rear sonar, if fitted",424),service]);
 const catalog="https://parts.nissanusa.com/v-2025-nissan-altima--sr--2-5l-l4-gas/";
-step("door",2,"Check the front door before releasing trim","safegear","Front doors contain impact sensors. A parts diagram helps identify them.","Nissan front door procedure, panel support and matching clips",[
-"Work on one door at a time. Check the window position, battery isolation and both waits. Find the side-impact pressure sensor, the blind-spot lamp by the mirror and the restraint wiring in the service pages.",
-"Photograph the intact panel. Match every cover, fastener and release point to the drawing. Follow Nissan’s sequence with the panel independently supported.",
-"Record handle cables, switches and the moisture barrier. Keep every sensor, seal, drain and restraint component intact. Leave a second exit available."],
-"If you would need to disturb an impact sensor, probe a harness or guess a clip position, stop and reassemble using the service procedure.",
-"Never let a panel hang on wires or handle cables. Before power returns, restore all required connectors, barriers, switches and trim.",[om("Side impact sensors",72),["Nissan • sensors",catalog+"electrical--sensors"],["Front door trim",catalog+"body--interior-trim-front-door"],service]);
+step("door",2,"Remove the front door panel","safegear","Method from 2019-2024 cars: a 10 mm bolt behind the inside handle, a screw in the armrest pull cup, then clips. Your 2025 panel is a newer part, so confirm both covers first.","Plastic trim tool, small flat screwdriver, 10 mm socket and ratchet or a Phillips screwdriver, towel",[
+"With power isolated, lower the window and open the door wide. Pry out the cover behind the inside handle from its rear edge, then the one in the pull cup.",
+"Remove the 10 mm bolt and the pull-cup screw. Pop the clips with the plastic tool along the bottom edge, then up both sides.",
+"Tilt the panel’s top toward you and support it. Unhook both cable collars, free the handle cable’s ball and the lock cable’s peg, then unplug the switch connector."],
+"Stop if anything still holds after the bolt and screw, a clip won’t release with steady pressure, or you’d need to touch a sensor or a yellow air bag connector.",
+"Never let the panel hang by its cables or wire; rest it on a towel. Refit in reverse, top edge over the window ledge, then test the handle, lock and window.",[om("Side impact sensors",72),["Nissan • sensors",catalog+"electrical--sensors"],["Front door trim",catalog+"body--interior-trim-front-door"],["Door panel removal photos (2019-2024 Altima)","https://www.paulstravelpictures.com/2019-2024-Nissan-Altima-Interior-Door-Panel-Removal-Guide"],service]);
 step("boot",2,"Check both ends of each door boot","boot","A flexible rubber sleeve can hide a solid multipin connector.","Inspection mirror, lamp, door wiring diagram and plug dimensions",[
 "With power isolated, trace the factory passage from the door to the body. Identify what sits behind each end before releasing a seal.",
 "Check that an approved passage fits the entire molded plug. If verified, route clear of window glass, regulator, hinges, locks, drains and sensors.",
@@ -256,7 +256,7 @@ step("permanent",3,"Install the proven mounts","holdtools","The lens diameter ca
 step("close",3,"Reassemble the doors, trunk and dash","frame","Close each area only after all its connections are accounted for.","Photos, torque values, service instructions and spare clips",[
 "With power isolated, restore both moisture barriers, cables, connectors, indicators and trim per Nissan. Verify the latch and handle linkages and a safe exit before closing each door.",
 "Secure trunk wiring, restore the liner and check hinge slack, release and latch. Recheck display, camera and harness locks. Keep ventilation paths clear.",
-"Seat the radio without force. Start each screw by hand and tighten to verified values. Snap the trim panel (the small cover behind the screen) onto its four clips as the kit directs. Account for every clip and tool."],
+"Seat the radio without force. Start each screw by hand and tighten to verified values. Snap the trim panel wrapping the back of the screen onto its four clips as the kit directs. Account for every clip and tool."],
 "No part moves or pinches. The controls, sight lines, passenger airbag area and footwells remain clear.",
 "Never pull the assembly into place with screws. Isolate power before reopening any panel or changing any connection.",[off,service,["Trunk trim",catalog+"body--interior-trim-trunk"]]);
 step("mounted",3,"Check the installed rear view and doors","reverse","The screen must show the actual area behind the closed trunk.","Baseline notes, wheel chocks and a soft stationary target",[
