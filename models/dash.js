@@ -2,7 +2,7 @@
 // Removal follows Metra 95-7637: one trim panel behind the screen on four clips,
 // then four 10 mm bolts on the side brackets (lower brackets angled inward).
 // Clip positions, bracket depths, plug shapes and wire runs are illustrative.
-export function makeDash(THREE,lesson='look') {
+export function makeDash(THREE,lesson='look',receiverMaker=null) {
   const T = THREE, PI = Math.PI;
   function group(parent, name, x=0, y=0, z=0) {
     const g = new T.Group();
@@ -771,18 +771,36 @@ export function makeDash(THREE,lesson='look') {
   const scaleMM=1.58, width=166*scaleMM, height=50*scaleMM, depth=94*scaleMM;
   const receiver=group(comparison,'Bare receiver with separate support');
   const chassis=group(receiver,'Receiver body · before leads');
-  const fan=group(receiver,'Top fan · keep clear',0,height/2,-depth*.53);
+  // Bench photo, viewed from the display-ribbon edge. The grille is left of
+  // center and flush with the metal cover. Its proportions are illustrative.
+  const fan=group(receiver,'Flush top fan grille · keep clear',-width*.13,height/2-1.42,-depth*.41);
   const faceplate=group(receiver,'Rear landmarks · other sockets omitted',0,0,-depth-.25);
   const spacing=group(receiver,'Illustrative space for leads',0,0,-depth);
   const collar=group(receiver,'Illustrative display support');
   const brushed=paint(0x737d84,.43,.55), edge=paint(0x9aa4a9,.34,.53);
-  const fanRim=paint(0x677b83,.38,.5), port=paint(0xd4dedf,.42,.18);
+  const fanRim=paint(0x82909a,.38,.5), port=paint(0xd4dedf,.42,.18);
   const leadInk=light(0x39d4ba);
-  block(chassis,0,0,0,width-4.14,height-4.14,depth,brushed,4,2);
   // The display-to-chassis coupling is intentionally free of fixing details.
   block(collar,0,0,8,206,70,11,graphite,7,1.6);
   block(collar,0,0,21,158,61,16,link,6,1.2);
   block(collar,0,0,25,131,56,6,aluminum,4,1);
+  // Use one receiver for the bench, clearance study and trial assembly.
+  // AVM measures 5.82 in its own scene coordinates, AHU measures width here.
+  // The sockets face away from the screen, i.e. local -Z in this assembly.
+  if(receiverMaker){
+    const body=receiverMaker(T,'avm');
+    body.update('avm',0);
+    const detail=body.root.getObjectByName('JY-UTS23N12 • receiver rear • socket identification');
+    const scale=width/5.82;
+    detail.scale.setScalar(scale);
+    detail.rotation.y=PI;
+    detail.position.set(0,0,-depth+1.25*scale);
+    chassis.add(detail);
+    fan.position.set(-1.06*scale,height/2,-depth*.41);
+    faceplate.visible=false;
+  }else{
+    // Standalone geometry checks use the original envelope without the bench library.
+  block(chassis,0,0,0,width-4.14,height-4.14,depth,brushed,4,2);
   block(chassis,0,0,-3,width-2,height-1.8,5,edge,4,.8);
   block(chassis,0,0,-depth+7,width-2,height-1.8,4,graphite,4,.8);
   // Folded edges sit within the bare housing dimensions.
@@ -793,36 +811,17 @@ export function makeDash(THREE,lesson='look') {
     block(chassis,side*(width/2-8),height/2-.39,-8,.85,.78,depth-15,edge,0);
     block(chassis,side*(width/2-8),-height/2+.39,-8,.85,.78,depth-15,graphite,0);
   }
-  // The fan lies flat on the upper face. The blade geometry is illustrative.
+  // The cover has curved vent openings. The blades sit under the cover.
   fan.rotation.x=-PI/2;
-  block(fan,0,0,2.7,108,108,3,plastic,10,.9);
-  round(fan,0,0,3.1,50,1,dark,60);
-  turned(fan,0,0,0,[[53,2.3],[52,4],[51,6.1],[49.6,6.6],[48.5,6.2],[48.1,3]],graphite,64,true);
-  arc(fan,0,0,6.62,49.9,.72,fanRim);
-  // Cambered fan blades taper into the centre. A stationary fan is deliberate
-  // because the mount is being inspected with the unit off the car.
-  for(let i=0;i<9;i++) {
-    const blade=slab(fan,[[-5,11],[3,10],[11,13],[18,22],[19,39],[14,44],[4,46],[-6,45],[-3,32],[-4,20]],
-      graphite,5.5,1.15,4,.24);
-    const g=blade.geometry,v=g.attributes.position;
-    for(let j=0;j<v.count;j++){
-      const x=v.getX(j),yy=v.getY(j);
-      const sweep=(yy-10)/36;
-      v.setX(j,x-4*sweep*sweep);
-      v.setZ(j,v.getZ(j)+1.45*Math.sin((x+3)*.095)+.32*sweep);
-    }
-    v.needsUpdate=true;g.computeVertexNormals();
-    blade.rotation.z=i*PI*2/9;
-  }
-  turned(fan,0,0,0,[[15.3,3],[15.3,5.7],[14.7,7.2],[13.8,7.9],[0,8]],plastic,44,true);
-  arc(fan,0,0,7.9,13.3,.39,fanRim);
-  round(fan,0,0,8.16,11.4,.5,graphite);
-  for(const r of [22,34,46])arc(fan,0,0,8.85,r,.78,satin);
-  for(let i=0;i<3;i++){
-    const rail=group(fan,'Fan guard');
-    rail.rotation.z=i*PI/3;
-    lip(rail,[[-51,0,6.5],[-47,0,9.8],[-39,0,10.2],[39,0,10.2],[47,0,9.8],[51,0,6.5]],.91,steel);
-  }
+  const grille=width*.25;
+  block(fan,0,0,.18,grille*1.18,grille*1.18,.32,fanRim,6,.09);
+  const fanSlot=new T.Shape();
+  fanSlot.moveTo(-.015*grille,.207*grille);
+  fanSlot.quadraticCurveTo(-.14*grille,.302*grille,-.112*grille,.484*grille);
+  fanSlot.quadraticCurveTo(-.014*grille,.459*grille,.039*grille,.421*grille);
+  fanSlot.quadraticCurveTo(-.022*grille,.33*grille,-.015*grille,.207*grille);
+  const fanSlotGeometry=new T.ShapeGeometry(fanSlot,10);
+  for(let i=0;i<8;i++)mesh(fan,fanSlotGeometry,cavity,0,0,.24).rotation.z=i*PI/4;
   // Look directly at the back to read the three verified landmarks. These
   // are not hole templates. No wire colour, electrical function or key inferred.
   faceplate.rotation.y=PI;
@@ -849,6 +848,7 @@ export function makeDash(THREE,lesson='look') {
   arc(faceplate,-108,-19,5.4,10.2,.8,chrome);
   arc(faceplate,-108,-19,5.4,8.5,.46,graphite);
   decal(faceplate,-59,-19,2,68,11.5,1550,318,230,44,c=>type(c,115,23,'Radio-ANT',38,'#f6f8fa',700));
+  }
   // A dashed boundary illustrates that leads need additional room behind
   // the bare box. No connector or specific bend radius is assumed.
   for(const x of [-width/2,width/2])for(const y of [-height/2,height/2]){
@@ -910,12 +910,9 @@ export function makeDash(THREE,lesson='look') {
     const m=boltZinc.clone();
     bolts.push(bolt);boltMats.push(m);
     turned(bolt,0,0,0,[[0,-24],[3.9,-24],[4.75,-23],[4.75,0]],m,12);
-    for(let k=0;k<4;k++)arc(bolt,0,-5-4.4*k,0,4.75,.42,m).rotation.x=PI/2;
-    turned(bolt,0,0,0,[[4.75,0],[11.6,0],[11.8,.7],[11.8,1.9],[10.4,2.7],[9,2.7]],m,24);
-    const head=new T.CylinderGeometry(9.12,9.12,8.4,6,1).toNonIndexed();
-    head.computeVertexNormals();
-    mesh(bolt,head,m,0,6.9,0);
-    turned(bolt,0,0,0,[[9.12,11.05],[8.3,11.6],[0,11.6]],m,24);
+    turned(bolt,0,0,0,[[4.75,0],[11.4,0],[11.8,.37],[11.8,1.87],[11.45,2.32],[10.4,2.7],[7.5,2.7]],m,48);
+    // A single six-flat profile seats inside the socket, through the crown.
+    turned(bolt,0,0,0,[[8.91,2.69],[9.12,3.16],[9.12,10.85],[8.35,11.54],[7.89,11.6],[0,11.6]],m,6,false,true);
   });
   // Fastener storage is shown separately in the player's count inset.
   // 10 mm six-point socket on a short 3/8 in extension and a ratchet.
@@ -931,7 +928,7 @@ export function makeDash(THREE,lesson='look') {
     if(i)hex.lineTo(9.6*Math.cos(a),9.6*Math.sin(a));else hex.moveTo(9.6*Math.cos(a),9.6*Math.sin(a));
   }
   rim.holes.push(hex);
-  const mouth=slab(drive,rim,toolChrome,14,14,0,.5);
+  const mouth=slab(drive,rim,toolChrome,14,14,0,.15);
   mouth.rotation.x=-PI/2;mouth.position.set(0,.5,0);
   turned(drive,0,0,0,[[13.4,13.5],[13.4,30],[12.2,33],[9.8,35],[9.8,40],[0,40]],toolChrome,32);
   arc(drive,0,21,0,13.5,.55,toolGrip).rotation.x=PI/2;
@@ -1118,7 +1115,7 @@ export function makeDash(THREE,lesson='look') {
   }
   finish([charcoal,panelGlow],stipple,83,.00092);
   // The trim panel matches the fine-grained dash top around it.
-  finish([coverEdge],stipple,37,.00048);
+  finish([coverEdge],stipple,83,.00092);
   finish([rubber,plastic,graphite,dial,trayMat,slatePad,cardboard,toolNylon,plugWhite,plugGray,capField],stipple,41,.00032);
   finish([towel],stipple,23,.0011);
   finish([ribbon,brushed,edge,zinc],brush,94,.00042);
@@ -1190,8 +1187,9 @@ export function makeDash(THREE,lesson='look') {
     model.traverse(o=>{if(o.isMesh&&wanted.has(o.material)&&o.geometry.attributes.normal)hosts.push(o);});
     for(const o of hosts){
       if(!halos.has(o.material)){
+        const fastener=boltMats.includes(o.material);
         const shell=new T.ShaderMaterial({vertexShader,fragmentShader,transparent:true,depthWrite:false,
-          uniforms:{width:{value:6},strength:{value:0},tone:{value:new T.Vector3(.15,.84,.73)}}});
+          uniforms:{width:{value:fastener?.76:o.material===coverEdge?1.12:2.2},strength:{value:0},tone:{value:new T.Vector3(.65,.89,.9)}}});
         shell.visible=false;halos.set(o.material,shell);
       }
       smooth(o.geometry);
@@ -1201,7 +1199,7 @@ export function makeDash(THREE,lesson='look') {
   }
   const glow=(m,strength)=>{
     const h=halos.get(m);if(!h)return;
-    h.uniforms.strength.value=Math.min(1,strength*2);h.visible=strength>.004;
+    h.uniforms.strength.value=Math.min(.42,strength*.72);h.visible=strength>.004;
   };
   const offset=new T.Vector3();
   let stacked=false;
@@ -1549,10 +1547,11 @@ export function makeDash(THREE,lesson='look') {
       } else {
         // Count all four, show the hidden lower pair, then the uppers and
         // the inward-turned lower brackets that lead to the lower pair.
-        for(let i=0;i<4;i++)glow(boltMats[i],.62*window(.02+.026*i,.03+.026*i,.112,.129)
+        for(let i=0;i<4;i++)glow(boltMats[i],.62*(boltSeats[i].side<0
+          ?window(.004,.012,.057,.065):window(.065,.073,.12,.129))
           +.7*(i<2?window(.129,.14,.19,.2)+window(.37,.38,.39,.40):window(.298,.31,.33,.34)));
         glow(lowerBracket,.55*(window(.129,.14,.19,.2)+window(.34,.35,.36,.37)));
-        level.support=move(.40,.44)*(1-move(.49,.535));
+        level.support=move(.40,.44);
         glow(towel,.42*window(.43,.47,.51,.539));
         level.wrench=move(.505,.53)*(1-move(.80,.83));
         const active=unscrew(boltPlan,t);
@@ -1569,14 +1568,14 @@ export function makeDash(THREE,lesson='look') {
       } else {
         // Show the panel once freed without implying a clip order or pry point.
         coverStage=t;
-        pulse(coverEdge,.05,.19,.5);pulse(coverEdge,.30,.40,.55);
         // Line 5: the vents and the hazard panel stay in the dash.
         pulse(tabs,.85,.93,.45);
-        glow(coverEdge,.32*window(.595,.614,.675,.715));
+          glow(coverEdge,.3*(window(.05,.09,.16,.19)+window(.30,.32,.38,.4)+window(.595,.614,.675,.715)));
         const free=move(.687,.701);
-        hoodPose(free,free,free,free,move(.701,.745),move(.745,.79),move(.80,.845));
-        glow(coverEdge,.38*window(.755,.77,.80,.815));
-        level.hood=1-move(.815,.85);
+          // Metra Figure A shows an upward release. The unseen underside
+          // and the route out of the cabin are not service references.
+          hoodPose(free,free,free,free,.49*move(.701,.806));
+          level.hood=1-move(.81,.85);
         level.tool=0;
         pulse(hazard,.921,1,.5);
       }
@@ -1713,7 +1712,7 @@ export function makeDash(THREE,lesson='look') {
         boltsInTray();
         radioPath(0,0);
         pulse(surround,.08,.45,.28);
-        pulse(lowerBracket,.36,.84,.27);
+        // No bracket highlight here. The latch face is hidden in the seated view.
       } else if(inspection) {
         // The panel pops, rises and moves back towards the windshield, out of
         // the radio's way, staying low enough to remain in frame.
@@ -1850,10 +1849,10 @@ export function makeDash(THREE,lesson='look') {
     cover:[
       target('Trim panel behind the screen',capBody,212,166,-62),
       ()=>coverStage>=.574?target('Fragile edge · do not pry here',capBody,213,120,-20)():null,
-      // Front edge until the panel is turned over, then its clips.
+        // Mark the outer shell for the count, never an inferred clip site.
       (()=>{
         const edge=target('Protect the front edge',capBody,213,120,-20);
-        const clips=target('4 clips · positions unverified',capBody,0,112,-84);
+          const clips=target('4 clips · positions unverified',capBody,0,168,-84);
         return ()=>coverStage>=.76?clips():edge();
       })()
     ],
@@ -1866,7 +1865,7 @@ export function makeDash(THREE,lesson='look') {
     ],
     mount:[
       target('Radio case',chassis,width/2,0,-depth/2),
-      target('Top cooling fan',fan,0,0,10.3),
+      target('Top cooling fan',fan,0,0,.24),
       target('Display support',collar,104,12,3)
     ],
     trial:[

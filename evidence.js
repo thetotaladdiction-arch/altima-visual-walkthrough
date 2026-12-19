@@ -2,7 +2,7 @@
    it does not validate the drawn geometry, connector pinout or fitted system. */
 const altimaEvidence=(()=>{
  const nissan=['2025 Nissan Altima owner manual','https://www.nissanusa.com/content/dam/Nissan/us/manuals-and-guides/altima/2025/2025-nissan-altima-owner-manual.pdf'];
- const rearManual=['Nissan rear-camera diagram and operation, PDF page 227','https://www.nissanusa.com/content/dam/Nissan/us/manuals-and-guides/altima/2025/2025-nissan-altima-owner-manual.pdf#page=227'];
+ const rearManual=['Nissan factory rear view baseline · PDF p. 227','https://www.nissanusa.com/content/dam/Nissan/us/manuals-and-guides/altima/2025/2025-nissan-altima-owner-manual.pdf#page=227'];
  const usbVideo=['Nissan 2025 Altima USB ports video','https://www.youtube.com/watch?v=_IL6WSR1UJE'];
  const sonarVideo=['Nissan 2025 Altima rear-sonar video','https://www.youtube.com/watch?v=NWoyXH5N8Zg'];
  const service=['Nissan factory service information','https://www.nissan-techinfo.com/'];
@@ -22,10 +22,10 @@ const altimaEvidence=(()=>{
   rules[id]={label,detail,links,hold};
  });
  put('look','Factory layout reference','Compare the visible controls to your parked car. Any separated layers are for viewing only, not for removal.',[nissan,dash]);
- put('baseline','Factory checks: actual Nissan references','Use the factory screen, instrument cluster and front USB ports in your parked car. The rear image and parking-sensor alerts are separate checks. Do not use anyone as a target.',[rearManual,usbVideo,sonarVideo]);
+ put('baseline','Factory baseline before installation','Use the factory screen, instrument cluster and front USB ports while parked. Record the Nissan rear view and parking alerts separately. Keep people clear.',[rearManual,usbVideo,sonarVideo]);
  put('plan tools records','Preparation example','This is a workspace and tool example, not a vehicle disassembly sequence.',[service]);
  put('size','Paper outline only','Check reach and visibility with the car parked. The outline does not show the bracket, actual depth or approved mounting points.',[radio]);
- put('layout','Parts checklist','Match the actual box labels and part numbers. Equipment in this illustration does not prove what will ship.',[radio,camera]);
+ put('layout','Parts checklist','Match the new JY-UTS23N12 and one native Joying kit with front, left, right and rear cameras to the order and box labels. The illustration cannot confirm what ships.',[radio,camera]);
  put('computer','Control-mapping example','Record what each factory control does first. The decoder model and behavior are not confirmed for your car.',[nissan,service]);
  put('kit mount trial','Bench reference only','Joying showed the screen and trim on a workbench. In-car fit, attachment, cable clearance and access to the vents and hazard switch are not verified.',[radio,dash]);
  put('park minus','Parked preparation','Use the exact Nissan service instructions for window position, battery identification and wait times. The illustration is not a timer.',[service,nissan]);
@@ -34,11 +34,11 @@ const altimaEvidence=(()=>{
  put('screws','Metra Figure B reference','Metra documents four 10 mm fasteners, two on each side. Confirm each on your car; the 3D model does not establish location tolerance or torque.',[metra,dash]);
  put('plugs main antenna','Exact connector reference needed','Match the actual connectors and vendor wiring diagram. No pin, latch, adapter or cable route is identified by this guide.',[service,radio],true);
  put('usb','Visible ports only','Front USB-A and USB-C are shown for identification. Retained USB data and the replacement microphone require a working test.',[nissan,radio]);
- put('avm label','Exact camera harness needed','The vendor lists a 12-pin input on supported radios and a four-camera kit. Do not identify sockets, connector orientation or cable labels from a generic picture.',[camera,radio],true);
+ put('avm label','Exact camera harness needed','Match the new four-camera kit to the delivered receiver and AVM360 harness. A generic picture cannot identify sockets, connector orientation or cable labels.',[camera,radio],true);
  put('function activation lens reverse mounted checkdrive','Simulated screen or test view','Use the actual screen while parked. The illustration does not prove menu labels, automatic reverse, rear alerts, sound or a successful camera test.',[nissan,radio,camera]);
  put('length','Measurement example','Measure the protected route and connector clearance on your car. The illustrated lines are not usable cable routes.',[service,camera]);
  put('front','Front camera mounting and wire route not verified','Nissan identifies the front bumper parts. Neither the diagram nor the camera listing shows an approved Joying mounting point or cable path on this car.',[bumper,service,camera],true);
- put('rear','Trunk-lid trim identified; rear camera route not verified','Nissan lists the factory deck-lid liner and trunk hardware. Those drawings do not show the clip-release order or a safe route for the new camera cable.',[deckTrim,deckClips,service,camera],true);
+ put('rear','Trunk trim identified, Joying rear route unverified','Nissan identifies the factory liner and trunk hardware. Confirm the trim release, mount and sealed cable route for the new Joying rear camera.',[deckTrim,deckClips,service,camera],true);
  put('door boot','Exact door procedure needed','Use a matching 2025 service procedure and approved wire passage. The parts diagram identifies assemblies; it does not establish release points or a path through the connector.',[door,service],true);
  put('mirror permanent','Exact mount and template needed','The stock non-camera mirrors and factory camera variants are different. Do not drill, cut or copy a hole position without the actual mount, template and confirmed clearance.',[mirror,service,camera],true);
  put('fix','Temporary-position example','Camera positions are only examples. Use approved temporary fixtures and check the actual views before committing to a mount.',[camera,service]);
@@ -86,7 +86,7 @@ const altimaEvidence=(()=>{
   const retention=['Connects2 · alternative only','https://connects2.com/Product/ProductItem/CTSNS027.2'];
   const metraCar=['Metra · 2025 vehicle lookup','https://www.metraonline.com/vehicle-fit-guide/2025/Nissan/Altima'];
   const shield=parts('body--doors?assembly=6','Door water shield');
-  const factoryRear=['Nissan · standard rear camera','https://parts.nissanusa.com/parts/nissan-camera-284426ca0b'];
+  const factoryRear=['Nissan · original rear camera reference','https://parts.nissanusa.com/parts/nissan-camera-284426ca0b'];
   const cite=(id,detail,...links)=>{
    const rule=rules[id];
    rule.detail=detail;
@@ -96,14 +96,14 @@ const altimaEvidence=(()=>{
   };
 
   cite('look','Match the 8-inch screen, two knobs and button strip to your car. Stop if the layout differs. The separated layers show how the parts relate.',controls,dash);
-  cite('baseline','Record the factory reverse image, parking alerts, steering buttons and USB data separately. Use stationary objects for the camera check. Keep people clear.',rearManual,ports,sonar);
+  cite('baseline','Record the factory reverse image, parking alerts, steering buttons and USB data before changing the radio. Use stationary objects and keep people clear. The original camera is a baseline and stays available for restoration.',rearManual,ports,sonar);
   cite('plan','Nissan lists body dimensions. Measure the extra space for open doors, the raised trunk lid and an unobstructed exit.',dimensions,page(212,'Trunk opening'));
   cite('size','The paper outline checks reach and sight lines. Allow for the bracket, plugs and cable bends before judging the installed depth.',face,controls);
-  cite('layout','Compare the receiver model and every supplied camera, extension and adapter with the written packing list before opening trim.',kitPhoto,radio,camera);
+  cite('layout','Check the new JY-UTS23N12 and one native four-camera kit, including its rear camera. Match every camera, extension, mount and adapter to the written packing list before opening trim.',kitPhoto,radio,camera);
   cite('computer','Record steering controls and audio shutdown. Accessory power can continue until a door opens or the delay expires. Match that behavior after testing the decoder.',page(280,'Accessory power'),controls,audio,radio);
   cite('tools','Set up eye protection, a padded support and labeled fastener trays. Check the tool sizes against the procedure for each part.',precautions,metra);
   cite('records','Look up the 2025 U.S. Altima manual SM25EA0L34. Save the applicable isolation, torque, trim and reset pages before starting. Access may require a subscription.',manualLookup,restraint,glass);
-  cite('kit','The bench photos leave fit in the 2025 dash unresolved. Hold payment and disassembly until the frame, fasteners, harness and retained functions are documented.',face,audio,returns);
+  cite('kit','Hold payment and disassembly until the 2025 dash fit, frame, fasteners and adapter are documented. Get written confirmation that the kit’s rear camera switches on automatically in Reverse and confirm which vehicle functions the adapter keeps.',face,audio,returns,camera);
 
   cite('park','Set the windows to the required position while power is available. Use the matching service procedure for shutdown and the first wait.',precautions,page(279,'Ignition positions'),manualLookup);
   cite('minus','Match the molded minus sign on the battery. Nissan shows a current sensor along the negative cable. Confirm the clamp and sensor on your car.',battery,page(457,'Engine compartment'));
@@ -113,34 +113,34 @@ const altimaEvidence=(()=>{
   cite('plugs','The original 8-inch radio uses a pair of side brackets. Support it on a separate padded rest away from the shifter, pedals and airbags. The bracket drawings do not show connector locks. Stop before unplugging without a matching release diagram.',metra,bracketL,bracketR,audio,restraint);
   cite('mount','Check the actual support, hole pattern and fasteners against the supplied frame instructions. The case dimensions alone cannot establish support.',face,receiver(9,'Cooling fan'));
   cite('trial','From the parked driving position, check the hazard button, airbag status light, vents, climate controls and sight lines with the actual frame in place.',controls,face,page(387,'Forward camera precautions'));
-  cite('main','The published JY-UTS23N12 loom is universal. Obtain the exact Altima adapter number, both connector diagrams and decoder profile. Use one documented interface. Do not stack it with a second retention harness.',radio,audio,sockets,retention);
+  cite('main','The JY-UTS23N12 ships with universal wiring. Verify the exact Altima adapter, connector diagrams, decoder profile and Reverse signal for the new kit. Use one documented interface. Never stack adapters.',radio,audio,sockets,retention);
   cite('antenna','Metra’s vehicle lookup and kit sheet name different antenna adapters. Match the actual plug and amplifier feed before purchase. Joying excludes the factory microphone and GPS and Bluetooth antennas. Verify the supplied replacements and protected routes.',radio,metraCar,metra,audio,sockets);
   cite('usb','Check the two front data ports under the climate controls with wireless projection off. Use a known data cable and test each separately. The rear console ports charge only. Test the compatible microphone independently.',ports,spec35,radio);
-  cite('avm','Joying lists a separate four-camera kit and activation. Match the AVM360 key and receiver revision, not just 12 positions. Require a diagram for automatic reverse priority with the original single rear feed.',camera,sockets,factoryRear);
+  cite('avm','Match the AVM360 key and receiver revision. Get the wiring and activation instructions for the new native kit and confirm automatic Reverse uses its REAR channel. The Nissan camera stays out of the Joying system.',camera,sockets);
   cite('label','Mark both ends only after matching the supplied channel diagram. Verify each feed and its voltage separately. Never supply battery voltage directly to a camera or combine trigger sources.',camera,kitPhoto,sockets);
   cite('reconnect','Confirm the clamp specification and all connections first. After battery or master-switch reconnection, follow the power window service procedure for auto-up and anti-reverse. The owner’s reset covers failed automatic closing. Never test with a hand.',windowNotice,manualLookup,glass,battery);
   cite('function','Check the instrument-cluster airbag warning separately from the passenger status light. Compare each control, audio source and USB port with your original record.',lights,passenger,ports);
   cite('activation','Confirm the software version and activation steps with Joying. Keep codes and QR images private. The product listing cannot verify your installed menus.',radio,camera);
   cite('lens','Identify one live feed at a time with the car parked. Verify all four views before routing any extension. A menu label alone cannot identify the lens.',kitPhoto,camera);
-  cite('reverse','Stay seated and keep the brake pressed until back in Park. Check automatic switching in both directions. Test parking alerts separately with everyone clear. Never use a person as a target.',rearManual,page(278,'Ignition and shift lock'),page(285,'Shifting'),sonar);
+  cite('reverse','Stay seated and keep the brake pressed until back in Park. Test automatic switching to the Joying REAR channel and back. A loose camera only checks switching. Before driving, verify the mounted camera shows the actual area behind the car. Check parking alerts separately. Never use a person as a target.',page(278,'Ignition and shift lock'),page(285,'Shifting'),camera,sonar,rearManual);
 
   cite('length','Measure each protected run around bends and moving joints. Check the molded plug at the narrowest opening. Stop if the route enters a restraint area.',sensor,restraint,kitPhoto);
   cite('front','Nissan lists separate bumper covers with and without a camera. The SR plate bracket supports a plate. Neither proves a camera mount. Keep the radar area clear of accessories and stickers. Do not alter the bumper.',radar,bumper,grille,page(533,'Plate bracket only'));
-  cite('rear','The stock lens is above the plate next to the opener. Keep both releases, lamps, sonar and rear radar clear. Check the entire hinge arc. The trim drawing does not establish a clip sequence, sealed entry or spare passage.',rearManual,page(212,'Opener and camera'),page(213,'Inside release'),page(232,'Factory camera precautions'),trunk,corners,sonar);
+  cite('rear','Identify the factory lens above the plate for comparison and restoration. Leave it and its wiring intact. Confirm a separate mount and protected route for the Joying rear camera through the full hinge arc. Keep both releases, lamps, sonar and rear radar clear.',rearManual,factoryRear,page(212,'Opener and camera'),page(213,'Inside release'),page(232,'Factory camera precautions'),trunk,corners,sonar,camera);
   cite('door','Match side, switch pack and trim package. The 8-inch radio and manual climate controls match the standard SR layout. The earlier door example cannot locate 2025 clips. Protect the water shield and side-impact pressure sensor.',spec35,door,shield,sensor,restraint,manualLookup);
   cite('boot','Inspect both ends of the rubber sleeve without lifting its seals. No spare connector passage is confirmed. Do not push a tool through. Keep all wiring clear of the check arm, window travel, drains and restraint harness.',shield,page(447,'Lower door drains'),sensor,restraint,manualLookup);
   cite('mirror','The SR uses manually folding power mirrors. The blind-spot indicator sits inside by the door. Nissan lists exterior turn repeaters on SL. A surround-view mirror drawing does not show a retrofit opening in this housing.',spec35,indicator,mirror,page(219,'Mirror controls'),page(220,'Manual fold'));
   cite('fix','Stay parked. Keep temporary mounts and tape away from sensors. After reassembly, check folding and glass adjustment separately. Stop at any binding or wire tension. Unfold both mirrors before checking views.',radar,indicator,corners,page(219,'Mirror adjustment'),page(220,'Manual folding'));
   cite('permanent','Require the exact mount, template and sealing specification. Confirm clearance behind each surface, fasteners, corrosion protection and cure time. Do not cover the original camera, front radar, rear corner radars or sonar.',radar,corners,sonar,page(232,'Rear lens precautions'),mirror,trunk);
   cite('close','Keep power isolated. Check the original screws and trim separately from any kit clips. Preserve the door water shields, seals and lower drains. Confirm latch travel and trunk release access. Use the matching order and torque.',manualLookup,shield,page(447,'Door drains'),page(213,'Trunk release'),metra,restraint);
-  cite('mounted','Close the trunk. Verify the live rear image and parking alerts separately with everyone clear. Compare both blind-spot lamps with your baseline. A lamp check cannot verify radar alignment.',rearManual,sonar,indicator,glass,corners);
+  cite('mounted','Close the trunk. Check that Reverse automatically shows a prompt, stable live image from the mounted Joying rear camera. Compare coverage with your baseline. Check parking alerts separately with everyone clear. Compare the blind-spot lamps. Their operation cannot verify radar alignment.',camera,rearManual,sonar,indicator,glass,corners);
 
   cite('space','Use a level, evenly lit area with the mirrors unfolded. The lighted edges only illustrate where to check clearance. Confirm the vehicle loading and target distances in the installed profile. Switch off before moving targets.',dimensions,page(220,'Mirror position'),camera);
   cite('mats','The supplier shows 4,400 × 1,200 mm long targets with different center prints. Joying excludes the cloth. Get the print and count for the installed profile before ordering. Neither print proves spacing.',target,otherPrint,mat,camera);
   cite('dimensions','The SR AWD is 4,900 mm long without a front plate bracket and 1,852 mm wide without mirrors. Wheelbase is 2,825 mm. These are body references. Use only the installed profile’s measurement endpoints and units.',dimensions,page(529,'Wheelbase and track'),camera);
   cite('corners','Compare the full grid with the partially shaded example. If a required intersection is hidden, fix the view first. Only the matching app instructions can identify which corners to select or the tapping order.',target,otherPrint,camera);
   cite('seams','Use a real straight line across adjacent views. Compare each individual feed. Stop for a gap, duplicate or shift. Recheck after restart. The stripe illustrates continuity only. Use the kit’s acceptance criteria.',camera,page(232,'Rear visibility limits'));
-  cite('checkdrive','Finish the parked checks first. If a warning persists, the rear feed fails or a control is missing, keep the car parked and resolve the fault.',lights,rearManual,indicator);
+  cite('checkdrive','Finish the parked checks first. Keep the car parked if the mounted Joying rear view is missing, delayed, frozen or manual only, or if any warning or lost safety function remains.',lights,rearManual,indicator,camera);
   cite('fault','Record the failing function and the last known working setup. Follow the matching Nissan procedure for a warning or lost window function. Avoid guessing at wiring.',lights,glass,manualLookup);
   cite('restore','Match plugs, brackets and fasteners to the original records. Battery loss can throw off factory predicted lines. Do not rely on them. Complete parked safety checks before any driving-based correction. Joying calibration is separate.',page(230,'Factory predicted lines after power loss'),windowNotice,glass,bracketL,bracketR,manualLookup);
 
@@ -191,9 +191,9 @@ const altimaEvidence=(()=>{
  ],
  "avm": [
   "On the workbench, look for the surround camera input on the replacement receiver.",
-  "Match the port label to the diagram for your delivered receiver. The four camera kit is optional.",
+  "Match the port label to the diagram for your delivered receiver. This kit uses four new cameras.",
   "The supplier describes a twelve pin input on supported units. The pin count alone cannot establish compatibility.",
-  "Get the breakout diagram and activation instructions. Confirm which rear feed appears automatically in reverse.",
+  "Get the breakout diagram and activation instructions. Confirm the new Joying rear camera appears automatically in Reverse.",
   "Leave the camera plugs out until the socket and connections are confirmed."
  ],
  "label": [

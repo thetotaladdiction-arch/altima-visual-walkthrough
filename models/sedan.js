@@ -30,11 +30,13 @@ export function makeSedan(THREE) {
   const chrome = finish('Gunmetal brightwork', 0x687887, .63, .24);
   const black = finish('Wheel wells and trim', 0x0e1218, .03, .76);
   const rubber = finish('Sidewalls', 0x1b1d22, .03, .71);
-  const red = finish('Tail lenses', 0x9d1420, .36, .23, 0x3e0003);
-  const ruby = finish('Tail light guides', 0xf43537, .12, .22, 0x820909);
+  const red = finish('Tail lenses', 0x88131d, .16, .23);
+  const ruby = finish('Red optical guides', 0xb8262b, .12, .22);
   const white = finish('Headlight guides', 0xf4fcff, .16, .19, 0xa5d7ff);
   const amber = finish('Amber reflectors', 0xee8926, .16, .25, 0x5a2900);
-  const smokedAmber = finish('Unlit rear indicators', 0x894415, .23, .3);
+  const smokedAmber = finish('Unlit rear indicators', 0x784319, .16, .28);
+  const amberRibs = finish('Rear indicator lens ribs', 0x9c601f, .16, .31);
+  const valance = finish('Molded rear valance', 0x14161a, .08, .44);
   const plate = finish('Plate', 0xd5dae0, .14, .43);
   const {abs, cos, sin, sqrt, PI, max, min} = Math, TAU = PI * 2;
   const mix = (a,b,t) => a + (b-a)*t;
@@ -606,11 +608,11 @@ export function makeSedan(THREE) {
     for(const v of [0,1]) path(crease,.0055,20,u=>tail(u,v,.015),4);
     // Dark wraparound bezel, separate reflector chambers and a faceted clear
     // inner lens. The two housings meet along the actual deck lid parting line.
-    // Outer (quarter-panel) section: red over a full-width amber band with a
+    // Outer (quarter-panel) section: red over a narrow amber band with a
     // dark divider. Inner (lid) section: red with a dark slit, clear reverse
     // lamp at its inboard tip.
-    grid(smokedAmber,16,3,(u,v)=>tail(.538+.432*u,.102+.274*v,.022+.002*sin(PI*v)));
-    for(let j=0;j<8;j++)grid(red,16,1,(u,v)=>tail(.542+.418*u,.11+.032*j+.009*v,.0246));
+    grid(smokedAmber,16,3,(u,v)=>tail(.545+.425*u,.144+.20*v,.022+.002*sin(PI*v)));
+    for(let j=0;j<5;j++)grid(amberRibs,16,1,(u,v)=>tail(.558+.405*u,.167+.033*j+.006*v,.0246));
     grid(crease,12,1,(u,v)=>tail(.542+.428*u,.376+.071*v,.024));
     grid(crease,8,1,(u,v)=>tail(.205+.19*u,.415+.032*v,.022));
     grid(ruby,22,3,(u,v)=>tail(.075+.873*u,.784+.066*v+.034*u,.025+.002*sin(PI*v)));
@@ -637,11 +639,11 @@ export function makeSedan(THREE) {
     grid(dark,7,10,(u,v)=>bridge(u,tail(1,v),lens(0,v)));
     grid(red,10,7,(u,v)=>bridge(u,tail(.9708,.073+.786*v,.015+.003*sin(PI*v)),lens(0,.148+.772*v,.012+.003*sin(PI*v))));
     grid(ruby,9,3,(u,v)=>bridge(u,tail(.9479,.818+.066*v,.025+.002*sin(PI*v)),lens(0,.683+.108*v,.017)));
-    grid(smokedAmber,9,3,(u,v)=>bridge(u,tail(.9699,.102+.274*v,.022+.002*sin(PI*v)),lens(0,.156+.238*v,.0168)));
+    grid(smokedAmber,9,3,(u,v)=>bridge(u,tail(.9699,.144+.20*v,.022+.002*sin(PI*v)),lens(0,.176+.193*v,.0168)));
     grid(crease,9,2,(u,v)=>bridge(u,tail(.9699,.376+.071*v,.024),lens(0,.394+.042*v,.017)));
     grid(red,16,4,(u,v)=>lens(u*.878,.418+.502*v+.102*u*(1-v),.012+.003*sin(v*PI)));
     grid(ruby,13,2,(u,v)=>lens(u*.819,.683+.108*v+.035*u,.017));
-    grid(smokedAmber,6,2,(u,v)=>lens(.22*u,.156+.237*v+u*(.243-.14*v),.0168));
+    grid(smokedAmber,6,2,(u,v)=>lens(.22*u,.176+.193*v+u*(.221-.13*v),.0168));
     path(crease,.004,20,u=>lens(u,1,.012));
     // Follow the painted trunk surface below and above the lamp. Only the
     // section crossing the lens needs to rise above its embossed light guides.
@@ -654,17 +656,18 @@ export function makeSedan(THREE) {
     };
     path(crease,.004,48,parting,6);
     path(crease,.003,6,u=>lerp(parting(1),top(-2.45,s*.78,.002),u),6);
-    // Lid lower edge, and the one bright strip on the lid, about 7 cm below
-    // the plate and a little over twice its width (rear photographs).
+    // Lid lower edge and the slim, dark lid accent with a reflective rim.
     path(crease,.0048,15,u=>R(s*.47*u,.6+.013*u**8,.003),4);
-    path(chrome,.0055,12,u=>R(s*.352*u,.64+.004*u**6,.003),4);
+    const lidAccent=(u,v,d)=>R(s*.352*u,.640+.004*u**6+.004*v*sqrt(1-u*u),d);
+    grid(chrome,26,4,(u,v)=>lidAccent(u,2*v-1,.003));
+    grid(dark,26,4,(u,v)=>lidAccent(u,.63*(2*v-1),.0038));
     // Beveled reflector pocket in each corner of the rear bumper.
     const pocket=(u,v,d)=>R(s*mix(.536+.063*(1-v),.768,u),.347+.133*v+.006*u,d);
     grid(dark,12,5,(u,v)=>pocket(u,v,.014));
     reveal(crease,12,5,pocket,.014);
     grid(black,10,3,(u,v)=>pocket(.045+.928*u,.113+.806*v,.02));
     grid(red,10,3,(u,v)=>pocket(.154+.673*u,.565+.207*v,.025+.004*sin(v*PI)));
-    path(ruby,.005,10,u=>pocket(.184+.57*u,.675,.03),4);
+    path(ruby,.0025,10,u=>pocket(.184+.57*u,.675,.03),4);
     for(let j=0;j<4;j++)grid(dark,6,1,(u,v)=>pocket(.111+.75*u,.14+.082*j+.022*v,.024));
     // One round chrome tip per side, tucked under the diffuser at the outer
     // quarter of the bumper. The end is cut on a slant (top edge furthest
@@ -683,14 +686,22 @@ export function makeSedan(THREE) {
     grid(crease,40,1,(u,v)=>tip(TAU*u,.45,.0315*(1-v)));
   }
   path(dark,.022,40,u=>F((2*u-1)*.742,.224+.026*(2*u-1)**4,.004),7);
-  grid(dark,38,6,(u,v)=>R((u*2-1)*mix(.71,.764,v),mix(.262,.405-.028*(2*u-1)**2,v),.012));
-  path(chrome,.0075,24,u=>R((u*2-1)*.704,.396-.017*(2*u-1)**2,.018));
-  // Sculpted dark valance between the exhaust outlets.
-  for(const offset of [-.31,-.157,0,.157,.31]){
-    const fin=(u,v,d)=>R(offset+(u-.5)*.052,.276+v*.078,.012+d*.021*(1-.54*v)*sin(PI*u));
-    grid(black,6,4,(u,v)=>fin(u,v,1));
-    reveal(black,6,4,fin,1,0);
-  }
+  // The center valance has a shallow molded lip that turns down near the
+  // reflectors. The ribs roll into the lower face between the exhaust tips.
+  const valanceEdge=x=>.405-.061*ease((abs(x)-.53)/.234);
+  const valanceRibs=[-.31,-.157,0,.157,.31];
+  grid(valance,120,18,(u,v)=>{
+    const x=(2*u-1)*mix(.71,.764,v);
+    const y=mix(.262,valanceEdge(x),v);
+    let rib=0;
+    for(const center of valanceRibs) rib=max(rib,Math.exp(-(((x-center)/.023)**4)));
+    const depth=.012+.004*sin(PI*v)+.016*rib*(1-ease(v/.46));
+    return R(x,y,depth);
+  });
+  path(dark,.003,46,u=>{
+    const x=(2*u-1)*.758;
+    return R(x,valanceEdge(x),.013);
+  },5);
   // The upper lid face overhangs a shallow step just above the plate. The
   // plate is screwed flat to the lid: the rear photographs show no recess
   // or frame. Its top sits about 8 cm below the top of the tail lamps.

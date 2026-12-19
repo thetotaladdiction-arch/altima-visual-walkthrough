@@ -30,7 +30,7 @@
  "layout": [
   "Let's separate the parts that come together from the ones you still need to confirm.",
   "Check the model number on the page. Ask for the display, matching support, cable, fasteners, dashboard frame and vehicle wiring on one itemized quote.",
-  "For the native surround view, look for four matching cameras. Check that you get the mounts, extension leads, four way harness and activation.",
+  "Match all four new cameras to the kit. Check the mounts, cable lengths, harness, activation and seals.",
   "The calibration cloth is separate. Get the target drawing first. Confirm your radio antenna, U S B adapter and microphone, too.",
   "Wait for the exact part numbers, delivered cost and return terms. You only need one complete set of cameras."
  ],
@@ -38,7 +38,7 @@
   "A decoder is a small box that translates signals from the car for your new radio.",
   "Have Joying identify the decoder, if needed, and the exact vehicle setting. Compare the part label and the instructions.",
   "Write down how each steering wheel button, front data port, radio shutdown and automatic reverse signal will work.",
-  "Find out which camera the screen will show when you select reverse. Preserve the original camera and wiring either way.",
+  "Check that Reverse automatically shows the new rear camera. Keep the Nissan parts for restoration.",
   "Never guess a software setting. If the swap removes your automatic rear view, keep the car parked until it works again."
  ],
  "tools": [
@@ -141,9 +141,9 @@
  ],
  "avm": [
   "On the workbench, look for the surround camera input on the replacement receiver.",
-  "Match the port label to the diagram for your delivered receiver. The four camera kit is optional.",
+  "Match the port label to the diagram for your delivered receiver. This kit uses four new cameras.",
   "The supplier describes a twelve pin input on supported units. The pin count alone cannot establish compatibility.",
-  "Get the breakout diagram and activation instructions. Confirm which rear feed appears automatically in reverse.",
+  "Get the breakout diagram and activation instructions. Confirm the new Joying rear camera appears automatically in Reverse.",
   "Leave the camera plugs out until the socket and connections are confirmed."
  ],
  "label": [
@@ -253,7 +253,7 @@
  ],
  "mounted": [
   "Now test the actual rear view, with the camera secured and the trunk closed.",
-  "In Park, follow the power restoration checklist, including window resets. Check both air bag lights as in the radio and controls check. Both front door warning lamps should light briefly at ignition on. Check handles, locks, mirrors, windows and trunk release.",
+  "In Park, follow the power restoration checklist, including window resets. Check both air bag lights as in the radio and controls check. Both side blind-spot indicators should light briefly at ignition on. Check handles, locks, mirrors, windows and trunk release.",
   "Watch for binding or cable tension during window and mirror movement. Verify all four live views, including the direction each camera faces. Turn off before placing a target.",
   "With the area clear, repeat the parked reverse test. Confirm a centered, usable live rear image. Recheck after a fresh startup. Switch off and remove the target.",
   "Stop for any fault, frozen view, blocked lens or loss of the automatic rear picture. Keep the car parked."

@@ -161,6 +161,13 @@ function shot(id,p){
   const full=[0,53,0,1.18,-.54,5.45,8.25];
   const side=s=>[s*31,38,s*1.65,1.83,-.28,5.49,7.58];
   const left=side(-1),right=side(1);
+  // Look past the lower corner of the glass to show both heads on this
+  // bracket during identification. Pull out before the support comes in.
+  if(p<.26){
+   const s=p<.065?-1:1;
+   return lerpPose([s*48,43,s*1.18,1.27,-.34,3.12,4.8],
+     lerpPose(left,full,.88*smooth(.16,.31,p)),smooth(.16,.26,p));
+  }
   if(p<.641)return lerpPose(left,full,.88*smooth(.16,.31,p)*(1-smooth(.41,.514,p)));
   if(p<.747)return lerpPose(right,full,.72*smooth(.69,.742,p));
   return lerpPose(left,full,smooth(.788,.875,p));
@@ -299,8 +306,8 @@ function destroy(scene){
  materials.forEach(m=>{Object.values(m).forEach(v=>{if(v?.isTexture)textures.add(v)});m.dispose()});
  geometries.forEach(g=>g.dispose());textures.forEach(t=>t.dispose());
 }
-const sedanModule=()=>import('./models/sedan.js?v=42');
-const dashModule=()=>import('./models/dash.js?v=42');
+const sedanModule=()=>import('./models/sedan.js?v=44');
+const dashModule=()=>import('./models/dash.js?v=44');
 export async function buildModel(host,lessonId,valid=()=>true){
  const locationOnly=locationSubjects.has(lessonId),ground=!!groundViews[lessonId];
  const id=({off:'minus',reconnect:'minus',close:'look',restore:'look'})[lessonId]||lessonId;
@@ -308,8 +315,9 @@ export async function buildModel(host,lessonId,valid=()=>true){
  const car=ground||carIds.has(id)&&!detailIds.has(id)&&!testIds.has(id),dash=dashIds.has(id)||id==='plugs';
  const cabin=locationOnly?null:cabinScenes[id];
  const cabinModule=cabin?await dashModule():null;
+ const benchModule=()=>import('./models/bench.js?v=44');
  const importContextCar=async()=> (await sedanModule()).makeSedan(T);
- const lib=await (ground?sedanModule():detailIds.has(id)?import('./models/detail.js?v=42'):testIds.has(id)?import('./models/cameras.js?v=42'):car?sedanModule():dash?dashModule():import('./models/bench.js?v=42'));
+ const lib=await (ground?sedanModule():detailIds.has(id)?import('./models/detail.js?v=44'):testIds.has(id)?import('./models/cameras.js?v=44'):car?sedanModule():dash?dashModule():benchModule());
  if(!active())return;
  init();
  const contextCar=(id==='park'||detailIds.has(id)&&id!=='length')?(await importContextCar()):null;
@@ -317,13 +325,22 @@ export async function buildModel(host,lessonId,valid=()=>true){
  const scene=new T.Scene(), camera=new T.PerspectiveCamera(26,1,.065,300);
  const stationary=id==='look'||id==='baseline'||id==='home';
  studioLights(scene,car);renderer.toneMappingExposure=1.05;
- const survey=car && !ground && id!=="home"?await import('./models/survey.js?v=42'):null;
+ // The camera jig and brushed case are lit by the same softboxes as the cabin.
+ if(id==='avm'){scene.environmentIntensity=.94;renderer.toneMappingExposure=1.01}
+ const survey=car && !ground && id!=="home"?await import('./models/survey.js?v=44'):null;
  if(!active()){destroy(scene);return}
  const rail=rails[id]||survey?.surveyRail?.(id);
- const model=ground?{root:lib.makeSedan(T)}:detailIds.has(id)?lib.makeDetail(T,id,locationOnly,id==='rear'?(await sedanModule()).makeTrunkBadges:null):testIds.has(id)?lib.makeCameras(T,id,!!host.closest?.('[data-factory-rear="true"]')):car?{root:lib.makeSedan(T)}:dash?lib.makeDash(T,id):lib.makeBench(T,id);
+ const receiverMaker=dash&&['kit','mount','trial','checkdrive'].includes(id)?(await benchModule()).makeBench:null;
+ if(!active()){destroy(scene);return}
+ const model=ground?{root:lib.makeSedan(T)}:detailIds.has(id)?lib.makeDetail(T,id,locationOnly,id==='rear'?(await sedanModule()).makeTrunkBadges:null):testIds.has(id)?lib.makeCameras(T,id):car?{root:lib.makeSedan(T)}:dash?lib.makeDash(T,id,receiverMaker):lib.makeBench(T,id);
  const removal=cabinModule?.makeDash(T,id);
  if(removal){dress(removal.root,false);scene.add(removal.root)}
  scene.add(model.root);const glow=dash?null:softShadow(scene,car);
+ if(id==='avm'){
+  const floor=new T.Mesh(new T.PlaneGeometry(30,28),new T.ShadowMaterial({color:0x020407,opacity:.32,transparent:true,depthWrite:false}));
+  floor.rotation.x=-Math.PI/2;floor.position.y=-.891;floor.receiveShadow=true;floor.renderOrder=-2;scene.add(floor);
+  glow.position.set(0,-.891,-.39);glow.scale.set(1.21,1.58,1);
+ }
  const extras=car&&!ground?equipment(model.root,id):null;
  const moving=survey?survey.makeSurvey(T,model.root,id):model;
  if(id==='fix'){const front=model.root.getObjectByName('Loose kit example · confirm on your car · front');if(front)front.visible=false}
@@ -500,8 +517,8 @@ export async function buildModel(host,lessonId,valid=()=>true){
  const observer=new ResizeObserver(resize);observer.observe(host);
  function control(a){
   if(a==='bright'||a==='studio'){
-   scene.environmentIntensity=(car?.79:.72)*(a==='bright'?1.4:1);
-   renderer.toneMappingExposure=a==='bright'?1.17:1.05;
+   scene.environmentIntensity=(id==='avm'?.94:car?.91:.86)*(a==='bright'?1.4:1);
+   renderer.toneMappingExposure=a==='bright'?1.17:id==='avm'?1.01:1.05;
   }
   if(a==='reset'){stopEase();fingers.clear();pinch=down=null;zoom=goal=1;az=el=tx=ty=0;pan3.set(0,0,0);twisting=false;twistSum=0;highRes()}
   if(a==='near'||a==='far'){glide((easing?goal:zoom)*(a==='near'?1.32:1/1.32));return}
@@ -639,7 +656,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
   const bright=host.closest('.studio').classList.contains('light-rig');
   c.save();c.scale(W,H);
   const backdrop=c.createRadialGradient(.51,.47,.05,.51,.47,.76);
-  const palette=bright?['#ffffff','#eef4f7','#d4e2e9']:['#8b9faa','#405767','#111f2c'];
+  const palette=id==='avm'||id==='layout'||id==='label'?['#6d7884','#414a54','#252b33']:bright?['#ffffff','#eef4f7','#d4e2e9']:['#8b9faa','#405767','#111f2c'];
   backdrop.addColorStop(0,palette[0]);backdrop.addColorStop(.57,palette[1]);backdrop.addColorStop(1,palette[2]);
   c.fillStyle=backdrop;c.fillRect(0,0,1,1);c.restore();
   const lens=camera.clone();
@@ -740,26 +757,31 @@ function captureStudio(){
   panel.position.set(...where);panel.lookAt(0,0,0);panel.rotateZ(roll);studio.add(panel);
  }
  // v26: finer reflections for the shine on gloss trim, chrome and paint.
- const size=renderer.capabilities.maxTextureSize>=8192&&innerWidth>=700?512:256;
+ const size=largeLightingBudget()?512:256;
  try{return gen.fromScene(studio,.006,.2,40,{size})}
  finally{destroy(studio);gen.dispose()}
 }
+function largeLightingBudget(){
+ return Math.min(innerWidth,innerHeight)>=700&&renderer.capabilities.maxTextureSize>=8192;
+}
 function studioLights(scene,car){
  scene.environment=environment.texture;
- scene.environmentIntensity=car?.79:.72;
+ scene.environmentIntensity=car?.91:.86;
  const sun=(color,power,xyz)=>{const lamp=new T.DirectionalLight(color,power);lamp.position.set(...xyz);scene.add(lamp);return lamp};
- const main=sun(0xfff5ea,2.48,[-5.6,8.1,4.5]);
- sun(0xdaeaff,1.61,[5.4,4,-6.2]);sun(0xe2efff,.31,[4,.85,4.8]);
- sun(0xffe2c8,.54,[-5.2,1,-5.4]);
- scene.add(new T.HemisphereLight(0xe7f3ff,0x929ba9,.20));
+ const main=sun(0xfffaf3,1.92,[-4.4,8.1,5.9]);
+ sun(0xe8efff,.65,[5.4,4,-6.2]);sun(0xf4f7ff,.17,[4,.85,4.8]);
+ sun(0xffefe1,.13,[-5.2,1,-5.4]);
+ scene.add(new T.HemisphereLight(0xe7f3ff,0x929ba9,.13));
  main.castShadow=true;
  const radius=car?4.12:4.8;
  Object.assign(main.shadow.camera,{left:-radius,right:radius,top:radius,bottom:-radius,near:1,far:23});
  main.shadow.camera.updateProjectionMatrix();
  // v26: sharper, fuller shadows (2048 on phones, 4096 where the GPU allows).
- const resolution=renderer.capabilities.maxTextureSize>=8192&&innerWidth>=700?4096:2048;
+ const resolution=largeLightingBudget()?4096:2048;
  main.shadow.mapSize.set(resolution,resolution);
- main.shadow.normalBias=.004;main.shadow.bias=-.0001;main.shadow.radius=resolution>2048?4.2:2.8;main.shadow.intensity=.9;
+ const texel=2*radius/resolution;
+ main.shadow.normalBias=Math.max(.0015,texel*.8);main.shadow.bias=-.00008;
+ main.shadow.radius=Math.min(6,.012/texel);main.shadow.intensity=.82;
 }
 function dress(model,car){
  const paints=new Map(),seen=new Set();
@@ -770,7 +792,7 @@ function dress(model,car){
   if(o.material?.isMeshStandardMaterial&&!o.material.transparent&&o.material.opacity===1){
    if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();
    // v26: small parts (clips, screws, plugs) cast real shadows too.
-   const scale=Math.max(o.matrixWorld.getMaxScaleOnAxis(),o.parent?.matrixWorld.getMaxScaleOnAxis()??0);
+   const scale=o.matrixWorld.getMaxScaleOnAxis();
    o.castShadow=o.geometry.boundingSphere.radius*scale>=.012;
    o.receiveShadow=true;
   }
@@ -778,8 +800,10 @@ function dress(model,car){
    let m=o.material;
    if(!paints.has(m)){
     const paint=m.name==='Graphite metallic',glass=m.name==='Smoked glazing';
-    const p=new T.MeshPhysicalMaterial({name:m.name,color:m.color,emissive:m.emissive,side:m.side,
-     roughness:paint?.315:glass?.105:.23,metalness:paint?.62:glass?.42:.26,clearcoat:paint?.78:.56,clearcoatRoughness:glass?.065:.115});
+    const p=new T.MeshPhysicalMaterial();
+    T.MeshStandardMaterial.prototype.copy.call(p,m);
+    p.defines={STANDARD:'',PHYSICAL:''};
+    Object.assign(p,{roughness:paint?.315:glass?.105:.23,metalness:paint?.62:glass?0:.26,clearcoat:paint?.78:.56,clearcoatRoughness:glass?.065:.115});
     // v25: paint, glass and gloss trim stay smooth (the satin grain read as frost on them).
     p.userData.nativeFinish=true;
     paints.set(m,p);
@@ -904,11 +928,12 @@ function referencePose(key,p){
   return lerpPose(approach,[58,41,.05,1.44,-.28,4.45,5.88],smooth(.49,.89,p));
  }
  if(key==='reconnect'||key==='off')return [key==='off'?6+9*u:19-15*u,9,0,0,0,4.85,7.35];
- if(key==='avm'||key==='label'){
-  // Keep the optional single channel clear of the four matched branches.
-  const inspect=smooth(.18,.34,p)*(1-smooth(.69,.88,p));
-  return [4+7*u,7,-.34,.13,0,4.64-.2*inspect,7.6-.35*inspect];
+ if(key==='avm'){
+  // Hold on the identified white socket, then pull back to all four landmarks.
+  const inspect=smooth(.13,.34,p)*(1-smooth(.67,.88,p));
+  return lerpPose([-30+42*u,22-11*u,0,0,-.42,4.85,8.7],[-11,10,-1.89,.28,1.22,2.62,4.42],inspect);
  }
+ if(key==='label')return [4+7*u,7,0,.13,0,4.64,7.6];
  if(key==='door')return [10*u,9+2*Math.sin(p*Math.PI),0,.04,0,5.08,8.14];
  if(key==='rear')return [12*u,8+2*Math.sin(p*Math.PI),0,-.10*(1-u),0,5.16,8.3];
  if(key==='boot')return [13*u,9+2*Math.sin(p*Math.PI),0,0,0,4.95-.34*u,7.82-.52*u];
@@ -933,7 +958,7 @@ function referenceAnimation(key,model,p){
   // Show the exterior base, then the inside corner. Stay below the .35 split.
   case 'mirror':return model.update(key,.18*smooth(.08,.32,p)+.125*smooth(.56,.81,p));
   case 'main':case 'antenna':case 'label':case 'avm':
-   return model.update(key,.025*u,0);
+   return model.update(key,key==='avm'?p:.025*u,0);
  }
  // Parked-car studies use the independent reference overlays above.
 }

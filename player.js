@@ -192,8 +192,7 @@ const studio=(()=>{
   let book=null,held=false,canvasRef=null,waiting=false,natural=false;
   const evidence=step?altimaEvidence.get(id):null;
   const hold=!!evidence?.hold;
-  const factoryTrack=id==='reverse'&&stage.dataset.factoryRear==='true';
-  const voicePath='voice/'+(factoryTrack?'factory-rear':id)+'.m4a';
+  const voicePath='voice/'+id+'.m4a';
   const badge=id==='reverse'?'Simulation':id==='door'?'Driver door · 2019–24 example':hold?(['main','antenna','avm','label'].includes(id)?'Example only · Confirm plugs':(['off','reconnect'].includes(id)?'Location only':'Location only · Verify first')):id==='fix'?'Loose cameras · Verify mounts':(evidence?.label||'3D illustration');
   if(step){stage.dataset.evidence=hold?'hold':'reference';stage.dataset.subject=id}
   stage.querySelector('.model-flag').textContent=badge;
@@ -224,7 +223,7 @@ const studio=(()=>{
    one(".rotate-hint").textContent=home?"Exterior study":"Drag the timeline for narration";
   }
   if(hold&&!evidence.copy){host.replaceChildren(altimaEvidence.card(id,true));stage.classList.add('static-view');}
-  else import('./studio.js?v=42').then(async lib=>{
+  else import('./studio.js?v=44').then(async lib=>{
    if(!alive||serial!==version)return;
    const result=await lib.buildModel(host,id,()=>alive&&serial===version);
    if(!alive){result?.dispose();return;}
@@ -396,7 +395,7 @@ const studio=(()=>{
   // A timeupdate from the old media position must never undo a gesture or a cue hold.
   audio.ontimeupdate=()=>{if(playing&&!manual&&document.hidden)pauseGuide()};
   audio.onerror=()=>{if(!alive||manual)return;
-   if(trackUrl){waiting=playing||waiting;queuedTime=syncTime;URL.revokeObjectURL(trackUrl);trackUrl=null;audio.src=voicePath+(location.protocol==="file:"?"":"?v=42")}
+   if(trackUrl){waiting=playing||waiting;queuedTime=syncTime;URL.revokeObjectURL(trackUrl);trackUrl=null;audio.src=voicePath+(location.protocol==="file:"?"":"?v=44")}
    else fallback()
   };
   run.onclick=()=>playing||waiting?pause():play();
@@ -432,7 +431,6 @@ const studio=(()=>{
   data.then(d=>{
    if(!alive)return;
    lineData=evidence?.copy||d?.[0]?.[id]||[step.title,...step.actions,step.check];
-   if(factoryTrack)lineData=[...lineData.slice(0,3),...walkthrough.factoryCheck];
    times=d?.[1]?.[id]||[0,5,13,21,29,36];length=times[5];
    track.setup(times);lockControls(false);
    audio.onloadedmetadata=()=>{if(alive&&!manual){
@@ -461,7 +459,7 @@ const studio=(()=>{
      audio.src=trackUrl;
    }).catch(()=>{
      if(!alive)return;
-     audio.src=path+(location.protocol==="file:"?"":"?v=42");
+     audio.src=path+(location.protocol==="file:"?"":"?v=44");
    });
   });
  }

@@ -2214,8 +2214,8 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
     const linerBoard=grain(tone('Lid liner board',0x34373b,.9),.02,26,true);
     const plateWhite=tone('Blank plate',0xe8ebec,.48,.05);
     const screwBrass=tone('Plate screw',0xa8955f,.34,.82);
-    const lensGlass=new T.MeshPhysicalMaterial({name:'Car · lamp lens',color:0x000000,roughness:.05,metalness:0,
-      clearcoat:1,clearcoatRoughness:.03,transparent:true,blending:T.AdditiveBlending,depthWrite:false});
+    const lensGlass=new T.MeshPhysicalMaterial({name:'Car · lamp lens',color:0x000000,roughness:.09,metalness:0,
+      clearcoat:1,clearcoatRoughness:.08,transparent:true,opacity:.48,blending:T.AdditiveBlending,depthWrite:false});
     const glow=new T.MeshStandardMaterial({name:'Car · glow-in-the-dark release',color:0xe1f4d2,emissive:0x93c47f,emissiveIntensity:.6,roughness:.55});
     const tailEdge=tone('Tail lamp upper reflector',0xb8242a,.22,.35);
     const tailShade=tone('Smoked tail lamp divider',0x260f14,.26,.25);
@@ -2270,7 +2270,7 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
     for(const sg of [1,-1]){
       const f=o=>sg>0?o:flipX(o);
       skin(lidSkin,redDeep,f(lampInR),[],.03,.0015,.001,.015);
-      skin(lidSkin,tone('Reverse lamp lens',0xb3b9c0,.16,.4),f(reverseR),[],.004,.001,.0022,.012);
+      skin(lidSkin,tone('Unlit reverse lamp reflector',0x7d8185,.28,.12),f(reverseR),[],.004,.001,.0022,.012);
       skin(lidSkin,tailShade,f([[.456,.064],[.60,.065],[.60,.074],[.448,.074]]),[],.002,.0005,.003,.012);
       skin(lidSkin,tailEdge,f([[.348,.093],[.45,.119],[.60,.122],[.60,.114],[.45,.112]]),[],.002,.0004,.003,.012);
       skin(lidSkin,lensGlass,f(lampInR),[],.003,.0012,.0045,.015);
@@ -2348,7 +2348,7 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
       surface(side,paint,16,12,(u,v,o)=>{const y=-.43+.47*(sg>0?1-u:u);face(sg*.975,y,0,o);o.z-=.9*v;return o;});
     }
     // Bumper: body colour above, satin black diffuser below with red reflectors, textured
-    // corners, a bright line and one oval tip each side (owner's photos).
+    // corners, a bright line and one round exhaust outlet each side (owner's photos).
     const bumperShell=markLayer(group(body),'Rear bumper · seen through, nothing removed');
     skin(bumperShell,paint,[[-.975,-.209],[.975,-.209],[.975,-.38],[.86,-.38],[.70,-.40],[.55,-.43],[0,-.432],[-.55,-.43],[-.70,-.40],[-.86,-.38],[-.975,-.38]],[],.03,.004,0,.03);
     skin(bumperShell,satinBlack,[[-.975,-.378],[-.86,-.378],[-.70,-.398],[-.55,-.428],[0,-.43],[.55,-.428],[.70,-.398],[.86,-.378],
@@ -2358,10 +2358,10 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
       skin(bumperShell,redLens,f(rounded([[.69,-.392],[.84,-.385],[.845,-.405],[.695,-.412]],[.006,.006,.006,.006],2)),[],.008,.0015,.007,.015);
       skin(bumperShell,honeyMat,f([[.70,-.43],[.90,-.415],[.905,-.52],[.76,-.555],[.69,-.50]]),[],.003,0,.0065,.02);
       const tip=onto(bumperShell,sg*.57,-.585,.0);
-      const oval=(a,b)=>{const s=new T.Shape();s.absellipse(0,0,a,b,0,2*pi,false);return s;};
-      const ring=oval(.048,.033);ring.holes.push(new T.Path().absellipse(0,0,.041,.026,0,2*pi,true));
+      const opening=radius=>new T.Shape().absarc(0,0,radius,0,2*pi,false);
+      const ring=opening(.048);ring.holes.push(new T.Path().absarc(0,0,.043,0,2*pi,true));
       mesh(tip,new T.ExtrudeGeometry(ring,{depth:.05,bevelEnabled:true,bevelSegments:2,bevelSize:.0015,bevelThickness:.0015,curveSegments:24}).translate(0,0,-.04),chrome);
-      mesh(tip,new T.ShapeGeometry(oval(.041,.026),24),deep,0,0,-.03);
+      mesh(tip,new T.ShapeGeometry(opening(.043),24),deep,0,0,-.03);
     }
     skin(bumperShell,darkChrome,[[-.55,-.4265],[.55,-.4265],[.55,-.4325],[-.55,-.4325]],[],.003,.001,.0075,.03);
     // Trunk: carpet floor, felt sides with wheel-arch bulges, ribbed sill plate with the

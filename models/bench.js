@@ -64,9 +64,9 @@ export function makeBench(T, id) {
       const m=o.material;
       if(!m?.isMeshStandardMaterial||m.transparent||m===glass||m.map||used.has(m)) return;
       used.add(m);
-      const kind=m.userData.felt?'felt':soft.has(m)?'grip':m.metalness>.6?'turned':'molded';
+      const kind=id==='avm'?'molded':m.userData.felt?'felt':soft.has(m)?'grip':m.metalness>.6?'turned':'molded';
       // v26: realistic shading shows relief plainly, so molded plastic keeps only a fine texture.
-      const depth=kind==='felt'?.49:kind==='grip'?.278:kind==='molded'?.03:m===bright||m===nickel?.067:.154;
+      const depth=kind==='felt'?.32:kind==='grip'?.093:kind==='molded'?.022:m===bright||m===nickel?.016:.029;
       m.normalMap=relief(kind);
       m.normalScale.set(depth,depth);
       m.userData.nativeFinish=true;
@@ -1853,116 +1853,234 @@ export function makeBench(T, id) {
       if(dec) stage.rotation.y-=.16;
       extra?.(t,inspect);
     };
-  } else if (['avm','label','layout'].includes(id)) {
-    function cam(p,x,y,facing) {
-      const c=group(p,x,y,0,.04,facing);
-      box(c,rubber,.536,.504,.426,0,0,0,.103);
-      box(c,dark,.52,.498,.151,0,0,.177,.071);
-      cyl(c,gun,.212,.109,0,0,.278,40,half);
-      cyl(c,rubber,.188,.063,0,0,.348,40,half);
-      sleeve(c,gun,.182,.146,.046,0,0,.381,half);
-      sleeve(c,rubber,.147,.121,.021,0,0,.398,half);
-      const optic=mesh(c,reuse('optic',()=>new T.SphereGeometry(.136,28,14)),glass,0,0,.391);
-      optic.scale.z=.317;
-      cyl(c,ink,.066,.012,0,0,.431,32,half);
-      cyl(c,gun,.017,.009,-.048,.043,.433,20,half);
-      for(const s of [-1,1]) box(c,dark,.045,.274,.212,.262*s,0,-.019,.02);
-      return c;
+  } else if(id==='avm'){
+    // Joying JY-UTS23N12, rear view 10. X/Y are registered to receiverMap in
+    // shopping.js. The envelope uses drawing 19. Face relief is for legibility,
+    // not a connector mating model. No contact assignment or insertion motion.
+    const unit=group(stage),k=5.82/637,W=637*k,H=W*50/166,D=W*94/166;
+    unit.name='JY-UTS23N12 • receiver rear • socket identification';
+    const x=v=>(v-640.5)*k,y=v=>(302-v)*k;
+    const panel=group(unit,0,0,1.25);
+    const plate=plastic(0x9fa8ae,.35,.71), folded=plastic(0x879399,.31,.68);
+    const liner=plastic(0x23262b,.56), nylon=plastic(0xd6d6c9,.38),shade=plastic(0x292e32,.4);
+    const edgeSteel=plastic(0xb5b9ba,.25,.78),golden=plastic(0xb5853c,.25,.83);
+    const screw=(a,b,r=.065)=>{
+      const g=group(panel,x(a),y(b),.063,0,0,(a%6)*.23);
+      cyl(g,bezel,r*1.21,.021,0,0,-.012,32,half);
+      cyl(g,edgeSteel,r,.031,0,0,.007,40,half);
+      sleeve(g,zinc,r*.94,r*.77,.013,0,0,.025,half);
+      for(let i=0;i<2;i++)box(g,shade,r*1.2,r*.207,.006,0,0,.025,.002,0,0,i*half);
+    };
+    box(panel,folded,W-.061,H-.073,D-.05,0,-.017,-D/2,.029);
+    box(panel,plate,W-.107,.021,D-.085,0,H/2-.043,-D/2,.009);
+    const outline=[[322,239],[360,239],[410,208],[870,208],[922,239],[959,239],[959,396],[322,396]];
+    profile(panel,satin,outline.map(([a,b])=>[x(a),y(b)]),.044,.009,0,0,-.006);
+    profile(panel,plate,[[329,244],[362,244],[412,214],[868,214],[920,245],[952,245],[952,388],[329,388]].map(([a,b])=>[x(a),y(b)]),.021,.006,0,0,.025);
+    for(const sign of [-1,1]){
+      box(panel,bezel,W-.05,.023,D-.12,0,sign*(H/2-.036),-D/2,.009);
+      box(panel,satin,.025,.045,D-.12,sign*(W/2-.033),H/2-.085,-D/2,.009);
     }
-    stage.scale.setScalar(.894);
-    const single=group(stage,-.29,1.12,0);
-    cam(single,2.846,0,-.17);
-    wire(single,rubber,.062,[[1.102,.042,0],[1.54,.069,0],[2,-.041,0],[2.612,0,0]]);
-    cyl(single,gun,.137,.282,.879,.04,0,32,0,0,half);
-    cyl(single,gold,.082,.182,.703,.04,0,32,0,0,half);
-    box(single,ink,.448,.321,.279,1.158,.04,0,.081);
-    for(let i=0;i<4;i++) box(single,ink,.042,.339,.301,1.068+.079*i,.04,0,.019);
-    text(single,'SINGLE FEED',2.037,.439,-.792,.03,.15,charcoal);
-    const four=group(stage);
-    // Example 360 control box: black case, printed name only. Joying has not
-    // confirmed this box, its plugs or any pin assignment.
-    box(four,ink,.84,.89,.756,-2.386,-.33,0,.084);
-    box(four,slate,.154,.807,.674,-2.834,-.33,0,.051);
-    box(four,dark,.16,.952,.792,-2.642,-.33,0,.048);
-    box(four,gun,.432,.126,.359,-2.305,.129,0,.052);
-    for(let i=0;i<4;i++) box(four,dark,.041,.041,.316,-2.416+.071*i,.195,0,.019);
-    for(const s of [-1,1]) box(four,dark,.651,.046,.789,-2.366,-.33+.334*s,0,.021);
-    decal(four,.74,.5,(ctx,W,H)=>{
-      ctx.fillStyle='#e9ebe7'; rounded(ctx,0,0,W,H,8); ctx.fill();
-      ctx.fillStyle='#1c1f23'; ctx.textAlign='center'; ctx.textBaseline='middle';
-      ctx.font='bold 54px Arial, sans-serif'; ctx.fillText('360°',W/2,50,W-16);
-      ctx.font='bold 20px Arial, sans-serif'; ctx.fillText('EXAMPLE',W/2,100,W-16);
-    },-2.36,-.33,.385,0,0,0,{roughness:.6,metalness:0});
-    wire(four,rubber,.132,[[-2.137,-.33,0],[-1.49,-.33,0],[-1.296,-.33,0]]);
-    cyl(four,slate,.25,.5,-1.224,-.33,0,24,0,0,half,.167);
-    const tapeMat=plastic(0xeadfb8,.86);
-    const leads=['FRONT','REAR','LEFT','RIGHT'].map((name,i)=>{
-      const branch=group(four,-.986,-.33,0);
-      const delta=(1.5-i)*.655;
-      wire(branch,ink,.066,[[0,delta*.125,0],[.29,delta*.25,0],[.815,delta*.96,0],[1.043,delta,0],[1.881,delta,0]]);
-      cyl(branch,rubber,.092,.149,1.836,delta,0,24,0,0,half);
-      sleeve(branch,gun,.153,.11,.219,2.017,delta,0,0,half);
-      // Tape wrapped round the lead; its flag stands clear above the cable.
-      sleeve(branch,tapeMat,.084,.06,.15,1.304,delta,0,0,half,16);
-      tape(branch,name,1.02,.34,1.304,delta+.24,0);
-      for(let k=0;k<3;k++) sleeve(branch,rubber,.162,.14,.024,1.943+.047*k,delta,0,0,half,20);
-      // Share batches across fixed branches. The movable coupling stays local.
-      for(const piece of [...branch.children]){
-        piece.position.add(branch.position);
-        four.add(piece);
+    const jack=(a,b,r,finish,shell=steel)=>{
+      const X=x(a),Y=y(b),R=r*k;
+      cyl(panel,seam,R*1.04,.04,X,Y,.057,40,half);
+      sleeve(panel,finish,R*.98,R*.8,.168,X,Y,.143,half);
+      sleeve(panel,shell,R*.819,R*.69,.225,X,Y,.178,half);
+      sleeve(panel,bright,R*.84,R*.788,.018,X,Y,.264,half);
+      sleeve(panel,finish,R*.686,R*.412,.19,X,Y,.179,half);
+      cyl(panel,seam,R*.47,.13,X,Y,.127,40,half);
+      sleeve(panel,brass,R*.416,R*.372,.152,X,Y,.155,half);
+    };
+    // Recessed RF connectors. Ring colours follow the product diagram.
+    for(const a of [426,476,527,577,628,850]){
+      const g=group(panel,x(a),y(231),.044);
+      cyl(g,bezel,.174,.022,0,0,.009,40,half);
+      cyl(g,golden,.146,.094,0,0,.056,6,half);
+      sleeve(g,golden,.114,.09,.181,0,0,.19,half);
+      for(let j=0;j<6;j++)sleeve(g,gold,.125,.108,.014,0,0,.121+.026*j,half);
+      cyl(g,ivory,.087,.032,0,0,.228,32,half);
+      cyl(g,golden,.03,.057,0,0,.231,32,half);
+      cyl(g,seam,.015,.003,0,0,.261,24,half);
+    }
+    const rc=[plastic(0xe8bc46),plastic(0x3f995e),slate,red,red,red,ivory,ivory,ivory];
+    rc.forEach((mat,i)=>jack(690+54*(i%3),240+54*Math.floor(i/3),21,mat));
+    jack(371,342,23,brass);jack(498,345,12,dark);jack(633,285,21,orange);
+    for(const [a,b] of [[456,267],[544,267],[601,306],[716,266],[716,322],[769,266],[769,322],[884,271]])screw(a,b,.067);
+    function recess(a,b,w,h,trim,depth=.135){
+      const X=x(a),Y=y(b),rw=w*k,rh=h*k,T=.026;
+      box(panel,ink,rw+.02,rh+.02,.026,X,Y,.055,.012);
+      box(panel,seam,rw-.02,rh-.02,.021,X,Y,.081,.008);
+      for(const v of [-1,1]){
+        box(panel,trim,T,rh,depth,X+v*(rw-T)/2,Y,.065+depth/2,.005);
+        box(panel,trim,rw-2*T,T,depth,X,Y+v*(rh-T)/2,.065+depth/2,.005);
       }
-      const camera=group(branch,2.127,delta,0);
-      wire(camera,rubber,.062,[[.16,0,0],[.309,0,0],[.434,-.027,0],[.629,0,0]]);
-      cyl(camera,ink,.128,.241,.121,0,0,26,0,0,half);
-      cyl(camera,steel,.091,.166,-.081,0,0,26,0,0,half);
-      const lock=group(camera,.148,0,0);
-      sleeve(lock,satin,.159,.131,.124,0,0,0,0,half,10);
-      box(lock,ink,.104,.055,.037,0,0,.154,.014);
-      for(let k=0;k<3;k++) cyl(camera,rubber,.086,.027,.258+k*.05,0,0,18,0,0,half);
-      const lens=cam(camera,.688,0,-.081);
-      return {camera,lock,lens};
+    }
+    // Only the outer socket locations are construction references. Never
+    // derive a terminal assignment from this model.
+    recess(367,276,54,36,nylon,.168);recess(419.5,276,45,36,nylon,.168);
+    for(const [a,w] of [[367,54],[419.5,45]]){
+      const X=x(a),Y=y(276),rw=w*k;
+      box(panel,liner,rw-.065,.241,.012,X,Y,.12,.004);
+      for(const v of [-1,1]){
+        box(panel,nylon,.021,.235,.086,X+v*(rw/2-.051),Y,.155,.004);
+        box(panel,nylon,.028,.046,.052,X+v*.093,Y-.126,.165,.005);
+      }
+      box(panel,rubber,.126,.045,.048,X,Y-.152,.195,.006);
+      box(panel,satin,rw-.091,.019,.087,X,Y+.118,.158,.003);
+    }
+    // Show the documented 12-place AVM form without conductor colours,
+    // pin numbers, loose contacts, a matching plug, or a wiring path.
+    for(let u=0;u<6;u++)for(const v of [-1,1]){
+      const X=x(367)+(u-2.5)*.061,Y=y(276)+v*.048;
+      box(panel,slate,.055,.068,.021,X,Y,.137,.004);
+      box(panel,seam,.044,.052,.014,X,Y,.149,.002);
+    }
+    for(const sy of [-1,1])box(panel,slate,.255,.015,.031,x(419.5),y(276)+sy*.067,.143,.003);
+    for(const a of [367,419.5])box(panel,ivory,.165,.049,.085,x(a),y(297),.11,.009);
+    for(const [a,b,w,h] of [[440,339,58,62],[500,272,55,19],[555,356,57,19],[555,313,48,20],[577,265,35,13],[633,347,37,35],[883,322,122,40],[883,355,100,26]])recess(a,b,w,h,dark,.085);
+    for(const a of [-1,1])box(panel,bezel,.017,.57,.068,x(440)+a*.24,y(339),.154,.005);
+    for(const b of [311,339,367])box(panel,edgeSteel,50*k,.024,.082,x(440),y(b),.15,.004);
+    for(const b of [324,354])for(const a of [-1,1])box(panel,satin,.021,.044,.041,x(440)+a*.14,y(b)-.081,.132,.002);
+    for(const b of [323,355])box(panel,slate,39*k,.05,.054,x(440),y(b),.138,.005);
+    box(panel,slate,.033,.31,.052,x(883),y(322),.125,.005);
+    for(const v of [-1,1]){
+      box(panel,shade,.46,.022,.057,x(883)+v*.261,y(322),.128,.005);
+      box(panel,ink,.044,.46,.088,x(883)+v*.552,y(322),.127,.007);
+      box(panel,slate,.024,.23,.058,x(883)+v*.435,y(322),.135,.004);
+    }
+    box(panel,shade,.236,.034,.064,x(883),y(291),.14,.006);
+    box(panel,ink,.2,.12,.07,x(883),y(298),.085,.012);
+    box(panel,plastic(0x2069b1,.22),78*k,20*k,.096,x(889),y(355),.172,.019);
+    for(const v of [-1,1])box(panel,steel,.112,.037,.012,x(889)+.21*v,y(355),.225,.004);
+    // The lid in the supplier's actual bench view has a stamped, flush
+    // curved-slot intake, offset to the left as viewed from the display lead.
+    const lid=group(panel,0,H/2-.029,-D*.59,-half);
+    // Rails follow the full chassis, independent of the offset fan stamping.
+    const rails=group(panel,0,H/2-.029,-D*.50,-half);
+    for(const side of [-1,1]){
+      box(rails,plate,.68,D-.1,.044,side*2.49,0,.024,.018);
+      box(rails,satin,.028,D-.23,.044,side*2.14,0,.035,.009);
+      for(const ty of [-1.1,-.52,1.43])fastener(rails,side*2.48,ty,.059,.089);
+      for(const ty of [-1,-.8,.85,1.05])cyl(rails,bezel,.045,.014,side*2.48,ty,.053,24,half);
+      box(lid,satin,.935*1.97,1.92,.054,side*1.061,0,.012,.024);
+      box(lid,plate,.935*1.92,1.87,.052,side*1.061,0,.02,.022);
+    }
+    const fan=group(lid,1.06,0,.049);
+    const slot=plastic(0x0c0d10,.91);
+    for(let n=0;n<13;n++){
+      const blade=group(fan,0,0,.001,0,0,n*2*pi/13);
+      const edge=[];
+      for(let i=0;i<=16;i++){const t=i/16,a=-.47*t*t+.12*t,r=.376+.338*t;edge.push([r*Math.cos(a),r*Math.sin(a)])}
+      for(let i=16;i>=0;i--){const t=i/16,a=-.47*t*t+.12*t+.096+.165*Math.sin(pi*t),r=.376+.338*t;edge.push([r*Math.cos(a),r*Math.sin(a)])}
+      profile(blade,slot,edge,.002,.0004);
+    }
+    for(const dx of [-1,1])for(const dy of [-1,1])fastener(fan,dx*.724,dy*.714,.011,.049);
+    for(const a of [-1,1])for(const b of [-1,1])fastener(lid,a*1.81,b*1.257,.024,.077);
+    for(const a of [-1,1]){
+      const wall=group(panel,a*(W/2-.029),0,-D/2,0,a*half);
+      box(wall,plate,D-.09,H-.104,.028,0,-.008,0,.012);
+      // Side ventilation is visible in the supplier demonstration.
+      for(let j=0;j<5;j++){
+        box(wall,shade,.085,.778,.013,(-1.29+j*.163)*a,.195,.019,.006);
+        box(wall,edgeSteel,.023,.77,.014,(-1.245+j*.163)*a,.195,.028,.005);
+      }
+    }
+    // No floating label plates. The lesson highlights the AVM360 opening
+    // optically. The diagram keeps the manufacturer port names available.
+    const mark=halo(panel,.579,.407,x(367),y(276)-.019,.245);
+    target(1,panel,'AVM360',x(367),y(276),.219);
+    target(2,panel,'Check the key',x(367),y(296),.21);
+    target(3,panel,'Verify the kit diagram',x(367),y(276),.219);
+    pose=(t,inspect)=>{
+      // Shallow turntable pass. Keep the chassis intact and the AVM key
+      // facing the viewer. Nothing is plugged in during identification.
+      stage.rotation.y=inspect?.29*soften(t,.01,.99):.095*Math.sin(pi*t);
+      mark.set(inspect?0:.8*soften(t,.115,.166)*(1-soften(t,.78,.84)));
+    };
+  } else if (['label','layout'].includes(id)) {
+    // The kit inventory establishes two squared housings and two barrels.
+    // Keep the housings together, independent of the breakout and its labels.
+    const showKit=id==='layout', four=group(stage,showKit?-1.31:0,0,0);
+    stage.scale.setScalar(showKit?.93:1.26);
+    const jacket=plastic(0x222428,.46,.035), boot=plastic(0x14161a,.58,.03);
+    const polymer=plastic(0x25272a,.36,.1), anodized=plastic(0x30343a,.29,.71);
+    const paper=plastic(0xe3dfd1,.77), inset=plastic(0x090b0e,.56);
+    // Soft overmold at the fan-out and rounded strain relief ribs. No pin faces,
+    // keyed shells or color coding are inferred from the packaging photograph.
+    wire(four,jacket,.091,[[-1.87,-.08,-.1],[-1.68,-.095,-.097],[-1.43,-.053,-.048],[-1.14,-.028,0]]);
+    cyl(four,jacket,.091,.012,-1.868,-.08,-.1,40,0,0,half);
+    const split=group(four,-.965,-.028,0,0,0,-half);
+    mesh(split,reuse('fanout43',()=>turnedGeo([[0,-.31],[.098,-.31],[.109,-.295],[.115,-.16],
+      [.123,-.13],[.18,-.012],[.204,.033],[.21,.072],[.21,.194],[.206,.21],[.19,.219],[0,.219]],48)),boot);
+    for(let i=0;i<4;i++)sleeve(split,jacket,.121+i*.002,.104,.022,0,-.279+i*.036,0);
+    const delta=i=>(1.5-i)*.714-.075;
+    ['FRONT','REAR','LEFT','RIGHT'].forEach((name,i)=>{
+      const y=delta(i),bend=(1.5-i)*.073,z=i%2?.055:-.055;
+      wire(four,jacket,.053,[[-.79,bend-.028,z],[-.62,bend*1.5-.028,z*.92],[-.41,y*.65,.024],
+        [-.18,y*.947,.013],[.126,y,0],[.85,y,.013],[1.15,y,.016],[1.44,y,.012]],52);
+      const strain=group(four,1.469,y,.012,0,0,-half);
+      mesh(strain,reuse('branchBoot43',()=>turnedGeo([[0,-.212],[.055,-.212],[.061,-.205],
+        [.076,-.075],[.094,-.028],[.107,-.003],[.107,.156],[.101,.172],[.091,.176],[0,.176]],48)),boot);
+      for(let k=0;k<5;k++)sleeve(strain,jacket,.069+.004*k,.059,.016,0,-.182+.025*k,0);
+      sleeve(strain,polymer,.116,.102,.084,0,.066,0);
+      sleeve(strain,boot,.113,.103,.018,0,.133,0);
+      // Folded identification flags, legible from either side in inspection.
+      const tag=group(four,.55,y+.198,.006,0,0,[.023,-.022,.013,-.017][i]);
+      sleeve(tag,paper,.062,.052,.207,0,-.198,0,0,half,32);
+      box(tag,paper,.208,.12,.036,0,-.153,0,.01);
+      box(tag,paper,1.094,.32,.025,0,0,0,.012);
+      for(const s of [-1,1])decal(tag,1.06,.297,(ctx,W,H)=>{
+        ctx.fillStyle='#21252a';ctx.font='bold 87px Arial, sans-serif';
+        ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(name,W/2,H*.525,W*.91);
+      },0,0,s*.0138,0,s===1?0:pi,0,{roughness:.78,metalness:0},192);
     });
-    const dock=id==='layout'?null:group(stage,-.14,0,0);
-    if(dock){
-      // Schematic rear shell and keyed opening, with no electrical contacts.
-      stage.scale.setScalar(.752);
-      box(dock,gun,1.262,2.968,1.22,-3.723,-.318,0,.105);
-      box(dock,dark,1.119,2.811,.095,-3.717,-.318,.628,.045);
-      for(let i=0;i<5;i++) box(dock,ink,.742,.074,.05,-3.718,-1.487+i*.13,.679,.022);
-      for(const s of [-1,1])fastener(dock,-3.71+s*.411,.924,.685);
-      text(dock,'VERIFY',1.003,.422,-3.71,-.472,.686,charcoal,'#ffc077');
-      const inlet=group(dock,-2.902,-.468,0,0,0,half);
-      socketWalls(inlet,ink,1.123,.428,1.064,.085,.019,true);
-      paddedRest(dock,2.696,-.469,-.214,1.704,3.28).rotation.x=half;
-    }
-    if(id==='layout') target(2,four,'Four camera leads',-1.226,-.33,.216);
-    if(id==='avm'){
-      target(1,leads[0].lens,'Camera lens',0,0,.438);
-      target(2,four,'360° harness',-2.344,-.33,.415);
-      target(3,single,'Single camera lead',.881,.04,.139);
-    }
-    if(id==='label'){
-      target(1,four,'Branch label',.318,-.4175,.02);
-      target(2,leads[2].lock,'Connector collar',0,0,.171);
+    const inventory=group(stage,1.76,0,0);
+    if(showKit){
+      const coating=new T.MeshPhysicalMaterial({color:0x344659,roughness:.075,metalness:.26,
+        clearcoat:1,clearcoatRoughness:.042,transparent:true,opacity:.43,depthWrite:false});
+      const iris=plastic(0x0c1924,.18,.47), pupil=plastic(0x040609,.21,.24);
+      const glint=new T.MeshBasicMaterial({color:0xd0e4f5,transparent:true,opacity:.54,depthWrite:false});
+      for(const column of [-1,1])for(const row of [-1,1]){
+        const barrel=column===1;
+        const body=group(inventory,column*.58,row*.696,0,.13+.034*row,barrel?-.55:-.26,.034*row);
+        // A short, freely curved pigtail ends behind its own housing.
+        const back=barrel?-.43:-.314;
+        wire(body,jacket,.039,[[0,0,back+.03],[0,0,back-.151],[-.055,-.213,back-.218],
+          [-.295,-.372,back-.25],[-.476,-.377,back-.28]],32);
+        cyl(body,jacket,.039,.01,-.475,-.377,back-.28,32,0,0,half);
+        cyl(body,boot,.078,.19,0,0,back-.05,36,half,0,0,.052);
+        for(let j=0;j<3;j++)sleeve(body,jacket,.063+j*.005,.048,.017,0,0,back-.125+.031*j,half);
+        if(barrel){
+          cyl(body,anodized,.318,.797,0,0,-.04,72,half);
+          sleeve(body,boot,.365,.302,.097,0,0,.241,half,0,72);
+          sleeve(body,anodized,.392,.284,.075,0,0,.31,half,0,80);
+        }else{
+          box(body,polymer,.798,.764,.558,0,0,-.036,.118);
+          box(body,inset,.789,.756,.064,0,0,.191,.031);
+          box(body,polymer,.794,.76,.148,0,0,.277,.072);
+        }
+        // Concentric glass surfaces over an inset aperture. A coating reflection
+        // follows the convex objective; the outer black rim remains matte.
+        cyl(body,boot,.316,.087,0,0,.362,72,half);
+        sleeve(body,anodized,.307,.248,.069,0,0,.401,half,0,80);
+        sleeve(body,inset,.255,.21,.058,0,0,.409,half,0,80);
+        sleeve(body,iris,.213,.128,.019,0,0,.414,half,0,80);
+        cyl(body,pupil,.132,.017,0,0,.413,64,half);
+        const dome=mesh(body,reuse('glass43',()=>new T.SphereGeometry(.215,64,28,0,2*pi,0,half)),
+          coating,0,0,.424,half);
+        dome.scale.y=.43;
+        mesh(body,reuse('lensLight43',()=>new T.TorusGeometry(.166,.004,8,36,.85)),
+          glint,0,0,.484,0,0,1.78);
+      }
+      target(2,four,'Four labeled leads',-.91,-.028,.211);
+    }else{
+      target(1,four,'Rear lead',.55,delta(1)+.198,.02);
+      target(2,four,'Driver side',.55,delta(2)+.198,.02);
     }
     pose=(t,inspect)=>{
-      const focus=inspect?.39:t;
-      stage.rotation.set(.084,.189-.328*soften(focus,0,1),0);
-      single.position.y=1.99+.119*soften(focus,.038,.38);
-      four.position.y=-.138;
-      const compareDock=id==='avm'&&!inspect?(talking()?at(27.95,31.96):soften(t,.6,.728)):0;
-      // Keep a visible gap at the unverified receiver and all four branches.
-      four.position.x=dock ? .49-.11*compareDock : 0;
-      leads.forEach(({camera,lock,lens},i)=>{
-        const moving=inspect?t:id==='layout'?t:1-t;
-        const phase=inspect?moving:id==='avm'?1:id==='label'?
-          (talking()?1-at(14.22+i*1.285,16.16+i*1.285):1-soften(t,.4+i*.028,.445+i*.028)):moving;
-        const travel=soften(phase,.159,.941);
-        const out=dock ? .91+.09*travel : travel;
-        camera.position.x=2.129+.868*out-four.position.x;
-        lock.position.x=.113+.055*soften(phase,.017,.156);
-        lens.rotation.y=-.068-.133*out;
-      });
+      const u=soften(t,.06,.96);
+      stage.rotation.set(.041,.103-.196*u,0);
+      inventory.rotation.y=.144-.237*u;
+      inventory.position.x=1.76+(inspect?.19:0)*(u-.5);
     };
   } else if (id==='antenna') {
     // Compare fastening mechanisms without assigning either connector to a vehicle service.

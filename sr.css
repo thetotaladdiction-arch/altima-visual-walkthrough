@@ -665,7 +665,7 @@ html.sr .model-render.live .srLoading{display:none}
 .srLoading:before{content:"";margin:auto;width:80px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#82ffed,#d989ff,transparent)}
 html.sr body .studio.lesson .model-shell .live~.model-flag{padding:4px 8px;border-left:2px solid var(--gold);border-radius:0 5px 5px 0;font-size:.66rem;letter-spacing:.09em;color:#effafc;background:#111426b3;text-shadow:none;pointer-events:none}
 html.sr body .studio.lesson:not(.wide-view) .model-shell :is(.viewMenu select,.view-tools button){background:#0d1022ca;border:1px solid #d6cdff3a;border-radius:14px;}
-html.sr body .studio.lesson .model-shell .targetSpot i{border:2px solid #71fff3;box-shadow:0 0 0 2px #0b1027cc,0 0 0 6px #48fff633,0 0 18px #45ffea4d,inset 0 0 0 1px #111329}
+html.sr body .studio.lesson .model-shell .targetSpot i{border:2px solid #dcfafa;box-shadow:0 0 0 1.5px #060b17cf,inset 0 0 0 1px #060b17ca}
 html.sr body .studio.lesson .model-shell .targetSpot span{background:#090c1cf2;border-color:#75ffee9e;color:#f5ffff;letter-spacing:.01em;border-radius:10px;font-weight:580}
 html.sr body .studio.lesson .transport .lessonTag strong{letter-spacing:.105em;color:#7bf8e5!important}
 html.sr body .studio.lesson .transport .lessonTag strong:before{display:inline-block!important;content:"";width:4px;height:.77em;transform:skew(-19deg);margin:0 11px 0 2px;background:var(--gold);box-shadow:5px 0 0 var(--violet);border-radius:1px}

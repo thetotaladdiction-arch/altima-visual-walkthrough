@@ -1,7 +1,5 @@
 // One live model remains on screen through the entire narration.
 const walkthrough=(()=>{
-const factoryCues=[[[35.3542,"Repeat from the music screen, then after a fresh start."],[38.9305,"Return to Park and switch off before leaving your seat."],[42.3338,"Never override the shift lock."]],[[46.149,"Check the live view from the original camera."],[48.9807,"It must show the area behind the car without delay."],[52.3976,"If it fails, stay parked and have the factory setup restored."]]];
-const factoryCheck=factoryCues.map(group=>group.map(pair=>pair[1]).join(' '));
 const installCopy = {
   look: [
     "Identify the factory radio and trim.",
@@ -34,15 +32,15 @@ const installCopy = {
   layout: [
     "Check what the quote includes.",
     "List the JY-UTS23N12, 13.3-inch screen, support, fixings, display lead, Altima frame and matching harness. Ask whether the display lead reaches the proposed position.",
-    "For a later 360° kit, confirm support now. Price four matched cameras, mounts, extensions, harness, activation and seals separately.",
-    "Only the 360° option needs a target drawing and separate cloth. Check the AM/FM adapter and antenna power, USB data adapter, microphone and any decoder.",
+    "Match all four new cameras to the kit. Check the mounts, cable lengths, harness, activation and seals.",
+    "Get the target diagram before ordering the separate cloth. Check the AM/FM adapter and antenna power, USB data adapter, microphone and any decoder.",
     "Get the part numbers, total and return terms in writing. Wait for a frame test on the matching dashboard before committing."
   ],
   computer: [
     "Find out how the original controls will work.",
     "Ask Joying whether the harness needs a decoder. If it does, match the label, plug and exact vehicle profile to the instructions.",
     "Make a list of steering audio, phone and voice buttons, each front USB data port, radio shutdown and automatic reverse. Record how the harness handles each.",
-    "Confirm automatic factory rear view without the 360° kit. Preserve the Nissan camera and wiring.",
+    "Check that Reverse automatically shows the new rear camera. Keep the Nissan parts for restoration.",
     "Keep the factory setup for driving if the screen swap loses the automatic rear view. Use only a documented vehicle profile and leave the car software alone."
   ],
   tools: [
@@ -55,14 +53,14 @@ const installCopy = {
   records: [
     "Get the Nissan procedures for this car.",
     "Check recalls privately through Nissan. Resolve relevant door or airbag issues before disturbing them. Record the normal warning lights and both blind spot indicators.",
-    "Get the shutdown, reconnect, radio, trim and reset procedures. Door, mirror and trunk work belongs to the optional camera project.",
+    "Get the shutdown, reconnect, radio, trim and reset procedures. Get door, mirror and trunk instructions before camera work.",
     "Write down both wait times, clamp and radio fastener torques, and all required resets. Include the source page and units. Check the power-window reset procedure.",
     "Leave the battery connected if a required procedure, wait time or torque is missing."
   ],
   kit: [
     "Confirm fit and wiring before paying.",
     "Get in-car mounting details, the harness diagram, total and return terms in writing. Check screen support, cable space and access to controls.",
-    "Match the Joying adapter diagram to the 2025 Altima with standard 8-inch audio. Check each factory function, especially the automatic rear view.",
+    "Match the Joying adapter diagram to the 2025 Altima with standard 8-inch audio. Check the controls and confirm Reverse selects the new rear camera.",
     "After delivery, compare the parts and labels with the photos and diagram on a padded table. Verify that the radio rest holds it hands-free. Keep original hardware and arrange backup transport.",
     "Hold payment until fit and wiring are documented. After delivery, leave the Nissan radio installed until Checklist 1 passes."
   ],
@@ -190,8 +188,7 @@ const cameraCopy={
   const id=step.id;
   const reference=altimaEvidence.get(id).copy;
   const source=reference||installCopy[id]||cameraCopy[id]||[step.caption,...step.actions,step.check];
-  const stock=id==='reverse'&&stage.dataset.factoryRear==='true';
-  const copy=stock?['Check that Reverse automatically shows the original rear camera.',...source.slice(1,3),...factoryCheck]:source;
+  const copy=source;
   box.classList.add('readThrough');
   box.tabIndex=0;
   box.setAttribute('aria-label','Instructions for '+title(step));
@@ -252,8 +249,8 @@ const cameraCopy={
   watch.observe(box);
   follow.dispose=()=>{watch.disconnect();cancelAnimationFrame(scrollFrame)};
   function follow(t,i,original,playing){
-   let words=stock&&i>=3?copy[i]:original||copy[i];
-   const segments=stock&&i>=3?factoryCues[i-3]:phraseTiming[id]?.[i];
+   let words=original||copy[i];
+   const segments=phraseTiming[id]?.[i];
    if(playing&&!reference)for(const [when,line] of segments||[]){if(when>t+.015)break;words=line}
    if(playing&&box.classList.contains('fullText'))setFull(false);
    const state=i+' '+playing+' '+words;
@@ -272,5 +269,5 @@ const cameraCopy={
   }
   return follow;
  }
- return {title,attach,hasPage,factoryCheck,chapters:()=>guide};
+ return {title,attach,hasPage,chapters:()=>guide};
 })();
