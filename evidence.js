@@ -2,6 +2,9 @@
    it does not validate the drawn geometry, connector pinout or fitted system. */
 const altimaEvidence=(()=>{
  const nissan=['2025 Nissan Altima owner manual','https://www.nissanusa.com/content/dam/Nissan/us/manuals-and-guides/altima/2025/2025-nissan-altima-owner-manual.pdf'];
+ const rearManual=['Nissan rear-camera diagram and operation, PDF page 227','https://www.nissanusa.com/content/dam/Nissan/us/manuals-and-guides/altima/2025/2025-nissan-altima-owner-manual.pdf#page=227'];
+ const usbVideo=['Nissan 2025 Altima USB ports video','https://www.youtube.com/watch?v=_IL6WSR1UJE'];
+ const sonarVideo=['Nissan 2025 Altima rear-sonar video','https://www.youtube.com/watch?v=NWoyXH5N8Zg'];
  const service=['Nissan factory service information','https://www.nissan-techinfo.com/'];
  const dash=['Nissan 2025 SR instrument-panel diagram','https://parts.nissanusa.com/v-2025-nissan-altima--sr--2-5l-l4-gas/body--instrument-panel'];
  const door=['Nissan 2025 SR front-door parts diagram','https://parts.nissanusa.com/v-2025-nissan-altima--sr--2-5l-l4-gas/body--interior-trim-front-door'];
@@ -15,7 +18,8 @@ const altimaEvidence=(()=>{
   if(rules[id])throw Error('Duplicate evidence step '+id);
   rules[id]={label,detail,links,hold};
  });
- put('look baseline','Factory layout reference','Compare the visible controls to your parked car. Any separated layers are for viewing only, not for removal.',[nissan,dash]);
+ put('look','Factory layout reference','Compare the visible controls to your parked car. Any separated layers are for viewing only, not for removal.',[nissan,dash]);
+ put('baseline','Factory checks: actual Nissan references','Use the factory screen, instrument cluster and front USB ports in your parked car. The rear image and parking-sensor alerts are separate checks. Do not use anyone as a target.',[rearManual,usbVideo,sonarVideo]);
  put('plan tools records','Preparation example','This is a workspace and tool example, not a vehicle disassembly sequence.',[service]);
  put('size','Paper outline only','Check reach and visibility with the car parked. The outline does not show the bracket, actual depth or approved mounting points.',[radio]);
  put('layout','Parts checklist','Match the actual box labels and part numbers. Equipment in this illustration does not prove what will ship.',[radio,camera]);
@@ -48,7 +52,7 @@ const altimaEvidence=(()=>{
   wrap.append(title,body);
   if(data.links.length){
    const list=document.createElement('ul');
-   const refs=replaceModel?data.links:data.links.slice(0,1);
+   const refs=replaceModel||id==='baseline'?data.links:data.links.slice(0,1);
    for(const [label,href] of refs){
     const row=document.createElement('li'),link=document.createElement('a');
     link.textContent=label;link.href=href;link.target='_blank';link.rel='noopener noreferrer';row.append(link);list.append(row);

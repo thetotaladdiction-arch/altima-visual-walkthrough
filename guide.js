@@ -249,7 +249,7 @@ function buildStep(s,expanded=false){
   const list=inTray?tools:isStep(s)?steps:recovery;
  const i=list.indexOf(s),prev=list[i-1],next=list[i+1];
  const end=isStep(s)?"finished":backTo();
- if(evidence.hold)$('stepHost').querySelector('.help-copy').prepend(altimaEvidence.card(s.id));
+ if(evidence.hold||s.id==='baseline')$('stepHost').querySelector('.help-copy').prepend(altimaEvidence.card(s.id));
  for(const k of ["previousStep"]){$(k).href="#"+(prev?.id||(isStep(s)?"home":backTo()));$(k).textContent=prev?"Previous":isStep(s)?"Home":"Return";}
  for(const k of ["nextStep"]){$(k).href="#"+(next?.id||end);$(k).textContent=next?"Next":(isStep(s)?"Review":"Return");}
  $("navPosition").textContent=(i+1)+" / "+list.length;

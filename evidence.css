@@ -11,3 +11,8 @@ html.sr .studio[data-evidence="hold"] .model-shell :is(.model-flag,.view-tools,.
 html.sr .studio[data-evidence="hold"] .model-shell .model-render{background:#171827}
 html.sr .studio:not(.wide-view) .evidenceNote {flex:0 0 auto}
 html.sr body .studio.lesson[data-evidence="hold"] .model-shell :is(button[data-camera],.viewMenu,.rigTools,.rotate-hint){display:none!important;visibility:hidden!important;pointer-events:none!important}
+
+html.sr #installReadiness {margin:.85rem 0 0;padding:.65rem .8rem;border:1px solid #a76d43;border-left:3px solid #ffc078;border-radius:8px;background:#211c2a;color:#f4eef8;font-size:.9rem;line-height:1.35;text-align:left;overflow-wrap:break-word}
+html.sr #installReadiness p {margin:.2rem 0;color:inherit}
+html.sr #installReadiness strong {color:#ffcf99}
+html.sr #installReadiness a {display:inline-flex;align-items:center;min-height:44px;color:#a9fff2;text-decoration:underline;text-underline-offset:3px}
