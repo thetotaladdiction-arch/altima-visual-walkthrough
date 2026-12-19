@@ -149,6 +149,7 @@ function sourceLinks(s){
 }
 function headerNotice(s){
  if(s.gate<0)return '<div class="caution">Recovery only · Do not repower damaged wiring. Use the correct vehicle procedure.</div>';
+ if(altimaEvidence.get(s.id).hold)return '<div class="caution"><strong>Verification required</strong>'+esc(altimaEvidence.get(s.id).label)+'.</div>';
  if(s.id==='kit')return '<div class="caution"><strong>Two separate decisions</strong>Wait for fit and wiring evidence before paying. Inspect the delivered kit before you remove anything.</div>';
  if(s.gate===0)return '';
  let idx=unmet(s.gate);
@@ -175,7 +176,15 @@ function stopRead(){
  if($("read"))$("read").textContent="Use device voice";
  document.querySelectorAll('.speaking').forEach(el=>el.classList.remove("speaking"));
 }
+if(typeof narrationMute!=="undefined")narrationMute.subscribe(muted=>{
+ if(muted&&interrupted)stopRead();
+ const info=$("voiceInfo");if(info)info.textContent=muted?"Voice muted. Use the speaker on the model to unmute.":"";
+});
 function narrate(s){
+ if(typeof narrationMute!=="undefined"&&narrationMute.isMuted()){
+  const info=$("voiceInfo");if(info)info.textContent="Voice muted. Use the speaker on the model to unmute.";
+  return;
+ }
  studio.pause();
  if(interrupted){stopRead();return}
  if(!synth||!window.SpeechSynthesisUtterance)return;
@@ -213,7 +222,7 @@ function buildStep(s,expanded=false){
  const extra=["baseline","function","mounted","checkdrive"].includes(s.id)?itemHref("compare","Fill in the before and after record"):s.id==="kit"?itemHref("proof0","Review the four checks before disassembly"):"";
  $("stepHost").innerHTML='<article class="step-article"><h2 id="title" data-read tabindex="-1">'+esc(walkthrough.title(s))+'</h2>'+
  '<div '+(s.gate>0?'data-read':'')+'>'+headerNotice(s)+'</div>'+
- '<div class="prepLine">'+(s.use?'<p class="supply" data-read><strong>Have ready</strong> '+esc(s.use)+'</p>':'')+'<button type="button" id="seeKit" class="readLink">See tools &amp; uses</button></div>'+
+ '<div class="prepLine">'+(!evidence.hold&&s.use?'<p class="supply" data-read><strong>Have ready</strong> '+esc(s.use)+'</p>':'')+'<button type="button" id="seeKit" class="readLink">'+(evidence.hold?'What to verify':'See tools &amp; uses')+'</button></div>'+
  '<div class="step-main">'+studio.markup(s)+'<div class="task-list"><p class="eyebrow actions-heading">THREE ACTIONS IN ORDER</p><ol class="action-list">'+
  s.actions.map((a,i)=>'<li><button type="button" aria-label="Listen from action '+(i+1)+'" title="Listen from here">'+(i+1)+'</button><p data-read>'+esc(a)+'</p></li>').join('')+
  '</ol><p class="action-note">Tap a number to play from that action.</p></div></div><div class="check-card '+(s.stop?"stop":"")+'"><strong>'+(s.stop?'Pause':'Check')+'</strong><p data-read>'+esc(s.check)+'</p></div>'+

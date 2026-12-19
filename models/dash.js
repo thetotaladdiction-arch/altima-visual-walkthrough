@@ -131,35 +131,58 @@ export function makeDash(THREE,lesson='look') {
     const span=new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p)));
     mesh(g,new T.TubeGeometry(span,pts.length*5,r,6),m);
   }
-  // A single texture atlas keeps the printed legends crisp at inspection scale.
+  // Keep small printed legends together, with gutters for their mip levels.
+  // Screen and paper artwork has its own page so an unused display doesn't
+  // consume most of the high-resolution atlas on a close-up of the controls.
   const doc = typeof document==='object' ? document : null;
   const canvas=doc?.createElement('canvas');
-  if(canvas){canvas.width=2048; canvas.height=1536;}
+  if(canvas){canvas.width=1920;canvas.height=584;}
   const ctx=canvas?.getContext('2d');
   const printed=light(0xffffff);
   // The passenger air bag status light shares the atlas but has its own
   // material, so it can go dark when the car has no power.
   const indicator=light(0xffffff);
-  if(ctx) {
-    printed.map=new T.CanvasTexture(canvas);
-    printed.map.colorSpace=T.SRGBColorSpace;
-    printed.map.anisotropy=4;
-    for(const m of [printed,indicator]){m.map=printed.map;m.transparent=true;m.depthWrite=false;}
+  const artwork=[],pages=[];
+  function scalable(map,draw,threshold=1.12,limit=2){
+    if(!map.image)return map;
+    map.generateMipmaps=true;
+    map.minFilter=T.LinearMipmapLinearFilter;
+    map.magFilter=T.LinearFilter;
+    pages.push({map,draw,threshold,limit,w:map.image.width,h:map.image.height,scale:1});
+    return map;
   }
-  const artwork=[];
-  let resolution=1;
+  function printMap(page){
+    const map=new T.CanvasTexture(page);
+    map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
+    return map;
+  }
+  if(ctx){
+    const map=scalable(printMap(canvas),pen=>{for(const paint of artwork)paint(pen)});
+    for(const m of [printed,indicator]){m.map=map;m.transparent=true;m.depthWrite=false;}
+  }
   function detail(zoom,maxTexture){
-    if(!ctx||zoom<1.12||resolution===2||maxTexture<4096)return false;
-    const page=doc.createElement("canvas");
-    page.width=4096;page.height=3072;
-    const pen=page.getContext('2d');if(!pen)return false;
-    pen.scale(2,2);
-    for(const paint of artwork)paint(pen);
-    const old=printed.map,texture=new T.CanvasTexture(page);
-    texture.colorSpace=T.SRGBColorSpace;texture.anisotropy=old.anisotropy;
-    printed.map=indicator.map=texture;old.dispose();canvas.width=canvas.height=1;resolution=2;
-    artwork.length=0;
-    return true;
+    if(!ctx||!Number.isFinite(maxTexture))return false;
+    let changed=false;
+    for(const p of pages){
+      if(zoom<p.threshold||!p.draw)continue;
+      const cap=Math.min(p.limit,Math.floor(maxTexture/Math.max(p.w,p.h)));
+      const scale=Math.min(cap,zoom>=3?3:2);
+      if(scale<=p.scale)continue;
+      const page=doc.createElement('canvas');
+      page.width=p.w*scale;page.height=p.h*scale;
+      const pen=page.getContext('2d');if(!pen)continue;
+      pen.scale(scale,scale);
+      p.draw(pen,p.w,p.h,scale);
+      // The kit's fading material copies also reference this texture. Release
+      // the old GPU storage before resizing, retaining the shared map object.
+      const old=p.map.image;
+      p.map.dispose();p.map.image=page;p.map.needsUpdate=true;
+      old.width=old.height=1;
+      p.scale=scale;changed=true;
+      if(scale===cap)p.draw=null;
+      if(p.map===printed.map)artwork.length=0;
+    }
+    return changed;
   }
   function decal(g,x,y,z,w,h,u,v,W,H,draw,material=printed) {
     if(!ctx) return;
@@ -178,6 +201,21 @@ export function makeDash(THREE,lesson='look') {
       uv.setXY(i,(u+uv.getX(i)*W)/canvas.width,1-(v+(1-uv.getY(i))*H)/canvas.height);
     mesh(g,geo,material,x,y,z);
   }
+  function display(g,x,y,z,w,h,W,H,lessons,draw){
+    if(!ctx)return;
+    const page=doc.createElement('canvas');page.width=W;page.height=H;
+    const render=(c,width,height)=>{
+      c.textBaseline='middle';c.textAlign='center';
+      draw(c,width,height);
+    };
+    const c=page.getContext('2d');if(!c)return;
+    render(c,W,H);
+    const material=light(0xffffff);
+    material.transparent=true;material.depthWrite=false;
+    material.map=printMap(page);
+    if(lessons.includes(lesson))scalable(material.map,render,1.12,3);
+    mesh(g,new T.PlaneGeometry(w,h),material,x,y,z);
+  }
   function type(c,x,y,text,size=20,ink='#f0f4fb',weight=600) {
     c.font=weight+' '+size+'px Arial, sans-serif';c.fillStyle=ink;c.fillText(text,x,y);
   }
@@ -194,7 +232,7 @@ export function makeDash(THREE,lesson='look') {
     stroke(c,[[x,y-r*1.15],[x,y]],'#eff4fd',r*.18);
   }
   const powered=group(stock,'Factory FM display');
-  decal(powered,0,126,1.35,271,169,1,1,1084,676,(c,w,h)=>{
+  display(powered,0,126,1.35,271,169,1084,676,['look','baseline','restore'],(c,w,h)=>{
     const grad=c.createRadialGradient(500,690,80,535,540,590);
     grad.addColorStop(0,'#5489e5');grad.addColorStop(.53,'#254fa8');grad.addColorStop(1,'#121838');
     c.fillStyle=grad;c.fillRect(0,0,w,h);
@@ -325,7 +363,7 @@ export function makeDash(THREE,lesson='look') {
   slab(vent,[[-25,26],[-20,-26],[20,-26],[25,26]],dark,8,5,3,.4);
   slab(vent,[[-23,25],[-21,4],[21,4],[23,25]],airbag,9,5,2,.4);
   slab(vent,[[-20,1],[-18,-25],[18,-25],[20,1]],hazard,9.8,4,2,.6);
-  decal(vent,0,14.4,9.2,43,20,1110,0,344,160,(c,w)=>{
+  decal(vent,0,14.4,9.2,43,20,920,10,344,160,(c,w)=>{
     type(c,114,50,'OFF',55,'#ffbf43',700);
     c.fillStyle='#ffbf43';c.beginPath();c.arc(243,46,19,0,PI*2);c.fill();
     c.beginPath();c.arc(195,19,9,0,PI*2);c.fill();
@@ -363,7 +401,7 @@ export function makeDash(THREE,lesson='look') {
       block(panel,x,y+7.2,9.6,10.3,2.1,1,lit?amber:lampOff,1,.15);
     }
   }
-  decal(panel,0,0,9.9,223,70,1100,175,892,280,(c)=>{
+  decal(panel,0,0,9.9,223,70,10,10,892,280,(c)=>{
     const words=['','FRONT','REAR','',''];
     for (let i=0;i<5;i++) {
       const x=90+i*178;
@@ -447,7 +485,7 @@ export function makeDash(THREE,lesson='look') {
     const w=block(panel,px,py,21.3,8.2,6.2,1.5,pointerWindow,1.2,.2);w.rotation.z=a-PI/2;
     const p=block(panel,px,py,21.65,3,4.4,.6,pointer,.5,.1);p.rotation.z=a-PI/2;
   }
-  decal(panel,0,-1,22.5,370,31,0,687,1480,124,(c)=>{
+  decal(panel,0,-1,22.5,370,31,10,360,1480,124,(c)=>{
     c.save();c.translate(97,47);circ(c,0,0,4,0,2*PI,3);
     for(let i=0;i<4;i++) {
       c.beginPath();c.moveTo(1,-6);c.bezierCurveTo(-5,-22,7,-26,13,-20);
@@ -594,7 +632,7 @@ export function makeDash(THREE,lesson='look') {
     slab(stock,poly,plastic,1,6,1.7,.4,x,13);
     left+=w;
   });
-  decal(stock,0,13,1.3,330,18,0,822,1320,72,(c)=>{
+  decal(stock,0,13,1.3,330,18,10,500,1320,72,(c)=>{
     let at=0;
     ['','','AUDIO','MENU','','CAMERA',''].forEach((txt,i)=>{
       c.save();c.translate(at+2*widths[i]+(i===0?9:i===6?-9:0),36);
@@ -630,10 +668,10 @@ export function makeDash(THREE,lesson='look') {
   });
   for(let i=0;i<2;i++) {
     const x=i?166:-166;
-    decal(stock,x,89,1.3,51,11,1490,476+128*i,306,66,c=>{
+    decal(stock,x,89,1.3,51,11,1280+322*i,10,306,66,c=>{
       type(c,153,33,i?'TUNE·SCROLL':'VOL',i?34:38);
     });
-    decal(stock,x,31,1.3,51,11,1490,540+128*i,306,66,c=>{
+    decal(stock,x,31,1.3,51,11,1280+322*i,92,306,66,c=>{
       type(c,i?153:125,32,i?'PUSH SOUND':'PUSH',34);
       if(!i)powerMark(c,199,31,16);
     });
@@ -672,7 +710,7 @@ export function makeDash(THREE,lesson='look') {
   // A 310 x 192 paper preview, related to the visible 8-inch diagonal only.
   const paperW=490, paperH=paperW*192/310;
   block(paper,0,0,0,paperW,paperH,1.35,face,.75,.25);
-  decal(paper,0,0,.25,484,paperH-6,1,905,969,591,(c,w,h)=>{
+  display(paper,0,0,.25,484,paperH-6,969,591,['size'],(c,w,h)=>{
     c.strokeStyle='#1d6c65';c.lineWidth=4;c.setLineDash([18,11]);c.strokeRect(9,9,w-18,h-18);
     c.setLineDash([]);
     type(c,w/2,205,'PAPER PREVIEW',36,'#236359',700);
@@ -709,7 +747,7 @@ export function makeDash(THREE,lesson='look') {
   block(shroud,0,95,44,315,93,69,plastic,19,2.5);
   block(shroud,0,102,46,291,69,4,graphite,16,1.1);
   const concept=group(sample,'Illustrative outline · not kit software');
-  decal(concept,0,0,1.8,460,272,980,905,1054,618,(c,w,h)=>{
+  display(concept,0,0,1.8,460,272,1054,618,['kit','checkdrive','function','restore'],(c,w,h)=>{
     const grad=c.createLinearGradient(0,0,w,h);
     grad.addColorStop(0,'#0d1628');grad.addColorStop(.48,'#18233a');grad.addColorStop(1,'#0b1724');
     c.fillStyle=grad;c.fillRect(0,0,w,h);
@@ -804,13 +842,13 @@ export function makeDash(THREE,lesson='look') {
     }
   }
   // AR is indicated by its legend only, without claiming its connector type.
-  decal(faceplate,-90,31.2,2,65,10.2,1805,467,230,38,c=>type(c,115,20,'AVM360',36,'#c6fff3',700));
-  decal(faceplate,-35,12,2,29,13,1805,516,124,51,c=>type(c,62,26,'AR',46,'#f6f8fa',700));
+  decal(faceplate,-90,31.2,2,65,10.2,1550,186,230,38,c=>type(c,115,20,'AVM360',36,'#c6fff3',700));
+  decal(faceplate,-35,12,2,29,13,1550,246,124,51,c=>type(c,62,26,'AR',46,'#f6f8fa',700));
   round(faceplate,-108,-19,4,12.5,4,satin,28);
   round(faceplate,-108,-19,5,9.7,2,cavity,28);
   arc(faceplate,-108,-19,5.4,10.2,.8,chrome);
   arc(faceplate,-108,-19,5.4,8.5,.46,graphite);
-  decal(faceplate,-59,-19,2,68,11.5,1805,580,230,44,c=>type(c,115,23,'Radio-ANT',38,'#f6f8fa',700));
+  decal(faceplate,-59,-19,2,68,11.5,1550,318,230,44,c=>type(c,115,23,'Radio-ANT',38,'#f6f8fa',700));
   // A dashed boundary illustrates that leads need additional room behind
   // the bare box. No connector or specific bend radius is assumed.
   for(const x of [-width/2,width/2])for(const y of [-height/2,height/2]){
@@ -821,7 +859,7 @@ export function makeDash(THREE,lesson='look') {
   const label=group(spacing,'Lead space label',0,95,-53);
   label.rotation.set(-.2,2.28,0,'YXZ');
   block(label,0,0,0,119,25,2,plastic,3,.5);
-  decal(label,0,0,.6,114,21,1805,645,230,46,c=>type(c,115,24,'LEAD SPACE',33,'#89ffe3'));
+  decal(label,0,0,.6,114,21,1550,380,230,46,c=>type(c,115,24,'LEAD SPACE',33,'#89ffe3'));
   // Keep all four examples on the same, clearly separate parts tray. One
   // example moves in a freestanding socket fixture rather than on the dash.
   const steelBlue=paint(0x254358,.38,.35);
@@ -838,13 +876,13 @@ export function makeDash(THREE,lesson='look') {
     block(g,0,-245,77,w-10,7,313,rubber,3,.8);
     block(g,0,-301,81,w-12,6,318,trayMat,2,.6);
     block(g,0,-278,84,393,50,6,trayMat,8,1.4);
-    decal(g,0,-278,84.4,369,44,1466,atlasY,566,71,(c,w,h)=>{
+    decal(g,0,-278,84.4,369,44,920,atlasY,566,71,(c,w,h)=>{
       type(c,w/2,h/2+2,label,57,tone,700);
     });
   }
   const slatePad=paint(0x49616b,.16,.77);
-  deck(stockDeck,867,'Factory 8″',2,'#f6fafc');
-  deck(kitDeck,540,'Joying 13.3″',83,'#8ff2da');
+  deck(stockDeck,867,'Factory 8″',186,'#f6fafc');
+  deck(kitDeck,540,'Joying 13.3″',273,'#8ff2da');
   // A felt-lined shelf carries the bare panel. Its separate case rests on
   // the bench underneath, with the connector markings facing the viewer.
   block(kitDeck,0,-72,63,527,22,236,steelBlue,7,1.4);
@@ -998,7 +1036,7 @@ export function makeDash(THREE,lesson='look') {
     cabin=group(model,'Altima SR · driver view',-1854/1.543,648/1.543,8/1.543);
     cabin.scale.setScalar(1/1.543);
     addShell(T,cabin);
-    instruments=addWheel(T,cabin).userData.power;
+    instruments=addWheel(T,cabin,scalable).userData.power;
     addConsole(T,cabin);
     // Combine repeated metalwork and seams per rigid body. Keep any special
     // vertex attributes (including the shell's vertex colour) intact.
@@ -1669,14 +1707,13 @@ export function makeDash(THREE,lesson='look') {
         pulse(coverEdge,.49,.60,.45);
         pulse(surround,.66,.86);
       } else if(id==='plugs'&&!inspection){
-        // The bolts are already in the tray. Up and clear of the trim strip,
-        // towards the seats only as far as the slack allows, then onto the rest.
+        // Location study only. Neither the available loom slack nor the
+        // support height can be inferred from the Nissan bracket drawing.
+        // Show the seated unit and move the viewer around the passenger side.
         boltsInTray();
-        level.support=1;
-        radioPath(move(.20,.329),move(.329,.398));
-        glow(towel,.5*window(.03,.08,.15,.2));
-        pulse(plugWhite,.33,.4,.5);pulse(plugGray,.33,.4,.5);
-        pulse(surround,.18,.306,.42);
+        radioPath(0,0);
+        pulse(surround,.08,.45,.28);
+        pulse(lowerBracket,.36,.84,.27);
       } else if(inspection) {
         // The panel pops, rises and moves back towards the windshield, out of
         // the radio's way, staying low enough to remain in frame.
@@ -1875,7 +1912,7 @@ export function makeDash(THREE,lesson='look') {
 
 // The wheel and binnacle are an illustration of the supplied front view.
 // Reference pixels define the silhouette. All depths are illustrative.
-function addWheel(T,parent) {
+function addWheel(T,parent,scalable) {
   const PI=Math.PI, tau=2*PI, V=T.Vector3;
   const group=(name,p=parent)=>{const g=new T.Group();g.name=name;p.add(g);return g};
   const dash=group('Driver · twin instruments'), wheel=group('SR · steering wheel');
@@ -1896,9 +1933,11 @@ function addWheel(T,parent) {
   function paint(w,h,draw) {
     if(typeof document==='undefined')return new T.Texture();
     const el=document.createElement('canvas');el.width=w;el.height=h;
-    draw(el.getContext('2d'),w,h);
+    draw(el.getContext('2d'),w,h,1);
     const m=new T.CanvasTexture(el);m.colorSpace=T.SRGBColorSpace;m.anisotropy=4;return m;
   }
+  // Repaint only the fine type and scale marks, never the grain or leather.
+  const lettering=(w,h,draw)=>scalable(paint(w,h,draw),draw,1.9);
   function label(c,s,x,y,size,color='#f7f9ff',font='bold') {
     c.fillStyle=color;c.font=font+' '+size+'px Arial, sans-serif';
     c.textAlign='center';c.textBaseline='middle';c.fillText(s,x,y);
@@ -2007,20 +2046,20 @@ function addWheel(T,parent) {
   // outside temperature on top, blue rules, the car outline in the middle
   // (doors shut here; the photo showed a door warning) and the gear in a box
   // at the bottom centre. Odometer and range fields are left blank.
-  const lcd=paint(660,400,c=>{
+  const lcd=lettering(660,400,(c,w,h,scale)=>{
     c.scale(2,2);
     const bg=c.createLinearGradient(0,0,0,200);
     bg.addColorStop(0,'#121633');bg.addColorStop(.17,'#1a2048');bg.addColorStop(.19,'#0b0d1d');
     bg.addColorStop(1,'#04050f');
     c.fillStyle=bg;c.fillRect(0,0,330,200);
-    c.shadowColor='#639dff';c.shadowBlur=4;
+    c.shadowColor='#639dff';c.shadowBlur=4*scale;
     label(c,'2:41',120,18,16);label(c,'PM',143,20,8);
     label(c,'50°F',198,18,15);
     c.fillStyle='#b9c9f4';c.fillRect(86,10,1.4,16);c.fillRect(238,10,1.4,16);
     c.fillStyle='#3d66ee';c.fillRect(0,35,330,3);c.fillStyle='#a8c0ff';c.fillRect(0,40,330,1.1);
     c.fillStyle='#3d66ee';c.fillRect(0,158,330,3);c.fillStyle='#a8c0ff';c.fillRect(0,155,330,1.1);
     // Car seen from above, nose up.
-    c.save();c.translate(162,98);c.shadowBlur=2;
+    c.save();c.translate(162,98);c.shadowBlur=2*scale;
     const body=c.createLinearGradient(-15,0,15,0);
     body.addColorStop(0,'#8796b8');body.addColorStop(.5,'#dfe7fb');body.addColorStop(1,'#8796b8');
     c.fillStyle=body;c.beginPath();
@@ -2033,7 +2072,7 @@ function addWheel(T,parent) {
     c.fillStyle='#aab6d4';c.fillRect(-19,-12,4,4);c.fillRect(15,-12,4,4);
     c.restore();
     // Gear position, boxed, bottom centre.
-    c.shadowBlur=3;c.strokeStyle='#dfe7ff';c.lineWidth=1.6;c.strokeRect(152,166,20,22);
+    c.shadowBlur=3*scale;c.strokeStyle='#dfe7ff';c.lineWidth=1.6;c.strokeRect(152,166,20,22);
     label(c,'P',162,178,17);
   });
   // Instrument lighting follows the car's power (see power() below).
@@ -2062,7 +2101,7 @@ function addWheel(T,parent) {
   function dial(x,r,tach) {
     const y=529, start=.83*PI, span=1.34*PI, max=tach?8:140;
     const major=tach?1:20, minor=tach?.5:5;
-    const face=paint(512,512,c=>{
+    const face=lettering(512,512,(c,w,h,scale)=>{
       c.translate(256,256);c.scale(2,2);
       const bg=c.createRadialGradient(0,0,4,0,0,126);
       bg.addColorStop(0,'#191925');bg.addColorStop(.64,'#0a0d19');bg.addColorStop(.9,'#1c1e2a');bg.addColorStop(1,'#05060a');
@@ -2072,7 +2111,7 @@ function addWheel(T,parent) {
         c.strokeStyle='#ff5b3a';c.lineWidth=6;c.lineCap='butt';
         c.beginPath();c.arc(0,0,118.5,at(6.5),at(8));c.stroke();
       }
-      c.shadowColor='#9abbff';c.shadowBlur=3;c.fillStyle='#eef7ff';
+      c.shadowColor='#9abbff';c.shadowBlur=3*scale;c.fillStyle='#eef7ff';
       for(let k=0;k*minor<=max+1e-6;k++){
         const v=k*minor,a=at(v),big=Math.abs(v/major-Math.round(v/major))<1e-6;
         const mid=!tach&&!big&&v%10===0;
@@ -2198,7 +2237,7 @@ function addWheel(T,parent) {
     [800,843],[690,728]],22,9,4,black,22);
   // Uniform labelling across individual raised key tops. The UV coordinates
   // are projected from the same drawing as the key outlines.
-  const keys=paint(1792,384,(c,w,h)=>{
+  const keys=lettering(1792,384,(c,w,h)=>{
     c.scale(2,2);c.translate(-440,-550);
     const grad=c.createLinearGradient(0,570,0,720);
     grad.addColorStop(0,'#69696d');grad.addColorStop(1,'#303035');

@@ -299,8 +299,8 @@ function destroy(scene){
  materials.forEach(m=>{Object.values(m).forEach(v=>{if(v?.isTexture)textures.add(v)});m.dispose()});
  geometries.forEach(g=>g.dispose());textures.forEach(t=>t.dispose());
 }
-const sedanModule=()=>import('./models/sedan.js?v=34');
-const dashModule=()=>import('./models/dash.js?v=34');
+const sedanModule=()=>import('./models/sedan.js?v=37');
+const dashModule=()=>import('./models/dash.js?v=37');
 export async function buildModel(host,lessonId,valid=()=>true){
  const locationOnly=locationSubjects.has(lessonId),ground=!!groundViews[lessonId];
  const id=({off:'minus',reconnect:'minus',close:'look',restore:'look'})[lessonId]||lessonId;
@@ -309,7 +309,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
  const cabin=locationOnly?null:cabinScenes[id];
  const cabinModule=cabin?await dashModule():null;
  const importContextCar=async()=> (await sedanModule()).makeSedan(T);
- const lib=await (ground?sedanModule():detailIds.has(id)?import('./models/detail.js?v=34'):testIds.has(id)?import('./models/cameras.js?v=34'):car?sedanModule():dash?dashModule():import('./models/bench.js?v=34'));
+ const lib=await (ground?sedanModule():detailIds.has(id)?import('./models/detail.js?v=37'):testIds.has(id)?import('./models/cameras.js?v=37'):car?sedanModule():dash?dashModule():import('./models/bench.js?v=37'));
  if(!active())return;
  init();
  const contextCar=(id==='park'||detailIds.has(id)&&id!=='length')?(await importContextCar()):null;
@@ -317,7 +317,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
  const scene=new T.Scene(), camera=new T.PerspectiveCamera(26,1,.065,300);
  const stationary=id==='look'||id==='baseline'||id==='home';
  studioLights(scene,car);renderer.toneMappingExposure=1.05;
- const survey=car && !ground && id!=="home"?await import('./models/survey.js?v=34'):null;
+ const survey=car && !ground && id!=="home"?await import('./models/survey.js?v=37'):null;
  if(!active()){destroy(scene);return}
  const rail=rails[id]||survey?.surveyRail?.(id);
  const model=ground?{root:lib.makeSedan(T)}:detailIds.has(id)?lib.makeDetail(T,id,locationOnly,id==='rear'?(await sedanModule()).makeTrunkBadges:null):testIds.has(id)?lib.makeCameras(T,id):car?{root:lib.makeSedan(T)}:dash?lib.makeDash(T,id):lib.makeBench(T,id);
@@ -327,6 +327,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
  const extras=car&&!ground?equipment(model.root,id):null;
  const moving=survey?survey.makeSurvey(T,model.root,id):model;
  if(id==='fix'){const front=model.root.getObjectByName('Loose kit example · confirm on your car · front');if(front)front.visible=false}
+ const groundStudy=ground?createGroundStudy(T,model.root,id):null;
  dress(model.root,car);
  const context=contextCar?establish(scene,model,contextCar,id):null;
  const canvas=renderer.domElement;host.appendChild(canvas);
@@ -356,6 +357,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
   const ratio=drawRatio();
   if(wpx&&hpx&&renderer.getPixelRatio()!==ratio)renderer.setDrawingBufferSize(wpx,hpx,ratio);
   model.setAspect?.(camera.aspect);
+  groundStudy?.(p);
   if(locationOnly)referenceAnimation(lessonId,moving,p);
   else if(inspecting)moving.study(id,p);else moving.update?.(id,p,spoken);
   const pull=showingRemoval();
@@ -684,8 +686,8 @@ export async function buildModel(host,lessonId,valid=()=>true){
   hand.prepend(animate);run(!reduceMotion)
  }
  resize();draw();
- return {control,snapshot,view:()=>({zoom,az,el,tx,ty,px:pan3.x,py:pan3.y,pz:pan3.z,lesson:lessonId,revision:32}),restoreView(v){
-  if(!v||(v.lesson&&v.lesson!==lessonId)||((locationOnly||id==='cover')&&v.revision!==32)||![v.zoom,v.az,v.el,v.tx,v.ty].every(Number.isFinite))return;
+ return {control,snapshot,view:()=>({zoom,az,el,tx,ty,px:pan3.x,py:pan3.y,pz:pan3.z,lesson:lessonId,revision:35}),restoreView(v){
+  if(!v||(v.lesson&&v.lesson!==lessonId)||((locationOnly||id==='cover')&&v.revision!==35)||![v.zoom,v.az,v.el,v.tx,v.ty].every(Number.isFinite))return;
   stopEase();zoom=goal=clamp(v.zoom,.52,10);az=v.az;el=v.el;tx=v.tx;ty=v.ty;
   pan3.set(+v.px||0,+v.py||0,+v.pz||0);
   highRes();redraw()
@@ -775,10 +777,10 @@ function dress(model,car){
    if(seen.has(mat))continue;
    seen.add(mat);
    if(mat.map){
-    mat.map.anisotropy=Math.min(maxAnisotropy,8);
+    mat.map.anisotropy=Math.min(maxAnisotropy,16);
     if(mat.map.isCanvasTexture){mat.map.generateMipmaps=true;mat.map.minFilter=T.LinearMipmapLinearFilter}
    }
-   if(mat.bumpMap?.generateMipmaps)mat.bumpMap.anisotropy=Math.min(maxAnisotropy,4);
+   if(mat.bumpMap?.generateMipmaps)mat.bumpMap.anisotropy=Math.min(maxAnisotropy,8);
    if(!mat.isMeshStandardMaterial||mat.transparent||mat.userData.recess)continue;
    if(mat.userData.nativeFinish||mat.map?.isDataTexture){inkFinish(mat);continue}
    if(mat.map)continue;
@@ -856,7 +858,7 @@ function establish(scene,model,car,id){
    const settle=smooth(8.9,10.45,seconds);
    for(const pad of pads.children){pad.position.z=-1.385+pad.userData.end*(.129+.23*(1-settle));pad.scale.setScalar(Math.min(1,.003+settle*4))}
    const sweep=smooth(0,3.7,seconds);
-   platform.rotation.y=park?-.88-.72*smooth(0,10,seconds)+.98*smooth(10,22.6,seconds):id==='front'?.7-.59*sweep:1.02+.45*sweep;
+   platform.rotation.y=park?-.88-.72*smooth(0,10,seconds)+.98*smooth(10,22.6,seconds):id==='front'?.7-.59*sweep:(['door','boot','mirror'].includes(id)?-1:1)*(1.02+.45*sweep);
    platform.rotation.x=park?.031:.14;
    platform.position.set(-4.65*k,-.33*k,-k*4.7);
    platform.scale.setScalar(1-.999*k);
@@ -870,9 +872,9 @@ function establish(scene,model,car,id){
 const locationSubjects=new Set('off reconnect plugs main antenna avm label front rear door boot mirror permanent close restore space mats dimensions corners seams'.split(' '));
 const groundViews={
  space:[[42,25,0,.60,0,3.6,6.7],[89,73,0,.15,0,5.35,8.7]],
- mats:[[117,47,0,.32,0,5.4,7.1],[90,87,0,.15,0,4.4,7.25]],
+ mats:[[106,49,.54,.36,0,5.2,7.2],[90,84,.66,.18,0,4.45,6.8]],
  dimensions:[[90,77,0,.43,0,4,6.55],[90,12,0,.67,0,3.5,6.55]],
- corners:[[29,20,0,.68,1.15,3.35,5],[65,72,0,.18,0,5.3,7.2]],
+ corners:[[98,47,.64,.45,.18,4.7,6.8],[90,77,.8,.26,0,4.25,6.45]],
  seams:[[90,86,0,.18,0,4.4,6.7],[156,58,0,.33,-.61,5.85,6]],
  permanent:[[28,18,0,.74,.72,3.4,5.72],[148,21,0,.69,-.52,3.6,6.2]]
 };
@@ -883,11 +885,20 @@ function referencePose(key,p){
   const dir=key==='close'?1:-1;
   return lerpPose([-21*dir,11,-.6,.08,.15,6.3,9.6],[13*dir,12,0,1.05,-.22,4.9,7.5],u);
  }
- if(key==='plugs')return cabinScenes.plugs.view(1+11.2*smooth(.1,.55,p));
+ if(key==='plugs'){
+  // Follow the installed unit, never imply a safe connector travel distance.
+  const approach=lerpPose([12,10,-.28,.57,.4,6.85,8.5],[53,24,.09,1.08,.04,4.7,6.25],smooth(.03,.51,p));
+  return lerpPose(approach,[58,41,.05,1.44,-.28,4.45,5.88],smooth(.49,.89,p));
+ }
  if(key==='reconnect'||key==='off')return [key==='off'?6+9*u:19-15*u,9,0,0,0,4.85,7.35];
+ if(key==='avm'||key==='label'){
+  // Keep the optional single channel clear of the four matched branches.
+  const inspect=smooth(.18,.34,p)*(1-smooth(.69,.88,p));
+  return [4+7*u,7,-.34,.13,0,4.64-.2*inspect,7.6-.35*inspect];
+ }
  if(key==='door')return [10*u,9+2*Math.sin(p*Math.PI),0,.04,0,5.08,8.14];
  if(key==='rear')return [12*u,8+2*Math.sin(p*Math.PI),0,-.10*(1-u),0,5.16,8.3];
- if(key==='boot')return [13*u,9+2*Math.sin(p*Math.PI),0,0,0,4.65-.41*u,7.55-.66*u];
+ if(key==='boot')return [13*u,9+2*Math.sin(p*Math.PI),0,0,0,4.95-.34*u,7.82-.52*u];
  if(detailIds.has(key))return [u*(key==='door'?10:19),9+2*Math.sin(p*Math.PI),0,0,0,4.65,7.55];
  return [4+21*u,11+4*Math.sin(Math.PI*p),0,0,0,4.75,7.65];
 }
@@ -897,19 +908,206 @@ function referenceAnimation(key,model,p){
   case 'off':case 'reconnect':
    // Locate the sensor on an intact battery without a wrench or a moving clamp.
    return model.update('minus',p,key==='off'?11.7*smooth(0,.6,p):10-9*smooth(.59,.98,p));
-  case 'plugs':return model.update('plugs',.2+.195*smooth(.19,.48,p));
+  case 'plugs':return model.update('plugs',p);
   case 'close':case 'restore':return model.update('look',0,-1);
   case 'door':return model.update(key,.266*smooth(.4,.72,p));
   // Keep the sleeve seated and the hinge context visible. The cutaway starts at .185.
   case 'boot':return model.update(key,.18*u);
   case 'front':return model.update(key,.27*u*(1-smooth(.74,.95,p)));
   // Closed for the factory camera, open for the liner, sweep down in profile
-  // during the hinge cue (17.19–23.47 s). Never reach the detached accessory.
+  // during the hinge cue. Never reach the detached accessory.
   case 'rear':return model.update(key,.20*smooth(.34,.50,p)-.14*smooth(.58,.79,p));
   // Show the exterior base, then the inside corner. Stay below the .35 split.
   case 'mirror':return model.update(key,.18*smooth(.08,.32,p)+.125*smooth(.56,.81,p));
   case 'main':case 'antenna':case 'label':case 'avm':
    return model.update(key,.025*u,0);
  }
- // Ground scenes only contain the parked vehicle and its floor shadow.
+ // Parked-car studies use the independent reference overlays above.
+}
+
+// Parked location studies. +Z is forward, +X is the driver's side.
+// All motion is visual emphasis. No target positions or camera fields.
+function createGroundStudy(T, root, id) {
+  if (!['space','mats','dimensions','corners','seams'].includes(id)) return null;
+  const pi=Math.PI, mint=0x68f6e0, ice=0xe4f3fb;
+  const group=(parent,x=0,y=0,z=0)=>{
+    const o=new T.Group();
+    o.position.set(x,y,z); parent.add(o);
+    return o;
+  };
+  const study=group(root);
+  study.name='Stationary reference · '+id;
+  const fade=(a,b,p)=>{
+    const t=Math.max(0,Math.min(1,(p-a)/(b-a)));
+    return t*t*(3-2*t);
+  };
+  // Local panel coordinates are left to right and bottom to top.
+  const face=(parent,x,y,z,tilt=pi/2,yaw=pi/2)=>{
+    const o=group(parent,x,y,z);
+    o.rotation.set(-tilt,yaw,0,'YXZ');
+    return o;
+  };
+  const unit=new T.PlaneGeometry(1,1);
+  function patch(parent,x,y,w,h,color,order=0,map=null) {
+    const mat=new T.MeshBasicMaterial({color,map,transparent:true,depthWrite:false,
+      toneMapped:false,side:map?T.FrontSide:T.DoubleSide});
+    const o=new T.Mesh(unit,mat);
+    o.position.set(x,y,order*.001); o.scale.set(w,h,1);
+    o.renderOrder=3+order; parent.add(o); return o;
+  }
+  function texture(w,h,draw){
+    const c=document.createElement('canvas');c.width=w;c.height=h;
+    draw(c.getContext('2d'),w,h);
+    const tex=new T.CanvasTexture(c); tex.colorSpace=T.SRGBColorSpace;
+    return tex;
+  }
+  function wash(vertical,stops){
+    return texture(vertical?4:256,vertical?256:4,(c,w,h)=>{
+      const g=c.createLinearGradient(0,0,vertical?0:w,vertical?h:0);
+      for(const [pos,a] of stops)g.addColorStop(pos,'rgba(255,255,255,'+a+')');
+      c.fillStyle=g;c.fillRect(0,0,w,h);
+    });
+  }
+  if(id==='space'){
+    // Open, outward strokes, never a closed boundary or measured offset.
+    const ink=texture(512,256,(c,w,h)=>{
+      const g=c.createRadialGradient(w/2,118,0,w/2,118,132);
+      g.addColorStop(0,'rgba(255,255,255,.29)');
+      g.addColorStop(1,'rgba(255,255,255,0)');
+      c.fillStyle=g;c.fillRect(0,0,w,h);
+      c.lineCap='round';c.lineJoin='round';c.strokeStyle='white';
+      for(const [y,a] of [[62,1],[137,.54]]){
+        c.globalAlpha=a;c.lineWidth=19;c.beginPath();
+        c.moveTo(148,y+56);c.lineTo(256,y);c.lineTo(364,y+56);c.stroke();
+      }
+    });
+    const waves=[0,pi/2,pi,-pi/2].map((yaw,i)=>{
+      const plane=face(study,0,.012,0,pi/2,yaw);
+      // Local up on the horizontal plane points away from the centre.
+      const arrow=patch(plane,0,0,1.32,.66,mint,0,ink);
+      return [arrow,i%2?1.27:2.66];
+    });
+    return p=>{
+      const t=fade(.01,.99,p),wave=(1-Math.cos(6*pi*t))*.5;
+      for(const [arrow,start] of waves){
+        arrow.position.y=start+.37*wave;
+        arrow.material.opacity=.45+.53*wave;
+      }
+    };
+  }
+  if(id==='dimensions'){
+    // Nissan 2025 manual pp. 518–519. Body envelope excludes mirrors
+    // and plate bracket. Axle stations match makeSedan, in metres.
+    function span(o,n,caption,extension,width){
+      const pieces=[];
+      const add=(x,y,w,h,c,order=0,map=null)=>{
+        const part=patch(o,x,y,w,h,c,order,map);
+        pieces.push(part); return part;
+      };
+      add(0,0,n-.09,.025,mint);
+      for(const sign of [-1,1]){
+        add(sign*n/2,(extension-.06)/2,.018,extension+.18,ice);
+        for(const flip of [-1,1]){
+          const edge=add(sign*(n/2-.085),flip*.047,.17,.036,mint,1);
+          edge.rotation.z=-flip*sign*.5;
+        }
+      }
+      const label=texture(768,180,(c,w,h)=>{
+        c.fillStyle='#0c1b24';c.fillRect(0,0,w,h);
+        c.fillStyle='#eafdfd';c.textAlign='center';c.textBaseline='middle';
+        c.font='600 115px Arial,sans-serif';c.fillText(caption,w/2,h*.52,w-64);
+      });
+      add(0,0,width,.34,0xffffff,2,label);
+      return opacity=>{
+        o.visible=opacity>.002;
+        for(const part of pieces)part.material.opacity=opacity;
+      };
+    }
+    const length=span(face(study,1.38,.016,0),4.900,'Body length',.51,1.46);
+    const width=span(face(study,0,.016,2.8,pi/2,0),1.852,'Body width',.38,1.25);
+    const axles=face(study,1.075,.3353,(1.44-1.385)/2,0);
+    const wheelbase=span(axles,2.825,'Wheelbase',.115,1.38);
+    return p=>{
+      const side=fade(.23,.36,p);
+      width(1-fade(.20,.29,p));
+      length(1-side);
+      axles.rotation.x=-(77-65*fade(.05,.85,p))*pi/180;
+      wheelbase(fade(.18,.27,p));
+    };
+  }
+  if(id==='seams'){
+    // A single, unbroken example floor marking. A moving glint traces it.
+    // Do not synthesize a stitched camera feed or a calibration result.
+    const floor=face(study,1.34,.012,0);
+    const bed=patch(floor,0,0,5.24,.12,0x0e3440);
+    const line=patch(floor,0,0,5.24,.067,ice,1);
+    const sheen=wash(false,[[0,0],[.28,.32],[.5,1],[.72,.32],[1,0]]);
+    const glint=patch(floor,0,0,1.25,.104,mint,2,sheen);
+    const light=patch(floor,0,0,1.25,.22,mint,3,sheen);
+    return p=>{
+      const phase=.5-.5*Math.cos(2*pi*fade(.02,.95,p));
+      glint.position.x=light.position.x=-1.99+3.98*phase;
+      light.material.opacity=.16;bed.material.opacity=.8;
+      line.material.opacity=.85;
+    };
+  }
+  // Separate sloped study panel, never a cloth on the floor. Draw the
+  // SMARTY Trend 12627 print and the 12625 plain-centre photo independently.
+  // The alternate is a visual comparison only. No user-selectable points.
+  const prints=id==='mats';
+  const board=face(study,1.87,.57,0,pi*.36);
+  const artwork=texture(2048,640,(c,w,h)=>{
+    const round=(x,y,a,b,r,color)=>{
+      c.fillStyle=color;c.beginPath();c.roundRect(x,y,a,b,r);c.fill();
+    };
+    const gradient=c.createLinearGradient(0,0,0,h);
+    gradient.addColorStop(0,'#203444');gradient.addColorStop(1,'#0b1522');
+    round(1,1,w-2,h-2,52,'#71949e');
+    round(6,6,w-12,h-12,48,gradient);
+    c.fillStyle='#e7ffff';c.textAlign='center';c.textBaseline='middle';
+    c.font='600 99px Arial,sans-serif';
+    c.fillText(prints?'L-023   /   Compare prints':'L-023   /   Check visibility',1024,94);
+    const grid=(x,y,d)=>{
+      c.fillStyle='#0a1018';
+      for(let row=0;row<5;row++)for(let col=row%2;col<7;col+=2)
+        c.fillRect(x+col*d,y+row*d,d,d);
+    };
+    for(const cx of [530,1518]){
+      if(prints){
+        const x=cx-440,y=252;
+        c.fillStyle='#f6fafc';c.fillRect(x,y,880,240);
+        c.fillStyle='#0a1018';
+        for(const dx of [20,660])c.fillRect(x+dx,y+20,200,200);
+        if(cx===530){
+          grid(x+300,y+20,40);
+          for(const dy of [0,224])c.fillRect(cx-2,y+dy,4,16);
+        }else for(const dy of [16,216])c.fillRect(cx-6,y+dy,12,8);
+      }else{
+        c.fillStyle='#f6fafc';c.fillRect(cx-306,171,612,452);
+        grid(cx-280,197,80);
+      }
+    }
+  });
+  patch(board,0,0,4.48,1.4,0xffffff,0,artwork);
+  if(prints){
+    const lines=[-1,1].map(s=>patch(board,s*1.081,-.535,1.85,.035,mint,1));
+    return p=>{
+      const a=fade(.24,.57,p),b=fade(.75,.95,p);
+      lines[0].material.opacity=1-.84*a*(1-b);
+      lines[1].material.opacity=.16+.84*a;
+      board.rotation.x=-pi*(.31+.105*fade(.02,.88,p));
+    };
+  }
+  // Unobstructed grid beside the same grid obscured by a broad soft shadow.
+  const shade=texture(612,452,(c,w,h)=>{
+    const g=c.createLinearGradient(0,0,w,h);
+    for(const [x,a] of [[0,0],[.18,.12],[.31,.94],[.64,.94],[.83,.16],[1,0]])
+      g.addColorStop(x,'rgba(7,14,23,'+a+')');
+    c.fillStyle=g;c.fillRect(0,0,w,h);
+  });
+  const shadePanel=patch(board,1.080625,-.1684375,1.33875,.98875,0xffffff,1,shade);
+  return p=>{
+    board.rotation.x=-pi*(.31+.09*fade(.02,.88,p));
+    shadePanel.material.opacity=.32+.68*fade(.22,.54,p)-.56*fade(.78,.96,p);
+  };
 }

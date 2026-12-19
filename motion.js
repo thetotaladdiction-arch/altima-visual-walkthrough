@@ -59,6 +59,7 @@ const inspections=(()=>{
   const speed=one('.studySpeed'), clock=one('.studyClock'),heading=one('.studyTitle'),note=one('.studyNote');
   const buttons=[...all('[data-study]')], moves=[...all('[data-hold]')];
   const audio=new Audio();audio.preload="none";
+  const detachMute=narrationMute.subscribe(muted=>{audio.muted=muted});
   let disposed=false,mode=0,lastInspection=0,playing=false,ready=false,at=0,raf=0,prev=0,lastFrame=-100,tip='';
   const duration=['screws','door','permanent','restore','mount','mirror','boot','cover'].includes(id)?10:8;
   const track=srTimeline(slide,{
@@ -74,9 +75,9 @@ const inspections=(()=>{
    voice.innerHTML=icons[0]+(on?' Stop':' Listen');
    voice.setAttribute('aria-label',on?'Stop the inspection tip':'Listen to the inspection tip');
   }
-  function mute(){audio.pause();displayVoice(false)}
+  function stopTip(){audio.pause();displayVoice(false)}
   function still(){playing=false;cancelAnimationFrame(raf);run.innerHTML=playGlyph+'<span>Play</span>';run.setAttribute('aria-label','Play motion')}
-  function pause(){still();mute()}
+  function pause(){still();stopTip()}
   function repaint(){
    if(!mode||disposed)return;
    panel.classList.toggle('animating',playing);
@@ -138,7 +139,7 @@ const inspections=(()=>{
   one('.studyAgain').onclick=()=>{at=0;start();frameStage()};
   moves.forEach(b=>b.onclick=()=>{pause();at=Number(b.dataset.hold);repaint();frameStage()});
   voice.onclick=()=>{
-   if(!audio.paused){mute();return}
+   if(!audio.paused){stopTip();return}
    api.stopDevice();
    audio.currentTime=0;audio.play().catch(e=>{if(e.name!=="AbortError")displayVoice(false)});
   };
@@ -159,7 +160,7 @@ const inspections=(()=>{
     const hash=location.hash.split('/');
     if(hash[0]==='#motion'&&hash[1]===id)choose(hash[2]==='in'?2:1);
    },unavailable(){choose(0);ready=false;one('.modeChoices').hidden=true;one('.viewMenu')?.setAttribute('hidden','')},
-   dispose(){disposed=true;pause();audio.onplay=audio.onended=audio.onpause=audio.onerror=null;audio.removeAttribute('src');audio.load()}
+   dispose(){disposed=true;detachMute();pause();audio.onplay=audio.onended=audio.onpause=audio.onerror=null;audio.removeAttribute('src');audio.load()}
   };
  }
  return {names,markup,attach};

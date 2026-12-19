@@ -41,7 +41,14 @@ body{background:#f3f6f6;font-size:1.04rem;line-height:1.58;color:#112e40}
 .view-tools{position:absolute;inset:auto 12px 9px auto;display:flex;align-items:center;gap:4px}
 .view-tools button,.run,.replay,.speed{display:inline-flex;align-items:center;justify-content:center;min-width:38px;min-height:38px;gap:7px;background:white;border:1px solid #c6d8dc;padding:0;border-radius:9px;color:#123948;line-height:1.25}
 .view-tools button:hover,.replay:hover,.speed:hover{background:#e0efeb}
-.static-view .view-tools button:not([data-camera=expand]),.static-view .rotate-hint{display:none}
+.static-view .view-tools button:not([data-camera=expand],.narrationMute),.static-view .rotate-hint{display:none}
+.studio .view-tools button.narrationMute{
+ flex:0 0 44px;width:44px;height:44px;min-width:44px;min-height:44px;
+ color:#f2f6ff;background:#172033eb;border:1px solid #65758c;touch-action:manipulation;
+}
+.studio .view-tools button.narrationMute[aria-pressed=true]{color:#ffcf99;border-color:#ba895f}
+html.sr body .studio.lesson .model-shell .view-tools button.narrationMute[aria-pressed=true]{color:#ffcf99!important;background:#3b2828!important}
+.studio .view-tools button.narrationMute:focus-visible{outline:2px solid #78eedc;outline-offset:2px}
 .transport{padding:15px 16px 17px;line-height:1.4}
 .play-line{display:flex;align-items:center;justify-content:flex-start;gap:8px}
 .run{background:#05735f;min-width:90px;color:white;border:1px solid transparent;padding:7px 12px;font-size:.91rem;font-weight:bold;height:41px}

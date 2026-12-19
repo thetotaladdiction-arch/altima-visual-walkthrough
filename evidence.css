@@ -200,7 +200,8 @@ html.sr body main #welcome{
 html.sr body .studio.lesson[data-evidence="hold"] .model-shell .actionLens:not(.focusLens){
  bottom:calc(4px + env(safe-area-inset-bottom,0px));left:max(9px,env(safe-area-inset-left,0px));width:clamp(86px,26%,118px)
 }
-html.sr body .studio.lesson[data-subject="door"] .model-shell .model-flag{display:none!important}
+html.sr body .studio.lesson[data-subject="door"] .model-shell:not(.readingDetail) .model-flag{display:none!important}
+html.sr body .studio.lesson[data-evidence="hold"] .model-shell.readingDetail .model-flag{visibility:visible!important;pointer-events:none;max-width:52%;font-size:.7rem}
 html.sr body .studio.lesson .model-shell .actionLens.focusLens svg{padding:clamp(30px,5svh,46px) 6px clamp(39px,6svh,56px)}
 html.sr body .studio.lesson .actionLens.focusLens:after{top:5px;left:max(7px,env(safe-area-inset-left,0px));font-size:13px;padding:6px 10px}
 html.sr body .studio.lesson .model-shell .model-render img.poster,html.sr body .studio.lesson .oneCue{touch-action:pan-y pinch-zoom}
@@ -284,4 +285,3 @@ html.sr body #routeResults .powerNote{border-left:2px solid #ffb368;color:#ffdfb
 html.sr body main #welcome #home .srReading #srPrep{min-width:4.5rem;padding-inline:1rem!important;color:#a1fbe8!important;border-radius:12px!important;background:#1c2b39!important}
 html.sr body main #welcome #home .srReading #srPrep:is(:focus-visible,:hover){background:#23464a!important;color:white!important}
 html.sr body .studio.lesson:not([hidden]) a.previewAlert[data-prep="true"]{font-size:clamp(.84rem,3.4vw,1rem);line-height:1.28;min-height:32px;padding:7px 6px}
-

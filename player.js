@@ -75,6 +75,44 @@ function srTimeline(input,callbacks){
  return {show,setup,dragging:()=>!!drag}
 }
 
+const narrationMute=(()=>{
+ const key='altimaNarrationMuted';
+ const listeners=new Set();
+ const speaker='<path d="M3 9h4l6-5v16l-6-5H3z"/>';
+ const icon=muted=>'<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+speaker+
+  (muted?'<path d="m16 9 6 6m0-6-6 6"/>':'<path d="M16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/>')+'</svg>';
+ let muted=false;
+ try{muted=localStorage.getItem(key)==='1'}catch{}
+ function setMuted(value){
+  if(value===muted)return;
+  muted=value;
+  for(const update of listeners)update(muted);
+ }
+ function subscribe(update){
+  listeners.add(update);update(muted);
+  return ()=>listeners.delete(update);
+ }
+ window.addEventListener('storage',event=>{
+  if(event.key===key||event.key===null)setMuted(event.newValue==='1');
+ });
+ function markup(){
+  return '<button type="button" class="narrationMute" aria-label="Mute narration" aria-pressed="'+muted+'" title="'+(muted?'Unmute narration':'Mute narration')+'">'+icon(muted)+'</button>';
+ }
+ function attach(button,audio){
+  button.onclick=()=>{
+   setMuted(!muted);
+   try{localStorage.setItem(key,muted?'1':'0')}catch{}
+  };
+  return subscribe(value=>{
+   audio.muted=value;
+   button.setAttribute('aria-pressed',String(value));
+   button.title=value?'Unmute narration':'Mute narration';
+   button.innerHTML=icon(value);
+  });
+ }
+ return {markup,attach,subscribe,isMuted:()=>muted};
+})();
+
 const studio=(()=>{
  const $=s=>document.querySelector(s);
  const fmt=t=>Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0");
@@ -121,7 +159,9 @@ const studio=(()=>{
   reverse:"Check the actual image behind the car with the trunk closed."
  };
  function tools(home){
-  return '<div class="view-tools">'+(home?['left','right','far','near','reset']:['left','right','far','near','reset','expand']).map(k=>'<button type="button" data-camera="'+k+'" aria-label="'+names[k]+'" title="'+names[k]+'">'+glyphs[k]+'</button>').join("")+'</div>';
+  const actions=home?['left','right','far','near','reset']:['left','right','far','near','reset','expand'];
+  const controls=actions.map(k=>'<button type="button" data-camera="'+k+'" aria-label="'+names[k]+'" title="'+names[k]+'">'+glyphs[k]+'</button>').join('');
+  return '<div class="view-tools">'+(home?'':narrationMute.markup())+controls+'</div>';
  }
  function markup(step){
   const isHome=!step,id=step?.id||'home';
@@ -161,6 +201,7 @@ const studio=(()=>{
   const audio=home?null:voice, reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
   let syncTime=0;
   const one=k=>stage.querySelector(k), many=k=>stage.querySelectorAll(k);
+  const detachMute=home?null:narrationMute.attach(one('.narrationMute'),audio);
   const lens=home?null:actionLens.attach(stage,id);
   function detailed(){
    if(!alive)return;
@@ -181,7 +222,7 @@ const studio=(()=>{
    one(".rotate-hint").textContent=home?"Exterior study":"Drag the timeline for narration";
   }
   if(hold&&!evidence.copy){host.replaceChildren(altimaEvidence.card(id,true));stage.classList.add('static-view');}
-  else import('./studio.js?v=34').then(async lib=>{
+  else import('./studio.js?v=37').then(async lib=>{
    if(!alive||serial!==version)return;
    const result=await lib.buildModel(host,id,()=>alive&&serial===version);
    if(!alive){result?.dispose();return;}
@@ -237,6 +278,7 @@ const studio=(()=>{
   });
   const kill=()=>{
    alive=false;canvasRef?.removeEventListener('webglcontextlost',lostDisplay);canvasRef?.removeEventListener('webglcontextrestored',restoreDisplay);book?.dispose();releaseImage();cancelAnimationFrame(frame);study?.dispose();model?.dispose();model=null;host.classList.remove("live");
+   detachMute?.();
    document.removeEventListener("keydown",onKey);
    if(audio){audio.onpause=audio.onplay=audio.onended=audio.ontimeupdate=audio.onerror=audio.onloadedmetadata=null;audio.pause();audio.removeAttribute('src');audio.load();trackLoad.abort();if(trackUrl)URL.revokeObjectURL(trackUrl);}
   };
@@ -352,7 +394,7 @@ const studio=(()=>{
   // A timeupdate from the old media position must never undo a gesture or a cue hold.
   audio.ontimeupdate=()=>{if(playing&&!manual&&document.hidden)pauseGuide()};
   audio.onerror=()=>{if(!alive||manual)return;
-   if(trackUrl){waiting=playing||waiting;queuedTime=syncTime;URL.revokeObjectURL(trackUrl);trackUrl=null;audio.src="voice/"+id+".m4a"+(location.protocol==="file:"?"":"?v=34")}
+   if(trackUrl){waiting=playing||waiting;queuedTime=syncTime;URL.revokeObjectURL(trackUrl);trackUrl=null;audio.src="voice/"+id+".m4a"+(location.protocol==="file:"?"":"?v=37")}
    else fallback()
   };
   run.onclick=()=>playing||waiting?pause():play();
@@ -416,7 +458,7 @@ const studio=(()=>{
      audio.src=trackUrl;
    }).catch(()=>{
      if(!alive)return;
-     audio.src=path+(location.protocol==="file:"?"":"?v=34");
+     audio.src=path+(location.protocol==="file:"?"":"?v=37");
    });
   });
  }

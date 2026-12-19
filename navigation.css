@@ -260,7 +260,7 @@ body.lessonOn:not(.big-model)>.phoneDock{display:none!important}
 .studio.lesson:not(.wide-view) .model-shell .model-render{height:calc(100% - 34px);margin:10px 0 0}
 .studio.lesson:not(.wide-view) .view-tools{inset:10px 10px auto auto}
 .studio.lesson:not(.wide-view) .model-flag{top:17px;left:14px;letter-spacing:.06em}
-.studio.lesson:not(.wide-view) .view-tools button:not([data-camera=expand]),
+.studio.lesson:not(.wide-view) .view-tools button:not([data-camera=expand],.narrationMute),
 .studio.lesson:not(.wide-view) .rigTools,.studio.lesson:not(.wide-view) .guideTools .cues,
 .studio.lesson:not(.wide-view) .guideTools .play-line,
 .studio.lesson .lessonPrev[hidden],.studio.lesson .lessonNext[hidden]{display:none!important}
@@ -363,7 +363,7 @@ body.lessonOn:not(.big-model)>.phoneDock{display:none!important}
 .studio.lesson .viewMenu select:disabled{opacity:.8}
 .studio.lesson:not(.wide-view) .model-shell .model-flag{inset:auto auto 9px 12px;font-size:.69rem;letter-spacing:.03em;opacity:.93;padding:5px 8px;border-radius:6px;background:#112f40cf;color:#fff}
 .studio.lesson .cutaway{display:flex;position:absolute;inset:0;z-index:3;align-items:center;justify-content:center;pointer-events:none;background:#d8e2e5;overflow:hidden}
-.studio.lesson:not(.inStudy) .model-shell.cut :is(.model-flag,.rotate-hint,.targetSpot,.rigTools,.view-tools button:not([data-camera=expand])){display:none!important}
+.studio.lesson:not(.inStudy) .model-shell.cut :is(.model-flag,.rotate-hint,.targetSpot,.rigTools,.view-tools button:not([data-camera=expand],.narrationMute)){display:none!important}
 .studio:not(.lesson) .cutaway,.studio.inStudy .cutaway,.studio:not(.lesson) .viewMenu{display:none!important}
 .studio.lesson .model-shell .view-tools{z-index:10}
 .studio.lesson.wide-view .viewMenu{top:auto;bottom:11px}

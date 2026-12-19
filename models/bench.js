@@ -20,13 +20,14 @@ export function makeBench(T, id) {
         zinc=plastic(0xa2a4a3,.42,.66), seam=plastic(0x0f1012,.63),
         nickel=plastic(0xe2e1d9,.22,.88), brass=plastic(0xc58840,.33,.8);
   const charcoal='#1d1f22', sea='#056d5e', frost='#f6faf9';
+  const toolCloseup=['tools','tool-socket','tool-torque','tool-bits'].includes(id);
   // Small periodic relief maps, built only for surfaces in this chapter. Mipmaps
   // average the fine relief away in the wide shot. No external image or shader.
   function applyFinishes(stage) {
     const maps=new Map(), used=new Set();
     function relief(kind) {
       if(maps.has(kind)) return maps.get(kind);
-      const size=kind==='molded'?64:128, mask=size-1;
+      const size=toolCloseup?256:kind==='molded'?64:128, mask=size-1;
       const raw=new Float32Array(size*size), pixels=new Uint8Array(size*size*4);
       let state=0x529f51;
       function sample() {
@@ -195,7 +196,7 @@ export function makeBench(T, id) {
     geo.translate(0,0,-depth/2);
     return mesh(p,geo,m,...pose);
   }
-  // Printed marks are canvas textures drawn at three times their logical size
+  // Printed marks are canvas textures drawn at three to six times logical size
   // so print stays crisp in close-ups. A lit print sits on a part and takes the
   // scene light; an unlit one is a floating guide tag.
   function canvasMap(w,h,draw,px=384) {
@@ -210,7 +211,7 @@ export function makeBench(T, id) {
     map.colorSpace=T.SRGBColorSpace; map.anisotropy=8;
     return map;
   }
-  function decal(p,w,h,draw,x,y,z,rx=0,ry=0,rz=0,finish=null,px=384) {
+  function decal(p,w,h,draw,x,y,z,rx=0,ry=0,rz=0,finish=null,px=toolCloseup?512:384) {
     const map=canvasMap(w,h,draw,px);
     if (!map) return null;
     const shared={map,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4};
@@ -254,7 +255,7 @@ export function makeBench(T, id) {
   function band(p,r,h,draw,y,start,arc,finish={roughness:.5,metalness:.3},px=384) {
     const map=canvasMap(arc*r,h,draw,px);
     if (!map) return null;
-    const geo=new T.CylinderGeometry(r,r,h,Math.max(8,Math.ceil(arc*14)),1,true,start,arc);
+    const geo=new T.CylinderGeometry(r,r,h,Math.max(8,Math.ceil(arc*28)),1,true,start,arc);
     const mat=new T.MeshStandardMaterial({map,transparent:true,depthWrite:false,...finish});
     const print=mesh(p,geo,mat,0,y,0);
     print.name='Print';
@@ -358,14 +359,42 @@ export function makeBench(T, id) {
   // A 3/8-in style ratchet, built on the drive axis: the drive points to -Z,
   // the handle runs along +Y. Round head, flip direction lever, chrome beam,
   // black grip. The socket is a separate part.
+  // The bench example uses a 1/4 in square with a 10 mm socket. One unit
+  // here represents 20 mm. The two square shanks share the same slip fit.
+  function tang(p,y) {
+    box(p,steel,.315,.32,.315,0,y+.15,0,.025);
+    cyl(p,bezel,.049,.005,0,y+.218,.157,32,half);
+    const ball=mesh(p,reuse('detent',()=>new T.SphereGeometry(.052,24,16)),bright,0,y+.218,.148);
+    ball.scale.z=.31;
+  }
+  function driveHead(arm,scale,roll) {
+    const nose=group(arm,0,0,0,0,0,roll);
+    const spindle=group(nose,0,0,0,-half);
+    spindle.scale.setScalar(scale);
+    cyl(spindle,gun,.246,.045,0,.167,0,56);
+    sleeve(spindle,nickel,.259,.216,.023,0,.168,0,0,0,64);
+    tang(spindle,.19);
+    cyl(arm,bezel,.065,.018,0,0,.116,40,half);
+    cyl(arm,bright,.052,.029,0,0,.125,40,half);
+    sleeve(arm,satin,.044,.035,.007,0,0,.14,half);
+  }
   function ratchet(p,len=1.6) {
     const arm=group(p);
-    box(arm,satin,.1,.1,.15,0,0,-.165,.012);
+    if(toolCloseup) driveHead(arm,1/1.65,-Math.atan(.8));
+    else box(arm,satin,.1,.1,.15,0,0,-.165,.012);
     cyl(arm,satin,.205,.2,0,0,0,40,half);
     sleeve(arm,bright,.214,.17,.04,0,0,.1,half);
     cyl(arm,nickel,.172,.014,0,0,.104,40,half);
     for (const s of [-1,1]) fastener(arm,.09*s,-.06,.112,.022);
-    const lever=group(arm,0,.075,.122,0,0,.34);
+    const lever=group(arm,0,toolCloseup?.148:.075,.122,0,0,.34);
+    if(toolCloseup){
+      cyl(arm,gun,.058,.059,0,.148,.09,32,half);
+      for(let i=-1;i<=1;i++) box(lever,gun,.104,.008,.005,0,.12+.014*i,.018,.002);
+      // Recessed neck panel and machined hub on the drive side.
+      profile(arm,gun,[[-.085,.244],[.085,.244],[.046,.46],[-.046,.46]],.008,.005,0,0,-.077);
+      sleeve(arm,bezel,.187,.157,.012,0,0,-.103,half);
+      for(const s of [-1,1]) box(arm,gun,.019,len*.4-.075,.087,s*.06,.51+len*.2,0,.009);
+    }
     box(lever,bright,.072,.2,.03,0,.02,0,.013);
     box(lever,satin,.13,.06,.034,0,.12,0,.016);
     profile(arm,satin,[[-.15,.1],[.15,.1],[.08,.52],[-.08,.52]],.12,.018);
@@ -382,10 +411,17 @@ export function makeBench(T, id) {
   // carries no setting: the value always comes from the Nissan specification.
   function torqueWrench(p,len=2.7,face=0,printUnitMarks=true) {
     const arm=group(p);
-    box(arm,satin,.1,.1,.15,0,0,-.165,.012);
+    if(toolCloseup) driveHead(arm,.9/1.72,0);
+    else box(arm,satin,.1,.1,.15,0,0,-.165,.012);
     cyl(arm,satin,.18,.19,0,0,0,40,half);
     sleeve(arm,bright,.188,.148,.036,0,0,.096,half);
-    const lever=group(arm,0,.06,.116,0,0,.3);
+    const lever=group(arm,0,toolCloseup?.144:.06,.116,0,0,.3);
+    if(toolCloseup){
+      cyl(arm,nickel,.151,.018,0,0,.101,48,half);
+      cyl(arm,gun,.058,.064,0,.144,.079,32,half);
+      for(const s of [-1,1]) fastener(arm,.09*s,-.06,.102,.019);
+      box(lever,gun,.089,.049,.032,0,.098,0,.01);
+    }
     box(lever,bright,.064,.17,.028,0,.02,0,.012);
     profile(arm,satin,[[-.13,.09],[.13,.09],[.07,.46],[-.07,.46]],.11,.016);
     cyl(arm,bright,.07,len*.38,0,.46+len*.19,0,28);
@@ -404,11 +440,19 @@ export function makeBench(T, id) {
         ctx.save(); ctx.translate(W*.3,H/2); ctx.rotate(-half); ctx.textAlign='center'; ctx.fillText('N·m',0,0); ctx.restore();
         ctx.save(); ctx.translate(W*.71,H/2); ctx.rotate(-half); ctx.textAlign='center'; ctx.fillText('in·lb',0,0); ctx.restore();
       }
-    },sy+.31,face-.8,1.6,{roughness:.45,metalness:.2},640);
+    },sy+.31,face-.8,1.6,{roughness:.45,metalness:.2},toolCloseup?768:640);
     const gy=sy+.62;
     sleeve(arm,gun,.12,.1,.05,0,gy+.02,0);
     cyl(arm,satin,.104,.15,0,gy+.12,0,40);
-    for (let k=0;k<24;k++) box(arm,ink,.008,.06,.012,.106*Math.sin(k*pi/12),gy+.11,.106*Math.cos(k*pi/12),0,0,k*pi/12);
+    for (let k=0;k<24;k++) {
+      const h=toolCloseup&&k%4===0?.094:.06;
+      box(arm,ink,.008,h,.012,.106*Math.sin(k*pi/12),gy+.14-h/2,.106*Math.cos(k*pi/12),0,0,k*pi/12);
+    }
+    if(toolCloseup){
+      const index=group(arm,0,gy,0,0,face);
+      profile(index,white,[[0,.038],[-.018,.006],[.018,.006]],.003,.001,0,0,.12);
+      sleeve(arm,nickel,.118,.093,.032,0,gy+.192,0);
+    }
     const gl=len-gy+.1;
     cyl(arm,rubber,.13,gl,0,gy+.2+gl/2,0,32);
     knurl(arm,seam,.13,gl-.12,9,22,0,gy+.2+gl/2,0);
@@ -442,29 +486,46 @@ export function makeBench(T, id) {
       } else box(p,m,thick,h,d-2*thick,s*(w-thick)/2,0,0,r);
     }
   }
-  function driveSocket(parent,stamp=false) {
-      const socket=group(parent);
-      // Preserve each flat inside the drive while keeping specular highlights continuous outside.
-      function barrel(shape,depth,bevelSize,bevelThickness) {
-        const g=new T.ExtrudeGeometry(shape,{depth,bevelSize,bevelThickness,bevelSegments:3,curveSegments:32});
-        const {position,normal}=g.attributes;
-        for(let i=0;i<position.count;i++){
-          const x=position.getX(i),y=position.getY(i),r=Math.hypot(x,y);
-          if(r<.36) continue;
-          const nz=normal.getZ(i),s=Math.sqrt(Math.max(0,1-nz*nz))/r;
-          normal.setXYZ(i,x*s,y*s,nz);
-        }
-        return g;
-      }
+  // A circular outside and an actual broached opening. Keep each internal
+  // flat while smoothing the specular highlights on the turned exterior.
+  function barrel(shape,depth,bevelSize,bevelThickness,outerStart=.36) {
+    const g=new T.ExtrudeGeometry(shape,{depth,bevelSize,bevelThickness,bevelSegments:3,curveSegments:32});
+    const {position,normal}=g.attributes;
+    for(let i=0;i<position.count;i++){
+      const x=position.getX(i),y=position.getY(i),r=Math.hypot(x,y);
+      if(r<outerStart) continue;
+      const nz=normal.getZ(i),s=Math.sqrt(Math.max(0,1-nz*nz))/r;
+      normal.setXYZ(i,x*s,y*s,nz);
+    }
+    return g;
+  }
+  function squareReceiver(p,r,depth,halfWidth) {
       const back=new T.Shape();
-      back.absarc(0,0,.39,0,2*pi,false);
+      back.absarc(0,0,r,0,2*pi,false);
       const drive=new T.Path();
-      drive.moveTo(-.151,-.151); drive.lineTo(-.151,.151);
-      drive.lineTo(.151,.151); drive.lineTo(.151,-.151);
+      const s=halfWidth;
+      drive.moveTo(-s,-s); drive.lineTo(-s,s);
+      drive.lineTo(s,s); drive.lineTo(s,-s);
       drive.closePath();
       back.holes.push(drive);
-      const geo=barrel(back,.401,.009,.013);
-      mesh(socket,geo,steel,0,.014,0,-half);
+      mesh(p,barrel(back,depth,.009,.013,r-.02),steel,0,.014,0,-half);
+  }
+  function crossBit(p,x=0,y=0) {
+    const bit=group(p,x,y,0);
+    cyl(bit,satin,.143,.449,0,.185,0,6);
+    cyl(bit,gun,.099,.088,0,.429,0,24,0,0,0,.124);
+    cyl(bit,steel,.099,.077,0,.497,0,32);
+    cyl(bit,steel,.029,.204,0,.625,0,24,0,0,0,.091);
+    // Four ground wings taper down to the small central land.
+    for(let i=0;i<4;i++) {
+      const fin=group(bit,0,0,0,0,i*half);
+      profile(fin,gun,[[0,.514],[.092,.514],[.115,.583],[.115,.642],[.042,.754],[.019,.771],[0,.771]],.033,.004);
+    }
+    return bit;
+  }
+  function driveSocket(parent,stamp=false) {
+      const socket=group(parent);
+      squareReceiver(socket,.39,.401,stamp?.174:.151);
       knurl(socket,satin,.399,.201,4,48,0,.185,0);
       for(const y of [.071,.306]) sleeve(socket,bezel,.405,.393,.025,0,y,0);
       sleeve(socket,nickel,.405,.377,.037,0,.353,0);
@@ -473,20 +534,28 @@ export function makeBench(T, id) {
       const ring=new T.Shape();
       ring.absarc(0,0,.4,0,2*pi,false);
       const hole=new T.Path();
+      // The extrusion bevel grows into the cutout. Allow for it on all
+      // six faces so the illustrative 10 mm head fits across the flats.
+      const radius=stamp?.308:.285;
       for(let i=0;i<=6;i++) {
         const a=-i*pi/3;
-        hole[i?'lineTo':'moveTo'](.285*Math.cos(a),.285*Math.sin(a));
+        hole[i?'lineTo':'moveTo'](radius*Math.cos(a),radius*Math.sin(a));
       }
       ring.holes.push(hole);
       mesh(socket,barrel(ring,.465,.014,.018),bright,0,.458,0,-half);
       sleeve(socket,bezel,.417,.401,.018,0,.557,0);
       sleeve(socket,satin,.421,.401,.031,0,.891,0);
       // Size stamped on the barrel, twice around, as on a real 10 mm socket.
-      if(stamp) for(const a of [0,pi]) band(socket,.421,.24,(ctx,W)=>{
-        ctx.fillStyle='#2a2e32'; ctx.textBaseline='middle'; ctx.textAlign='right';
-        ctx.font='bold 96px Arial, sans-serif'; ctx.fillText('10',W/2+18,70);
-        ctx.textAlign='left'; ctx.font='bold 44px Arial, sans-serif'; ctx.fillText('mm',W/2+24,86);
-      },.69,a-.7,1.4,{roughness:.42,metalness:.45});
+      if(stamp) for(const a of [0,pi]) band(socket,.416,.272,(ctx,W,H)=>{
+        ctx.textBaseline='middle';
+        for(const i of [1,0]){
+          ctx.fillStyle=i?'#fafafa':'#23272b';
+          ctx.textAlign='right'; ctx.font='bold 110px Arial, sans-serif';
+          ctx.fillText('10',W/2+18+i,H/2+4+2*i);
+          ctx.textAlign='left'; ctx.font='bold 46px Arial, sans-serif';
+          ctx.fillText('mm',W/2+22+i,H/2+25+2*i);
+        }
+      },.718,a-.69,1.38,{roughness:.51,metalness:.24},512);
       return socket;
   }
   // Combine fixed surfaces within each moving part. No merge crosses a hinge or label.
@@ -1879,7 +1948,7 @@ export function makeBench(T, id) {
     pose=(t,inspect)=>{
       const focus=inspect?.39:t;
       stage.rotation.set(.084,.189-.328*soften(focus,0,1),0);
-      single.position.y=1.301+.119*soften(focus,.038,.38);
+      single.position.y=1.99+.119*soften(focus,.038,.38);
       four.position.y=-.138;
       const compareDock=id==='avm'&&!inspect?(talking()?at(27.95,31.96):soften(t,.6,.728)):0;
       // Keep a visible gap at the unverified receiver and all four branches.
@@ -2176,16 +2245,16 @@ export function makeBench(T, id) {
       wrench.scale.setScalar(1.72);
       torqueWrench(wrench,2.75,half,false);
       const socket=group(holder,-2.55,0,0,pi);
-      socket.scale.setScalar(.8);
+      socket.scale.setScalar(.9);
       driveSocket(socket,true);
       text(stage,'CHECK UNITS',2.056,.441,1.15,-1.55,.83,sea);
       target(1,wrench,'Wrench scale',.115,1.81,0);
       target(2,socket,'Drive socket',.41,.46,0);
-      target(3,wrench,'Scale pointer',.11,2.26,0);
+      target(3,wrench,'Scale pointer',.12,2.15,0);
       pose=(t,inspect)=>{
         const separation=inspect?sweep(t):1-soften(t,.123,.779);
         const focus=inspect?.566:t;
-        socket.position.y=-.17-1.1*separation;
+        socket.position.y=-.176-1.1*separation;
         stage.rotation.set(.3-.2*soften(focus,.088,.899),-.22+.3*focus,0);
         stage.position.y=.2;
       };
@@ -2198,32 +2267,36 @@ export function makeBench(T, id) {
       ratchet(wrench,1.5);
       const ext=group(set,0,0,0,0,0,-half), socket=group(set,0,0,0,0,0,-half);
       driveSocket(socket,true);
-      ext.scale.setScalar(1.18);
-      cyl(ext,bright,.167,.884,0,.778,0);
-      sleeve(ext,steel,.299,.198,.475,0,.2375,0);
-      cyl(ext,gun,.222,.095,0,.381,0);
-      knurl(ext,satin,.299,.236,5,38,0,.232,0);
-      for(const y of [.087,.376]) sleeve(ext,bezel,.305,.281,.031,0,y,0);
-      sleeve(ext,nickel,.26,.166,.079,0,.488,0);
-      for(const y of [.565,1.047]) sleeve(ext,gun,.171,.149,.021,0,y,0);
-      cyl(ext,steel,.226,.237,0,1.215,0);
-      box(ext,bright,.272,.392,.272,0,1.482,0,.031);
-      cyl(ext,gun,.066,.02,.131,1.55,0,16,0,0,half);
+      squareReceiver(ext,.32,.409,.174);
+      knurl(ext,satin,.329,.226,5,46,0,.219,0);
+      for(const y of [.084,.355]) sleeve(ext,bezel,.332,.311,.018,0,y,0,0,0,64);
+      cyl(ext,steel,.177,.13,0,.493,0,60,0,0,0,.319);
+      cyl(ext,bright,.177,.901,0,.953,0,60);
+      for(const y of [.595,1.323]) sleeve(ext,gun,.18,.17,.015,0,y,0,0,0,64);
+      cyl(ext,steel,.237,.084,0,1.415,0,60,0,0,0,.177);
+      cyl(ext,steel,.237,.093,0,1.498,0,60);
+      tang(ext,1.544);
+      band(ext,.179,.616,(ctx,W,H)=>{
+        ctx.translate(W/2,H/2); ctx.rotate(-half);
+        ctx.fillStyle='#26292d'; ctx.font='bold 28px Arial, sans-serif';
+        ctx.textAlign='center'; ctx.textBaseline='middle';
+        ctx.fillText('1/4″ DRIVE',0,1,H*.94);
+      },.955,-.91,1.82,{roughness:.49,metalness:.24},768);
       // Example flange bolt: hex head toward the socket, threads beyond.
-      const bolt=group(line,1.08,0,0,0,0,-half);
-      cyl(bolt,zinc,.26,.24,0,.12,0,6);
-      cyl(bolt,zinc,.36,.05,0,.27,0,40);
-      cyl(bolt,satin,.15,.75,0,.67,0,24);
+      const bolt=group(line,1.425,0,0,0,0,-half);
+      cyl(bolt,zinc,.25/Math.cos(pi/6),.244,0,.122,0,6,0,pi/6);
+      cyl(bolt,zinc,.36,.053,0,.268,0,64);
+      cyl(bolt,satin,.13,.75,0,.67,0,40);
       const helix=[];
-      for(let i=0;i<=96;i++){const a=i*pi/8; helix.push([.152*Math.cos(a),.33+.7*i/96,.152*Math.sin(a)]);}
-      wire(bolt,satin,.014,helix,96);
+      for(let i=0;i<=280;i++){const a=-i*pi/10; helix.push([.134*Math.cos(a),.322+.7*i/280,.134*Math.sin(a)]);}
+      wire(bolt,satin,.016,helix,280);
       const legend=group(stage);
       const socketLesson=id==='tool-socket';
       text(legend,socketLesson?'10 mm SOCKET':'10 mm',socketLesson?2.056:1.168,.441,0,0,.53,sea);
       legend.legendMaterial=legend.children[0]?.material;
       target(1,socket,'10 mm socket',.41,.62,0);
       if(id==='tool-socket'){
-        target(2,ext,'Square drive',.141,1.531,0);
+        target(2,ext,'Square drive',.157,1.727,0);
         target(3,socket,'Socket joint',.41,.1,0);
       }
       if(id==='tools'){
@@ -2237,8 +2310,15 @@ export function makeBench(T, id) {
         const bits=group(stage,3.0,-1.62,0);
         box(bits,ink,.9,.28,.36,0,0,0,.06);
         for(let i=0;i<4;i++){
-          cyl(bits,satin,.06,.42,-.3+.2*i,.3,0,6);
-          cyl(bits,steel,.035,.08,-.3+.2*i,.55,0,12,0,0,0,.06);
+          const x=-.3+.2*i;
+          sleeve(bits,slate,.087,.063,.058,x,.136,0);
+          if(i<2) crossBit(bits,x,.111).scale.setScalar(.48+.038*i);
+          else {
+            cyl(bits,satin,.07,.284,x,.242,0,6);
+            cyl(bits,steel,.046,.093,x,.407,0,20,0,0,0,.062);
+            const w=i===2?.055:.069;
+            profile(bits,gun,[[-.036,.434],[.036,.434],[w,.556],[-w,.556]],.019,.004,x,0,0);
+          }
         }
       }
       pose=(t,inspect)=>{
@@ -2246,10 +2326,13 @@ export function makeBench(T, id) {
         // drive joints seat, then the socket reaches the example bolt head.
         const join=inspect?1-sweep(t):soften(t,.36,.6);
         const reach=inspect?0:soften(t,.62,.76)*(1-soften(t,.9,.985));
-        set.position.set(1.25*reach,0,0);
+        // Both joints slide along the drive line, including the exploded view.
+        // At full reach the socket rim stops at the example bolt's flange.
+        const travel=bolt.position.x+.241-(-.51+.941);
+        set.position.set(travel*reach,0,0);
         line.position.set(-.3,1.0,0);
-        ext.position.set(-2.06+.75*(1-join),.5*(1-join),0);
-        socket.position.set(-.51+1.0*(1-join),.8*(1-join),0);
+        ext.position.set(-2.06+.41*(1-join),0,0);
+        socket.position.set(-.51+.85*(1-join),0,0);
         const focus=inspect?.351:t;
         stage.rotation.set(.14+.12*focus,inspect?.12:.18-.3*focus,0);
         stage.position.set(id==='tools'?-.05:0,id==='tools'?.05:-.12,-.3);
@@ -2278,19 +2361,33 @@ export function makeBench(T, id) {
       const a=i*2*pi/10;
       box(driver,i%2?rubber:red,.127,1.294,.082,.358*Math.sin(a),-1.568,.358*Math.cos(a),.04,0,a);
     }
-    cyl(driver,bright,.147,1.914,0,.218,0,6);
-    sleeve(driver,bright,.212,.148,.501,0,1.361,0);
+    cyl(driver,bright,.147,1.88,0,.201,0,6);
+    // Broached hex bore, clocked to the bit flats. The back of the
+    // insert seats against the shoulder instead of floating in a round tube.
+    const collar=new T.Shape(), bore=new T.Path();
+    collar.absarc(0,0,.205,0,2*pi,false);
+    for(let i=0;i<=6;i++){
+      const a=i*pi/3;
+      bore[i?'lineTo':'moveTo'](.155*Math.sin(a),.155*Math.cos(a));
+    }
+    collar.holes.push(bore);
+    mesh(driver,barrel(collar,.483,.007,.009,.18),bright,0,1.12,0,-half);
     sleeve(driver,gun,.223,.206,.109,0,1.494,0);
     knurl(driver,satin,.212,.238,5,26,0,1.299,0);
     sleeve(driver,ink,.226,.198,.039,0,1.547,0);
     // Fit a shoulder between the hex shank and the otherwise floating collar.
     cyl(driver,steel,.178,.075,0,1.126,0);
-    const bit=group(driver);
-    cyl(bit,satin,.143,.462,0,.194,0,6);
-    cyl(bit,steel,.106,.127,0,.451,0);
-    for(let i=0;i<2;i++) profile(bit,steel,[[-.117,.457],[.117,.457],[.046,.774],[-.046,.774]],.038,.007,0,0,0,0,i*half);
+    const bit=crossBit(driver);
     const paddle=group(stage,0,-.561,0);
-    profile(paddle,nylon,[[-2.651,.301],[-2.192,.339],[-1.394,.206],[1.088,.227],[1.892,.303],[2.468,.303],[2.468,-.312],[1.826,-.312],[1.062,-.231],[-1.394,-.206],[-2.187,-.336],[-2.651,-.308],[-2.183,0]],.081,.046);
+    const trimBody=profile(paddle,nylon,[[-2.651,.301],[-2.192,.339],[-1.394,.206],[1.088,.227],[1.892,.303],[2.468,.303],[2.468,-.312],[1.826,-.312],[1.062,-.231],[-1.394,-.206],[-2.187,-.336],[-2.651,-.308],[-2.183,0]],.081,.046);
+    // Taper both working ends, with a gentle offset behind the fork and
+    // a thin rounded wedge on the opposite end. Keep the handle full depth.
+    const trimPos=trimBody.geometry.attributes.position;
+    for(let i=0;i<trimPos.count;i++){
+      const x=trimPos.getX(i), fork=soften(-x,1.44,2.66), wedge=soften(x,1.79,2.5);
+      trimPos.setZ(i,trimPos.getZ(i)*(1-.64*fork-.77*wedge)+.173*fork-.059*wedge);
+    }
+    trimBody.geometry.computeVertexNormals();
     box(paddle,nylonLight,2.271,.316,.051,0,0,.095,.025);
     target(1,paddle,'Plastic trim lever',1.788,0,.083);
     target(2,paddle,'Forked end',-2.198,.166,.084);
@@ -2300,7 +2397,7 @@ export function makeBench(T, id) {
       const focus=inspect?.386:soften(t,0,1);
       const out=inspect?sweep(t):1-soften(t,.183,.826);
       driver.rotation.y=.212*soften(focus,.1,.85);
-      bit.position.y=1.244+1.035*out;
+      bit.position.y=1.203+1.035*out;
       driver.rotation.z=-half+.034*Math.sin(pi*focus);
       paddle.rotation.x=.216+.464*soften(focus,.33,.91);
       stage.rotation.set(.173,-.113+.253*focus,.124-.272*focus);

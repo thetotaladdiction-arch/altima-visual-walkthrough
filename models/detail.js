@@ -123,22 +123,18 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
     return mesh(p,new T.TubeGeometry(path,n,r,12,false),m);
   }
   function text(p,str,w,h,x,y,z,bg=charcoal,fg=frost,rx=0,ry=0,rz=0) {
-    if (typeof document==='undefined') return;
-    const c=document.createElement('canvas');
-    c.height=256; c.width=Math.ceil(256*w/h);
-    const ctx=c.getContext('2d');
-    if (!ctx) return;
-    ctx.scale(2,2);
-    if(bg) {
-      ctx.fillStyle=bg;
-      if(ctx.roundRect) { ctx.beginPath(); ctx.roundRect(0,0,c.width/2,128,17); ctx.fill(); }
-      else ctx.fillRect(0,0,c.width/2,128);
-    }
-    ctx.fillStyle=fg; ctx.font='bold 88px Arial, sans-serif';
-    ctx.textAlign='center'; ctx.textBaseline='middle';
-    ctx.fillText(str,c.width/4,69,c.width*.45);
-    const tex=new T.CanvasTexture(c);
-    tex.colorSpace=T.SRGBColorSpace; tex.anisotropy=4;
+    const tex=printed(Math.ceil(256*w/h),256,(ctx,width)=>{
+      ctx.scale(2,2);
+      if(bg) {
+        ctx.fillStyle=bg;
+        if(ctx.roundRect) { ctx.beginPath(); ctx.roundRect(0,0,width/2,128,17); ctx.fill(); }
+        else ctx.fillRect(0,0,width/2,128);
+      }
+      ctx.fillStyle=fg; ctx.font='bold 88px Arial, sans-serif';
+      ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText(str,width/4,69,width*.45);
+    });
+    if(!tex)return;
     const mat=new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,toneMapped:false});
     const tag=mesh(p,new T.PlaneGeometry(w,h),mat,x,y,z,rx,ry,rz);
     tag.name=str;
@@ -194,24 +190,108 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
   const charcoal2=tone('Charcoal plastic',0x2d2f33,.7,.02);
   const thread=tone('Orange stitching',0xd2693a,.6);
   const tint=lacquer('Tinted glass',0x1e2a33,.08,.5,.9,.04);
-  const redLens=tone('Red lens',0x9d1420,.22,.26,0x3e0003);
-  const amberLens=tone('Amber lens',0xd17a1f,.24,.22,0x3a1800);
+  const redLens=tone('Red lens',0x9d1420,.22,.26);
+  const indicatorLens=tone('Unlit interior BSW lens',0x494b50,.2,.19);
   const clearLens=tone('Clear lens',0xbfc7ce,.12,.45);
   const greyCarpet=grain(tone('Grey carpet',0x55575a,.97),.032,22,true);
   const blackFelt=grain(tone('Black felt',0x26272a,.96),.026,26,true);
-  // Crisp printed marks (switch icons, badges, lettering). Power-of-two canvases
-  // keep a full mip chain, so the art stays sharp when zoomed and calm when small.
-  function printed(width,height,draw){
-    if(typeof document==='undefined')return null;
+  // Preserve the artwork's design coordinates when changing pixel density.
+  // A zoom settles before studio calls detail(). Never resize while dragging.
+  const prints=new Map();
+  function raster(width,height,draw,scale){
     const c=document.createElement('canvas');
-    c.width=width;c.height=height;
+    c.width=Math.round(width*scale);c.height=Math.round(height*scale);
     const g=c.getContext('2d');
     if(!g)return null;
+    g.scale(c.width/width,c.height/height);
     draw(g,width,height);
+    return c;
+  }
+  function printed(width,height,draw){
+    if(typeof document==='undefined')return null;
+    const c=raster(width,height,draw,1);
+    if(!c)return null;
     const tex=new T.CanvasTexture(c);
     tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=8;
     tex.generateMipmaps=true;tex.minFilter=T.LinearMipmapLinearFilter;tex.magFilter=T.LinearFilter;
+    prints.set(tex,{width,height,draw});
     return tex;
+  }
+  function detail(zoom,maxTexture=2048){
+    if(!prints.size)return false;
+    const visible=new Set();
+    root.traverseVisible(o=>{
+      const t=o.material?.map;
+      if(prints.has(t)&&t.wrapS!==T.RepeatWrapping)visible.add(t);
+    });
+    // Reserve at most about 1 MP extra on smaller displays, 2 MP on larger ones.
+    const large=typeof innerWidth==='number'&&innerWidth>=900&&maxTexture>=4096;
+    const limit=Math.min(maxTexture,large?3072:2048);
+    let area=0,changed=false;
+    for(const t of visible){const p=prints.get(t);area+=p.width*p.height;}
+    const density=zoom<1.4?1:zoom<2.8?1.5:zoom<5?2:3;
+    const scale=Math.min(density,Math.sqrt(1+(large?2000000:1000000)/Math.max(1,area)));
+    // Return hidden artwork to its base size before increasing visible maps.
+    for(const up of [false,true])for(const [t,p] of prints){
+      const {width,height,draw}=p;
+      const k=visible.has(t)?Math.max(1,Math.min(scale,limit/Math.max(width,height))):1;
+      const old=t.image,w=Math.round(width*k),h=Math.round(height*k);
+      if((w===old.width&&h===old.height)||(w*h>old.width*old.height)!==up)continue;
+      const next=raster(width,height,draw,k);
+      if(!next)continue;
+      // Free the old GPU allocation before a different-size upload. Retain the
+      // same texture object for shared colour/emissive maps and sampler settings.
+      t.dispose();t.image=next;t.needsUpdate=true;
+      old.width=old.height=1;
+      changed=true;
+    }
+    return changed;
+  }
+  let measureInk;
+  function labelWidth(lines,font,pad){
+    if(typeof document==='undefined')return 0;
+    measureInk??=document.createElement('canvas').getContext('2d');
+    if(!measureInk)return 0;
+    measureInk.font=font;
+    return Math.ceil(Math.max(...lines.map(s=>measureInk.measureText(s.replace(/^!/,'')).width))+2*pad);
+  }
+  function chip(lines){
+    const fs=46,pad=22,lh=58,font='bold '+fs+'px Arial, sans-serif';
+    const W=labelWidth(lines,font,pad),H=lines.length*lh+2*pad-(lh-fs);
+    if(!W)return null;
+    const tex=printed(W,H,g=>{
+      g.font=font;g.textBaseline='alphabetic';
+      const r=18;
+      g.fillStyle='rgba(12,16,20,.86)';g.beginPath();g.moveTo(r,0);g.lineTo(W-r,0);g.quadraticCurveTo(W,0,W,r);
+      g.lineTo(W,H-r);g.quadraticCurveTo(W,H,W-r,H);g.lineTo(r,H);g.quadraticCurveTo(0,H,0,H-r);
+      g.lineTo(0,r);g.quadraticCurveTo(0,0,r,0);g.closePath();g.fill();
+      lines.forEach((s,i)=>{const warn=s[0]==='!';g.fillStyle=warn?'#ffd27a':'#f3f5f6';g.fillText(warn?s.slice(1):s,pad,pad+fs*.8+i*lh);});
+    });
+    if(!tex)return null;
+    const h=.23*lines.length+.07;
+    // A sprite always faces the viewer, so the text never shears as the camera turns.
+    const m=new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true,depthWrite:false,depthTest:false,toneMapped:false}));
+    m.scale.set(h*W/H,h,1);root.add(m);
+    m.renderOrder=30;m.visible=false;m.userData.size=[h*W/H,h];
+    return m;
+  }
+  function plaque(lines,bg=charcoal,h=.2){
+    const px=64,lh=80,pad=30,font='700 '+px+'px Arial, Helvetica, sans-serif';
+    const w=labelWidth(lines,font,pad),height=lines.length*lh+pad;
+    if(!w)return null;
+    const tex=printed(w,height,g=>{
+      g.font=font;g.fillStyle=bg;g.beginPath();
+      if(g.roundRect)g.roundRect(0,0,w,height,24);else g.rect(0,0,w,height);
+      g.fill();
+      g.textAlign='center';g.textBaseline='middle';
+      lines.forEach((s,i)=>{g.fillStyle=i?'#cfe0e4':frost;g.fillText(s,w/2,pad/2+lh*(i+.5));});
+    });
+    if(!tex)return null;
+    const mat=new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,depthTest:false,toneMapped:false});
+    const H=h*height/lh,W=H*w/height;
+    const m=mesh(root,new T.PlaneGeometry(W,H),mat);
+    m.renderOrder=31;m.userData.size=[W,H];m.name=lines.join(' · ');
+    return m;
   }
   function decalMaterial(tex,roughness=.5,metalness=0){
     const m=new T.MeshStandardMaterial({map:tex,transparent:true,depthWrite:false,roughness,metalness,
@@ -282,16 +362,6 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
     g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
     g.setIndex(idx);
     return mesh(p,g,m);
-  }
-  // Side blind spot indicator, drawn as a small car with radar arcs.
-  function blindSpotIcon(g,x,y,s,color){
-    g.save();g.translate(x,y);g.scale(s,s);
-    g.strokeStyle=g.fillStyle=color;g.lineWidth=.07;g.lineCap='round';g.lineJoin='round';
-    g.beginPath();g.moveTo(-.18,.32);g.lineTo(-.18,-.12);g.quadraticCurveTo(-.18,-.3,0,-.3);
-    g.quadraticCurveTo(.18,-.3,.18,-.12);g.lineTo(.18,.32);g.closePath();g.stroke();
-    g.fillRect(-.12,-.18,.24,.1);
-    for(const r of [.3,.42]){g.beginPath();g.arc(.06,.06,r,-.5,.5);g.stroke();}
-    g.restore();
   }
   // Shared local profiles and a few fused repeats instead of a draw call per rib.
   function turn(p,m,points,x,y,z,rx=half,rz=0,count=44) {
@@ -765,28 +835,6 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
     const restDelta=new T.Vector3().subVectors(restPos,aimPt);
 
     // Small labels, kept inside the frame and drawn on top.
-    function chip(lines){
-      if(typeof document==='undefined')return null;
-      const c=document.createElement('canvas'),g=c.getContext('2d');
-      if(!g)return null;
-      const fs=46,pad=22,lh=58,font=`bold ${fs}px Arial, sans-serif`;
-      g.font=font;
-      const wpx=Math.ceil(Math.max(...lines.map(s=>g.measureText(s.replace(/^!/,'')).width))+2*pad);
-      c.width=wpx;c.height=lines.length*lh+2*pad-(lh-fs);
-      g.font=font;g.textBaseline='alphabetic';
-      const W=c.width,H=c.height,r=18;
-      g.fillStyle='rgba(12,16,20,.86)';g.beginPath();g.moveTo(r,0);g.lineTo(W-r,0);g.quadraticCurveTo(W,0,W,r);
-      g.lineTo(W,H-r);g.quadraticCurveTo(W,H,W-r,H);g.lineTo(r,H);g.quadraticCurveTo(0,H,0,H-r);
-      g.lineTo(0,r);g.quadraticCurveTo(0,0,r,0);g.closePath();g.fill();
-      lines.forEach((s,i)=>{const warn=s[0]==='!';g.fillStyle=warn?'#ffd27a':'#f3f5f6';g.fillText(warn?s.slice(1):s,pad,pad+fs*.8+i*lh);});
-      const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
-      const h=.23*lines.length+.07;
-      // A sprite always faces the viewer, so the text never shears as the camera turns.
-      const m=new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true,depthWrite:false,depthTest:false,toneMapped:false}));
-      m.scale.set(h*W/H,h,1);root.add(m);
-      m.renderOrder=30;m.visible=false;m.userData.size=[h*W/H,h];
-      return m;
-    }
     const tags={
       where:chip(['Door wiring boot: hinge side, door to body','!Its spot, shape and plug: confirm on your car']),
       body:chip(['Body side: hinge pillar']),
@@ -1224,8 +1272,7 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
       // 5 and 6: the L/R mirror selector's marks (owner's manual p.209).
       cell(5,()=>{g.fillStyle=ink;tri(0,8,70,0);});
       cell(6,()=>{g.fillStyle=ink;tri(0,-8,70,pi);});
-      // 7: Side BSW/RCTA indicator symbol, dark on the amber lens.
-      cell(7,()=>blindSpotIcon(g,-8,6,210,'#2c1300'));
+      // The manual locates an indicator in the corner, without a verified glyph.
     });
     const iconMat=icons?decalMaterial(icons,.42,0):null;
     if(iconMat){iconMat.emissive.setHex(0x3d4145);iconMat.emissiveMap=icons;}
@@ -1279,8 +1326,7 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
       [channel-.03,corner[1]-.03]],.05,.028,0,0,0);
     const lamp=group(finisher,channel+.15,.93,.065,.12,-.3,0);
     box(lamp,piano,.13,.09,.04,0,0,0,.018);
-    box(lamp,amberLens,.104,.066,.02,0,0,.017,.01);
-    if(iconMat)decals(lamp,iconMat,[[0,0,.0285,.07,.07,...uvCell(7)]]);
+    box(lamp,indicatorLens,.104,.066,.02,0,0,.017,.01);
 
     // ---- Speaker in the front lower corner: three 10 mm bolts and a white plug. ----
     const speaker=group(door,1.12,-.86,.012);
@@ -1537,28 +1583,6 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
     box(towel,towelMat,3.9,.026,.5,0,.024,-.88,.012);
 
     // Small labels, kept inside the frame and drawn on top.
-    function chip(lines){
-      if(typeof document==='undefined')return null;
-      const c=document.createElement('canvas'),g=c.getContext('2d');
-      if(!g)return null;
-      const fs=46,pad=22,lh=58,font=`bold ${fs}px Arial, sans-serif`;
-      g.font=font;
-      const wpx=Math.ceil(Math.max(...lines.map(s=>g.measureText(s.replace(/^!/,'')).width))+2*pad);
-      c.width=wpx;c.height=lines.length*lh+2*pad-(lh-fs);
-      g.font=font;g.textBaseline='alphabetic';
-      const W=c.width,H=c.height,r=18;
-      g.fillStyle='rgba(12,16,20,.86)';g.beginPath();g.moveTo(r,0);g.lineTo(W-r,0);g.quadraticCurveTo(W,0,W,r);
-      g.lineTo(W,H-r);g.quadraticCurveTo(W,H,W-r,H);g.lineTo(r,H);g.quadraticCurveTo(0,H,0,H-r);
-      g.lineTo(0,r);g.quadraticCurveTo(0,0,r,0);g.closePath();g.fill();
-      lines.forEach((s,i)=>{const warn=s[0]==='!';g.fillStyle=warn?'#ffd27a':'#f3f5f6';g.fillText(warn?s.slice(1):s,pad,pad+fs*.8+i*lh);});
-      const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
-      const h=.23*lines.length+.07;
-      // A sprite always faces the viewer, so the text never shears as the camera turns.
-      const m=new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true,depthWrite:false,depthTest:false,toneMapped:false}));
-      m.scale.set(h*W/H,h,1);root.add(m);
-      m.renderOrder=30;m.visible=false;m.userData.size=[h*W/H,h];
-      return m;
-    }
     const tags={
       example:chip(['Driver door example from 2019–24','!Confirm on your car before removal','!Leave the pressure sensor alone']),
       check:chip(['Verify both covers and fasteners','!Stop if you cannot verify them']),
@@ -1953,22 +1977,10 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
     },true);
     // Side blind spot indicator in the corner trim, angled toward the driver (p.311).
     const lamp=group(upper,.66,.78,-2.25,0,half-.45,-.12);
-    const lampLens=amberLens.clone();lampLens.emissive.setHex(0xff8a1a);lampLens.emissiveIntensity=.12;
+    // The SR's BSW light is inside the door. Keep it unlit while power is isolated.
     plate(lamp,trimBlack,[[-.24,-.16],[.24,-.16],[.24,.16],[-.24,.16]],.1,.016,.11,0,0,-.03);
     plate(lamp,softBlack,[[-.21,-.135],[.21,-.135],[.21,.135],[-.21,.135]],.05,.01,.1,0,0,.03);
-    plate(lamp,lampLens,[[-.17,-.105],[.17,-.105],[.17,.105],[-.17,.105]],.024,.005,.07,0,0,.06);
-    const lampArt=printed(256,160,(g,w,h)=>{
-      g.beginPath();
-      if(g.roundRect)g.roundRect(6,6,w-12,h-12,34);else g.rect(6,6,w-12,h-12);
-      const glow=g.createLinearGradient(0,0,0,h);
-      glow.addColorStop(0,'#ffcf7a');glow.addColorStop(.5,'#f29a32');glow.addColorStop(1,'#c9661a');
-      g.fillStyle=glow;g.fill();
-      g.lineWidth=7;g.strokeStyle='#5a2a08';g.stroke();
-      blindSpotIcon(g,w*.43,h*.52,h*.62,'#2e1503');
-    });
-    const iconMat=decalMaterial(lampArt,.35);
-    if(iconMat){iconMat.emissive=new T.Color(0xffffff);iconMat.emissiveMap=lampArt;iconMat.emissiveIntensity=0;}
-    decals(lamp,iconMat,[[0,0,.0785,.34,.21,0,0,1,1,0]]);
+    plate(lamp,indicatorLens,[[-.17,-.105],[.17,-.105],[.17,.105],[-.17,.105]],.024,.005,.07,0,0,.06);
     // Base on the skin under the corner, a thin gasket line, the fold joint and the arm.
     const foot=[[-1.05,-.08,.14],[-2.3,-.08,.12],[-2.38,-.62,.2],[-1.95,-.92,.2],[-1.12,-.86,.16]];
     side(door,seamShade,foot.map(([z,y,k])=>[-1.71+(z+1.71)*1.04,-.5+(y+.5)*1.06,k]),-.12,.01,.006,.16);
@@ -2023,30 +2035,8 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
     markLayer(cam,'Loose camera · no mounting point shown');
 
     // Small labels, kept inside the frame and drawn on top.
-    function chip(lines){
-      if(typeof document==='undefined')return null;
-      const c=document.createElement('canvas'),g=c.getContext('2d');
-      if(!g)return null;
-      const fs=46,pad=22,lh=58,font=`bold ${fs}px Arial, sans-serif`;
-      g.font=font;
-      const wpx=Math.ceil(Math.max(...lines.map(s=>g.measureText(s.replace(/^!/,'')).width))+2*pad);
-      c.width=wpx;c.height=lines.length*lh+2*pad-(lh-fs);
-      g.font=font;g.textBaseline='alphabetic';
-      const W=c.width,H=c.height,r=18;
-      g.fillStyle='rgba(12,16,20,.86)';g.beginPath();g.moveTo(r,0);g.lineTo(W-r,0);g.quadraticCurveTo(W,0,W,r);
-      g.lineTo(W,H-r);g.quadraticCurveTo(W,H,W-r,H);g.lineTo(r,H);g.quadraticCurveTo(0,H,0,H-r);
-      g.lineTo(0,r);g.quadraticCurveTo(0,0,r,0);g.closePath();g.fill();
-      lines.forEach((s,i)=>{const warn=s[0]==='!';g.fillStyle=warn?'#ffd27a':'#f3f5f6';g.fillText(warn?s.slice(1):s,pad,pad+fs*.8+i*lh);});
-      const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
-      const h=.23*lines.length+.07;
-      // A sprite always faces the viewer, so the text never shears as the camera turns.
-      const m=new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true,depthWrite:false,depthTest:false,toneMapped:false}));
-      m.scale.set(h*W/H,h,1);root.add(m);
-      m.renderOrder=30;m.visible=false;m.userData.size=[h*W/H,h];
-      return m;
-    }
     const tags={
-      base:chip(['Mirror base and arm on the door skin','!Wire path and plug spot: confirm on your car']),
+      base:chip(['Mirror base and arm','!Wire path and plug spot: confirm on your car']),
       lamp:chip(['Blind-spot lamp in the inside corner','Nissan manual, p. 301 (PDF 311)','!Confirm the trim on your car']),
       room:chip(['Example only. Check clearance.','Glass, motor, pivot, wiring, heater if fitted','!Confirm on your car. Never force the glass.']),
       loose:chip(['Loose camera sample, no mount shown']),
@@ -2070,7 +2060,7 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
     // voice file: base and wiring .165-.238, the inside lamp .252-.331, room for the
     // glass .34-.426, never force .438-.464, fixture and lead .473-.568, position and
     // slack .578-.614, restore wiring .624-.693, the other door .746-.832, stop .84 on. ----
-    const V0=[.9,1.2,-.1,-1.5,2.0,.1], V1=[1.3,1.7,-.5,-2.0,1.85,.05], V2=[1.12,2.55,.42,-2.05,-.95,.22],
+    const V0=[.9,1.2,-.1,-1.5,2.0,.1], V1=[.91,1.54,-.24,-1.84,2.33,.04], V2=[1.12,2.55,.42,-2.05,-.95,.22],
       V3=[.62,.3,.12,-.3,-.12,.04], V4=[1.15,1.6,-.45,-1.9,2.0,.1], V5=[.85,1.2,-.1,-1.5,2.25,.14];
     const view=[0,0,0,0,0,0], aim=new T.Vector3();
     function frame(v){
@@ -2105,7 +2095,6 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
       const adjust=study?soften(q,.6,.95):inspectDuring(t,.496,.52,.54,.564);
       const loose=study?soften(q,.5,.7):inspectDuring(t,.462,.49,.556,.585);
       const wireOn=locationOnly?0:study?1-soften(q,.15,.3):Math.max(inspectDuring(t,.165,.185,.238,.25),inspectDuring(t,.578,.598,.69,.71));
-      const lampOn=locationOnly||study?0:inspectDuring(t,.254,.274,.33,.345);
       // Layers come apart only to show what needs room; the housing stays on the door.
       shell.position.set(1.6*backing,.273,-.428);
       glassPart.position.set(-1.9*split,.269+.12*split,.019+1.0*split);
@@ -2118,8 +2107,6 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
       cam.visible=loose>.002;
       xrayMat.opacity=.92*wireOn;
       route.visible=wireOn>.002;
-      lampLens.emissiveIntensity=.12+2.3*lampOn;
-      if(iconMat)iconMat.emissiveIntensity=1.05*lampOn;
       pin(tags.base,door,-.3,-.45,-1.75,-.4,-.75,locationOnly?t>.145&&t<.24:route.visible&&(study||t<.5));
       pin(tags.lamp,lamp,0,0,0,-.2,.85,!study&&t>.262&&t<.336);
       pin(tags.room,shell,0,1.1,0,-.3,.75,split>.002);
@@ -2230,9 +2217,9 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
     const lensGlass=new T.MeshPhysicalMaterial({name:'Car · lamp lens',color:0x000000,roughness:.05,metalness:0,
       clearcoat:1,clearcoatRoughness:.03,transparent:true,blending:T.AdditiveBlending,depthWrite:false});
     const glow=new T.MeshStandardMaterial({name:'Car · glow-in-the-dark release',color:0xe1f4d2,emissive:0x93c47f,emissiveIntensity:.6,roughness:.55});
-    const tailEdge=tone('Tail lamp upper reflector',0xb8242a,.22,.35,0x3b0404);
+    const tailEdge=tone('Tail lamp upper reflector',0xb8242a,.22,.35);
     const tailShade=tone('Smoked tail lamp divider',0x260f14,.26,.25);
-    const tailAmber=tone('Rear amber lens',0x924013,.26,.28,0x160700);
+    const tailAmber=tone('Rear amber lens',0x924013,.26,.28);
     const honey=printed(512,512,(g,w,h)=>{
       g.fillStyle='#0b0c0e';g.fillRect(0,0,w,h);
       g.strokeStyle='#2c2f35';g.lineWidth=6;g.lineJoin='round';
@@ -2405,26 +2392,6 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
       cyl(trunk,zinc,.009,.03,sx*.49,.10,-.62,16,0,0,half);
     }
     // ---- Labels: legible, secondary, with leaders that follow their parts ----
-    function plaque(lines,bg=charcoal,h=.2){
-      if(typeof document==='undefined')return null;
-      const c=document.createElement('canvas'),g=c.getContext('2d');
-      if(!g)return null;
-      const px=64,lh=80,pad=30,font='700 '+px+'px Arial, Helvetica, sans-serif';
-      g.font=font;
-      const tw=Math.max(...lines.map(s=>g.measureText(s).width));
-      c.width=Math.ceil(tw+2*pad);c.height=Math.ceil(lines.length*lh+pad);
-      g.font=font;g.fillStyle=bg;g.beginPath();
-      if(g.roundRect)g.roundRect(0,0,c.width,c.height,24);else g.rect(0,0,c.width,c.height);
-      g.fill();
-      g.textAlign='center';g.textBaseline='middle';
-      lines.forEach((s,i)=>{g.fillStyle=i?'#cfe0e4':frost;g.fillText(s,c.width/2,pad/2+lh*(i+.5));});
-      const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=8;
-      const mat=new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,depthTest:false,toneMapped:false});
-      const H=h*c.height/lh,W=H*c.width/c.height;
-      const m=mesh(root,new T.PlaneGeometry(W,H),mat);
-      m.renderOrder=31;m.userData.size=[W,H];m.name=lines.join(' · ');
-      return m;
-    }
     const leadMat=new T.MeshBasicMaterial({color:0xe6edf0,transparent:true,opacity:.9,depthWrite:false,depthTest:false,toneMapped:false});
     const rodGeo=new T.CylinderGeometry(.008,.008,1,6),dotGeo=new T.SphereGeometry(.03,14,10);
     function tag(lines,anchors,x,y,bg){
@@ -2604,8 +2571,8 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
     const deep=tone('Black air guide',0x0e0f11,.8,.02);
     const radome=tone('Radar cover',0x24272b,.42,.05);
     const smoked=tone('Smoked lamp housing',0x2b3036,.3,.72);
-    const drl=new T.MeshStandardMaterial({name:'Car · LED running light',color:0xf4fbff,emissive:0xeaf6ff,emissiveIntensity:2.6,roughness:.3});
-    const amberMark=tone('Amber marker',0xd8781e,.28,.1,0x2a1200);
+    const drl=tone('Unlit running light diffuser',0xc3cbd1,.3,.12);
+    const amberMark=tone('Amber marker',0xd8781e,.28,.1);
     const lensGlass=new T.MeshPhysicalMaterial({name:'Car · headlamp lens',color:0x000000,roughness:.05,metalness:0,
       clearcoat:1,clearcoatRoughness:.03,transparent:true,blending:T.AdditiveBlending,depthWrite:false});
     const plateWhite=tone('Blank plate',0xe8ebec,.48,.05);
@@ -2721,7 +2688,8 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
     }
     // Catalog: upper grille 62310-9HF8E, dark chrome; in the photos it reads near-black with
     // crisp highlights along the blade tops.
-    const ribGloss=lacquer('Grille blades, dark chrome',0x1e2228,.26,.4,.65,.1);
+    const ribGloss=lacquer('Grille blades, dark chrome',0x0c1015,.36,.62,.23,.22);
+    ribGloss.envMapIntensity=.28;
     mesh(shell,sweep(bladePaths,[[.003,-.04],[.003,-.0018],[.0012,0],[-.003,0],[-.003,-.04]]),ribGloss);
     // Matte black air guide well behind the blades: the grille reads black until it turns see-through.
     skin(shell,tone('Grille backing',0x050506,.94),upperField,[],.004,0,-.09,.05);
@@ -2785,8 +2753,7 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
       mesh(proj,new T.SphereGeometry(.04,32,12,0,2*pi,0,.6435),tone('Projector glass',0x111a22,.04,.7),0,0,-.02,half,0,0);
       const lo=group(lampSide);face(.60,.055,-.022,lo.position);lo.rotation.set(-.15,yawAt(.6),.32,'YXZ');
       box(lo,chrome,.06,.024,.008,0,0,0,.004);box(lo,tone('LED reflector',0x161b20,.12,.8),.052,.017,.004,0,0,.004,.003);
-      // Running light: a thick lit chevron at the inner end (upper stroke about 17 x 3 cm,
-      // lower stroke about 8 x 2 cm, owner's photos), then a thin guide along the lower edge.
+      // Passive chevron diffuser and thin lower light guide in the isolated-power view.
       skin(lampSide,drl,[[.4682,-.0337],[.4878,-.0563],[.6098,.0567],[.5902,.0793]],[],.003,.0015,-.012,.012);
       skin(lampSide,drl,[[.4754,-.0543],[.4806,-.0737],[.5586,-.0527],[.5534,-.0333]],[],.003,.0015,-.012,.012);
       wire(lampSide,drl,.0028,[[.56,-.062],[.64,-.034],[.72,.004],[.80,.036],[.875,.062]].map(([x,y])=>face(x,y,-.012).toArray()),24);
@@ -2892,26 +2859,6 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
     wire(bracket,rubberBlack,.0032,[[0,-.1,.003],[.02,-.108,-.018],[.064,-.117,-.024],[.10,-.102,-.024]],20);
     box(leadEnd,charcoal2,.03,.012,.016,.012,0,0,.003);
     // ---- Labels: legible, secondary, with leaders that follow their parts ----
-    function plaque(lines,bg=charcoal,h=.2){
-      if(typeof document==='undefined')return null;
-      const c=document.createElement('canvas'),g=c.getContext('2d');
-      if(!g)return null;
-      const px=64,lh=80,pad=30,font='700 '+px+'px Arial, Helvetica, sans-serif';
-      g.font=font;
-      const tw=Math.max(...lines.map(s=>g.measureText(s).width));
-      c.width=Math.ceil(tw+2*pad);c.height=Math.ceil(lines.length*lh+pad);
-      g.font=font;g.fillStyle=bg;g.beginPath();
-      if(g.roundRect)g.roundRect(0,0,c.width,c.height,24);else g.rect(0,0,c.width,c.height);
-      g.fill();
-      g.textAlign='center';g.textBaseline='middle';
-      lines.forEach((s,i)=>{g.fillStyle=i?'#cfe0e4':frost;g.fillText(s,c.width/2,pad/2+lh*(i+.5));});
-      const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=8;
-      const mat=new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,depthTest:false,toneMapped:false});
-      const H=h*c.height/lh,W=H*c.width/c.height;
-      const m=mesh(root,new T.PlaneGeometry(W,H),mat);
-      m.renderOrder=31;m.userData.size=[W,H];m.name=lines.join(' · ');
-      return m;
-    }
     const leadMat=new T.MeshBasicMaterial({color:0xe6edf0,transparent:true,opacity:.9,depthWrite:false,depthTest:false,toneMapped:false});
     const rodGeo=new T.CylinderGeometry(.008,.008,1,6),dotGeo=new T.SphereGeometry(.03,14,10);
     const tags=[];
@@ -3017,5 +2964,5 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
   // Fill the focus-mark cache for the guided and the inspection poses now, so playback never allocates one.
   for(const s of [false,true]){animate(0,s);for(let b=1;b<4;b++)focus(id,b);animate(1,s);for(let b=1;b<4;b++)focus(id,b);}
   update(id,0);
-  return {root,update,study,focus};
+  return {root,update,study,focus,detail};
 }

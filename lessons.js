@@ -363,7 +363,7 @@ const lessons=(()=>{
      wrap.append(copy);
     }else{
      append('p',card?'The tool list could not load. Reload the guide before continuing.':'Loading tools…').setAttribute('role','status');
-     if(step.use){append('h3','Have ready');append('p',step.use)}
+     if(!evidence.hold&&step.use){append('h3','Have ready');append('p',step.use)}
     }
     append('h3','Before you continue');append('p',step.check);
     if(step.tip)append('p',step.tip);
