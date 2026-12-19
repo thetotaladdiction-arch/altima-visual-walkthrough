@@ -1862,7 +1862,7 @@ export function makeDash(THREE,lesson='look') {
       target('2 left bolts · Metra Fig. B',body,-196,98,-76),
       target('Lower head · cutaway',body,-185,80,-64),
       // Between both brackets after the screws have cleared.
-      target('Keep all four off the dash',body,40,100,-76)
+      target('Support radio · Example order',body,40,100,-76)
     ],
     mount:[
       target('Radio case',chassis,width/2,0,-depth/2),

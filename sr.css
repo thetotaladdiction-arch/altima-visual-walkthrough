@@ -1516,3 +1516,44 @@ html.sr body .studio.lesson .guideTools.transport:not([hidden]) .srTimeline{flex
 }
 /* v25: the '3D illustration' honesty label stays readable on phones (it was 9.4 to 11 px). */
 html.sr body .studio.lesson:not(.wide-view) .model-shell .model-render.live~.model-flag{font-size:.75rem}
+
+/* Screen-only shopping. The product name itself is the store link. */
+html.sr body[data-page=parts] main #shoppingPanel.partList{max-width:1050px;margin:0 auto;padding:clamp(16px,3vw,34px) clamp(14px,3.4vw,38px) calc(52px + env(safe-area-inset-bottom));box-sizing:border-box}
+html.sr body main #shoppingPanel .shop41{display:grid;grid-template-columns:minmax(0,1fr);gap:30px;color:#e7e7f4;text-align:left;font-size:clamp(1rem,1.25vw,1.12rem);line-height:1.47;letter-spacing:normal;max-width:580px;margin-inline:auto}
+html.sr body main #shoppingPanel .shop41>section{display:block;min-width:0;background:transparent;box-shadow:none;padding:0;margin:0;border:0}
+html.sr body main #shoppingPanel .shop41 h2{font-weight:680;font-size:clamp(1.46rem,2.3vw,1.85rem);line-height:1.12;color:#fbfbff;letter-spacing:-.035em;margin:1.15em 0 .48em}
+html.sr body main #shoppingPanel .shop41 h2:first-child{margin-top:0}
+html.sr body main #shoppingPanel .shop41 p{font-size:inherit;line-height:inherit;color:#cdd1e1;margin:.6em 0 .85em;max-width:60ch}
+html.sr body main #shoppingPanel .shop41 .hold41{color:#ffe6c2;border-left:3px solid #ffbf82;padding-left:.75em}
+html.sr body main #shoppingPanel .shop41 .price41{font-size:.96em;margin-top:.84em}
+html.sr body main #shoppingPanel .shop41 .price41 b{font-size:1.26em;font-variant-numeric:tabular-nums;color:#fff}
+html.sr body main #shoppingPanel .shop41 .skip41{color:#bac3db;font-size:.93em}
+html.sr body main #shoppingPanel .order41 h3{font-size:1.1em;font-weight:650;line-height:1.24;color:#fff;margin:1.1em 0 .38em;letter-spacing:-.02em}
+html.sr body main #shoppingPanel .order41 ul{list-style:none;margin:0;padding:0}
+html.sr body main #shoppingPanel .order41 li{color:#d1d5e2;font-size:.98em;line-height:1.4;padding:5px 0 5px 1.18em;position:relative;margin:0}
+html.sr body main #shoppingPanel .order41 li b{color:#fbfbff}
+html.sr body main #shoppingPanel .order41 li:before{content:"";width:.47em;height:.47em;position:absolute;left:1px;top:calc(.65em + 3px);border:1.5px solid #81ead7;transform:rotate(45deg);border-radius:2px}
+html.sr body main #shoppingPanel .shop41 a.pick{display:grid;grid-template-columns:clamp(50px,14vw,70px) minmax(0,1fr) 21px;align-items:center;text-decoration:none;padding:15px 4px;min-height:52px;gap:clamp(10px,2.2vw,17px);line-height:1.25;background:none;color:#fff;border:0;border-top:1px solid #35374c;border-bottom:1px solid #35374c;border-radius:0;box-shadow:none;transition:background .18s,color .18s}
+html.sr body main #shoppingPanel .shop41 .pick+.pick{border-top:0}
+html.sr body main #shoppingPanel .shop41 .pick b{display:block;font-size:1.04em;letter-spacing:-.02em;color:inherit}
+html.sr body main #shoppingPanel .shop41 .pick small{display:block;margin-top:4px;font-size:.86em;color:#88efdd;font-weight:550}
+html.sr body main #shoppingPanel .shop41 .pickArt svg{display:block;height:auto;width:100%}
+html.sr body main #shoppingPanel .shop41 :is(.shopArrow,.copy41 svg){height:20px;width:20px;flex-shrink:0;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+html.sr body main #shoppingPanel .shop41 .shopArrow{color:#86e7d5;transition:transform .2s}
+html.sr body main #shoppingPanel .shop41 .copy41{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:13px 10px;min-height:50px;font:inherit;font-weight:680;line-height:1.24;background:#75ecd7;color:#10172a;border:0;border-radius:13px;cursor:pointer;box-shadow:none;transition:background .2s}
+html.sr body main #shoppingPanel .shop41 .copy41:is(:hover,:focus-visible){background:#a1f6e8}
+html.sr body main #shoppingPanel .shop41 .copied41:not(:empty){color:#aadfdb;font-size:.9em;margin-top:9px}
+html.sr body main #shoppingPanel .shop41 textarea{font-size:16px;box-sizing:border-box;color:#eef7ff;background:#17182a;border:1px solid #4c516b;width:100%;min-height:190px;margin-top:8px;line-height:1.45;padding:10px;border-radius:9px}
+html.sr body main #shoppingPanel .shop41 .short41{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;margin:7px 0 0}
+html.sr body main #shoppingPanel .shop41 .short41 a{display:inline-flex;align-items:center;color:#86ecdb;font-size:.96em;font-weight:570;min-height:44px;text-decoration:underline;text-underline-offset:4px}
+html.sr body main #shoppingPanel .shop41 details.pickDetails{border:none;border-top:1px solid #33364c;margin:0;padding:0;box-shadow:none;border-radius:0;background:none}
+html.sr body main #shoppingPanel .shop41 .pickDetails summary{display:flex;flex-flow:row nowrap;align-items:center;justify-content:space-between;min-height:50px;gap:10px;line-height:1.36;font-size:1em;text-align:left;padding:11px 0;font-weight:600;color:#e8ecff}
+html.sr body main #shoppingPanel .shop41 .pickDetails summary:after{content:"+";display:block;font-size:1.4rem;color:#86ecdb;line-height:1;transform:none;border:none;width:auto;height:auto}
+html.sr body main #shoppingPanel .shop41 .pickDetails[open] summary:after{content:"−"}
+html.sr body main #shoppingPanel .shop41 .partBody{max-width:100%;min-width:0;padding:0 0 13px}
+html.sr body main #shoppingPanel .shop41 .partBody .buy-links{display:flex;flex-wrap:wrap;gap:6px 14px}
+html.sr body main #shoppingPanel .shop41 .partBody .buy-links a{white-space:normal;height:auto}
+html.sr body main #shoppingPanel .shop41 :is(button,a,summary):focus-visible{outline:2px solid #a1f6e8;outline-offset:2px}
+@media(hover:hover){html.sr body main #shoppingPanel .shop41 a.pick:hover{background:#171b2b;color:#b5f8ed}html.sr body main #shoppingPanel .shop41 .pick:hover .shopArrow{transform:translate(2px,-2px)}}
+@media(min-width:900px){html.sr body main #shoppingPanel .shop41{grid-template-columns:1.05fr 1fr;gap:clamp(36px,5vw,66px);max-width:none}}
+

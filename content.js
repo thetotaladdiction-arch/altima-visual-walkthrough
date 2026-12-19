@@ -43,7 +43,7 @@ step("look",0,"Identify the factory radio","dash","Compare the center stack draw
 "Below the strip: two center vents with the PASS AIR BAG lamp and red HAZARD triangle between them. Then the climate panel, fan knob left, temperature knob right. Lowest: a panel with USB-C 1, USB-A 2 and AUX, by a covered 12 V outlet.",
 "Check your equipment list for a 2025 Altima SR AWD with the standard 8-inch screen and six speakers, not Bose. Take a straight-on photo of your own dash."],
 "Stop if you have the 12.3-inch screen, Bose audio or a different layout. Metra’s removal steps and this wiring plan cover only the 8-inch standard radio.",
-"The goal is a 13.3-inch Joying screen with four cameras. Keep the Nissan speakers, controls and original parts for a return to stock.",[metra,rec]);
+"Plan for the 13.3-inch screen first. Four extra cameras are optional. Keep the Nissan speakers, controls and original parts for a return to stock.",[metra,rec]);
 step("baseline",0,"Record the original settings","baseline","Use the same phone and cables before and after.","Wheel chocks, phone, USB-C and USB-A data cables, notebook",[
 "Park outdoors on level ground in P with the parking brake on. Empty the passenger seat. At ON, check the airbag warning light and the passenger airbag status light against Nissan’s instructions. Write down your presets. Switch off and note when the radio stops, including when the driver’s door opens.",
 "Check sound at each corner, AM, FM, SiriusXM, the wheel audio, phone and voice buttons, calls, the microphone and phone projection. With Bluetooth audio and wireless projection off, test charging and data at USB-C 1 and USB-A 2, and AUX if used.",
@@ -64,14 +64,14 @@ step("size",0,"Test the screen outline","outline","310 × 192 mm is the size of 
 "Compare Joying’s drawing with the real bezel, knobs, bracket and display lead. Nissan warns against white paper on the dash because glare can upset the windshield camera. Never drive with the paper in place or use it to mark holes.",[["Print paper preview","Paper-Screen.pdf"],rec,om("Nissan • windshield camera",387)]);
 step("layout",0,"Confirm the parts list","four","Front, rear, left and right refer to the view from the driver’s seat.","Itemized quote and packing list",[
 "Specify JY-UTS23N12 with its 13.3-inch screen, support, fixings, display lead, a frame for the Altima 8-inch standard-radio dash and matching vehicle wiring. Confirm the display lead reaches the proposed position.",
-"Request one native 360° package. Verify four matched cameras, activation, mounts, extensions, the four-way harness, cable lengths and seals on your itemized quote.",
-"Ask for the calibration diagram and matching targets. Confirm whether cloths are included. Check the AM/FM adapter, antenna power, USB data adapter, microphone and any decoder."],
+"For a later 360° upgrade, confirm support now. Quote four matched cameras, activation, mounts, extensions, harness, lengths and seals separately.",
+"Only the optional cameras need a calibration diagram and matching targets. Check the AM/FM adapter, antenna power, USB data adapter, microphone and any decoder."],
 "Get the exact part numbers, delivered price and return conditions in writing. Request a frame test for this dashboard. Fit remains unverified.",
 "The receiver page showed a $110 add-on. Recheck the price. Avoid adding another four-camera set, AR pair, separate processor or second display for this plan. The exact Sony sensor remains unclear.",[rec,cams,fit,mats]);
 step("computer",0,"Check controls and data","can","A decoder translates car messages for a compatible radio. Your harness determines whether you need one.","Harness diagram, decoder label and a function checklist",[
 "Ask Joying which decoder, if any, is supplied and which vehicle profile to choose. Check the label, plug and instructions together.",
 "List each job: wheel volume + and −, the speaker-icon button, skip back and forward, voice and phone buttons, USB-C 1 and USB-A 2 data, AUX, radio shutoff and automatic reverse. Record how the harness handles each. Both knobs and the button strip, CAMERA included, leave with the factory radio.",
-"Confirm whether the factory rear camera, just above the license plate, will still show on the new screen or the new rear camera takes over. Preserve the Nissan camera and wiring either way."],
+"Require automatic factory rear view without the 360° kit. If adding cameras later, confirm which image takes priority. Preserve the Nissan camera above the plate and its wiring."],
 "An automatic rear view is essential. If the original feed will be lost, do not plan to drive after a screen-only swap.",
 "No car programming or scan tool requirement is established for this kit. Never guess a vehicle profile or change the car software to make the radio work.",[fit,rec,["Reverse camera check","#reverse"]]);
 step("tools",0,"Lay out your tools","tools","Keep separate labeled trays for the Nissan parts, Joying frame and each door.","Open the tool tray for six illustrated cards",[
@@ -82,14 +82,14 @@ step("tools",0,"Lay out your tools","tools","Keep separate labeled trays for the
 "Open the tray for the difference between a socket size and a torque value. A towel alone will not hold a radio safely.",[["Open tool tray","#tool-socket"],metra]);
 step("records",0,"Get Nissan’s procedures","safegear","Use the 2025 U.S. Altima service information for the equipment on your car.","Nissan service manual SM25EA0L34, recall lookup and offline copies",[
 "Use Nissan’s private vehicle lookup to check for open recalls. Address relevant door or air bag issues before disturbing either area. Record the normal warning-light sequence at ON, including both blind-spot lamps by the mirrors.",
-"Get the matching procedures for power isolation, battery connection, audio unit, trim, front doors, mirrors, trunk and resets from service manual SM25EA0L34. It may need a subscription.",
+"Get 2025 isolation, reconnection, radio, trim and reset procedures. Check SM25EA0L34 or equivalent service data. Door, mirror and trunk procedures can wait for camera work.",
 "Record the shutdown wait, the wait after disconnection, both clamp and radio screw torques, and required resets. Write down the source pages and units. Stop if the instructions conflict."],
 "Stop before battery work if a value or procedure is missing. The owner’s manual describes the car but does not cover this conversion.",
 "The owner’s manual gives the window reset only as the fix when one-touch closing stops working. Nissan recommends a dealer for electrical work near air bag systems.",[service,["Nissan recall lookup","https://www.nissanusa.com/owners/recalls-vin.html"],om("Nissan • airbag precautions",82),om("Nissan • side indicators",312)]);
-step("kit",0,"Verify the frame and wiring","pair","Frame fit and electrical compatibility are separate checks.","Written quote and fit evidence, then the delivered kit",[
-"Before paying, get the frame test result, installed photos, harness diagram, itemized total and return terms in writing. Check support, cable space and access to the vents, hazard button and climate panel.",
+step("kit",0,"Verify the frame and wiring","pair","A bench fit cannot verify in-car mounting or wiring.","Written quote and fit evidence, then the delivered kit",[
+"Before paying, verify mounting and cable clearance in the car, the harness diagram, delivered price and written return terms. Check support, cable space and access to the vents, hazard button and climate panel.",
 "Confirm how each original function will work on the 2025 8-inch standard radio: wheel buttons, USB-C 1, USB-A 2, AUX, radio shutoff and the automatic rear view. A plug that fits cannot prove the wiring or the view from your seat.",
-"After delivery, match the parts and labels to the photos and diagram on a padded table. Check the radio support holds it hands-free. Keep the hardware and a ride home."],
+"After delivery, match the parts and labels to the photos and diagram on a padded table. Check the radio support holds it hands-free. Keep the original hardware and arrange backup transport."],
 "Fit and wiring proof is still missing. Hold payment. After delivery, leave the radio installed until checklist 1 passes.",
 "Joying says its proposed adapter replaces Connects2. Leave Connects2 off the order. Ask for the exact adapter ID, frame test results and return terms.",[rec,terms,bundle,["Decoder and controls","#computer"]]);
 phase("radio","Remove the factory radio","Preview until your vehicle records, frame and wiring checks pass.");

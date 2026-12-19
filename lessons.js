@@ -166,7 +166,7 @@ const lessons=(()=>{
   const num=Number(step.tag.match(/\d+/)?.[0]);
   const preparation=step.tag.startsWith('Prep');
   head.style.setProperty('--chapterPos',preparation||step.tag.startsWith('Step')?num*100/(preparation?12:31)+'%':'0%');
-  head.querySelector('.lessonName span').textContent=walkthrough.title(step);
+  head.querySelector('.lessonName span').textContent=stage.dataset.factoryRear==='true'?'Check the factory rear camera':walkthrough.title(step);
   stage.prepend(head);
   let previous='',returnAtEnd=false;
   one('.openSteps').onclick=()=>api.navigate('steps');

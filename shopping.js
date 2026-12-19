@@ -27,8 +27,8 @@ function shoppingMarkup(back,tag){
  const source=(t,u)=>'<a href="'+u+'" '+(u.startsWith("#")?'':'rel="noopener noreferrer"')+'>'+t+'</a>';
  const rows=[
  ["Receiver","Joying 13.3-inch","Match the exact model <strong>JY-UTS23N12</strong>. The standard listing describes a universal harness. Get the 2025 Altima frame, support, display lead, screws, vehicle harness and any decoder listed explicitly on your quote.",
- [[ "Receiver and 360° option",rec[1]],["Paper preview",paper],["Fit checklist","#kit"]]],
- ["One set","Four Joying cameras","The selected option includes four cameras, the camera harness and the activation fee. Cloth is separate. Match the mounts and extensions to the packing list. The exact camera sensor and how the factory rear camera can be retained with this kit are unresolved.",
+ [["Paper preview",paper],["Fit checklist","#kit"]]],
+ ["One set","Four Joying cameras","Joying quoted one bundle with four cameras, their harness and activation. The $110 add-on would bring the screen and camera subtotal to $722 at the listed sale price, or $790 regular. A separate camera order may have different terms. Confirm later activation and buy only one set. Cloth is separate. Match the mounts and extensions to the packing list. The exact camera sensor and how the factory rear camera can be retained with this kit are unresolved.",
  [["Camera reference only",cams[1]],["Package checklist",bundle[1]],["Camera check","#avm"]]],
  ["Request from Joying","Frame and vehicle wiring","The bench test shows the display lead passing through the frame. That lead connects the screen to the receiver. The vehicle harness is a separate part. Get the receiver mounting instructions, fasteners, clearance, adapter ID, decoder details and connection diagram. Joying expects steering buttons and parking alerts to work. Check phone and voice controls, both front USB data ports, AM/FM power, shutdown and automatic factory rear view without 360°.",
  [["Trial position","#trial"],["Controls","#computer"]]],
@@ -40,21 +40,57 @@ function shoppingMarkup(back,tag){
  [["Metra 99-7637",kit],["Connects2 CTSNS027.2","https://connects2.com/Product/ProductItem/CTSNS027.2"],["Connects2 wiring reference","https://downloads.connects2.com/C2/files/InstallationGuides/CTSNS027.2.pdf#page=4"],["Joying N40-CAN applications","https://www.joyingauto.eu/40pin-nissan-canbus-harness-for-joying-car-radio.html"]]],
  ["Workshop","Tools and protection","Set out a stable padded radio support and a labeled tray for the four original screws. Check Metra’s radio socket size and Nissan’s battery tool specifications separately. Confirm the exact retainer, edge protection and weather seal before selecting parts for a documented repair or mount.",
  [["Work area","#tools"],["Wait before cutting","#tool-holdtools"]]],
- ["Vehicle evidence","Nissan service information","Find <strong>SM25EA0L34</strong> under Nissan, Altima, 2025, English service manual. Save the relevant procedures before touching the car. Full service access may require payment. Check for recalls privately through Nissan and verify the parts fitted to your car.",
+ ["Vehicle evidence","Nissan service information","Find <strong>SM25EA0L34</strong> under Nissan, Altima, 2025, English service manual. Save the relevant procedures before touching the car. The one-day publication pass is listed at $35. Wait until you need the exact procedures. Equivalent verified 2025 service information can also supply them. Check for recalls privately through Nissan and verify the parts fitted to your car.",
  [["Nissan publications","https://www.nissan-techinfo.com/?tab=publications"],["Subscriptions",service[1]],["2025 manual",manual+"1"],["Nissan recall lookup","https://www.nissanusa.com/owners/recalls-vin.html"],["Mirror variants",catalogUrl("body--outside-mirrors")]]],
- ["Before payment","Coverage and returns","Get the frame test and written return terms for this order. Confirm eligibility, what a powered trial permits, the return deadline, shipping costs and how to submit fit documentation.",
+ ["Before payment","Coverage and returns","Joying lists 30 days from signing for delivery on direct orders. Get approval before returning goods in original condition. You pay return shipping. Installation and removal labor are excluded. Confirm eligibility, fees, return address and permitted testing in writing before paying.",
  [["Joying terms",terms[1]],["Frame inspection","#mount"]]]
  ];
  function catalogUrl(x){return "https://parts.nissanusa.com/v-2025-nissan-altima--sr--2-5l-l4-gas/"+x}
  const pictures=['trial','avm','main','mats','antenna','plugs','tools','records','kit'];
- const tags=['JY-UTS23N12','360° option · one set','Fit check pending','Sold separately','Verify connectors','On hold','Workshop','Vehicle records','Order terms'];
- return '<div class="paymentNote"><strong>Wait for fit confirmation before paying.</strong> Joying says its Altima adapter replaces Connects2. The frame was shown on a bench. In-car mounting and the exact harness still need confirmation.</div>'+
- '<div class="shelf">'+rows.map(([a,b,c,refs],i)=>'<details class="partRow" data-part="'+pictures[i]+'">'+
- '<summary>'+(altimaEvidence.get(pictures[i]).hold?'':'<img src="posters/'+pictures[i]+'.jpg" loading="lazy" alt="">')+'<span>'+b+'<small>'+tags[i]+'</small></span></summary>'+
- '<div class="partBody"><p>'+c+'</p>'+
- (i===0?'<p>Joying’s U.S. listing showed $612 promotional or $680 regular, plus $110 for the four-camera option. That puts the receiver and cameras at <strong>$722 or $790</strong>. Confirm your itemized quote for the frame, wiring, targets, tools, tax and shipping.</p>':'')+
- '<div class="buy-links">'+refs.map(x=>source(...x)).join('')+'</div>'+(i===0?detailMarkup({id:"parts"}):i===2?detailMarkup({id:"main"}):'')+'</div></details>').join('')+'</div>'+
- '<div class="quick-links">'+source("Dimensions and drawings","#drawings")+source("Live lessons","#animations")+'</div>';
+ const quotes=[
+ 'Please quote parts for a DIY screen upgrade on a US 2025 Nissan Altima SR AWD 2.5 L, factory 8-inch radio, six speakers, no Bose, one original rear camera. I plan to keep the factory speakers and add four cameras later.',
+ 'Please list exact part numbers, prices and photos for the JY-UTS23N12, 13.3-inch display and cable, matching dash frame, receiver support and fasteners, vehicle harness and any decoder. Include mounting and connection instructions, clearance, any modifications required and the decoder profile.',
+ 'Confirm that the original rear camera appears automatically in Reverse without the 360 kit, including matched camera power and video. Which steering buttons, phone and voice functions, parking alerts, factory settings, SiriusXM, AUX and front USB-A and USB-C data functions remain? Include the AM/FM adapter and amplifier feed, GPS antenna, microphone and any USB adapter needed.',
+ 'Does this exact receiver support adding your 12-pin 360 kit later? Confirm firmware, activation cost, camera priority and required targets. Quote that separately.',
+ 'Please confirm the delivered total, warranty, return deadline and shipping charges, and whether a dry fit or powered trial affects return eligibility. Please send the matched order link once fit is confirmed.'
+ ].join('\n\n');
+ const arrow='<svg class="shopArrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg>';
+ const shopLink=(url,name,sub,mark)=>'<a class="pick" href="'+url+'" rel="noopener noreferrer"><span class="pickArt" aria-hidden="true">'+mark+'</span><span><b>'+name+'</b><small>'+sub+'</small></span>'+arrow+'</a>';
+ const screen='<svg viewBox="0 0 96 70"><defs><linearGradient id="glass41" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#446580"/><stop offset=".4" stop-color="#1a2b49"/><stop offset="1" stop-color="#0d1322"/></linearGradient></defs><rect x="5" y="9" width="86" height="54" rx="4" fill="#080d19" stroke="#8ca3ba" stroke-width="1.7"/><rect x="8" y="12" width="80" height="48" rx="2" fill="url(#glass41)"/><path d="M12 56 84 16m-72 0h6m-6 0v6m72 28v6h-6" stroke="#86e7dc" stroke-width="1.25" fill="none"/><rect x="25" y="26" width="46" height="20" fill="#142335" rx="5"/><text x="48" y="41" text-anchor="middle" fill="#f7fbff" font-size="16" font-family="system-ui" font-weight="700">13.3″</text></svg>';
+ const ratchet='<svg viewBox="0 0 84 64"><defs><linearGradient id="chrome41"><stop stop-color="#6c839b"/><stop offset=".28" stop-color="#f5fcff"/><stop offset=".59" stop-color="#8393ab"/><stop offset="1" stop-color="#d3e0f1"/></linearGradient></defs><g transform="rotate(35 29 29)" stroke="#bfcadd"><rect x="24" y="20" width="9" height="45" rx="4" fill="url(#chrome41)"/><path fill="url(#chrome41)" d="M17 16a12 12 0 1 1 24 0q-1 15-12 16Q18 30 17 16Z"/><circle cx="29" cy="15" r="8.5" fill="#29394d"/><circle cx="29" cy="15" r="4" fill="#bacfe1"/></g><path d="M50 34v19q10 7 21 0V34z" fill="url(#chrome41)" stroke="#9da9c0"/><ellipse cx="60.5" cy="34" rx="10.5" ry="4.8" fill="#dae9f5"/><path d="M53 34l4-3h7l4 3-4 3h-7Z" fill="#142332"/><path d="M50 48q11 5 21 0" stroke="#455974" fill="none"/></svg>';
+ const wedge='<svg viewBox="0 0 84 64"><g transform="rotate(-30 42 32)"><path d="M5 20l16 5h36l20-6-2 17-17 7H21L7 44Z" fill="#17797c"/><path d="M5 20l16 2h38l18-3-3 13-15 6H20L7 40Z" fill="#5dd7c4"/><path d="M6 21l15 4v13L7 40m53-17 16-3-2 12-14 5" fill="#99ecdd"/><path d="M26 26v9m6-9v9m6-9v9m6-9v9m6-9v9" stroke="#217d7b" stroke-width="2"/></g></svg>';
+ const row=(i,label)=>{const [,b,c,refs]=rows[i];return '<details class="partRow pickDetails" data-part="'+pictures[i]+'"><summary>'+label+'</summary><div class="partBody"><p>'+c+'</p><div class="buy-links">'+refs.map(x=>source(...x)).join('')+'</div>'+(i===0?detailMarkup({id:"parts"}):i===2?detailMarkup({id:"main"}):'')+'</div></details>'};
+ return `<div class="shop41">
+ <section class="order41">
+ <h2>Screen first</h2>
+ <p class="hold41"><b>Wait to pay.</b> Joying showed a bench fit only. Confirm the mount and harness for your Altima.</p>
+ ${shopLink(rec[1],'Joying 13.3″ screen','JY-UTS23N12 · Joying',screen)}
+ <p class="price41"><b>$612</b> sale · $680 regular<br>Screen and receiver only. Universal wiring.</p>
+ <h3>Get these on the same quote</h3>
+ <ul>
+ <li><b>Frame for the 8-inch dash</b>, mount, screws and display cable.</li>
+ <li><b>Altima harness</b>, any decoder and automatic factory rear view without the 360° kit.</li>
+ <li><b>Adapters</b> for both front USB data ports and powered AM/FM. New mic and GPS antenna.</li>
+ </ul>
+ <p class="skip41">With Joying’s matched harness, skip Connects2.</p>
+ <button type="button" class="copy41"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M5 16H4a1 1 0 0 1-1-1V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy request for Joying</span></button>
+ <div role="status" class="copied41" aria-live="polite"></div><textarea readonly class="draft41" aria-label="Parts request for Joying" hidden>${quotes}</textarea>
+ <div class="short41">${source('Fit checklist','#proof0')}${source('Before &amp; after','#compare')}</div>
+ </section>
+ <section class="other41">
+ <h2>Tools · only if missing</h2>
+ <p>Use a 10 mm socket on the four radio screws and a plastic tool for the trim.</p>
+ ${shopLink('https://www.harborfreight.com/14-in-drive-metric-socket-set-21-piece-63460.html','10 mm socket + ratchet','Harbor Freight · Set 63460',ratchet)}
+ ${shopLink('https://www.harborfreight.com/trim-and-molding-tool-set-5-piece-64126.html','Plastic trim tools','Harbor Freight · Set 64126',wedge)}
+ <p>Use a padded support, a screw tray, eye protection and wheel chocks. Confirm battery tools and torque separately.</p>
+ <h2>Later · 360° cameras</h2>
+ <p>For a screen-only order, leave the $110 camera option unchecked. Before paying for the screen, confirm the 12-pin camera input, software support and later activation cost in writing.</p>
+ <p class="skip41">Wait on cameras, targets and cutting tools. No extra processor or second screen.</p>
+ <h2>Before you commit</h2>
+ <p>Get the full delivered price. Ask whether a dry fit or powered trial affects returns <b>before opening the kit.</b></p>
+ ${row(8,'Returns and warranty')}${row(2,'Frame and harness details')}${row(0,'Screen dimensions')}${row(4,'Antenna, USB and audio')}${row(7,'Nissan procedures')}${row(5,'Adapters to leave off the order')}${row(6,'Tool use and protection')}${row(1,'Optional camera package')}${row(3,'Calibration targets')}
+ <div class="short41">${source('Drawings','#drawings')}${source('Lessons','#animations')}</div>
+ </section></div>`;
 }
 
 function detailMarkup(s){

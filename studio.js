@@ -299,8 +299,8 @@ function destroy(scene){
  materials.forEach(m=>{Object.values(m).forEach(v=>{if(v?.isTexture)textures.add(v)});m.dispose()});
  geometries.forEach(g=>g.dispose());textures.forEach(t=>t.dispose());
 }
-const sedanModule=()=>import('./models/sedan.js?v=40');
-const dashModule=()=>import('./models/dash.js?v=40');
+const sedanModule=()=>import('./models/sedan.js?v=42');
+const dashModule=()=>import('./models/dash.js?v=42');
 export async function buildModel(host,lessonId,valid=()=>true){
  const locationOnly=locationSubjects.has(lessonId),ground=!!groundViews[lessonId];
  const id=({off:'minus',reconnect:'minus',close:'look',restore:'look'})[lessonId]||lessonId;
@@ -309,7 +309,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
  const cabin=locationOnly?null:cabinScenes[id];
  const cabinModule=cabin?await dashModule():null;
  const importContextCar=async()=> (await sedanModule()).makeSedan(T);
- const lib=await (ground?sedanModule():detailIds.has(id)?import('./models/detail.js?v=40'):testIds.has(id)?import('./models/cameras.js?v=40'):car?sedanModule():dash?dashModule():import('./models/bench.js?v=40'));
+ const lib=await (ground?sedanModule():detailIds.has(id)?import('./models/detail.js?v=42'):testIds.has(id)?import('./models/cameras.js?v=42'):car?sedanModule():dash?dashModule():import('./models/bench.js?v=42'));
  if(!active())return;
  init();
  const contextCar=(id==='park'||detailIds.has(id)&&id!=='length')?(await importContextCar()):null;
@@ -317,10 +317,10 @@ export async function buildModel(host,lessonId,valid=()=>true){
  const scene=new T.Scene(), camera=new T.PerspectiveCamera(26,1,.065,300);
  const stationary=id==='look'||id==='baseline'||id==='home';
  studioLights(scene,car);renderer.toneMappingExposure=1.05;
- const survey=car && !ground && id!=="home"?await import('./models/survey.js?v=40'):null;
+ const survey=car && !ground && id!=="home"?await import('./models/survey.js?v=42'):null;
  if(!active()){destroy(scene);return}
  const rail=rails[id]||survey?.surveyRail?.(id);
- const model=ground?{root:lib.makeSedan(T)}:detailIds.has(id)?lib.makeDetail(T,id,locationOnly,id==='rear'?(await sedanModule()).makeTrunkBadges:null):testIds.has(id)?lib.makeCameras(T,id):car?{root:lib.makeSedan(T)}:dash?lib.makeDash(T,id):lib.makeBench(T,id);
+ const model=ground?{root:lib.makeSedan(T)}:detailIds.has(id)?lib.makeDetail(T,id,locationOnly,id==='rear'?(await sedanModule()).makeTrunkBadges:null):testIds.has(id)?lib.makeCameras(T,id,!!host.closest?.('[data-factory-rear="true"]')):car?{root:lib.makeSedan(T)}:dash?lib.makeDash(T,id):lib.makeBench(T,id);
  const removal=cabinModule?.makeDash(T,id);
  if(removal){dress(removal.root,false);scene.add(removal.root)}
  scene.add(model.root);const glow=dash?null:softShadow(scene,car);
@@ -442,13 +442,13 @@ export async function buildModel(host,lessonId,valid=()=>true){
   renderer.render(scene,camera);
   sampleBudget(frameStart,performance.now()-frameStart);
   const at=push>.025?mark.point.clone().project(camera):null;
-  marker.hidden=!at||Math.abs(at.x)>.97||Math.abs(at.y)>.97||Math.abs(at.z)>1;
+  marker.hidden=!at||(id==='reverse'&&['Rear camera view','Side camera view','Music screen'].includes(mark.label))||Math.abs(at.x)>.97||Math.abs(at.y)>.97||Math.abs(at.z)>1;
   if(!marker.hidden){
    const W=host.clientWidth,H=host.clientHeight;
    const left=(at.x+1)*W/2,top=(1-at.y)*H/2;
    if(label.textContent!==mark.label)label.textContent=mark.label;
    const side=label.offsetWidth/2+6;
-   marker.style.cssText='left:'+left+'px;top:'+top+'px;opacity:'+Math.min(push*1.6,1)+';--shift:'+(Math.max(side,Math.min(left,W-side))-left)+'px';
+   marker.style.cssText='left:'+left+'px;top:'+top+'px;opacity:'+Math.min(push*1.6,1)+';--shift:'+(Math.max(side,Math.min(left,W-side))-left)+'px;--center-offset:'+(W/2-left)+'px;--top-offset:'+(6-top)+'px';
    marker.classList.toggle('above',top>H*.49);
   }
  }
@@ -666,7 +666,20 @@ export async function buildModel(host,lessonId,valid=()=>true){
  // v26: no Move/Rotate switch. Turning, zooming and moving all work at once.
  hand.innerHTML='<button class="fitBtn" type="button" aria-label="Reset view" title="Reset view"><svg viewBox="0 0 24 24"><path d="M4 5v6h6M4.1 11a8 8 0 1 1 1.1 5"/></svg></button>';
  const grip=hand.firstElementChild;
- grip.hidden=true;grip.onclick=()=>{control('reset');canvas.focus({preventScroll:true})};
+ grip.hidden=true;
+ function resetView(){control('reset');canvas.focus({preventScroll:true})}
+ grip.onclick=resetView;
+ // After a pinch some mobile browsers deliver touchend but suppress click.
+ let resetTouch=null;
+ grip.ontouchstart=e=>{resetTouch=e.touches.length===1?e.touches[0]:null};
+ grip.ontouchcancel=()=>{resetTouch=null};
+ grip.ontouchend=e=>{
+  const start=resetTouch,end=e.changedTouches[0];resetTouch=null;
+  if(!start||!end||e.touches.length||start.identifier!==end.identifier||
+     Math.hypot(end.clientX-start.clientX,end.clientY-start.clientY)>10)return;
+  if(e.cancelable)e.preventDefault();
+  resetView();
+ };
  host.append(hand);
  let animate=null;
  if(id==='home'){

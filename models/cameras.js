@@ -5,7 +5,7 @@
 // are unconfirmed and drawn as examples only. No part dimensions, software
 // controls, connector layouts, vehicle mounting points or measured fields of
 // view are implied.
-export function makeCameras(T, id) {
+export function makeCameras(T, id, factoryRear=false) {
   const pi=Math.PI, half=pi/2;
   const clamp=x=>Math.max(0,Math.min(1,x));
   const ease=(x,a,b)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x);};
@@ -1426,7 +1426,7 @@ export function makeCameras(T, id) {
     const restart=offNote(monitor,'PARK · OFF');
     const example=group(monitor,'Illustrative view identification',0,SH/2-.2,.051);
     const looseRear=plane(example,0,0,0,3.64,.323,
-      title('SWITCHING TEST ONLY','#fff0d2','#16181c',810));
+      title(factoryRear?'FACTORY REAR VIEW':'SWITCHING TEST ONLY','#fff0d2','#16181c',810));
     const leftView=plane(example,0,0,0,2.164,.323,title('SIDE VIEW','#acffe8','#16181c',482));
     let pressing=false;
     locate=action=>{
@@ -1458,7 +1458,7 @@ export function makeCameras(T, id) {
       parked(inspection?0:ease(t,.786,.798));
       restart(inspection?0:pulse(t,.685,.691,.708,.715));
       const rear=shift>=.97;
-      const other=!inspection&&t>=.608&&t<.685;
+      const other=!factoryRear&&!inspection&&t>=.608&&t<.685;
       const spread=inspection?ease(q,.5,1):0;
       const size=1-.505*spread;
       selector.position.y=.29-.161*shift;

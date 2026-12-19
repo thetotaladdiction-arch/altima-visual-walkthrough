@@ -76,7 +76,7 @@ const isStep=s=>steps.includes(s);
 const itemHref=(id,title)=>'<a href="#'+id+'">'+esc(title)+'</a>';
 const stepName=s=>isStep(s)?s.tag+" of "+(prepSteps.includes(s)?prepSteps.length:installSteps.length):s.tag;
 function backTo(){return byId.has(returnId)&&returnId!==current?.id?returnId:state.last||"look"}
-const labels=["Warnings & side indicators","Front USB-A wired data","Front USB-C wired data","Steering buttons & calls","AM/FM, speakers & shutoff","Automatic live rear view","Windows, locks & mirrors","Hazards, handles & trunk"];
+const labels=["Warnings & side indicators","Front USB-A wired data","Front USB-C wired data","Steering buttons & calls","AM/FM, speakers & shutoff","Automatic live rear view","Windows, locks & mirrors","Hazards, handles & trunk","AUX input, if fitted","Rear sonar tone and displays","Camera guide lines, if fitted","Factory settings and SiriusXM","NissanConnect status, if fitted"];
 function reference(s,url){
  if(!url.startsWith('#')||!byId.has(url.slice(1))||!isStep(byId.get(url.slice(1))))return url;
  const owner=refFrom||s.id;
@@ -152,12 +152,28 @@ function radioChecks(){
  <p>First, record whether the factory screen switches to the rear camera automatically in Reverse. That gives you a baseline. It does not establish what the new receiver will do. Repeat only after documented refit, power restoration and resets. Leave the 360° work for the separate camera checklists.</p>
  <details><summary>How to check the radio safely</summary>
  <p>Check secure mounting, clear vents, hazard access and unobstructed sight lines. Compare startup warnings, key detection, USB data, wheel buttons, calls, speakers and shutdown with the original radio.</p>
- <p>Use the <a href="#reverse">parked Reverse procedure</a> in a clear, level outdoor area with the trunk shut and brakes secured. Do not move the car. The live rear image should appear automatically within two seconds of R, stay visible and return on the next selection. Compare the direction and coverage with the factory display. Check parking alerts separately. Never stage a hazard.</p>
+ <p>Use the <a href="#reverse">parked Reverse procedure</a> in a clear, level outdoor area with the trunk shut and brakes secured. Do not move the car. The live rear image should appear automatically within two seconds of R, stay visible while in Reverse and reappear the next time you select Reverse. Compare the direction and coverage with the factory display. Check the rear sonar tone and each display separately. Have any uncertain safety function checked professionally. Never stage a hazard or place a test emergency call.</p>
  <p><strong>Keep the car parked</strong> if the image is delayed, frozen, missing or requires opening an app, or if a warning, missing alert or unsafe fit remains. Have the fault corrected or the original equipment restored before driving.</p>
  <p>This is a field check. The <a href="https://www.law.cornell.edu/cfr/text/49/571.111" rel="noreferrer">federal timing benchmark</a> has its own test conditions. See <a href="${manual}227" rel="noreferrer">Nissan RearView Monitor</a>.</p>
  </details></aside>`;
 }
+function radioRefit(){
+ const fit=completed(0)
+  ? 'Review your saved fit evidence. A checked box cannot verify the installation.'
+  : 'Preview only. Leave the battery and radio connected until the fit and service checks pass.';
+ return `<section class="radioReview srRadioFit">
+  <h3>Screen only · before power</h3>
+  <p><strong>${fit}</strong> ${itemHref('proof0','Check fit and power')}</p>
+  <p>Leave the four-camera harness out. Keep the original rear camera connected through the verified Altima adapter.</p>
+  <dl><dt>Receiver and display</dt><dd>Use the exact frame instructions and the Nissan radio procedure. Check the receiver mount, every fastener and the screen support. The bench demo does not establish how the metal case attaches.</dd>
+  <dt>Wiring and trim</dt><dd>Follow the documented sequence for securing cables, brackets and trim. Verify connector locks, grounds, cable clearance and cooling space. Keep the hazard button, passenger indicator, air vents and sight lines clear.</dd>
+  <dt>Stop if anything is uncertain</dt><dd>Do not energize loose or undocumented wiring. Keep the car parked and use the factory restoration procedure or qualified help if needed.</dd></dl>
+  <a class="radioJump" href="#reconnect">Screen only · review power checks →</a>
+  <details><summary>Installing the 360° kit now?</summary><p>Continue on the full camera path only with the matching kit and documentation. All camera checklists still apply.</p><a class="radioJump" href="#avm">Review camera inputs →</a></details>
+ </section>`;
+}
 function readiness(){
+ if(visiblePath==='radioFit'){$('recordsPanel').innerHTML=radioRefit();return}
  const saved=[...gates.keys()].filter(completed).length;
  if(visiblePath==='compare'){
   const field=(name,brand,label)=>'<label><span>'+brand+'</span><input type="text" aria-label="'+esc(label+' '+brand)+'" data-field="'+name+'" value="'+esc(state.fields[name]??'')+'" placeholder="Result" autocomplete="off"></label>';
@@ -217,7 +233,7 @@ function refresh(){
  $("srFit").textContent=completed(0)?'Review fit record':'Fit pending';
   $('welcome').querySelector('.status-card a[href="#layout"]').hidden=(resume&&last.id==='layout')||(!$('backGuide').hidden&&taskPath==='layout');
  $("gateTitle").textContent=completed(0)?"Your fit record":"Preview only · Fit unconfirmed";
- $("homeGate").textContent=completed(0)?"You marked the first checklist complete. Review the recorded evidence before touching the car.":"The fit photos and exact harness details were missing at review. Keep the Nissan radio installed until the first checklist passes.";
+ $("homeGate").textContent=completed(0)?"You marked the first checklist complete. Review the recorded evidence before touching the car.":"In-car mounting and the exact harness are still unverified. Keep the Nissan radio installed until the first checklist passes.";
 }
 function sourceLinks(s){
  return '<div class="step-sources"><strong>SOURCES AND RELATED STEPS</strong>'+s.refs.map(([name,url])=>'<a href="'+esc(reference(s,url))+'" '+(url.startsWith('#')?'':'rel="noopener noreferrer"')+'>'+esc(url===cams[1]?'Camera reference · included in the 360° option':name)+'</a>').join('')+'</div>';
@@ -302,7 +318,8 @@ function buildStep(s,expanded=false){
  s.actions.map((a,i)=>'<li><button type="button" aria-label="Listen from action '+(i+1)+'" title="Listen from here">'+(i+1)+'</button><p data-read>'+esc(a)+'</p></li>').join('')+
  '</ol><p class="action-note">Tap a number to play from that action.</p></div></div><div class="check-card '+(s.stop?"stop":"")+'"><strong>'+(s.stop?'Pause':'Check')+'</strong><p data-read>'+esc(s.check)+'</p></div>'+
  '<div id="companion"></div><section class="ref-layout">'+(!evidence.hold?imagePanel(s):'')+'<div class="help-copy"><p class="eyebrow">DETAILS &amp; PRECAUTIONS</p>'+(s.tip?'<p class="step-tip" data-read>'+esc(s.tip)+'</p>':'')+scopeNote(s)+sourceLinks(s)+'</div></section>'+(extra?'<div class="quick-links">'+extra+'</div>':'')+
- (evidence.hold?'<p class="locked">Location reference only. Confirm on your car before doing any work.</p>':refFrom||ix<0?'':
+ (evidence.hold?'<p class="locked">Location reference only. Confirm on your car before doing any work.</p>':refFrom||ix<0||entry.preview?'':
+ entry.screenOnly&&s.id==='reverse'?'<p>Record the factory rear view in <a href="#compare">Before &amp; after</a>. Check the four-camera system separately if added.</p>':
  locked?'<p class="locked">Preview only. Complete the missing checks to record this step.</p>':
  '<label class="complete-control"><input type="checkbox" id="markComplete" '+(state.done.includes(s.id)?'checked':'')+'>'+(s.id==="kit"?"I reviewed the current fit status":"I completed and checked this step")+'</label>')+'</article>';
  if(locked||s.id==='cover'){
@@ -316,6 +333,14 @@ function buildStep(s,expanded=false){
    alert.textContent=locked?'Preview only · Prep for fit & power':'Prep · Isolate power and verify both waits';
   }
   $("stepHost").querySelector('.studio').prepend(alert);
+ }
+ if(entry.screenOnly&&s.id==='reverse'){
+  const host=$('stepHost');
+  host.querySelector('.studio').dataset.factoryRear='true';
+  host.querySelector('#title').textContent='Check the factory rear camera';
+  host.querySelector('.visual-caption').textContent='Keep the 360° harness out. Look for automatic switching to the original camera and a live image of the area behind the closed trunk.';
+  host.querySelector('.action-list li:last-child p').textContent=walkthrough.factoryCheck[0];
+  host.querySelector('.check-card p').textContent=walkthrough.factoryCheck[1];
  }
  const lessonPath=taskPath;
  const sequence=!refFrom&&isStep(s)&&!taskPath.startsWith('demo/')&&!entry.preview;
@@ -353,6 +378,17 @@ function buildStep(s,expanded=false){
  for(const k of ["previousStep"]){$(k).href="#"+(prev?.id||(isStep(s)?"home":backTo()));$(k).textContent=prev?"Previous":isStep(s)?"Home":"Return";}
  for(const k of ["nextStep"]){$(k).href="#"+(next?.id||end);$(k).textContent=next?"Next":s.id==='off'?'Step 1':(isStep(s)?"Review":"Return");}
  $("navPosition").textContent=(i+1)+" / "+list.length;
+ if(!refFrom){
+   if(s.id==='usb') $('nextStep').href='#radioFit';
+   if(entry.screenOnly){
+    const flow={reconnect:['radioFit','function'],function:['reconnect','reverse'],reverse:['function','compare']};
+    if(flow[s.id]){
+     $('previousStep').href='#'+flow[s.id][0];
+     $('nextStep').href='#'+flow[s.id][1];
+     if(s.id==='reverse')$('nextStep').textContent='Compare';
+    }
+   }
+ }
  if(refFrom){
  const chain={park:"minus",minus:"off"},follow=chain[s.id];
  for(const id of ["previousStep"]){$(id).href="#"+refFrom;$(id).textContent="Return";}
@@ -371,7 +407,7 @@ let visiblePath='',taskPath='',mounted='',entry=null,playOnEntry=false,afterResu
 const places=new Map(),views=new Map(),find=$('stepSearch'),results=$('routeResults');
 let expanded=null;
 const localPages=new Set(['art','gear','prefs','result','test','details','more']);
-const titles={home:'Project overview',steps:'Installation',prep:'Prep',toolbox:'Tool library',drawings:'Diagrams',animations:'3D animations',ready:'Checks',parts:'Parts & prices',finished:'Final review',compare:'Before & after',more:'More',art:'Step visual',gear:'Tools',prefs:'Playback',result:'Check result',test:'Parked test',details:'Instructions'};
+const titles={home:'Project overview',steps:'Installation',prep:'Prep',toolbox:'Tool library',drawings:'Diagrams',animations:'3D animations',ready:'Checks',parts:'Buying guide',radioFit:'Screen refit',finished:'Final review',compare:'Before & after',more:'More',art:'Step visual',gear:'Tools',prefs:'Playback',result:'Check result',test:'Parked test',details:'Instructions'};
 function pageStep(path){
  const p=path.split('/');
  if(p.length===1)return byId.get(path);
@@ -428,6 +464,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseAndSav
 function fallback(){
  if(visiblePath.startsWith('drawings/'))return 'drawings';
  if(imageSource(visiblePath))return 'drawings';
+ if(visiblePath==='radioFit')return 'usb';
  if(visiblePath.startsWith('proof'))return 'ready';
  if(['more','steps','prep','toolbox','animations','drawings','parts','ready','compare'].includes(visiblePath))return 'home';
  if(pageStep(visiblePath))return visiblePath.startsWith('ref/')?visiblePath.split('/')[1]:/^(demo|motion)\//.test(visiblePath)?'animations':tools.includes(current)?'toolbox':'home';
@@ -452,6 +489,8 @@ function visit(path,{replace=false,auto=false,fresh=false,root=false}={}){
   replace=true;
  }
  if(!valid(path))return;
+ if(path==='compare'&&visiblePath==='reverse'&&entry.trail.at(-1)==='compare'){history.back();return}
+ if(path==='radioFit'&&visiblePath==='reconnect'&&entry.screenOnly&&entry.trail.at(-1)==='radioFit'){history.back();return}
  if(path===visiblePath&&!fresh){window.scrollTo({top:0,behavior:'instant'});return}
  const dest=pageStep(path);
  const switching=dest&&pageStep(visiblePath)&&!path.startsWith('ref/')&&!visiblePath.startsWith('ref/')&&(isStep(current)===isStep(dest)&&tools.includes(current)===tools.includes(dest));
@@ -464,13 +503,16 @@ function visit(path,{replace=false,auto=false,fresh=false,root=false}={}){
  remember();
  const trail=root?[]:replace?entry.trail:[...entry.trail,visiblePath];
  const task=dest?path:taskPath;
- const preview=!!(dest&&(path.startsWith('ref/')||path.startsWith('demo/')||switching&&entry.preview||!switching&&/^(parts|toolbox|drawings|animations|proof\d)/.test(visiblePath)));
+ const preview=!!(dest&&((visiblePath==='radioFit'&&entry.preview)||path.startsWith('ref/')||path.startsWith('demo/')||switching&&entry.preview||!switching&&/^(parts|compare|toolbox|drawings|animations|proof\d)/.test(visiblePath)));
  if(fresh||dest&&!switching&&/^(motion|demo)\//.test(path))places.delete(path);
  else if(dest&&switching){
   const old=places.get(path)||{},mode=path.startsWith('motion/')&&!altimaEvidence.get(dest?.id).hold?path.endsWith('/in')?2:1:0;
   places.set(path,{...old,inspection:old.inspection?.mode===mode?old.inspection:undefined,enlarged:places.get(taskPath)?.enlarged});
  }
- const next={altima18:true,path,trail,task,id:keyFor(),preview:dest?preview:entry.preview};
+ // Keep the selected branch with this history entry, including its animation view.
+ const scoped=dest&&['reconnect','function','reverse'].includes(dest.id);
+ const screenOnly=!!(scoped&&(visiblePath==='radioFit' || (dest.id==='reverse'&&visiblePath==='compare') || switching&&entry.screenOnly || (!switching&&state.screenOnly&&dest.id===state.last&&visiblePath==='home')));
+ const next={altima18:true,path,trail,task,id:keyFor(),preview:dest?preview:entry.preview,screenOnly:dest?screenOnly:entry.screenOnly};
  history[replace?'replaceState':'pushState'](next,'','#'+path);
  render(next,auto,false,fresh);
 }
@@ -562,6 +604,17 @@ function accordions(root,selector){
  });
 }
 accordions($('shoppingPanel'),'details.partRow');
+$('shoppingPanel').addEventListener('click',async event=>{
+ const b=event.target.closest?.('.copy41'); if(!b)return;
+ const box=b.closest('.order41'),note=box.querySelector('.copied41'),draft=box.querySelector('.draft41');
+ try{
+  await navigator.clipboard.writeText(draft.value);
+  draft.hidden=true;note.textContent='Copied. Paste into your Joying conversation when ready.';
+ }catch{
+  draft.hidden=false;draft.focus();draft.select();draft.setSelectionRange(0,draft.value.length);
+  note.textContent='Select and copy the request below. Nothing was sent.';
+ }
+});
 document.addEventListener('click',event=>{
  const button=event.target.closest?.('button.jyZoom');
  if(!button)return;
@@ -577,7 +630,7 @@ find.onkeydown=e=>{if(e.key==='Enter'){
  const links=results.querySelectorAll('a');
  if(links.length===1)links[0].click()
 }};
-const destinations=[['steps','All steps'],['toolbox','Tool library'],['parts','Parts & prices'],['drawings','Diagrams & PDFs'],['animations','3D views'],['compare','Before & after'],['ready','Safety checks'],['fault','Troubleshooting']];
+const destinations=[['steps','All steps'],['toolbox','Tool library'],['parts','Buying guide'],['drawings','Diagrams & PDFs'],['animations','3D views'],['compare','Before & after'],['ready','Safety checks'],['fault','Troubleshooting']];
 $('srHub').innerHTML=destinations.map(([path,label])=>'<a href="#'+path+'">'+altimaSymbol(path)+'<span>'+esc(label)+'</span></a>').join('');
 function menu(s){
  const link=([path,label])=>'<a href="#'+path+'">'+altimaSymbol(path)+'<span>'+label+'</span><i aria-hidden="true"></i></a>';
@@ -680,14 +733,14 @@ function render(next,auto=false,restore=false,fresh=false){
  const task=lesson?hash:fromHome&&!local&&isStep(byId.get(state.last))?state.last:next.task;
  const snap=restore&&(views.get(next.id)||readCache('altima-view-'+next.id));
  const context=local?pageStep(task):lesson;
- const same=context&&mounted===task&&!fresh&&!auto&&studio.session();
+ const same=context&&mounted===task&&!fresh&&!auto&&!!entry?.screenOnly===!!next.screenOnly&&studio.session();
  if(!same){studio.stop();mounted=''}
  stopRead();
  entry=next;visiblePath=hash;taskPath=task;current=context||null;
  refFrom=task.startsWith('ref/')?task.split('/')[1]:'';
  returnId=state.last;
  const id=hash,draw=isDrawing(id),gallery=id==='animations',shop=id==='parts'||draw||gallery;
- const lib=id==='steps'||id==='prep'||id==='toolbox',proof=/^(ready|compare|proof[0-4])$/.test(id),finish=id==='finished',image=imageSource(hash);
+ const lib=id==='steps'||id==='prep'||id==='toolbox',proof=/^(ready|compare|radioFit|proof[0-4])$/.test(id),finish=id==='finished',image=imageSource(hash);
  const targets={welcome:id==='home',directory:id==='more',imageView:image,library:lib,shoppingPanel:shop,recordsPanel:proof,finishPanel:finish,guideArea:lesson||id==='details'};
  for(const k of Object.keys(targets))$(k).hidden=!targets[k];
  document.body.dataset.page=draw?'drawings':image?'image':lesson?'guide':id;
@@ -696,7 +749,7 @@ function render(next,auto=false,restore=false,fresh=false){
  $('shoppingPanel').classList.toggle('partList',id==='parts');
  if(snap?.place&&!same)places.set(task,snap.place);
  if(context){
-  if(lesson&&isStep(lesson)&&!refFrom&&!next.preview){state.last=lesson.id;state.visited=true;save()}
+  if(lesson&&isStep(lesson)&&!refFrom&&!next.preview){state.last=lesson.id;state.screenOnly=!!next.screenOnly;state.visited=true;save()}
   if(!same){
    mounted=task;playOnEntry=auto;
    buildStep(context,!!places.get(task)?.enlarged&&!local);
@@ -760,7 +813,7 @@ function loadPage(){
  let next=history.state;
  const restored=!!(next?.altima18&&next.path===path&&pageStep(next.task)&&!fresh);
  if(!restored){
-  next={altima18:true,id:keyFor(),path,task:pageStep(path)?path:start(),trail:[],preview:/^(ref|demo)\//.test(path)};
+  next={altima18:true,id:keyFor(),path,task:pageStep(path)?path:start(),trail:[],preview:/^(ref|demo|motion)\//.test(path),screenOnly:!!(state.screenOnly&&path===state.last&&['reconnect','function','reverse'].includes(path))};
   if(fresh)places.delete('look');
   history.replaceState(next,'','#'+path);
  }

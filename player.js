@@ -192,7 +192,9 @@ const studio=(()=>{
   let book=null,held=false,canvasRef=null,waiting=false,natural=false;
   const evidence=step?altimaEvidence.get(id):null;
   const hold=!!evidence?.hold;
-  const badge=id==='door'?'Driver door · 2019–24 example':hold?(['main','antenna','avm','label'].includes(id)?'Example only · Confirm plugs':(['off','reconnect'].includes(id)?'Location only':'Location only · Verify first')):id==='fix'?'Loose cameras · Verify mounts':(evidence?.label||'3D illustration');
+  const factoryTrack=id==='reverse'&&stage.dataset.factoryRear==='true';
+  const voicePath='voice/'+(factoryTrack?'factory-rear':id)+'.m4a';
+  const badge=id==='reverse'?'Simulation':id==='door'?'Driver door · 2019–24 example':hold?(['main','antenna','avm','label'].includes(id)?'Example only · Confirm plugs':(['off','reconnect'].includes(id)?'Location only':'Location only · Verify first')):id==='fix'?'Loose cameras · Verify mounts':(evidence?.label||'3D illustration');
   if(step){stage.dataset.evidence=hold?'hold':'reference';stage.dataset.subject=id}
   stage.querySelector('.model-flag').textContent=badge;
   let alive=true, model, study=null, frame=0, tick=0,progress=0, current=-1, lineData=null, times=null, length=0,manualTime=0,manual=false,playing=false, last=0,expanded=false;
@@ -202,7 +204,7 @@ const studio=(()=>{
   let syncTime=0;
   const one=k=>stage.querySelector(k), many=k=>stage.querySelectorAll(k);
   const detachMute=home?null:narrationMute.attach(one('.narrationMute'),audio);
-  const lens=home?null:actionLens.attach(stage,id);
+  const lens=home||id==='reverse'?null:actionLens.attach(stage,id);
   function detailed(){
    if(!alive)return;
    const x=expanded;
@@ -222,7 +224,7 @@ const studio=(()=>{
    one(".rotate-hint").textContent=home?"Exterior study":"Drag the timeline for narration";
   }
   if(hold&&!evidence.copy){host.replaceChildren(altimaEvidence.card(id,true));stage.classList.add('static-view');}
-  else import('./studio.js?v=40').then(async lib=>{
+  else import('./studio.js?v=42').then(async lib=>{
    if(!alive||serial!==version)return;
    const result=await lib.buildModel(host,id,()=>alive&&serial===version);
    if(!alive){result?.dispose();return;}
@@ -394,7 +396,7 @@ const studio=(()=>{
   // A timeupdate from the old media position must never undo a gesture or a cue hold.
   audio.ontimeupdate=()=>{if(playing&&!manual&&document.hidden)pauseGuide()};
   audio.onerror=()=>{if(!alive||manual)return;
-   if(trackUrl){waiting=playing||waiting;queuedTime=syncTime;URL.revokeObjectURL(trackUrl);trackUrl=null;audio.src="voice/"+id+".m4a"+(location.protocol==="file:"?"":"?v=40")}
+   if(trackUrl){waiting=playing||waiting;queuedTime=syncTime;URL.revokeObjectURL(trackUrl);trackUrl=null;audio.src=voicePath+(location.protocol==="file:"?"":"?v=42")}
    else fallback()
   };
   run.onclick=()=>playing||waiting?pause():play();
@@ -430,6 +432,7 @@ const studio=(()=>{
   data.then(d=>{
    if(!alive)return;
    lineData=evidence?.copy||d?.[0]?.[id]||[step.title,...step.actions,step.check];
+   if(factoryTrack)lineData=[...lineData.slice(0,3),...walkthrough.factoryCheck];
    times=d?.[1]?.[id]||[0,5,13,21,29,36];length=times[5];
    track.setup(times);lockControls(false);
    audio.onloadedmetadata=()=>{if(alive&&!manual){
@@ -445,9 +448,9 @@ const studio=(()=>{
    if(!d?.[1]?.[id])return fallback();
    if(flow.auto&&book.active()&&!study.active()&&!document.hidden)play();
    if(flow.auto&&(id==='look'||location.protocol==='file:')){
-    audio.src='voice/'+id+'.m4a';return
+    audio.src=voicePath;return
    }
-   const path="voice/"+id+".m4a";
+   const path=voicePath;
    // Keep this chapter seekable even if a static host does not support byte ranges.
    fetch(path,{signal:trackLoad.signal,cache:"no-cache"}).then(res=>{
      if(!res.ok)throw Error("Audio unavailable");
@@ -458,7 +461,7 @@ const studio=(()=>{
      audio.src=trackUrl;
    }).catch(()=>{
      if(!alive)return;
-     audio.src=path+(location.protocol==="file:"?"":"?v=40");
+     audio.src=path+(location.protocol==="file:"?"":"?v=42");
    });
   });
  }
@@ -1202,6 +1205,15 @@ const actionLens=(()=>{
   const button=document.createElement('button');
   button.type='button';button.className='actionLens';button.hidden=true;
   button.setAttribute('aria-expanded','false');shell.append(button);
+  const openDrawing=document.createElement('button');
+  openDrawing.type='button';openDrawing.className='showDrawing';
+  openDrawing.hidden=true;openDrawing.setAttribute('aria-expanded','false');
+  openDrawing.onclick=()=>{
+   if(beat<1||beat>3)return;
+   if(!expanded)drawDetail();
+   expand(!expanded);
+   if(expanded)button.focus({preventScroll:true});
+  };
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let expanded=false,beat=0,shapes=[],svg=null,zoom=1,cx=160,cy=80,wasDragged=false;
   const pointers=new Map(),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -1213,7 +1225,9 @@ const actionLens=(()=>{
   }
   const reset=()=>{zoom=1;cx=160;cy=80;pointers.clear();fit()};
   function expand(yes){
-   expanded=yes;button.classList.toggle('focusLens',yes);
+   expanded=yes;button.hidden=!yes;button.classList.toggle('focusLens',yes);
+   openDrawing.setAttribute('aria-expanded',String(yes));
+   openDrawing.textContent=yes?'Close drawing':'View action '+beat+' drawing';
    button.setAttribute('aria-expanded',String(yes));
    button.setAttribute('aria-label',yes?'Return to 3D model':'Enlarge action '+beat+' detail');
    button.title=yes?'Return to 3D model':'Enlarge detail';
@@ -1261,17 +1275,24 @@ const actionLens=(()=>{
    if(k==='near'||k==='far')magnify(k==='near'?1.25:.8);
    return true;
   }
+  let phase=0;
+  function drawDetail(){
+   button.innerHTML=art(id,beat);
+   svg=button.querySelector('svg');
+   shapes=[...button.querySelectorAll('[data-move],[data-turn],[data-fade]')];
+   for(const element of shapes){element.dataset.base=element.getAttribute('transform')||'';pose(element,phase)}
+  }
   function update(index,within){
    if(index!==beat){
     beat=index;
-    if(beat<1||beat>3){expand(false);button.hidden=true;button.replaceChildren();shapes=[];svg=null;return}
-    button.innerHTML=art(id,beat);
-    svg=button.querySelector('svg');
-    shapes=[...button.querySelectorAll('[data-move],[data-turn],[data-fade]')];
-    for(const element of shapes)element.dataset.base=element.getAttribute('transform')||'';
-    button.hidden=false;expand(expanded);
+    expand(false);button.replaceChildren();shapes=[];svg=null;
+    openDrawing.hidden=beat<1||beat>3;
+    const sequence=stage.querySelector('.sequence');
+    if(sequence&&!openDrawing.isConnected)sequence.append(openDrawing);
    }
    const t=reduced.matches?1:clamp((within-.045)/.79,0,1),f=t*t*(3-2*t);
+   phase=f;
+   if(!expanded)return;
    for(const element of shapes)pose(element,f);
   }
   stage.addEventListener('viewchange',()=>expand(false));

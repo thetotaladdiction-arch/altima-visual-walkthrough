@@ -214,6 +214,31 @@ html.sr body .studio.lesson .lessonBar .lessonName span{letter-spacing:-.024em}
  }
  html.sr body .studio.lesson:not(.wide-view) .lessonBar .lessonName span{line-height:1.16}
 }
+/* In this scene the gear, brake, rear and music indicators are on the model itself. */
+html.sr body .studio.lesson .model-shell .actionLens:not(.focusLens){display:none!important}
+html.sr body .studio.lesson .sequence .showDrawing{
+ min-height:46px;padding:9px 12px;margin:6px 0 10px;border:1px solid #53647c;
+ color:#8cf5e4;background:#181e33;font:inherit;border-radius:10px;text-align:left
+}
+html.sr body .studio.lesson .sequence .showDrawing[hidden]{display:none!important}
+html.sr body .studio.lesson .sequence .showDrawing:is(:hover,:focus-visible){color:white;background:#23454a;border-color:#73deca}
+@media(max-width:519px) and (orientation:portrait){
+ html.sr body .studio.lesson.wide-view .lessonBar .lessonName{max-width:none;flex:1;min-width:0;gap:2px}
+ html.sr body .studio.lesson.wide-view .lessonBar .lessonName span{white-space:normal;overflow:visible;line-height:1.16;font-size:.92rem;overflow-wrap:anywhere}
+ html.sr body .studio.lesson.wide-view .lessonBar{height:auto;min-height:54px;gap:6px}
+}
+@media(max-width:600px),(max-height:540px){
+ html.sr body .studio.lesson[data-subject="reverse"] .model-shell .model-flag{font-size:.64rem!important;letter-spacing:.04em;padding:3px 5px}
+ html.sr body .studio.lesson[data-subject="reverse"] .model-shell:has(.targetSpot:not([hidden])) .model-flag{display:none!important}
+ html.sr body .studio.lesson[data-subject="reverse"] .model-shell .targetSpot span{left:var(--center-offset);top:calc(var(--top-offset) - 5px);bottom:auto;padding-block:3px;font-size:.8rem}
+}
+/* Keep the support cue clear of the fastener tray in compact views. */
+@media(max-width:600px),(max-height:540px){
+ html.sr body .studio.lesson[data-subject="screws"] .model-shell:has(.targetSpot:not([hidden])) .model-flag{display:none!important}
+ html.sr body .studio.lesson[data-subject="screws"] .model-shell .targetSpot span{
+  left:var(--center-offset);top:calc(var(--top-offset) - 5px);bottom:auto;padding-block:3px;font-size:clamp(.8rem,3.9vw,.94rem)
+ }
+}
 @media(max-width:519px) and (max-height:720px){
  html.sr body.lessonOn{--transportHeight:calc(56px + env(safe-area-inset-bottom,0px))}
  html.sr body .studio.lesson:not(.wide-view){--clock-height:51px;--inset:clamp(12px,4.2vw,20px)}
