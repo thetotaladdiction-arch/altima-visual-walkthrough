@@ -68,14 +68,14 @@ const installCopy = {
   park: [
     "Make the car safe for the first wait.",
     "On dry, level ground, select Park. Set the parking brake, chock the wheels and let the car cool.",
-    "Set the windows as Nissan specifies. Keep an exit clear. Secure the hood, switch ignition OFF and move the key away.",
+    "Before disconnecting power, set both front windows as Nissan directs. For door work, lower them fully only if the procedure agrees. Keep an exit clear. Switch off, move the key away and secure the hood with the rod in the passenger-side slot.",
     "Set doors and switches as Nissan specifies. Time the entire documented shutdown wait. Restart the wait if anything wakes the car.",
     "Leave all plugs connected. If you don’t have Nissan’s wait times, stop here."
   ],
   minus: [
     "Identify the negative clamp before touching it.",
     "Wear safety glasses and remove metal jewelry. Keep sparks and flames away. Stay clear of the cooling fan even with ignition off.",
-    "Find the minus marking on the case and trace it to the post. Identify the clamp nut and leave the cable sensor and its wiring intact.",
+    "Facing the engine from the front bumper, look to your right behind the air cleaner. Find the minus sign on the battery and follow it to the post. Identify the clamp nut separately from the sensor on the negative cable.",
     "Check the tool fits the nut. Set out an insulating cover and restraint for the loose clamp. Leave the positive cover in place.",
     "Stop for damage, corrosion, leakage, an unclear marking or a mismatch with Nissan’s procedure. Keep accessory grounds off the negative battery post."
   ],
@@ -88,9 +88,9 @@ const installCopy = {
   ],
   cover: [
     "Release the trim panel wrapping the back of the screen.",
-    "With power isolated, protect the console and screen. Find the trim panel wrapping the back of the screen, a raised shoulder on each side.",
+    "Keep power isolated. Protect the console and screen. From the passenger seat, look between the windshield and the back of the screen for the trim panel.",
     "Match Metra Figure A. At a confirmed release point, use a plastic trim tool. Support the plastic beside the clip.",
-    "Protect the thin front edge. Free one clip at a time. Lift the cover clear and count all four clips.",
+    "Protect the thin front edge. Free one clip at a time. Lift the panel clear and count all four clips.",
     "Stop if the trim bends, turns white or differs from the drawing."
   ],
   screws: [
@@ -162,7 +162,7 @@ const installCopy = {
     "Restore power only after everything is secure.",
     "Check the radio and vehicle plugs, door harnesses, switches and indicators. Check Joying’s display lead and all four feeds. Secure parts and clear people and tools.",
     "Wear safety glasses. With ignition OFF and key away, reconnect the negative clamp in Nissan’s sequence. Use the verified torque and units. Check seating and sensor clearance.",
-    "Put tools away and close the hood and trunk. Stay parked outdoors with the parking brake set. Power up briefly with the engine off. Follow Nissan’s reset procedures, including window auto-up and pinch protection where fitted, with openings clear.",
+    "Clear tools. Stow the hood rod, close the hood and trunk, and verify both latches. Stay outdoors in Park with the parking brake set. Switch on briefly with the engine off. Check the warning lights first. Keep openings clear and reset one-touch close only if it fails.",
     "Stop if you see heat, smoke, battery trouble, damaged wiring or a new safety warning. Switch off if safe and leave power off until the fault is addressed."
   ],
   function: [
@@ -199,7 +199,7 @@ const cameraCopy={
     "Check cable reach and plug size before opening trim.",
     "Use string and the service drawings to trace all four routes. Allow for bends, plug bodies, door and trunk movement, and slack for servicing.",
     "Compare each string with its labeled cable. Verify the firewall and door openings, seals and supports. Keep clear of airbags, seat belts, pedals and sensor wiring.",
-    "Set the windows as Nissan directs. Complete steps 10–12 before unplugging cameras. Label each end and keep it clean and dry.",
+    "Before isolating power, confirm the required window positions. If Nissan specifies fully down, lower both front windows now. Complete steps 10 through 12 before unplugging cameras. Label and protect each end.",
     "Stop if any passage is uncertain. Keep plugs intact and verify actual clearance as each panel opens."
   ],
   front:[
@@ -211,14 +211,21 @@ const cameraCopy={
   ],
   rear:[
     "Leave enough slack for the trunk lid to move.",
-    "With power isolated, support the lid. Check Nissan’s drawing before releasing the liner. Photograph the clips and inspect both sides of the proposed mount.",
-    "Keep the factory camera, plate, lights, latch, emergency release, radar and sonar clear. Verify a sealed route away from seat belts and seat tracks.",
-    "Leave a loose loop at the hinge. Keep hands clear and move the lid in stages. Check for pulling or pinching at each stop.",
+    "With power isolated, support the open lid. Photograph the liner clips. Confirm the release order in Nissan’s service procedure. Check both sides of the proposed mount.",
+    "Keep clear of the camera above the plate, lights, latch and emergency release inside the lid. Avoid the rear corner radars and any sonar. Verify a sealed path away from seat belts and tracks.",
+    "Allow the specified slack at the hinge. With hands clear, move the lid in stages. Check for pull or pinching at each stop.",
     "Never force the lid or trap wiring in a seal. Leave the cable out if you can’t verify the path."
+  ],
+  door:[
+    "Keep the panel in place until you have Nissan’s 2025 procedure. The 2019 to 2024 example does not establish pry points.",
+    "Open one door. Verify both waits, the isolated clamp and the window position. Leave power off. Find the pressure sensor, blind-spot lamp and airbag wiring in the service drawings.",
+    "Photograph the panel. Check behind the inside handle and in the armrest pull cup. Verify both covers and all fasteners against the procedure before touching trim.",
+    "Support the panel independently. Follow Nissan’s sequence. Record the handle cables, switch plug and moisture barrier. Keep sensors, drains and restraint wiring intact.",
+    "Stop if the window needs moving, a clip resists or the procedure differs. Leave power off and get qualified help if the panel is loose."
   ],
   boot:[
     "Check whether the plug fits through the door’s rubber sleeve.",
-    "With power isolated, trace the factory wiring from door to body. Inspect both ends of the sleeve before releasing either seal.",
+    "With power isolated, look in the hinge gap at the front edge of the door. Trace the factory sleeve to the body pillar. Inspect both ends before releasing a seal.",
     "Use only an approved opening that fits the whole plug. Keep the cable clear of glass, the window mechanism, hinges, locks, drains and sensors.",
     "Seat both ends of the sleeve. Keep fingers clear and move the door in stages. Check for pulling or pinching before inspecting this mirror.",
     "Stop if a solid connector blocks the path. Never drill it, cut off the plug or run wire through the closing seam."
@@ -226,15 +233,15 @@ const cameraCopy={
   mirror:[
     "Finish this mirror before changing sides.",
     "Keep power isolated. Match the mirror, base and wiring to Nissan’s drawing. Keep the blind spot light at the door’s inside front corner visible.",
-    "Check the temporary mount and cable through the permitted range of motion. Leave room for the glass, motor, heater, pivot and wiring. Never force the glass.",
+    "Check clearance for the glass, motor, heater if fitted, pivot and wiring. Never force the glass. Leave powered movement checks until step 34, after reassembly.",
     "Photograph the position and slack. Refit wiring, handle cables, seals and trim. Check the latch and handles. Repeat steps 31–33 on the other door before restoring power.",
     "Leave the housing and glass intact if access, clearance or the template is uncertain. Never drill from the sketch."
   ],
   fix:[
     "Check all four views with temporary mounts.",
     "With power isolated, secure the mounts. Connect all four cameras, harness and display. Restore switches, seals and panels. Check latches and cable slack.",
-    "With ignition off, match the cloths to the app. Center them using its edges and gaps. Compare both sides and smooth out folds.",
-    "Clear the area. Follow step 23. In Park, engine off, check windows, locks, mirrors and both door lights. Check each view’s direction, coverage and markers. Switch off before adjustments.",
+    "With ignition off, match the cloths to the saved app diagram. Follow its reference points and gaps. Compare both sides and smooth out folds.",
+    "Clear the area. Follow step 23. In Park, engine off, check windows, locks, mirrors and both blind-spot lamps at the inside front corners of the doors. Verify the view and markers in each feed. Switch off before adjustments.",
     "Stop for binding, cable tension or missing markers or views. Never drive with temporary wiring or loose mounts."
   ],
   permanent:[
@@ -248,12 +255,12 @@ const cameraCopy={
     "Refit one area at a time using your photos.",
     "Keep power isolated. Restore both door barriers, cables, plugs, indicators and trim. Check handles, latches and a safe exit before closing each door.",
     "Secure the trunk cable and refit the liner. Check hinge slack, release and latch. Verify the display, camera and harness plugs lock. Keep vents clear.",
-    "Seat the radio without force. Start the correct screws by hand and tighten to verified values. Refit the cover and screen as directed. Count clips and tools.",
+    "Seat the radio without force. Start the correct screws by hand and tighten to verified values. Refit the screen and the trim panel as directed. Count clips and tools.",
     "Stop for loose or pinched parts or blocked controls, sight lines, footwells or airbag space. Never pull the radio into place with screws."
   ],
   mounted:[
     "Check the doors and rear view with the trunk closed.",
-    "In Park, follow step 23, including window resets. Check both airbag lights per step 24 and both door warning lamps at ignition on. Test handles, locks, mirrors, windows and trunk release.",
+    "In Park, follow step 23. Check both airbag lights per step 24 and both blind-spot lamps at ignition on. Test handles, locks, mirrors, windows and trunk release.",
     "Keep openings clear. Watch for binding or cable tension. Check that all four views are live and face the right way. Switch off before placing a soft target.",
     "Close the trunk, clear the area and repeat the parked reverse test in step 27. Check for a centered live picture. Repeat after restarting. Switch off and remove the target.",
     "Stay parked if a view freezes, a lens is blocked, reverse fails to switch automatically or any fault appears."
@@ -315,12 +322,14 @@ const cameraCopy={
     "Stay parked and get qualified help if the rear view, warning lights, doors, seals or mounting don’t work as before."
   ]
 };
- const labels={look:'Identify the factory radio',baseline:'Record the original settings',plan:'Measure the work area',size:'Test the screen outline',layout:'Confirm the parts list',computer:'Check controls and data',tools:'Lay out your tools',records:'Get Nissan’s procedures',kit:'Verify the frame and wiring',park:'Secure the car and shut down',minus:'Identify the negative clamp',off:'Disconnect and secure the clamp',reconnect:'Reconnect for radio and camera checks',cover:'Lift the cover behind the radio',screws:'Remove the four radio screws',plugs:'Slide out and unplug the radio'};
- const title=s=>labels[s.id]||s.title;
+ const labels={look:'Identify the factory radio',baseline:'Record the original settings',plan:'Measure the work area',size:'Test the screen outline',layout:'Confirm the parts list',computer:'Check controls and data',tools:'Lay out your tools',records:'Get Nissan’s procedures',kit:'Verify the frame and wiring',park:'Secure the car and shut down',minus:'Identify the negative clamp',off:'Disconnect and secure the clamp',reconnect:'Reconnect for radio and camera checks',cover:'Lift off the radio trim panel',screws:'Remove the four radio screws',plugs:'Slide out and unplug the radio'};
+ const identify={off:'Verify battery isolation',reconnect:'Check the power-up procedure',plugs:'Find the radio connections',main:'Compare the radio harnesses',antenna:'Match the antenna sockets',avm:'Identify the camera input',label:'Trace each camera lead',front:'Locate the front sensors',rear:'Inspect the trunk and camera',door:'Find the door trim and switches',boot:'Inspect the door wiring boot',mirror:'Identify the mirror assembly',permanent:'Review mounting clearances',close:'Check trim and cable clearance',restore:'Plan a return to factory equipment',space:'Check the calibration space',mats:'Identify the required targets',dimensions:'Find the measuring points',corners:'Compare the target corners',seams:'Inspect the camera seams'};
+ const title=s=>identify[s.id]||labels[s.id]||s.title;
  const hasPage=id=>tools.some(s=>s.id===id)||guide.some(g=>g.steps.some(s=>s.id===id));
- function attach({stage,box,medium,tag,step,seek}){
+ function attach({stage,box,medium,tag,step,seek,pause,collapseAnswer}){
   const id=step.id;
-  const copy=installCopy[id]||cameraCopy[id]||[step.caption,...step.actions,step.check];
+  const reference=altimaEvidence.get(id).copy;
+  const copy=reference||installCopy[id]||cameraCopy[id]||[step.caption,...step.actions,step.check];
   box.classList.add('readThrough');
   box.tabIndex=0;
   box.setAttribute('aria-label','Instructions for '+title(step));
@@ -331,10 +340,10 @@ const cameraCopy={
    const node=document.createElement(kind);
    node.className=cls;node.textContent=str;parent.append(node);return node;
   }
-  const kit=step.use?.trim();
+  const kit=reference?null:step.use?.trim();
   const reminder=id==='park'||id==='off'?'Use a separate timer for the Nissan wait.':'';
   const headings={park:'First isolate power. The radio comes out in steps 13–15.',minus:'Leave the clamp connected for now.',off:'Complete the second wait before touching the radio.',cover:'After both waits, leave vents and hazard panel in place.',screws:'Two outer screws, two farther in.',plugs:'Keep slack in the wires.'};
-  const intro=text(list,'div','sequenceLead',headings[id]||copy[0]);
+  const intro=text(list,'div','sequenceLead',reference?copy[0]:headings[id]||copy[0]);
   if(kit)text(list,'div','sequenceKit',kit);
   const rows=[intro];
   for(let i=1;i<=3;i++){
@@ -343,7 +352,7 @@ const cameraCopy={
    row.title='Show action '+i;
    text(row,'span','sequenceNo',String(i)).setAttribute('aria-hidden','true');
    text(row,'span','sequenceWords',copy[i]);
-   row.onclick=()=>seek(i);
+   row.onclick=()=>{setFull(false);seek(i)};
    list.append(row);rows.push(row);
   }
   const stop=text(list,'div','sequenceEnd','');
@@ -352,23 +361,38 @@ const cameraCopy={
   if(reminder)text(stop,'div','waitAdvice',reminder);
   rows.push(stop);
   let previous=-1,lastState='',scrollFrame;
-  const reduce=matchMedia('(prefers-reduced-motion:reduce)');
+  const full=document.createElement('button');full.type='button';full.className='stepClarity';
+  tag.after(full);
+  const kitLine=list.querySelector('.sequenceKit');
+  box.classList.add('oneCue');
+  function setFull(on){
+   if(on)pause();
+   collapseAnswer();
+   box.classList.toggle('fullText',on);
+   full.setAttribute('aria-expanded',String(on));
+   full.textContent=on?'Close details':'Full step';
+   full.title=on?'Show current instruction':'Actions, location, tools and help';
+   if(kitLine){if(on)intro.after(kitLine);else medium.after(kitLine)}
+   if(!on){const source=box.querySelector('.proofSource');if(source)source.open=false}
+   box.scrollTop=0;
+  }
+  full.onclick=()=>setFull(!box.classList.contains('fullText'));
+  setFull(false);
   function frame(i,playing){
    cancelAnimationFrame(scrollFrame);
+   if(box.classList.contains('fullText'))return;
    scrollFrame=requestAnimationFrame(()=>{
-    if(!box.isConnected||!box.clientHeight||stage.classList.contains('wide-view'))return;
-    const r=rows[i].getBoundingClientRect(),b=box.getBoundingClientRect();
-    if(i&&r.top>=b.top&&r.bottom<=b.bottom-8)return;
-    const y=i===0?0:box.scrollTop+(r.top-b.top)-6;
-    box.scrollTo({top:Math.max(0,y),behavior:playing&&!reduce.matches?'smooth':'instant'});
+    if(!box.isConnected||stage.classList.contains('wide-view')||box.classList.contains('fullText'))return;
+    box.scrollTop=0;
    });
   }
   const watch=new ResizeObserver(()=>{if(previous>0)frame(previous,false)});
   watch.observe(box);
   follow.dispose=()=>{watch.disconnect();cancelAnimationFrame(scrollFrame)};
   function follow(t,i,original,playing){
-   let words=original;
-   for(const [when,line] of phraseTiming[id]?.[i]||[]){if(when>t+.015)break;words=line}
+   let words=original||copy[i];
+   if(playing&&!reference)for(const [when,line] of phraseTiming[id]?.[i]||[]){if(when>t+.015)break;words=line}
+   if(playing&&box.classList.contains('fullText'))setFull(false);
    const state=i+' '+playing+' '+words;
    if(state===lastState)return;
    lastState=state;
@@ -380,7 +404,8 @@ const cameraCopy={
     frame(i,playing);
    }
    tag.textContent=i===4?'Check':i===0?'Overview':'Action '+i+' of 3';
-   medium.textContent=words;
+   medium.textContent=words.replace(/\bA M\b/g,'AM').replace(/\bF M\b/g,'FM').replace(/\bstep twenty three\b/gi,'step 23');
+   box.dataset.instruction=String(i);
   }
   return follow;
  }

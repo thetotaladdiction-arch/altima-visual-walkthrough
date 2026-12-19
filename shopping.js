@@ -2,7 +2,7 @@ function scopeNote(step){
  const s=step.id;
  const notes={
    look:"Compare the center stack drawing with your dashboard. The 3D view illustrates the 8-inch layout and cannot confirm fit.",
-   cover:"Metra confirms the cover and four clips. Its diagram does not establish an exact pry point or the row of clips shown in the sketch.",
+   cover:"Metra confirms one trim panel held by four clips. Its figure does not show exact pry points, so confirm them on your car.",
    screws:"Metra confirms four fasteners with 10 mm heads. The model shows a count in a tray. Use Figure B to identify them.",
    size:"The printable preview is 310 × 192 mm. Its outline does not establish the offset of your bracket.",
    antenna:"Metra’s application list and the kit sheet disagree. Compare the actual plug faces and power lead.",

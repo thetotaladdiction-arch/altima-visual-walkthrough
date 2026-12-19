@@ -327,9 +327,14 @@ export function makeDash(THREE,lesson='look') {
     stroke(c,[[181,37],[196,77],[220,84]],'#ffbf43',8);
     type(c,w/2,124,'PASS AIR BAG',39);
   },indicator);
-  const triangle=profile([[-7,-17],[7,-17],[0,-5]],1.1);
-  triangle.holes.push(profile([[-4.4,-15.5],[4.4,-15.5],[0,-8]],.7));
-  slab(vent,triangle,ruby,10.2,.4,0,0);
+  // Hazard symbol: two nested red outline triangles, as printed on the
+  // switch in the owner's dash photos (was a single outline).
+  const hazardMark=k=>[[-7,-17],[7,-17],[0,-5]].map(([x,y])=>[x*k,-12.98+(y+12.98)*k]);
+  for(const [k0,k1] of [[1,.74],[.56,.34]]){
+    const triangle=profile(hazardMark(k0),1.1*k0);
+    triangle.holes.push(profile(hazardMark(k1),.8*k1));
+    slab(vent,triangle,ruby,10.2,.4,0,0);
+  }
   const panel=group(body,'Climate control pod',0,-154,0);
   panel.rotation.x=-.055;
   const climateShape=mirror([[179,43,21],[201,24,15],[201,-19,22],[180,-35,18],[136,-29,15],[105,-43,12]]);
@@ -338,12 +343,18 @@ export function makeDash(THREE,lesson='look') {
   slab(panel,mirror([[177,39,18],[198,19,15],[198,-19,20],[179,-32,14],[135,-25,8],[101,-39,11]]),
     piano,6,6,9,1.2);
   block(panel,0,-1,7,231,27,4,dark,5);
+  // v27, climate photo: the two blank keys in the top row (left and right
+  // ends) are wider and reach towards the knobs; every working key has a
+  // lamp slit, lit amber for recirculation, A/C and the face vents.
+  const lampOff=paint(0x6a6c70,.42,.2);
   for (let row of [-1,1]) {
     for(let col=-2;col<=2;col++){
-      const x=col*44.5,y=row*22;
-      block(panel,x,y,9.1,42.7,21.7,5,plastic,2,.6);
-      if((row===1 && col===1)||(row===-1 && col<=-1))
-        block(panel,x,y+7.2,9.6,10.3,2.1,1,amber,1,.15);
+      const blank=row===1&&Math.abs(col)===2;
+      const x=col*44.5+(blank?col*2:0),y=row*22;
+      block(panel,x,y,9.1,blank?50.7:42.7,21.7,5,plastic,2,.6);
+      if(blank)continue;
+      const lit=(row===1 && col===1)||(row===-1 && col<=-1);
+      block(panel,x,y+7.2,9.6,10.3,2.1,1,lit?amber:lampOff,1,.15);
     }
   }
   decal(panel,0,0,9.9,223,70,1100,175,892,280,(c)=>{
@@ -368,9 +379,23 @@ export function makeDash(THREE,lesson='look') {
         c.restore();
       }
       type(c,x,75,words[i],18);
-      if(i===1||i===2) {
-        stroke(c,[[x-18,55],[x-23,29],[x+23,29],[x+18,55],[x-18,55]],'#eff6ff',3);
-        for(let a=-1;a<=1;a++) stroke(c,[[x+a*10,51],[x+a*10-3,40],[x+a*10,32]],'#eff6ff',2);
+      // v27, climate photo: FRONT is the curved windshield outline, REAR the
+      // square rear window, each with three wavy heat arrows.
+      if(i===1) {
+        c.strokeStyle='#eff6ff';c.lineWidth=3;c.lineJoin='round';c.beginPath();
+        c.moveTo(x-23,32);c.quadraticCurveTo(x,24,x+23,32);c.lineTo(x+16,56);
+        c.quadraticCurveTo(x,52,x-16,56);c.closePath();c.stroke();
+      }
+      if(i===2) {
+        c.strokeStyle='#eff6ff';c.lineWidth=3;c.lineJoin='round';c.beginPath();
+        c.moveTo(x-17,29);c.lineTo(x+17,29);c.quadraticCurveTo(x+20,29,x+20,32);c.lineTo(x+20,53);
+        c.quadraticCurveTo(x+20,56,x+17,56);c.lineTo(x-17,56);c.quadraticCurveTo(x-20,56,x-20,53);
+        c.lineTo(x-20,32);c.quadraticCurveTo(x-20,29,x-17,29);c.stroke();
+      }
+      if(i===1||i===2) for(let a=-1;a<=1;a++) {
+        const u=x+a*(i===1?9:10);
+        stroke(c,[[u,51],[u-2.6,47],[u,43],[u-2,39.5]],'#eff6ff',2);
+        stroke(c,[[u-5,41],[u-2,36],[u+1.5,40.5]],'#eff6ff',1.8);
       }
     }
     stroke(c,[[590,71],[607,43],[640,43],[658,57],[668,57],[668,71],[590,71]],'#fff',3);
@@ -401,9 +426,21 @@ export function makeDash(THREE,lesson='look') {
     arc(g,x,y,z+11.86,r-5,.29,graphite);
   }
   for(let s of [-1,1]) knob(panel,161*s,-1,10,32,climate);
-  arc(panel,161,-1,22.4,26,1.35,blue,PI*.5,PI*.51);
-  arc(panel,161,-1,22.4,26,1.35,red,0,PI*.5);
-  arc(panel,-161,-1,22.4,26,1,ivory,.05,PI-.1);
+  // v27, climate photos: the scales run from about 8 o'clock over the top to
+  // about 4 o'clock (blue on the left, red on the right of the temperature
+  // knob; a white fan-speed scale with a break near 10 o'clock). Each
+  // knurled ring carries a pale window with an orange pointer, shown where
+  // the photos had them (fan about 11 o'clock, temperature about 9).
+  arc(panel,161,-1,22.4,26,1.35,blue,PI*.5,PI*.66);
+  arc(panel,161,-1,22.4,26,1.35,red,-PI/6,PI*.66);
+  arc(panel,-161,-1,22.4,26,.75,ivory,PI*.8,PI*.36);
+  arc(panel,-161,-1,22.4,26,1.05,ivory,-PI/6,PI*.92);
+  const pointerWindow=paint(0xe6e7e5,.62,0), pointer=light(0xff6a1e);
+  for(const [s,a] of [[-1,PI*.61],[1,PI]]){
+    const px=161*s+29.6*Math.cos(a),py=-1+29.6*Math.sin(a);
+    const w=block(panel,px,py,21.3,8.2,6.2,1.5,pointerWindow,1.2,.2);w.rotation.z=a-PI/2;
+    const p=block(panel,px,py,21.65,3,4.4,.6,pointer,.5,.1);p.rotation.z=a-PI/2;
+  }
   decal(panel,0,-1,22.5,370,31,0,687,1480,124,(c)=>{
     c.save();c.translate(97,47);circ(c,0,0,4,0,2*PI,3);
     for(let i=0;i<4;i++) {
@@ -1219,16 +1256,8 @@ export function makeDash(THREE,lesson='look') {
       m.opacity=see?amount:1;m.depthWrite=!see||amount>.94;
     }
   }
-  // Panel tool: forked tip under the passenger end of the panel, beside the
-  // front clip, handle towards the passenger seat. Metra gives no release
-  // point, so the guide labels it to confirm on the car.
-  const toolTip=new T.Vector3(246,101.6,-34), toolWay=new T.Vector3(.8,.38,.46).normalize();
-  const toolTurn=frame(toolWay,UP.clone().addScaledVector(toolWay,-.55));
-  function placeTool(insert,press,rise){
-    panelTool.visible=true;
-    panelTool.position.copy(toolTip).addScaledVector(toolWay,44*(1-insert)).y+=rise;
-    panelTool.quaternion.copy(toolTurn).multiply(qA.setFromAxisAngle(FORE,-press));
-  }
+  // Metra does not specify the insertion point or tool angle. The separate tool
+  // drawing stays off the cover. Only the free panel lifts away in this model.
   function plugsAt(i,out){
     // Plug exit in factory coordinates for the current radio pose.
     stock.updateMatrix();mount.updateMatrix();
@@ -1412,7 +1441,7 @@ export function makeDash(THREE,lesson='look') {
     if(id==='look'||id==='baseline')return true;
     if(id==='checkdrive')return s<37.9;
     if(id==='restore')return s>=36;
-    if(id==='function')return s>=1.5&&s<12.61||s>=50.44;
+    if(id==='function')return s>=1.5&&s<42.9||s>=50.44;
     return false;
   }
   // Ignition about 1.5 s into lines 1 and 5; the gauge lamp stays lit ~7 s.
@@ -1559,26 +1588,22 @@ export function makeDash(THREE,lesson='look') {
     }
     if (id==='cover') {
       if(inspection){
-        hoodPose(move(.03,.08),move(.06,.11),move(.09,.14),move(.12,.17),.6*move(.17,.45),move(.5,.9),0,1);
+        const freed=move(.07,.17);
+        hoodPose(freed,freed,freed,freed,.6*move(.17,.45),move(.5,.9),0,1);
         clipMats.forEach((m,i)=>glow(m,.6*window(.55+.08*i,.6+.08*i,.86,.97)));
         glow(fragile,.5*window(.2,.3,.45,.55));
       } else {
-        // Find it, compare it with Figure A, slide the panel tool under the
-        // passenger end beside the front clip, then release the clips one at
-        // a time, lift straight up and turn it over to count all four clips.
+        // Show the panel once freed without implying a clip order or pry point.
         coverStage=t;
         pulse(coverEdge,.05,.19,.5);pulse(coverEdge,.30,.40,.55);
         // Line 5: the vents and the hazard panel stay in the dash.
         pulse(tabs,.85,.93,.45);
-        glow(fragile,.42*window(.40,.43,.44,.47)+.82*window(.595,.614,.675,.715));
-        const press=move(.546,.60),fr=Math.max(.35*press,move(.651,.664));
-        const br=move(.664,.676),bl=move(.676,.689),fl=move(.689,.701);
-        hoodPose(fr,br,bl,fl,move(.701,.745),move(.745,.79),move(.80,.845));
-        for(let i=0;i<4;i++)glow(clipMats[i],.7*Math.sin(PI*(i?i===1?br:i===2?bl:fl:fr))
-          +.6*window(.755+.008*i,.762+.008*i,.80,.815));
+        glow(fragile,.82*window(.595,.614,.675,.715));
+        const free=move(.687,.701);
+        hoodPose(free,free,free,free,move(.701,.745),move(.745,.79),move(.80,.845));
+        for(let i=0;i<4;i++)glow(clipMats[i],.66*window(.755+.008*i,.762+.008*i,.80,.815));
         level.hood=1-move(.815,.85);
-        level.tool=move(.46,.48)*(1-move(.664,.69));
-        if(level.tool>.002)placeTool(move(.4695,.52),.22*press+.2*move(.651,.664),6.75*fr);
+        level.tool=0;
         pulse(hazard,.921,1,.5);
       }
       return;
@@ -1791,10 +1816,17 @@ export function makeDash(THREE,lesson='look') {
   }
   // Air bag check: the gauge warning light while it is lit, then the
   // passenger air bag off light (lines 1 and 5 of voice/timing.json).
-  const gaugeLamp=target('Air bag warning light',cabin??model,956,-396,58.5);
+  const gaugeLamp=target('Air bag light · confirm on your car',cabin??model,956,-396,42.5);
   const passLamp=target('Passenger air bag off light',vent,0,14.4,9.3);
   function airbagMark(seconds){
     if(!cabin||!Number.isFinite(seconds))return null;
+    if(seconds>=12.6009&&seconds<48.9374){
+      if(seconds<14.6)return gaugeLamp();
+      if(seconds<22.3)return trialScreen();
+      if(seconds<25.3935)return target('Wheel controls',cabin,593,-650,647)();
+      if(seconds>=39.7984&&seconds<41.9)return target('Park',cabin,1696,-1295,326)();
+      return null;
+    }
     return gaugeLampAt(seconds)||seconds<1.5||seconds>=40&&seconds<50.44?gaugeLamp():passLamp();
   }
   function walkFocus(id,seconds) {
@@ -1844,18 +1876,17 @@ export function makeDash(THREE,lesson='look') {
     ],
     cover:[
       target('Trim panel behind the screen',capBody,212,166,-62),
-      // Fixed on the dash, so the marker stays put while the panel moves.
-      target('Release point · confirm on your car',body,246,102,-34),
+      null, // No verified pry point. Use the whole trim silhouette.
       // Front edge until the panel is turned over, then its clips.
       (()=>{
         const edge=target('Fragile front edge',capBody,214,103.5,-16);
-        const clips=target('4 clips · positions: confirm on your car',capBody,0,112,-84);
+        const clips=target('4 clips · confirm on your car',capBody,0,112,-84);
         return ()=>coverStage>=.76?clips():edge();
       })()
     ],
     screws:[
       // Fixed points on the dash, so the camera does not chase the tools.
-      target('Left bracket · 2 bolts (Metra Figure B)',body,-196,98,-76),
+      target('2 left bolts · Metra Fig. B',body,-196,98,-76),
       target('First bolt · test the socket',body,-185,80,-80),
       // Between both brackets, so the left pair and the tray stay in view.
       target('Four bolts · into the tray',body,40,100,-76)
@@ -2036,25 +2067,44 @@ function addWheel(T,parent) {
   plate(dash,[[539,441],[724,340],[1152,335],[1357,452],[1308,699],[594,705]],40,245,6,ink,65);
   plate(dash,[[740,464],[810,405],[1157,405],[1234,462],[1193,620],[778,620]],54,10,3,edge,22);
   plate(dash,[[759,474],[830,414],[1136,414],[1206,469],[1178,618],[797,618]],62,6,3,black,20);
+  // v27: laid out as in the owner's cluster photo (7-inch display): clock and
+  // outside temperature on top, blue rules, the car outline in the middle
+  // (doors shut here; the photo showed a door warning) and the gear in a box
+  // at the bottom centre. Odometer and range fields are left blank.
   const lcd=paint(660,400,c=>{
     c.scale(2,2);
     const bg=c.createLinearGradient(0,0,0,200);
-    bg.addColorStop(0,'#171c3c');bg.addColorStop(.15,'#283463');bg.addColorStop(.17,'#355cd7');
-    bg.addColorStop(.22,'#18182c');bg.addColorStop(1,'#060716');
+    bg.addColorStop(0,'#121633');bg.addColorStop(.17,'#1a2048');bg.addColorStop(.19,'#0b0d1d');
+    bg.addColorStop(1,'#04050f');
     c.fillStyle=bg;c.fillRect(0,0,330,200);
     c.shadowColor='#639dff';c.shadowBlur=4;
-    label(c,'2:41',123,18,17);label(c,'PM',148,20,9);
-    label(c,'50°F',198,18,16);
-    c.fillStyle='#c6e9ff';c.fillRect(0,30,330,2);c.fillRect(0,38,330,1);
-    // Neutral parked state, no warnings: gear P and road speed 0.
-    label(c,'P',118,92,46);
-    label(c,'0',212,86,42);label(c,'MPH',212,118,11,'#b6c8e8');
-    c.fillStyle='#3c5fae';c.fillRect(150,62,1.5,62);
+    label(c,'2:41',120,18,16);label(c,'PM',143,20,8);
+    label(c,'50°F',198,18,15);
+    c.fillStyle='#b9c9f4';c.fillRect(86,10,1.4,16);c.fillRect(238,10,1.4,16);
+    c.fillStyle='#3d66ee';c.fillRect(0,35,330,3);c.fillStyle='#a8c0ff';c.fillRect(0,40,330,1.1);
+    c.fillStyle='#3d66ee';c.fillRect(0,158,330,3);c.fillStyle='#a8c0ff';c.fillRect(0,155,330,1.1);
+    // Car seen from above, nose up.
+    c.save();c.translate(162,98);c.shadowBlur=2;
+    const body=c.createLinearGradient(-15,0,15,0);
+    body.addColorStop(0,'#8796b8');body.addColorStop(.5,'#dfe7fb');body.addColorStop(1,'#8796b8');
+    c.fillStyle=body;c.beginPath();
+    c.moveTo(-11,-38);c.quadraticCurveTo(0,-43,11,-38);c.quadraticCurveTo(15,-30,15,-18);
+    c.lineTo(15,30);c.quadraticCurveTo(14,39,0,40);c.quadraticCurveTo(-14,39,-15,30);
+    c.lineTo(-15,-18);c.quadraticCurveTo(-15,-30,-11,-38);c.fill();
+    c.fillStyle='#2c3657';
+    c.beginPath();c.moveTo(-11,-17);c.quadraticCurveTo(0,-22,11,-17);c.lineTo(9,-8);c.lineTo(-9,-8);c.fill();
+    c.beginPath();c.moveTo(-9,20);c.lineTo(9,20);c.lineTo(11,27);c.quadraticCurveTo(0,30,-11,27);c.fill();
+    c.fillStyle='#aab6d4';c.fillRect(-19,-12,4,4);c.fillRect(15,-12,4,4);
+    c.restore();
+    // Gear position, boxed, bottom centre.
+    c.shadowBlur=3;c.strokeStyle='#dfe7ff';c.lineWidth=1.6;c.strokeRect(152,166,20,22);
+    label(c,'P',162,178,17);
   });
   // Instrument lighting follows the car's power (see power() below).
   const screenInk=new T.MeshBasicMaterial({map:lcd});
   add(dash,new T.PlaneGeometry(330,200),screenInk,821+165,520,65);
-  // Air bag warning light, top centre of the cluster (position illustrative):
+  // Air bag warning light, top centre of the cluster (position illustrative:
+  // the manual only says it is in the meter; the photo shows lit lamps there):
   // a seated figure with the belt and the deployed bag in front.
   const srs=paint(128,128,c=>{
     c.fillStyle=c.strokeStyle='#fff';c.lineCap='round';c.lineJoin='round';
@@ -2064,31 +2114,56 @@ function addWheel(T,parent) {
     c.beginPath();c.arc(92,52,22,0,tau);c.fill();
   });
   const srsInk=new T.MeshBasicMaterial({map:srs,transparent:true,depthWrite:false,color:0x2a2b30});
-  plate(dash,[[945,386],[967,386],[967,406],[945,406]],57,17,.8,black,2);
-  const srsLamp=add(dash,new T.PlaneGeometry(17,17),srsInk,956,396,57.4);
+  // A flush dead-front lens in the black face, like the lamps in the photo
+  // (was a 17-unit box standing out of the face above the display).
+  plate(dash,[[945,386],[967,386],[967,406],[945,406]],41.2,1,.3,black,2);
+  const srsLamp=add(dash,new T.PlaneGeometry(17,17),srsInk,956,396,41.6);
   srsLamp.name='Air bag warning light';
+  // v27: scales as in the owner's cluster photo: tachometer 0-8 (x1000) with
+  // half-step ticks and a red band from 6.5; speedometer 0-140 mph in 20s
+  // with 5 mph ticks and an inner km/h scale; small coolant (C-H) and fuel
+  // (E-F, orange low end) gauges at the foot of each dial.
   function dial(x,r,tach) {
-    const y=529, start=.83*PI, span=1.34*PI, max=tach?8:160;
+    const y=529, start=.83*PI, span=1.34*PI, max=tach?8:140;
+    const major=tach?1:20, minor=tach?.5:5;
     const face=paint(512,512,c=>{
       c.translate(256,256);c.scale(2,2);
       const bg=c.createRadialGradient(0,0,4,0,0,126);
       bg.addColorStop(0,'#191925');bg.addColorStop(.64,'#0a0d19');bg.addColorStop(.9,'#1c1e2a');bg.addColorStop(1,'#05060a');
       c.fillStyle=bg;c.fillRect(-128,-128,256,256);
-      const step=tach?5:4;
-      c.shadowColor='#9abbff';c.shadowBlur=3;
-      for(let k=0;k<=8*step;k++){
-        const a=start+span*k/(8*step), major=k%step===0;
-        const col=tach&&k>=32?'#fc6862':'#eef7ff';
-        c.save();c.rotate(a);c.fillStyle=col;c.fillRect(major?101:111,-1.6,major?20:10,major?4:2.5);c.restore();
-        if(major)label(c,String(k*max/(8*step)),85*Math.cos(a),85*Math.sin(a),tach?19:16,col);
+      const at=v=>start+span*v/max;
+      if(tach){
+        c.strokeStyle='#ff5b3a';c.lineWidth=6;c.lineCap='butt';
+        c.beginPath();c.arc(0,0,118.5,at(6.5),at(8));c.stroke();
+      }
+      c.shadowColor='#9abbff';c.shadowBlur=3;c.fillStyle='#eef7ff';
+      for(let k=0;k*minor<=max+1e-6;k++){
+        const v=k*minor,a=at(v),big=Math.abs(v/major-Math.round(v/major))<1e-6;
+        const mid=!tach&&!big&&v%10===0;
+        c.save();c.rotate(a);c.fillStyle='#eef7ff';
+        if(big)c.fillRect(101,-1.6,20,4);else if(mid)c.fillRect(106,-1.2,15,3);else c.fillRect(111,-1,10,2.2);
+        c.restore();
+        if(big)label(c,String(Math.round(v)),85*Math.cos(a),85*Math.sin(a),tach?19:16);
       }
       // The inner metric scale shares the angle of the equivalent mph.
-      if(!tach)for(let km=20;km<=240;km+=20){
-        const a=start+span*km/(max*1.609344);
+      if(!tach)for(let km=20;km<=220;km+=20){
+        const a=at(km/1.609344);
         label(c,String(km),58*Math.cos(a),58*Math.sin(a),8,'#b6c8e8');
       }
       label(c,tach?'RPMx1000':'MPH',0,tach?-66:-70,8);
       if(!tach)label(c,'km/h',0,-44,7,'#b6c8e8');
+      // Sub-gauge: a short arc below the hub with end letters and a needle.
+      c.save();c.translate(0,64);
+      c.strokeStyle='#e9f1ff';c.lineWidth=2.4;c.lineCap='round';
+      c.beginPath();c.arc(0,0,24,.17*PI,.83*PI);c.stroke();
+      if(!tach){c.strokeStyle='#ff7a2a';c.lineWidth=3.2;c.beginPath();c.arc(0,0,24,.72*PI,.83*PI);c.stroke();}
+      for(let i=0;i<=4;i++){
+        const a=(.17+.165*i)*PI;c.save();c.rotate(a);c.fillStyle='#e9f1ff';c.fillRect(19,-.8,5,1.6);c.restore();
+      }
+      label(c,tach?'C':'E',-27,6,8);label(c,tach?'H':'F',27,6,8);
+      const n=(tach?.62:.5)*PI;
+      c.strokeStyle='#f4f8ff';c.lineWidth=1.8;c.beginPath();c.moveTo(0,0);c.lineTo(21*Math.cos(n),21*Math.sin(n));c.stroke();
+      c.restore();
       c.shadowBlur=0;
       const glint=c.createLinearGradient(0,-124,0,30);glint.addColorStop(0,'rgba(172,193,241,.16)');glint.addColorStop(1,'rgba(64,69,95,0)');
       c.fillStyle=glint;c.fillRect(-128,-128,256,256);
@@ -2163,16 +2238,16 @@ function addWheel(T,parent) {
     surface(front,4,26,(u,v)=>grip(a/17+.002*(u-.5),v*tau,1.6*Math.sin(PI*u)),ink);
   }
   // Orange baseball stitch all the way round the inner face of the rim,
-  // straddling the seam groove in the leather (wheel photo).
+  // straddling the seam groove in the leather (wheel photo): separate
+  // V-shaped stitches about 5 mm apart, not one continuous zigzag.
   {
-    const zig=[],N=Math.round(hoop.getLength()/13),a0=2.45,d=.09;
+    const marks=[],N=Math.round(hoop.getLength()/14.5),a0=2.45,d=.1,h=.55/N;
     const on=(s,a,lift)=>new V(...grip(hoop.getUtoTmapping(s%1),a,lift));
-    for(let k=0;k<2*N;k++){
-      const s=k/(2*N),t=(k+1)/(2*N),aa=a0+(k%2?d:-d),ab=a0+(k%2?-d:d);
-      const n=on(s,aa,4).sub(on(s,aa,0)).normalize();
-      zig.push([on(s,aa,.9),on(t,ab,.9),n]);
+    for(let k=0;k<N;k++){
+      const s=k/N,n=on(s,a0,4).sub(on(s,a0,0)).normalize();
+      for(const side of [-1,1])marks.push([on(s,a0+side*d,.9),on(s+h,a0,.9),n]);
     }
-    stitches(front,zig,2.2,thread);
+    stitches(front,marks,2.4,thread);
   }
   // Sculpted bridge, polished outer border and recessed piano-black fascia.
   const bridge=[[415,683],[465,636],[502,623],[690,585],[1090,571],[1254,584],
@@ -2192,7 +2267,7 @@ function addWheel(T,parent) {
     const grad=c.createLinearGradient(0,570,0,720);
     grad.addColorStop(0,'#69696d');grad.addColorStop(1,'#303035');
     c.fillStyle=grad;c.fillRect(440,550,w/2,h/2);
-    for(const [s,x,y,n=11] of [['+',519,638,16],['−',499,674,16],['◁',511,655],
+    for(const [s,x,y,n=11] of [['+',519,638,16],['−',499,674,16],
       ['◀',554,650],['▶',642,645],['▲',600,627],['▼',597,675],['OK',600,650],
       ['I◀◀',509,710,9],['▶▶I',558,710,9],['↩',621,711,18],
       ['RES +',1163,595,10],['CANCEL',1167,618,9],['SET −',1174,644,10]]) label(c,s,x,y,n);
@@ -2205,6 +2280,12 @@ function addWheel(T,parent) {
     c.beginPath();c.arc(1204,674.5,2.6,0,PI*2);c.fill();
     c.beginPath();c.moveTo(1200,682.5);c.quadraticCurveTo(1204,676,1208,682.5);c.fill();
     for(const r of [3.5,6]){c.beginPath();c.arc(1207.5,675,r,-PI*.3,PI*.3);c.stroke();}
+    // Volume key between + and −: an outlined speaker, box on the left and
+    // the cone opening to the right (wheel photo; was a plain triangle).
+    c.lineWidth=1.3;c.lineJoin='round';c.beginPath();
+    for(const [x,y] of [[506.5,652.8],[509.6,652.8],[514.6,649.6],[514.6,661.4],[509.6,658.2],[506.5,658.2]])c.lineTo(x,y);
+    c.closePath();c.stroke();
+    c.beginPath();c.moveTo(509.6,652.8);c.lineTo(509.6,658.2);c.stroke();
     // Phone: a curved handset.
     c.save();c.translate(1250,668);c.rotate(-PI/4);
     c.lineWidth=2.4;c.beginPath();c.arc(0,0,6,PI*.2,PI*.8);c.stroke();
@@ -2238,7 +2319,10 @@ function addWheel(T,parent) {
   key([[1208,590],[1235,643],[1193,627],[1186,608]]);
   key([[1120,662],[1152,635],[1189,632],[1234,647]]);
   key([[1150,612],[1182,609],[1188,628],[1152,631]],38);
-  key([[1215,589],[1249,591],[1276,643],[1241,646]]);
+  // Far right: two blank keys stacked (owner's wheel photo shows a split
+  // here; the places other trims use for driver-assist buttons).
+  key([[1215,589],[1249,591],[1263,618],[1228,619]]);
+  key([[1230,624],[1266,623],[1276,643],[1241,646]]);
   key([[1122,676],[1175,670],[1178,689],[1123,696]]);
   key([[1182,669],[1222,664],[1226,682],[1185,688]]);
   key([[1228,663],[1267,657],[1272,676],[1232,681]]);
@@ -2332,7 +2416,7 @@ function addShell(T,parent) {
   const soft=finish('Grained soft touch',.71), plastic=finish('Graphite ABS',.49,.07),
         bright=finish('Satin brightwork',.29,.78), satin=finish('Brushed fascia',.43,.51),
         piano=finish('Gloss inserts',.24,.24),
-        cloth=finish('Floor and headlining',.96), hide=finish('Seat bolsters',.58);
+        cloth=finish('Floor and headlining',.96), hide=finish('Seat bolsters',.47);
   const glass=new T.MeshBasicMaterial({name:'Windshield light',side:T.DoubleSide,
     vertexColors:true,toneMapped:false});
   // Repeat a tiny, deterministic grain tile. Coordinate projection includes
@@ -2404,21 +2488,17 @@ function addShell(T,parent) {
   }
   const cut=0x08090e, coal=0x19191f, edge=0x37373c, silver=0xc8c9ca;
   // Daylight through the windshield, black frit and the pale A-pillar rolls.
-  loft(glass,[-2600,30,860,1700,2650,3600,5700].map((x,i)=>[
-    [x,-2700,-1180,0x243142],[x,-450,-745,0x425668],
-    [x,-85,-668,[0x666b89,0x8395b0,0x81a7b0,0x94a7b5,0x928da4,0x6c7695,0x706c94][i]],
-    [x,80,-611,i===3?0xc1cbd3:0xa3b7c2],[x,270,-575,0xd8dedf],[x,580,-539,0x98a2a8]
+  // v27: neutral daylight as in the cabin photos (bright, colourless glass).
+  // The former cyan and violet streaks were not in any photo.
+  loft(glass,[-2600,30,860,1700,2650,3600,5700].map(x=>[
+    [x,-2700,-1180,0x2b2e31],[x,-450,-745,0x63676a],
+    [x,-85,-668,0x9ea2a4],[x,80,-611,0xc3c6c7],[x,270,-575,0xdcdedd],
+    [x,580,-539,0xa3a6a7]
   ]));
-  // Diffuse reflections of overhead strips in the glass. The reflections
-  // fade upward and avoid the screen, wheel and cluster silhouettes.
-  for(const s of [1,-1]){
-    const X=x=>s===1?x:3700-x;
-    loft(glass,[[410,-310],[792,-56],[1094,109],[1265,161],[1350,174]].map(([x,y],i)=>{
-      const k=(4-i)/4, tint=s===1?0xb7dbdc:0xc6c6e4;
-      return [[X(x),y-33*k,-565,i<2?0x8fa6ba:0xbac6cf],
-        [X(x),y-7*k,-564,tint],[X(x),y,-564,tint],[X(x),y+22*k,-565,0xb2c3cf]];
-    }));
-  }
+  // The dark dash top mirrored faintly in the lower glass, as photographed.
+  loft(glass,[-2600,400,1850,3300,5700].map(x=>[
+    [x,150,-592,0xd3d5d5],[x,205,-583,0xb9bcbd],[x,236,-578,0xa9acad]
+  ]));
   loft(plastic,[-2600,400,1850,3300,5700].map(x=>[
     [x,228+Math.abs(x-1850)*.006,-531,0x474747],[x,236+Math.abs(x-1850)*.006,-526,cut],
     [x,320,-522,cut],[x,4000,-1150,cut]
@@ -2693,11 +2773,12 @@ function addShell(T,parent) {
     loft(hide,shape.map(([x,y,z],i)=>{
       const X=origin+x,Y=top+y,Z=depth+z;
       const seam=i===6||i===15;
-      return [[X,Y+255,Z-365,cut],[X,Y+74,Z-226,0x151519],
-        [X,Y+19,Z-127,0x252529],[X,Y+3,Z-71,seam?cut:0x48474a],
-        [X,Y,Z-41,seam?cut:0x555458],[X,Y+9,Z,seam?cut:0x4b4a4c],
-        [X,Y+46,Z+57,seam?cut:0x39383c],[X,Y+116,Z+119,seam?cut:0x252429],
-        [X,Y+259,Z+225,seam?cut:0x242429],[X,Y+702,Z+549,coal],
+      // v27: black leather, as in the cabin photos (was mid grey).
+      return [[X,Y+255,Z-365,cut],[X,Y+74,Z-226,0x111114],
+        [X,Y+19,Z-127,0x1c1c1f],[X,Y+3,Z-71,seam?cut:0x2d2d30],
+        [X,Y,Z-41,seam?cut:0x353538],[X,Y+9,Z,seam?cut:0x2f2f32],
+        [X,Y+46,Z+57,seam?cut:0x262629],[X,Y+116,Z+119,seam?cut:0x1d1d21],
+        [X,Y+259,Z+225,seam?cut:0x1c1c20],[X,Y+702,Z+549,coal],
         [X,Y+1190,Z+718,cut]];
     }));
     for(let i=0;i<22;i++){
@@ -2766,8 +2847,9 @@ function addConsole(T, parent) {
     color, roughness, metalness, ...(bumpScale ? {bumpMap: grain, bumpScale:bumpScale*.095} : {})
   });
   const shell = paint(0x252326, .74, .03, .6);
-  const rail = paint(0x383435, .58, .04, .85);
-  const hide = paint(0x484545, .51, .04, .95);
+  // v27: black leather bolsters and armrest (cabin photos), a little sheen.
+  const rail = paint(0x2c2a2b, .5, .04, .85);
+  const hide = paint(0x323031, .46, .04, .95);
   const bootSkin = paint(0x403938, .56, 0, .88);
   bootSkin.userData.recess=true;
   const shade = paint(0x121215, .81);
@@ -2889,11 +2971,9 @@ function addConsole(T, parent) {
   const backZ = (_, y) => 30 + (y-980)*.38;
   skin(tunnel, 'Forward cubby wall and lip', shell, [pocketRing(1,deckZ,22),pocketRing(.975,deckZ,25),pocketRing(.93,deckZ,12),pocketRing(.89,backZ,-23)]);
   cap(tunnel, 'Angled cubby backing', rubber, pocketRing(.89,backZ,-23));
-  forms(tunnel, 'Slip-resistant cubby mat', shade, [[1582,1129],[2026,1120],[2072,1180],[1612,1198]], 1796,1159,deckZ,[[1,-66],[.985,-59]], .18);
-  for (let i = 0; i < 4; i++) {
-    const yy = 1148 + i*9;
-    line(tunnel, 'Tray floor ribs', rubber, [[1620,yy,deckZ(0,yy)-57],[1829,yy-4,deckZ(0,yy-4)-57],[2025+i*4,yy-12,deckZ(0,yy-12)-57]], .9, 4);
-  }
+  // The cubby floor is a flat, finely grained mat in the USB and climate
+  // photos: no ribs (an earlier version drew four).
+  forms(tunnel, 'Cubby floor mat', paint(0x161617, .86, 0, .9), [[1582,1129],[2026,1120],[2072,1180],[1612,1198]], 1796,1159,deckZ,[[1,-66],[.985,-59]], .18);
   const portZ = (x,y) => backZ(x,y)-23;
   const media = part('Front media panel and accessory outlet');
   const resin = paint(0x39383b,.69,.03,.36);
@@ -3091,22 +3171,21 @@ function addConsole(T, parent) {
     c.font='bold 44px Arial'; c.fillText('ENGINE',128,125);
     c.font='bold 59px Arial'; c.fillText('STOP',128,187);
   });
-  forms(shift, 'Rear selector pocket', shade, [[1821,1540],[1902,1533],[1937,1573],[1930,1617],[1855,1611]],1874,1573,deckZ,[[1,14],[.96,15]], .22);
-  forms(shift, 'Rear selector pocket ledge', steel, [[1851,1584],[1929,1573],[1938,1591],[1860,1608]],1894,1590,deckZ,[[1,15],[.98,19]], .14);
-  // Electronic parking brake switch and the smaller brake hold button sit in
-  // this recess (cabin photo). The (P) and (A) marks are the standard
-  // symbols; the photo is too small to read the exact print.
+  forms(shift, 'Rear selector pocket', shade, [[1821,1536],[1904,1530],[1937,1570],[1938,1626],[1853,1622]],1880,1578,deckZ,[[1,14],[.96,15]], .22);
+  forms(shift, 'Rear selector pocket ledge', steel, [[1858,1612],[1934,1606],[1938,1618],[1862,1626]],1898,1616,deckZ,[[1,15],[.98,17]], .14);
+  // The cabin photo shows (P) on the front switch (manual p. 280).
+  // The rear cap has no legible marking. Brake hold is optional (pp. 282–283).
   const switchCap=paint(0x2c2c31,.5,.06);
-  pill(shift,'Electronic parking brake switch',switchCap,1834,1542,50,30,(x,y)=>deckZ(x,y)+15,7);
-  pill(shift,'Brake hold switch',switchCap,1891,1546,27,26,(x,y)=>deckZ(x,y)+15,6);
+  pill(shift,'Electronic parking brake switch',switchCap,1846,1541,52,27,(x,y)=>deckZ(x,y)+15,7);
+  pill(shift,'Unmarked rear cap',switchCap,1862,1578,46,20,(x,y)=>deckZ(x,y)+15,6);
+  pill(shift,'Parking brake pull lip',edge,1848,1540,48,5,(x,y)=>deckZ(x,y)+22,1.4);
   const brakeMark=letter=>c=>{
     c.strokeStyle=c.fillStyle='#eceef1';c.lineWidth=13;
     c.beginPath();c.arc(128,128,62,0,2*Math.PI);c.stroke();
     for(const a of [0,Math.PI]){c.beginPath();c.arc(128,128,96,a-.62,a+.62);c.stroke();}
     c.font='bold 92px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText(letter,128,134);
   };
-  ink(shift,'Parking brake symbol (P)',[1846,1544,26,26],(x,y)=>deckZ(x,y)+22.3,brakeMark('P'));
-  ink(shift,'Brake hold symbol (A)',[1895,1550,19,19],(x,y)=>deckZ(x,y)+21.3,brakeMark('A'));
+  ink(shift,'Parking brake symbol (P)',[1861,1546,21,21],(x,y)=>deckZ(x,y)+22.3,brakeMark('P'));
 
   // Carry matching points on the skirt and collar through the same folds.
   // The long pleat flows into the selector neck, with no open joint underneath it.

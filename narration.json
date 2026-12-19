@@ -77,11 +77,11 @@
   "Stop for damaged cables, corrosion, leakage, an unclear symbol or any mismatch with the manual."
  ],
  "off": [
-  "Only continue after the full shutdown wait and the checks on the previous page. Follow the Nissan procedure you recorded.",
-  "With safety glasses on and the first wait complete, follow Nissan's procedure. Loosen the negative clamp nut only enough to release the clamp. Keep tools clear of other terminals.",
-  "Lift the clamp by its body. Never pry, twist the sensor or pull the wires. Secure and insulate the clamp away from its post.",
-  "Time the full Nissan post-disconnection wait before disturbing connectors. Keep the key away and ignition off.",
-  "Stop if the clamp can spring back or the wait is unknown. Leave air bag connectors and harnesses completely alone."
+  "Under the hood, find the battery behind the air cleaner on the driver's side.",
+  "Find the minus mark on the battery case. Follow that cable to the current sensor. Leave the positive cover closed.",
+  "Confirm the shutdown wait, clamp release and insulation method in the Nissan service procedure. Never twist the sensor or pull the lead.",
+  "The second wait starts only after proper isolation. Use a separate timer and the Nissan value.",
+  "Without both waits and the exact clamp instructions, leave everything connected. Keep away from air bag wiring."
  ],
  "cover": [
   "Now look behind the original screen. This example is for orientation. Use the actual release points in your service drawing.",
@@ -98,11 +98,11 @@
   "All four are accounted for. Retrieve any dropped hardware before power returns. Stop if the radio can move unexpectedly."
  ],
  "plugs": [
-  "The key to doing this alone is a stable place for the radio to rest, with no tension on the wires.",
-  "With power isolated, ease the radio toward the seats only as far as the slack allows. Place it on a stable rest with no load on the wiring.",
-  "Photograph the entire back. Mark each plug and its socket with the same letter. Photograph the labels and note any empty sockets.",
-  "Check the latch design. Release it as specified and pull by the plastic body. Set the original unit and fixings in a protected box.",
-  "If you cannot free both hands without stretching a wire, stop and refit the unit. Never pull on wires or insert metal into pins."
+  "The connections are on the back of the original radio, above the two center vents.",
+  "After both waits and all four screws, the radio comes toward the seats. Stop at the first sign of wire tension.",
+  "Plan a padded support for the radio. You need both hands free to photograph the plugs and their matching sockets.",
+  "Match each lock to its actual release drawing. A radio plug, an antenna lead and a data plug can release differently.",
+  "If you cannot see the lock or support the radio, stop. Never pull on wires, force a plug or probe a terminal."
  ],
  "mount": [
   "Look at how the screen, support and radio body relate to one another. The exact holes depend on the frame you receive.",
@@ -119,18 +119,18 @@
   "If no approved position clears every control and the road view, refit the Nissan radio."
  ],
  "main": [
-  "A harness is the bundle of wires and plugs between the car and the radio. Start on the table.",
-  "Start with power isolated. Compare the Nissan connector photos to Joying's vehicle diagram. Account for power, ground, speaker outputs, controls and reverse source.",
-  "Match the decoder and its lead to their labels if required. Check any parking brake connection against the diagram. Keep safety interlocks working.",
-  "Connect the radio side as directed. Mark each remaining Nissan plug with its destination or documented unused status. Keep the vehicle end disconnected for now.",
-  "Stop for a missing diagram, open conductor or unexplained connection. No guessing by color, cutting factory wires or testing unknown pins."
+  "The adapter harness connects the factory radio plugs to the replacement receiver.",
+  "Lay the loose adapter beside the receiver on the workbench. Keep it unpowered.",
+  "Compare the connector keys, labels and pin diagrams at both ends. Colors alone cannot identify the circuits.",
+  "Confirm power, ground, speakers, steering controls, reverse and the parking brake interlock with the supplier.",
+  "Missing a pin diagram, a decoder setting or a destination for any plug? Stop before connecting power."
  ],
  "antenna": [
-  "These two connectors work differently. One pushes in. The other has a threaded collar.",
-  "Compare both ends of the A M and F M adapter with the Altima plug and Joying socket. Identify any powered antenna lead in the supplied diagram.",
-  "With power isolated, fit the confirmed adapter. Follow the diagram for antenna power. Stop if its source or required connection is unknown.",
-  "Match each supplied G P S, WiFi, Bluetooth or cellular lead to its own label. Use the approved mounting spots clear of air bags, controls and windshield sensors.",
-  "Metra's dash kit sheet lists forty N I twelve. Its vehicle lookup lists forty N I thirteen. Confirm actual connectors and power before buying either."
+  "Look at the antenna connections on the back of the receiver.",
+  "Identify the factory radio antenna lead from its plug and the vehicle diagram. Keep it separate from the satellite navigation lead.",
+  "Compare the actual adapter key and any amplifier power requirement with the supplier's diagram.",
+  "Confirm which navigation antenna the receiver uses and where its cable may safely run, clear of air bags.",
+  "If any plug or power lead is uncertain, leave it disconnected. Never force an adapter."
  ],
  "usb": [
   "Let's keep wired phone data separate from charging and wireless audio.",
@@ -140,25 +140,25 @@
   "Require a documented route for every cable. If no safe external microphone path is known, use the built-in option if available."
  ],
  "avm": [
-  "You're looking for one dedicated surround camera input. Check the label on your actual receiver before connecting anything.",
-  "Keep power isolated. Place the cameras on a stable padded tray clear of seats, controls and air bag areas. Protect each lens.",
-  "Match the actual three sixty or A V M three sixty marking and key shape to the diagram. Joying's kit calls for a compatible twelve pin 360 input.",
-  "Connect only the matching native harness in its specified orientation. Keep A reverse and single-camera inputs separate.",
-  "If the socket is absent or the labels differ, stop. Counting pins alone cannot identify the correct connection."
+  "On the workbench, look for the surround camera input on the replacement receiver.",
+  "Use the port label and the exact receiver diagram. A similar socket may serve a different function.",
+  "The supplier describes a twelve pin input on supported units. The pin count alone cannot establish compatibility.",
+  "Verify the four camera cable, power requirements and activation support for this receiver.",
+  "Leave the camera plugs out until the socket and connections are confirmed."
  ],
  "label": [
-  "The left camera is on the driver's side of this car. Use the same names at every connection.",
-  "Label each camera, extension and matching branch FRONT, REAR, LEFT or RIGHT. Left is the driver's side on this U.S. car.",
-  "With power isolated, align matching keys and lock each connection as directed. Use only the documented reverse source. Identify and separately protect unused leads.",
-  "Refit the display lead and its lock. Reconnect every required radio and vehicle plug in the specified order. Compare with your photo list, including all removed switches.",
-  "No exposed conductors, hanging parts or loose cables. Never feed battery voltage directly to cameras or combine trigger sources."
+  "Keep the four camera leads separate on a clear table.",
+  "Compare the breakout labels to the kit diagram. Identify the front and rear branches.",
+  "Left means the driver's side on this car. Right means the passenger side, even when you face the grille.",
+  "Plan matching labels at both ends of each cable. Verify each view in a stationary test before permanent mounting.",
+  "If an image is reversed or appears on the wrong channel, stop. Check the supplier's channel map."
  ],
  "reconnect": [
-  "Every time power returns, run the complete checklist. Keep the ignition off until the car is ready.",
-  "Check the radio, vehicle plugs, door harnesses, switches and indicators. For Joying, include the display lead and all four camera feeds. Secure everything. Clear people and tools.",
-  "Wear safety glasses. With ignition off and key away, reconnect the negative clamp in Nissan's sequence. Tighten to the verified specification in the correct units. Check seating and sensor clearance.",
-  "Clear tools. Close the hood and trunk. Stay parked outdoors, brake set. Power up briefly as instructed, engine off. Follow Nissan's resets, including window auto-up and pinch protection where fitted. Keep openings clear.",
-  "Stop for heat, smoke, battery distress, damaged wiring or a new safety warning. Switch off if safe. Never cycle power to clear a fault."
+  "Start at the battery. Keep the key away while you review the power restoration procedure.",
+  "Confirm every required plug, switch, warning light circuit and ground is restored. Clear the battery area of tools.",
+  "Find the exact clamp torque and tightening sequence in Nissan service information. Never estimate by feel.",
+  "Check which systems need initialization. Use Nissan's procedure before testing any powered feature.",
+  "If the connection is loose, damaged or uncertain, leave the car off and get qualified help."
  ],
  "function": [
   "First, clear the passenger seat. When you switch on, the gauge air bag light should go out after about seven seconds. The separate passenger air bag off light should stay lit. Stop if either check fails.",
@@ -196,39 +196,39 @@
   "Do not enter trim or route cables until every path has a documented plan. Recheck actual clearances as panels open. Never disturb air bag paths, restraints, pedals or factory sensor wiring."
  ],
  "front": [
-  "This view identifies the front of the car. It cannot establish a safe mounting point. Leave the radar and bumper alone.",
-  "With power isolated, locate the radar, grille shutters, hood latch and cooling components using Nissan's diagrams. The fan can start unexpectedly.",
-  "Compare the proposed removable bracket with the actual clearances. Keep the mount and wires away from the radar, emblem, moving shutters, fan, belts, heat and latch travel.",
-  "Verify a permitted sealed cabin entry from both sides. Dry-route and support the lead only through a documented path that preserves the original seal.",
-  "Stop if the route would need bumper alteration, drilling a firewall, shifting a sensor or guessing a clearance. Do not remove or alter the front bumper."
+  "Face the grille from outside the parked car. This view identifies the area only.",
+  "Find the center emblem, lower opening and bumper. Treat the radar area and its surroundings as protected.",
+  "Compare both sides of any proposed location with the Nissan sensor diagram and camera bracket instructions.",
+  "Check for wiring, cooling airflow, sharp edges, moving parts and a sealed route into the cabin.",
+  "Without a verified mount and passage, leave the grille and bumper intact. Never drill near a sensor."
  ],
  "rear": [
-  "Pay special attention to the hinge. The cable needs room to move through the entire arc of the trunk lid.",
-  "With power isolated, support the lid. Check the service diagram before releasing the liner. Photograph clips and inspect both sides of the proposed mount.",
-  "Keep the factory camera, plate, lamps, latch, emergency release, corner radar and sonar clear. Confirm a protected sealed entry and cabin path clear of seat belts and seat tracks.",
-  "Allow a slack loop at the hinge. With hands clear, move the lid partway at a time. Stop and inspect at each position. A fixed phone can record hidden movement for review.",
-  "Never close against resistance or trap the wire in weatherstripping. If the path cannot be verified alone, leave the cable out."
+  "Stand behind the car. The original rear camera sits just above the license plate.",
+  "Locate the trunk release, plate lamps and factory lens. Keep them all clear.",
+  "Look up at the liner on the underside of the open trunk lid. Compare it to the matching trim and clip diagram.",
+  "Check the hinge area for pinch points. A safe route needs clearance through the entire arc of the lid.",
+  "If the entry, seal or cable slack is unconfirmed, leave the liner and wiring untouched."
  ],
  "door": [
-  "The front doors contain impact sensors. Keep the door assembled until you have the correct service instructions and a protected cable path.",
-  "Work on one door at a time. Check the window position, battery isolation and both waits. Locate the pressure sensor, blind spot indicator and restraint wiring in the service pages.",
-  "Photograph the intact panel. Match every cover, fastener and release point to the drawing. Follow Nissan's sequence with the panel independently supported.",
-  "Record handle cables, switches and the moisture barrier. Keep every sensor, seal, drain and restraint component intact. Leave a second exit available.",
-  "If you would need to disturb an impact sensor, probe a harness or guess a clip position, stop and reassemble using the service procedure."
+  "At the inside of a front door, locate the handle, window switches and the corner by the mirror.",
+  "Check the required glass position before isolating power. Never try to move a power window with the battery disconnected.",
+  "The door contains a side impact pressure sensor. Find its position and the wiring precautions in the service manual.",
+  "Compare each cover and fastener with the exact door trim drawing. A similar model year can have different parts.",
+  "Keep the door assembled until you can verify the release sequence, sensor precautions and cable path."
  ],
  "boot": [
-  "The rubber sleeve between the door and body is called a boot. Look at both ends before assuming there's a passage.",
-  "With power isolated, trace the factory passage from the door to the body. Identify what sits behind each end before releasing a seal.",
-  "Check that an approved passage fits the entire molded plug. If verified, route clear of window glass, regulator, hinges, locks, drains and sensors.",
-  "Seat both ends of the sleeve. Keep fingers clear. Move this door in stages and check for pull or pinching. Stay on this side for the mirror check.",
-  "A solid connector with no approved passage is a stop. Never drill it, cut off a plug or route a wire through a closing seam."
+  "With the front door open, look between its hinge edge and the body.",
+  "The flexible rubber sleeve protects the factory wiring. Trace it visually from one end to the other.",
+  "Check the vehicle diagram for a connector block. An intact sleeve does not prove there is room for an extra cable.",
+  "A proposed path must preserve both seals and clear the hinge, door check and restraint wiring.",
+  "Never pierce the sleeve or push a tool through a connector. Stop without an approved passage."
  ],
  "mirror": [
-  "Check the mirror on the same door first. Finish this side before you start the other door.",
-  "Stay on this door with power isolated. Match its mirror, base and wiring to Nissan's drawing. The blind spot lamp is inside the car at the front corner of the door.",
-  "Allow room for the glass, motor, heater, pivot and wiring. Never force the glass. Check the removable fixture and lead throughout the safe range in the service procedure.",
-  "Photograph the position and slack. Restore wiring, handle cables, seals and trim. Check the latch and handles. Repeat steps thirty one through thirty three on the other door before testing power.",
-  "Leave the glass and housing intact if access, clearances or a valid template are missing. Never drill from this sketch."
+  "Find the mirror housing on the outside of the front door.",
+  "Compare its underside and base to the exact mirror parts diagram. Factory camera and standard housings can differ.",
+  "Confirm clearance for glass adjustment and folding, the signal light and the wiring inside.",
+  "Check how the proposed cable would enter the door while protecting the seals, window and blind spot indicator.",
+  "Do not pry the glass or drill the housing without the matching procedure and template."
  ],
  "fix": [
   "Check the view before making any permanent change. Use secure, removable fixtures while the car stays parked.",
@@ -238,18 +238,18 @@
   "If a view or marker is missing, stay with temporary mounts. Never drive with loose fixtures or temporary wiring."
  ],
  "permanent": [
-  "Only proceed if the temporary camera test passed and the exact mounts, templates and clearances have been verified.",
-  "Repeat full isolation. Match the template and mounting method. Inspect both sides again. Prefer a documented removable mount where possible.",
-  "Follow each mount's procedure for fasteners, torque, strain relief, edge protection, corrosion protection, seals and cure time. Keep drains clear.",
-  "Reconnect every labeled lead while isolated. Compare routes to your photos. Secure all four runs clear of heat, movement, air bags and sharp edges.",
-  "Stop if the mount calls for an undocumented cut, a blocked passage, changing safety equipment or a hole you cannot inspect from behind."
+  "Review the four candidate areas from outside the car.",
+  "At the grille and trunk, check sensor clearance, plate visibility and access to the factory lens and release.",
+  "At both mirrors, confirm the glass and housing can move freely. Verify cable slack at each hinge.",
+  "Match the supplied bracket and seal to a verified template. Review the temporary image test for every position.",
+  "An example camera position is never a drill mark. Stop if any template, clearance or sealing detail is missing."
  ],
  "close": [
-  "Work through one area at a time. Use the photos you took before removing each panel.",
-  "With power isolated, restore both moisture barriers, cables, connectors, indicators and trim per Nissan. Verify the latch and handle linkages and a safe exit before closing each door.",
-  "Secure trunk wiring, restore the liner and check hinge slack, release and latch. Recheck display, camera and harness locks. Keep ventilation paths clear.",
-  "Seat the radio without force. Start the correct fasteners by hand, tighten to verified values and refit the cover and screen as the kit directs. Account for every clip and tool.",
-  "No part moves or pinches. The controls, sight lines, passenger air bag area and footwells remain clear."
+  "Check the dashboard, doors and trunk against your original photos.",
+  "At the dash, account for plugs, screws and clips. Check that the air vents, hazard switch and warning lights stay clear.",
+  "At both doors, verify the barriers, seals, handles, switches and sensor wiring with the service instructions.",
+  "At the trunk, check the liner, latch, release and hinge clearance. Use the documented reassembly order and fastener values.",
+  "Stop for a missing clip, trapped wire, loose panel or blocked exit. Never force trim into place."
  ],
  "mounted": [
   "Now test the actual rear view, with the camera secured and the trunk closed.",
@@ -259,39 +259,39 @@
   "Stop for any fault, frozen view, blocked lens or loss of the automatic rear picture. Keep the car parked."
  ],
  "space": [
-  "Calibration combines four pictures into a view from above. Start on a flat surface in even light.",
-  "Use the space arranged while the car was intact. Wheels straight, mirrors unfolded, tire pressures correct and normal load. Select Park and apply the parking brake.",
-  "With power off, clean the lenses and clear the ground. Use a level, dry area with even light and no shadows across the markers.",
-  "Compare the saved app profile and target graphic against the actual cloths. Locate every required edge, square and centerline before measuring.",
-  "Do not start calibration until the exact profile, layout, spacing and units agree. Keep the car stationary through all measurements."
+  "Calibration starts with the area around the whole car.",
+  "Find a level, evenly lit site with clearance in front, behind and beside both doors.",
+  "Check the kit instructions for the required ground area, tire conditions and vehicle loading.",
+  "Confirm the exact calibration profile in the receiver before planning any target locations.",
+  "If the profile or required clearances are missing, do not start calibration."
  ],
  "mats": [
-  "Match the cloths to the diagram on your own screen. The drawing here is an example of the idea.",
-  "Use the exact target count and dimensions in the drawing. The proposed long L zero two three cloth measures four point four by one point two meters. Confirm the selected variant and black-square sizes before use.",
-  "If the app specifies front and rear mats, center them on the indicated axis and measure from its named reference points. Compare corresponding distances left and right.",
-  "Flatten folds and keep tape off the print. In a short parked session verify every required marker appears fully in the correct camera. Switch off before adjustments.",
-  "Stop if the app shows different mats, an unknown gap or cropped corners. Never infer a distance from an illustration."
+  "The targets belong on the ground around the parked car.",
+  "Identify the exact cloth pattern, quantity and size required by your receiver's profile.",
+  "Compare the orientation marks and measurement points with the supplied calibration drawing.",
+  "Check for folds, uneven ground, shadows or obstructions in any camera view.",
+  "A product drawing cannot set the spacing. Leave the settings unchanged until the matching instructions are available."
  ],
  "dimensions": [
-  "Look at the ends of each arrow. A distance is only useful if you measured between the right two points.",
-  "Copy the exact endpoints and units from the app before measuring. Check whether a width includes the mirrors, body edges or wheel centers.",
-  "With ignition off, measure each distance twice. Record the starting point, ending point, number and unit together. Confirm both readings agree.",
-  "Photograph original settings. In a brief parked session, select the matching profile and enter only the requested values. Read them back before proceeding.",
-  "Stop for ambiguous units or endpoints. Wheelbase, track, body width and camera spacing are different measurements."
+  "The calibration app needs distances between specific points on the ground.",
+  "Read both ends of each measurement arrow in the receiver's own drawing.",
+  "Check the units and the reference edges. Body length, wheelbase and camera spacing are different measurements.",
+  "Record the actual values twice and compare them before entering any number.",
+  "Never substitute the car's published dimensions for measurements between targets or camera lenses."
  ],
  "corners": [
-  "Each marker connects a point in the camera picture to a known position on the ground.",
-  "In Park, start the approved alignment routine. Use automatic detection if supported. Check every point against the highlighted target.",
-  "If manual adjustment is supported, follow the app's order and zoom where possible. Place each marker exactly on its indicated corner.",
-  "Inspect the preview for all four views. Check the left and right sides against the real car before accepting.",
-  "If a point is hidden or the preview twists, check cable labels, lens direction, lighting, folds and measurements before trying again."
+  "The corner marks on the screen correspond to specific points on the physical targets.",
+  "Compare the selected camera view with the matching side of the car.",
+  "Check the target orientation, corner order and exact intersections in the instructions for that software version.",
+  "If a corner is hidden or distorted, check the physical setup and the lens view before changing anything.",
+  "Do not guess a corner or save an alignment from an example picture."
  ],
  "seams": [
-  "Here's a simple way to spot an alignment error. A straight line on the ground should stay straight where two pictures meet.",
-  "Save a good alignment. In Park, switch off, remove the mats and place short straight tape lines across the four ground areas where views meet.",
-  "In a short parked check, compare the actual lines against the overhead image. Look for gaps, doubled sections and sudden jumps at every corner.",
-  "Compare all individual camera views with real stationary objects. Restart and check that alignment was saved. Switch off and remove all test material. Keep the chocks in place.",
-  "Fix a bad join before relying on the stitched view. Recheck after a mirror folds back into position or a mount moves."
+  "A seam is where two camera pictures meet in the overhead view.",
+  "With the car stationary, compare a continuous line on the ground across each image boundary.",
+  "Look for a jump, double image or missing section. Check the individual views against the actual surroundings.",
+  "Review any discrepancy against the kit's alignment and validation procedure.",
+  "If a view is missing, reversed or misleading, keep the car parked. Never rely on the stitched view alone."
  ],
  "checkdrive": [
   "Keep the car parked for this entire final review. Compare each result with the notes you made at the beginning.",
@@ -308,11 +308,11 @@
   "Do not drive until safety functions work. For an unresolved fault, arrange qualified diagnosis or transport. Never erase safety codes as a test."
  ],
  "restore": [
-  "This is the return path for a fit or compatibility problem. Stop for damaged wiring or a safety fault.",
-  "For a reversible fit or compatibility failure, isolate power through both waits. Support the new assembly. Disconnect only the added components using their release instructions.",
-  "Match every factory connector to its original photo, including the original camera path. Remove or safely secure and isolate added wiring. Restore all seals, switches, panels, original fixings and the cover.",
-  "Only if the wiring is undamaged and safe, follow Nissan's power restoration and reset procedures. Compare all baseline functions and the parked reverse test with the original results.",
-  "Keep the car parked if the rear view, warnings, normal door operation, sealing or secure mounting cannot be restored. Arrange qualified service."
+  "A return to the factory setup needs the original radio, plugs, fasteners and photos.",
+  "Start with the fault record. If wiring is damaged or a safety system has a fault, arrange qualified service.",
+  "Verify the isolation procedure and both waits before touching wiring. Match each factory plug to its original socket record.",
+  "Check the original rear camera path, trim, switches, seals and every required reset against Nissan instructions.",
+  "Keep the vehicle parked until all original safety functions and the rear view have been verified."
  ],
  "tool-socket": [
   "A socket has two ends. The fastener fits one end, and the ratchet fits the other.",

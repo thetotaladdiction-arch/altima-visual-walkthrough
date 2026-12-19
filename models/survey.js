@@ -518,15 +518,15 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
   }
   const zones=['space','fix','mats','corners','seams'].includes(id)?views():null;
 
-  // Installed cameras for the calibration steps. Positions are illustrative.
+  // Loose kit examples in open space. The original rear camera belongs
+  // to the sedan itself and stays visible above the license plate.
+  const examples=root.userData.locations;
   if(['space','mats','corners','seams'].includes(id)){
     const lens=material(0x0d1b26,.12,.5);
     for(const [name,yaw,tilt] of [['front',0,.35],['rear',pi,.5],['left',half,1.05],['right',-half,1.05]]){
-      const loc=root.userData.locations?.[name];if(!loc)continue;
-      const pod=group(g,'Installed camera (illustrative) · '+name,...loc);pod.rotation.y=yaw;
-      // The front point lies on the grille face below the emblem; the other
-      // three sit just off their surfaces. Rest each housing on the body.
-      const head=group(pod,'Lens',0,0,name==='front'?.025:0);head.rotation.x=tilt;
+      const loc=examples[name];
+      const pod=group(g,'Loose kit example · confirm on your car · '+name,...loc);pod.rotation.y=yaw;
+      const head=group(pod,'Lens',0,0,0);head.rotation.x=tilt;
       casework(head,rubber,0,0,-.012,.046,.034,.03,.008);
       cyl(head,steel,0,0,.004,.0135,.008,'z');
       mesh(head,dome,lens,0,0,.008).scale.set(.0105,.0105,.004);
@@ -546,7 +546,7 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
       const ends=sketch();
       for(const s of [-1,1])ends.dash(CAR.half+.05,s*CAR.end,1.5,s*CAR.end,.0045,.05,.03);
       const endLines=mesh(g,ends.build(),chalkWhite,0,.0016,0);
-      const lengthTag=tag(g,'CAR LENGTH 4,900 mm',1.84,-.1,.095);
+      const lengthTag=tag(g,'4,900 mm · NO PLATE BRACKET',2.5,-.1,.095);
       cue(6.4,11.2,lengthTag,'Car length 4,900 mm');
       // 2. Room to open the doors, hood and trunk. Arcs show the idea only.
       const room=sketch(),hw=.0045;
@@ -694,11 +694,9 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
       for(const z of [CAR.rear,CAR.front])sum.dash(1.5,z,1.88,z,.003,.04,.03);
       const wheelbase=mesh(g,sum.build(),teal,0,.0035,0);
       const wbTag=tag(g,'WHEELBASE 2,825 mm',2.12,.03,.085);
-      const loc=root.userData.locations||{},zf=loc.front?.[2]??2.448,zr=loc.rear?.[2]??-2.469;
-      const cam=sketch();dims(cam,-1.62,zr,-1.62,zf,.0065,.08);
-      for(const z of [zr,zf])cam.dash(0,z+Math.sign(z)*.04,-1.68,z+Math.sign(z)*.04,.003,.04,.03);
-      const spacing=mesh(g,cam.build(),caution,0,.0035,0);
-      const camTag=tag(g,'CAMERA SPACING · FROM KIT',-1.92,0,.085,{plate:caution,ink:slate});
+      // A dimension arrow here would turn the display positions into a
+      // suggested measurement. Only the real kit can define that span.
+      const camTag=tag(g,'KIT SPACING · UNCONFIRMED',-1.92,0,.085,{plate:caution,ink:slate});
       // Opening line: the two arrow ends are the points that matter.
       const ends=[CAR.rear,CAR.front].map(z=>ring(g,mint,1.82,.005,z,.075,.01,'y'));
       steps.push((p,study)=>{
@@ -710,7 +708,7 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
         vis(agree,study?ease(p,.56,.62):pulse(seconds,22.8,23.4,26.8,27.6));
         const intro=study?0:pulse(seconds,.2,.9,6,6.7);
         const s=study?ease(p,.66,.76):ease(seconds,37.7,38.6);
-        show(wheelbase,Math.max(s,intro));vis(wbTag,s);show(spacing,s);vis(camTag,s);
+        show(wheelbase,Math.max(s,intro));vis(wbTag,s);vis(camTag,s);
         for(const e of ends){show(e,intro);e.scale.setScalar(1+.3*Math.sin(seconds*3.1)**2);}
         // Labels face the side view when inspecting and the front view in
         // the guided summary, where all four measurements are in frame.
@@ -949,11 +947,11 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
     cyl(gauge,rubber,.004,0,0,.009,.02,'x');
     const scale=cyl(gauge,paper,.17,0,0,.0045,.07,'x');
     cue(9.7,13.4,gauge,'Tire pressure',.06,0,0);
-    // Lens cleaning on the left mirror camera with a microfibre pad.
+    // Lens cleaning on the loose left kit camera with a microfibre pad.
     const pad=group(g,'Microfibre pad',0,0,0);
     casework(pad,material(0x4a86c6,.95,0),0,0,0,.11,.012,.09,.005);
     cue(17.6,20.6,pad,'Clean every lens');
-    const loc=root.userData.locations?.left||[.977,.953,.696];
+    const loc=examples.left;
     const tagA=tag(g,'CHECK: PROFILE · LAYOUT · SPACING · UNITS',-2.95,0,.1,{plate:caution,ink:slate});
     // Each gap between body and cloth is unknown here: arrows and a question
     // mark only. The numbers come from the app's own layout.
@@ -975,8 +973,8 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
       const c=study?0:pulse(seconds,17.7,18.2,20.4,20.9);
       show(pad,c);
       const a=seconds*7.5;
-      pad.position.set(loc[0]+.02+.018*Math.cos(a),loc[1]-.05,loc[2]+.018*Math.sin(a));
-      pad.rotation.set(0,0,-.6);
+      pad.position.set(loc[0]+.009+.007*Math.cos(a),loc[1]-.016+.004*Math.cos(a),loc[2]+.018*Math.sin(a));
+      pad.rotation.set(0,0,.52);
       const e=study?ease(p,.9,.95):pulse(seconds,30.6,31.4,34.8,35.6);
       for(const c2 of cloths)show(c2.outline,e);
       show(centreline,study?ease(p,.86,.9):ease(seconds,30.8,31.6));
@@ -1063,14 +1061,13 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
   }
 
   if(id==='fix'){
-    // Temporary demonstration optics. A padded removable fixture keeps
-    // the lens supported without depicting any hole, permanent bond or route.
+    // Loose demonstration optics. No bracket or attachment point is known.
     const glass=material(0x13253a,.1,.38),coating=material(0x3a7079,.17,.45);
     const rim=new T.LatheGeometry([[.138,-.083],[.16,-.073],[.171,-.055],
       [.171,.037],[.167,.056],[.154,.074],[.144,.08]].map(([r,z])=>new T.Vector2(r,z)),32);
     for(const [j,name] of ['left','right','front','rear'].entries()){
-      const loc=root.userData.locations[name],yaw=[half,-half,0,pi][j];
-      const holder=group(g,'Temporary view · '+name,...loc);holder.rotation.y=yaw;
+      const loc=examples[name],yaw=[half,-half,0,pi][j];
+      const holder=group(g,'Loose kit example · confirm on your car · '+name,...loc);holder.rotation.y=yaw;
       const head=group(holder,'Loose camera illustration');
       mesh(head,rim,navy).rotation.x=half;
       cyl(head,rubber,0,0,0,.143,.18,'z');
@@ -1088,28 +1085,18 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
       const halo=ring(head,mint,0,0,.021,.222,.018,'z');
       const side=j<2;
       head.scale.setScalar(side?.197:.234);
-      // Seat the support on the underside of the mirror, or against a
-      // padded surface ahead of the bumper. The backing stays with the lens.
-      const saddle=group(head,'Illustrative removable fixture');
-      casework(saddle,rubber,0,0,-.143,.319,.353,.128,.037);
-      casework(saddle,amber,0,0,-.198,.409,.387,.066,.025);
-      casework(saddle,jade,0,0,-.239,.418,.401,.044,.016);
-      if(side){
-        casework(saddle,navy,0,.194,-.162,.275,.296,.108,.025);
-        casework(saddle,jade,0,.347,-.144,.382,.064,.258,.023);
-      }
+      cyl(head,navy,0,0,-.089,.139,.016,'z');
       if(!j) {
-        cue(3,6.69,saddle,'Temporary fixture',0,.171,-.104);
-        cue(6.77,9.18,head,'Illustrative position',0,0,.188);
+        cue(3,6.69,head,'Loose kit example',0,.12,-.08);
+        cue(6.77,9.18,head,'Confirm on your car',0,0,.188);
         cue(38.85,40.95,head,'Check for binding',0,.12,0);
       }
       steps.push((p,study)=>{
         const bring=study?ease(p,.12,.91):ease(seconds,3+j*.82,7.47+j*.82);
         const check=study?0:pulse(seconds,41.16+j*.79,41.38+j*.79,41.7+j*.79,42.07+j*.79);
-        // The front point is on the grille face: the backing rests on the
-        // grille bars and the top stays clear of the emblem above.
-        head.position.z=(side?.025:j===2?.062:.011)+.321*(1-bring);
-        head.position.y=(side?-.039:j===2?-.032:.019)+.071*(1-bring);
+        // Keep an air gap, even at the end of the approach.
+        head.position.z=.321*(1-bring);
+        head.position.y=.071*(1-bring);
         head.rotation.x=(side?.14:.042)-.31*(1-bring);
         halo.visible=check>.0001;
         halo.scale.setScalar(Math.max(.001,ease(check,0,.26))*(1+.33*check));
@@ -1127,7 +1114,7 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
   if(id==='corners'){
     // The reference coordinates come from the example cloth. The floating
     // crosshair is a screen cursor, not an object to put on the cloth.
-    const eye=root.userData.locations?.front||[0,.5,2.448];
+    const eye=examples.front;
     const rays=[];
     for(const [j,mark] of marks.entries()){
       const x=mark.position.x,z=mark.position.z;

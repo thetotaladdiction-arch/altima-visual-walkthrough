@@ -676,268 +676,368 @@ export function makeBench(T, id) {
   }
 
   if (['park','minus','off','reconnect'].includes(id)) {
-    const b=group(stage,.12,-.02,0);
-    // Driver-side battery corner of the US 2025 Altima 2.5, after the owner's
-    // manual drawings (battery location, current sensor LDI3272). Looking
-    // outboard across the engine toward the driver fender: windshield to the
-    // left, front of the car to the right. Sealed case with no vent caps, the
-    // stamped hold-down across the middle, the negative clamp with its 10 mm
-    // nut and current sensor at the rear corner, the fuse and fusible-link
-    // box behind and the radiator fan zone ahead. Sizes are illustrative.
-    b.name='Battery corner • terminal inspection';
-    const graphite=plastic(0x292b2f,.57), shell=plastic(0x17191c,.48),
-          rim=plastic(0x444749,.62), enamel=plastic(0x202328,.31,.43),
-          capRed=plastic(0xb61e21,.39), ridgeRed=plastic(0xe4312c,.39),
-          lead=plastic(0x91918f,.61,.4), passivate=plastic(0xb2a27e,.365,.72),
-          sensorGrey=plastic(0x50555b,.46), latchGrey=plastic(0x9da3a8,.5),
-          fuseBlack=plastic(0x232528,.6), bootOrange=plastic(0xe0641c,.68),
-          strapYellow=plastic(0xe7bf2c,.58);
-    const glowMat=()=>new T.MeshBasicMaterial({color:0x5fe0bd,transparent:true,opacity:0,depthWrite:false,toneMapped:false});
-    // Tray, stamped support and shallow raised rails.
-    box(b,enamel,4.71,.148,3.42,0,-2.827,0,.067);
-    box(b,shell,4.35,.091,3.12,0,-2.729,0,.039);
-    for(const s of [-1,1]){
-      box(b,enamel,.076,.264,3.335,2.307*s,-2.737,0,.029);
-      box(b,enamel,4.501,.127,.086,0,-2.733,s*1.647,.024);
-      box(b,enamel,.362,.18,3.395,1.338*s,-2.962,0,.044);
-      box(b,graphite,.209,.081,3.399,1.338*s,-3.019,0,.036);
-      for(const z of [-1.503,1.503]){
-        cyl(b,gun,.088,.021,2.182*s,-2.741,z,24);
-        cyl(b,zinc,.067,.078,2.182*s,-2.707,z,6);
+    // Shared engine bay for the battery steps: US 2025 Altima SR 2.5 (L34).
+    // True scale in decimetres (1 unit = 10 cm): +x toward the driver fender,
+    // +y up, +z toward the front bumper.
+    // Owner's manual: LDI3652 (PDF p.18/457) puts the battery behind the air
+    // cleaner, inboard of the driver strut tower, with the brake fluid
+    // reservoir inboard and the fuse/fusible-link boxes along the fender;
+    // LDI3272 (p.469) shows the terminals on the inboard edge and the current
+    // sensor just past the negative clamp; LPD3370 (printed p.201) puts the
+    // support rod into the hood slot on the passenger side and lowers the hood
+    // to about 30 cm before releasing it; p.468: sealed lid with no vent caps.
+    // FACTS.md item 1 (2019-2024 guide): + toward the front, - toward the
+    // windshield, 10 mm terminal nuts, red flip cover on +, fabric heat-shield
+    // flap, one-bolt hold-down on the driver side of the tray.
+    // Anything those sources leave open carries a "confirm on your car" tag.
+    // Engine, radiator and passenger-side parts are context only.
+    const bay=group(stage),turn=group(bay),car=group(turn);
+    bay.name='Engine bay • battery corner';
+    const park=id==='park';
+    const END={park:42,minus:37.8854,off:43.1035,reconnect:56.4426}[id];
+    const coat=(color,roughness,metalness,clearcoat,clearcoatRoughness)=>
+      new T.MeshPhysicalMaterial({color,roughness,metalness,clearcoat,clearcoatRoughness});
+    const paint=coat(0x060709,.3,.22,1,.045), shellPaint=coat(0x0b0c0e,.44,.16,.5,.2);
+    const pp=plastic(0x17181a,.74), ppSatin=plastic(0x1f2124,.55), ppGrey=plastic(0x3b3e42,.6),
+          caseBlack=plastic(0x141517,.5), lidBlack=plastic(0x1c1e21,.44), felt=plastic(0x1c1c1e,.97),
+          hook=plastic(0x2c2d30,.92), jacket=plastic(0x0e0f10,.52), loom=plastic(0x121315,.6),
+          seal=plastic(0x0b0c0d,.82), lead=plastic(0x8b8d8a,.6,.42), terminal=plastic(0xaeb0ac,.38,.8),
+          zincBolt=plastic(0xcfd1cd,.28,.86), blackBolt=plastic(0x2a2c2f,.42,.55), clampSteel=plastic(0x222428,.48,.5),
+          capRed=plastic(0xb3121a,.33), ridgeRed=plastic(0xcf2229,.36), sensorBody=plastic(0x2e3135,.48),
+          alu=plastic(0x8e9295,.46,.78), castAlu=plastic(0x6c7074,.62,.6), engine=plastic(0x222427,.62,.25),
+          camGrey=plastic(0x2c2e31,.58,.12), milky=plastic(0xd5d1c3,.4), dipYellow=plastic(0xe9b821,.45),
+          markGrey=plastic(0xb4b7ba,.5), bootOrange=plastic(0xe0641c,.68), strapYellow=plastic(0xe7bf2c,.58),
+          core=plastic(0x3c4043,.56,.55), floor=plastic(0x060607,1), rodBlack=plastic(0x15161a,.36,.5);
+    felt.userData.felt=true;
+    const glowMat=(depthTest=true)=>new T.MeshBasicMaterial({color:0x5fe0bd,transparent:true,opacity:0,depthWrite:false,depthTest,toneMapped:false});
+    const B=(p,m,w,h,d,x,y,z,r=.03,rx=0,ry=0,rz=0)=>box(p,m,w,h,d,x,y,z,r,rx,ry,rz);
+    const lathe=(p,m,pts,n,x,y,z,rx=0,ry=0,rz=0)=>
+      mesh(p,reuse('bay:'+n+':'+pts.join(';'),()=>turnedGeo(pts,n)),m,x,y,z,rx,ry,rz);
+    // Chamfered round part along local y (posts, caps, bushings).
+    const round=(p,m,r,h,x,y,z,rx=0,ry=0,rz=0,top=r,n=32)=>{
+      const a=h/2,e=Math.min(r,top,h)*.16;
+      return lathe(p,m,[[0,-a],[r-e,-a],[r,-a+e],[top,a-e],[top-e,a],[0,a]],n,x,y,z,rx,ry,rz);
+    };
+    // Hex head or nut without a bore, chamfered, af = across flats.
+    const hexPart=(p,m,af,h,x,y,z,rx=0,ry=0,rz=0)=>{
+      const r=af/Math.sqrt(3),a=h/2,e=h*.18;
+      return lathe(p,m,[[0,-a],[r*.86,-a],[r,-a+e],[r,a-e],[r*.86,a],[0,a]],6,x,y,z,rx,ry,rz);
+    };
+    // Corrugated loom or rubber bellows: rings follow the tube length.
+    function ribbed(p,m,r,points,pitch,depth=.13){
+      const path=new T.CatmullRomCurve3(points.map(v=>new T.Vector3(...v)));
+      const len=path.getLength(),n=Math.max(32,Math.round(len/pitch*6)),rs=14;
+      const geo=new T.TubeGeometry(path,n,r,rs,false);
+      const P=geo.attributes.position,c=new T.Vector3(),v=new T.Vector3();
+      for(let i=0;i<=n;i++){
+        path.getPointAt(i/n,c);
+        const k=1+depth*Math.cos(2*pi*i/n*len/pitch);
+        for(let j=0;j<=rs;j++){
+          const q=i*(rs+1)+j;
+          v.fromBufferAttribute(P,q).sub(c).multiplyScalar(k).add(c);
+          P.setXYZ(q,v.x,v.y,v.z);
+        }
       }
+      geo.computeVertexNormals();
+      const {uv}=geo.attributes;
+      for(let q=0;q<uv.count;q++)uv.setXY(q,uv.getX(q)*len,uv.getY(q)*2);
+      return mesh(p,geo,m);
     }
-    // Molded polypropylene case, stepped base flange and lid joint.
-    box(b,shell,3.967,2.541,2.801,0,-1.378,0,.084);
-    box(b,graphite,4.098,.159,2.951,0,-2.595,0,.036);
-    box(b,shell,4.032,.072,2.871,0,-2.492,0,.025);
-    box(b,shell,4.072,.041,2.914,0,-.19,0,.015);
-    box(b,rim,4.094,.039,2.932,0,-.163,0,.014);
-    box(b,graphite,4.087,.261,2.923,0,-.008,0,.042);
-    box(b,shell,4.096,.03,2.929,0,-.086,0,.009);
-    // Flat sealed lid with no removable vent caps (owner's manual p.468):
-    // terminal shelves at both ends of the inboard edge, small end vents only.
-    box(b,shell,4.032,.221,1.968,0,.215,-.45,.036);
-    box(b,shell,1.96,.223,.913,0,.216,.953,.034);
-    box(b,graphite,3.907,.031,.934,0,.328,-.539,.012);
+    // Thin closed panel from a top-surface function (u along +x, v along +z).
+    function sheet(p,m,nu,nv,at,thick){
+      const P=[],U=[],I=[];
+      const add=(q,dy=0)=>{P.push(q[0],q[1]-dy,q[2]);U.push(q[0],q[2]);return P.length/3-1;};
+      for(const [dy,up] of [[0,true],[thick,false]]){
+        const base=P.length/3;
+        for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++)add(at(i/nu,j/nv),dy);
+        for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){
+          const a=base+j*(nu+1)+i,b=a+1,c=a+nu+1,d=c+1;
+          if(up)I.push(a,c,b,b,c,d);else I.push(a,b,c,b,d,c);
+        }
+      }
+      const rim=[];
+      for(let i=0;i<nu;i++)rim.push([i,0]);
+      for(let j=0;j<nv;j++)rim.push([nu,j]);
+      for(let i=nu;i>0;i--)rim.push([i,nv]);
+      for(let j=nv;j>0;j--)rim.push([0,j]);
+      rim.push(rim[0]);
+      for(let k=0;k<rim.length-1;k++){
+        const q0=at(rim[k][0]/nu,rim[k][1]/nv),q1=at(rim[k+1][0]/nu,rim[k+1][1]/nv);
+        const a=add(q0),b=add(q1),c=add(q0,thick),d=add(q1,thick);
+        I.push(a,b,c,b,d,c);
+      }
+      const g=new T.BufferGeometry();
+      g.setAttribute('position',new T.Float32BufferAttribute(P,3));
+      g.setAttribute('uv',new T.Float32BufferAttribute(U,2));
+      g.setIndex(I);g.computeVertexNormals();
+      return mesh(p,g,m);
+    }
+
+    // ---- Body shell: floor shadow, aprons, strut towers, fenders, cowl.
+    B(car,floor,17,.2,13.6,0,-3.1,.2,.05);
+    const yg=z=>3.85-.095*(z+6.1);
     for(const s of [-1,1]){
-      box(b,rim,.042,.044,1.803,1.947*s,.332,-.437,.014);
-      if(s>0) box(b,graphite,.691,.092,.112,s*1.588,.36,.399,.019);
-      box(b,rim,.03,.036,.86,s*.995,.33,.953,.01);
-      cyl(b,shell,.059,.058,s*2.004,.235,-1.188,24,0,0,half);
-      cyl(b,rubber,.037,.061,s*2.007,.235,-1.188,24,0,0,half);
+      B(car,shellPaint,.1,5.9,12.3,7.98*s,-.05,-.05,.03);
+      // Strut tower dome with its three stud nuts and rubber centre cap.
+      const tower=group(car,7.3*s,0,-3.0);
+      lathe(tower,shellPaint,[[0,-1.6],[1.06,-1.6],[.97,.6],[.88,1.55],[.82,1.82],[.74,1.9],[0,1.9]],40,0,0,0);
+      lathe(tower,seal,[[0,0],[.3,0],[.31,.05],[.26,.2],[0,.22]],28,0,1.88,0);
+      for(let k=0;k<3;k++){
+        const a=pi/2+k*2*pi/3;
+        hexPart(tower,blackBolt,.14,.09,.55*Math.cos(a),1.94,.55*Math.sin(a));
+        round(tower,blackBolt,.04,.08,.55*Math.cos(a),2.0,.55*Math.sin(a),0,0,0,.032,12);
+      }
+      // Fender: a narrow top beside the hood gutter rolling over into the side.
+      // Outer edge at about 9.25 dm from the centre line (body about 1.85 m wide).
+      sheet(car,paint,26,26,(u,v)=>{
+        const z=-6.1+13.1*(s>0?v:1-v),d=u*4.43;
+        let x,y;
+        if(d<.5){x=8.0+d;y=.03*Math.sin(pi*d/.5);}
+        else if(d<1.678){const a=(d-.5)/.75;x=8.5+.75*Math.sin(a);y=.75*(Math.cos(a)-1);}
+        else{x=9.25+.04*(d-1.678);y=-.75-(d-1.678);}
+        return [s*x,yg(z)+y,z];
+      },.03);
+      B(car,shellPaint,.05,.42,12.1,7.99*s,3.15,-.05,.01,.0948);
+      // Gutter channel under the hood edge, closing the gap into the bay.
+      B(car,shellPaint,.62,.04,12.1,7.69*s,2.95,-.05,.01,.0948);
+      for(const z of [-4.5,-.6,3.4])hexPart(car,blackBolt,.1,.05,7.9*s,yg(z)+.03,z);
     }
-    // Printed caution pictograms on the inboard face (manual p.467).
-    decal(b,2.36,.6,batteryCautions,.62,-.66,1.405,0,0,0,{roughness:.56,metalness:0});
-    const labelGlow=glowMat(), labelCue=group(b,.62,-.66,1.414);
-    for(const [w,h,x,y] of [[2.5,.05,0,.325],[2.5,.05,0,-.325],[.05,.7,1.25,0],[.05,.7,-1.25,0]]){
-      const edge=mesh(labelCue,reuse('unit',()=>new T.PlaneGeometry(1,1)),labelGlow,x,y,0);
-      edge.scale.set(w,h,1); edge.name='Caution frame';
+    // Cowl top with intake louvers and the hood seal; windshield base behind.
+    B(car,pp,15.6,.26,.82,0,3.42,-6.55,.08);
+    for(let i=-9;i<=9;i++)if(Math.abs(i)>1)B(car,seal,.42,.03,.5,i*.78,3.56,-6.6,.012);
+    B(car,seal,15.2,.1,.12,0,3.57,-6.13,.04);
+    B(car,shellPaint,15.8,6.6,.12,0,.2,-6.26,.03);
+    B(car,glass,15.0,.04,2.95,0,4.33,-8.28,.02,.4715);
+    // Brake booster, master cylinder and its fluid reservoir (inboard of the
+    // battery's rear corner, LDI3652 item 5).
+    round(car,blackBolt,1.15,1.45,3.0,.25,-5.42,half,0,0,1.15,48);
+    round(car,alu,.3,1.3,3.0,.52,-4.1,half,0,0,.26,24);
+    B(car,milky,.82,.95,1.0,3.0,1.48,-4.1,.12);
+    round(car,blackBolt,.31,.2,3.0,2.05,-4.1,0,0,0,.29,28);
+    B(car,ppGrey,.08,.5,.7,3.42,1.3,-4.1,.02);
+
+    // ---- Engine (PR25DD) and front end: context shapes only.
+    B(car,engine,6.8,3.9,5.6,-1.0,-1.05,-.2,.25);
+    B(car,camGrey,6.2,1.25,2.8,-1.1,1.52,-1.4,.28);
+    for(let i=0;i<7;i++)B(car,engine,6.0,.06,.08,-1.1,2.16,-2.55+i*.38,.02);
+    for(let i=0;i<4;i++){
+      const x=-3.0+i*1.4;
+      round(car,engine,.22,.36,x,2.3,-1.25,0,0,0,.2,24);
+      B(car,ppGrey,.36,.22,.5,x,2.46,-1.0,.05);
+      wire(car,jacket,.03,[[x,2.5,-.75],[x+.2,2.55,-.4],[x+.6,2.5,-.2],[x+1.2,2.42,-.12]],16);
     }
-    // Stamped hold-down across the middle of the lid (LDI3272): two pressed
-    // legs around an arched opening, J-bolts at the outboard edge.
-    const strap=new T.Shape();
-    strap.moveTo(-.74,-1.36); strap.lineTo(.74,-1.36); strap.lineTo(.74,1.64);
-    strap.lineTo(.4,1.64); strap.lineTo(.4,-.02); strap.absarc(0,-.02,.4,0,-pi,true);
-    strap.lineTo(-.4,1.64); strap.lineTo(-.74,1.64); strap.closePath();
-    const holdGeo=new T.ExtrudeGeometry(strap,{depth:.05,bevelSize:.014,bevelThickness:.014,bevelSegments:2,curveSegments:24});
-    holdGeo.translate(0,0,-.025);
-    mesh(b,holdGeo,enamel,0,.385,0,-half);
-    for(const s of [-1,1]){
-      const x=.57*s;
-      box(b,enamel,.1,.03,2.5,x,.43,.08,.013);
-      box(b,enamel,.24,.2,.05,.5*s,.31,1.39,.016);
-      cyl(b,zinc,.033,3.05,x,-1.11,-1.56,16);
-      cyl(b,satin,.092,.016,x,.418,-1.56,24);
-      cyl(b,zinc,.074,.075,x,.462,-1.56,6);
-      cyl(b,bright,.04,.05,x,.52,-1.56,16);
+    round(car,engine,.3,.22,-2.4,2.25,-2.3,0,0,0,.28,32);
+    B(car,pp,6.0,1.35,2.0,-1.05,1.2,1.6,.32);
+    for(let i=0;i<4;i++){
+      const x=-3.0+i*1.4;
+      mesh(car,reuse('bay:runner',()=>new T.TorusGeometry(.62,.22,14,28,pi)),pp,x,1.4,.62,0,half,0);
+      B(car,pp,.06,.7,1.6,x+.7,1.9,1.6,.02);
     }
-    // Under-hood fuse and fusible-link box along the fender, behind the
-    // battery. Kept closed: nothing inside it belongs to this step.
-    const fuse=group(b,.55,-.5,-2.42);
-    box(fuse,fuseBlack,3,1.75,1.02,0,-.66,0,.1);
-    box(fuse,shell,3.1,.3,1.12,0,.33,0,.11);
-    box(fuse,fuseBlack,2.8,.05,.9,0,.49,0,.02);
-    for(let i=0;i<3;i++) box(fuse,rim,2.56,.03,.06,0,.515,-.3+.3*i,.012);
-    for(const s of [-1,1]){
-      box(fuse,fuseBlack,.32,.34,.09,s,.17,.58,.03);
-      box(fuse,rim,.2,.05,.07,s,.31,.63,.016);
-    }
-    // Insulating boot and restraint strap waiting on the closed lid.
-    const kit=group(fuse,-.35,.54,-.02);
-    box(kit,bootOrange,.62,.26,.5,0,.13,0,.11);
-    box(kit,bootOrange,.42,.07,.32,0,.28,0,.03);
-    mesh(kit,reuse('kitLoop',()=>new T.TorusGeometry(.2,.035,8,28)),strapYellow,.62,.04,.05,half);
-    box(kit,strapYellow,.5,.025,.08,1.02,.015,.05,.01);
-    box(kit,gun,.11,.045,.13,.8,.03,.05,.012);
-    // Radiator cooling-fan zone at the front of the bay. The fan can start
-    // at any time, even with the ignition off (owner's manual p.456). Turned
-    // toward the viewer so the zone reads; not a position measurement.
-    const fan=group(b,3.62,-.7,-.5,0,-.16);
-    fan.scale.setScalar(.9);
-    const frame=new T.Shape();
-    frame.moveTo(-1.05,-1.05); frame.lineTo(1.05,-1.05); frame.lineTo(1.05,1.05); frame.lineTo(-1.05,1.05); frame.closePath();
-    const opening=new T.Path(); opening.absarc(0,0,.9,0,2*pi,true); frame.holes.push(opening);
-    const shroudGeo=new T.ExtrudeGeometry(frame,{depth:.08,bevelSize:.02,bevelThickness:.02,bevelSegments:2,curveSegments:48});
-    shroudGeo.translate(0,0,-.04);
-    mesh(fan,shroudGeo,fuseBlack);
-    sleeve(fan,shell,.93,.89,.3,0,0,.1,half,0,56);
-    cyl(fan,graphite,.3,.36,0,0,-.08,40,half);
-    for(let k=0;k<4;k++){
-      const a=pi/4+k*half;
-      box(fan,shell,.07,.62,.05,.6*Math.sin(a),.6*Math.cos(a),.22,.02,0,0,-a);
-    }
-    const blades=group(fan,0,0,.04);
+    round(car,alu,.36,.46,2.25,1.42,1.3,0,0,half,.36,32);
+    mesh(car,reuse('bay:dip',()=>new T.TorusGeometry(.12,.035,10,24)),dipYellow,-.6,2.05,2.75,0,0,0);
+    round(car,engine,.05,.6,-.6,1.7,2.75,0,0,0,.05,12);
+    B(car,castAlu,3.2,2.2,4.2,3.95,-1.9,-1.4,.2);
+    // Passenger side: coolant reservoir and washer filler (LDI3652 items 1, 10).
+    B(car,milky,1.2,1.7,1.9,-6.7,1.45,-.25,.18);
+    round(car,blackBolt,.3,.2,-6.6,2.38,.2,0,0,0,.28,28);
+    round(car,blackBolt,.28,.2,-6.3,2.2,3.6,0,0,0,.26,28);
+    round(car,pp,.1,1.4,-6.3,1.4,3.6,0,0,0,.1,16);
+    // Radiator, top tank, fan shroud and the cooling fan on its engine side.
+    B(car,core,7.4,4.2,.28,0,-.6,5.45,.03);
+    B(car,pp,7.6,.36,.5,0,1.55,5.45,.08);
+    const shroudShape=new T.Shape();
+    shroudShape.moveTo(-3.6,-2.0);shroudShape.lineTo(3.6,-2.0);shroudShape.lineTo(3.6,2.0);shroudShape.lineTo(-3.6,2.0);shroudShape.closePath();
+    const fanHole=new T.Path();fanHole.absarc(.9,-.2,1.55,0,2*pi,true);shroudShape.holes.push(fanHole);
+    const shroudGeo=new T.ExtrudeGeometry(shroudShape,{depth:.1,bevelSize:.03,bevelThickness:.03,bevelSegments:2,curveSegments:48});
+    mesh(car,shroudGeo,pp,0,-.75,5.08);
+    sleeve(car,pp,1.62,1.55,.32,.9,-.95,4.92,half,0,64);
+    for(const a of [.3,2.4,4.5])B(car,pp,.1,1.5,.06,.9+.8*Math.cos(a),-.95+.8*Math.sin(a),4.72,.02,0,0,a-half);
+    const fan=group(car,.9,-.95,4.9);
+    round(fan,engine,.45,.5,0,0,-.3,half,0,0,.45,32);
+    const blades=group(fan);
     for(let k=0;k<7;k++){
       const g=group(blades,0,0,0,0,0,k*2*pi/7);
-      box(g,graphite,.36,.6,.024,0,.56,0,.012,0,.5,0);
+      B(g,pp,.5,1.0,.04,0,.95,0,.02,0,.45,0);
     }
-    cyl(blades,gun,.2,.14,0,0,.06,32,half);
-    decal(fan,.56,.42,fanCaution,.6,.8,.07,0,0,0,{roughness:.5,metalness:0});
-    const fanGlow=glowMat();
-    const fanCue=mesh(fan,new T.TorusGeometry(.98,.035,10,72),fanGlow,0,0,.2);
-    fanCue.name='Fan zone';
-    // Closed red insulating cap over the positive cable connection. The
-    // stepped black fusible-link housing and harness sit beside the post.
-    const nz=.979,nx=-1.47, seat=.35;
-    box(b,shell,.801,.335,.819,1.47,.283,nz,.052);
-    box(b,graphite,.427,.443,.812,2.012,.246,nz,.046);
-    box(b,shell,.327,.698,.791,2.179,-.203,nz,.031);
-    box(b,rim,.353,.068,.808,2.178,.054,nz,.018);
-    for(const delta of [-1,1]){
-      const z=nz+.211*delta;
-      box(b,shell,.243,.593,.339,2.236,-.492,z,.036);
-      box(b,graphite,.052,.223,.211,2.36,-.391,z,.022);
-      box(b,rim,.044,.086,.151,2.39,-.311,z,.013);
-      for(let k=0;k<3;k++)box(b,graphite,.038,.148,.027,2.361,-.631,z+.083*(k-1),.011);
-      wire(b,rubber,.086,[[2.244,-.686,z],[2.253,-.921,z],[2.282,-1.165,z-.057],[2.365,-1.445,.364+.115*delta],[2.381,-1.648,.034+.085*delta]]);
-    }
-    wire(b,shell,.146,[[2.38,-1.564,.098],[2.39,-1.739,-.075],[2.384,-1.947,-.301],[2.355,-2.193,-.831],[2.277,-2.681,-.965]]);
-    for(let i=0;i<9;i++)cyl(b,graphite,.157,.042,2.383,-1.647-i*.053,-.011-i*.063,20,.867);
-    box(b,enamel,.506,.431,.596,2.265,-2.629,-.969,.051);
-    box(b,shell,.316,.184,.432,2.314,-2.374,-.958,.035);
-    // Injection-molded return lip, hinge barrels, snap catch, embossed +.
-    const capShape=[[-.386,-.231],[-.271,-.368],[.523,-.368],[.572,-.298],
-                    [.572,.302],[.505,.367],[-.267,.367],[-.386,.242]];
-    profile(b,capRed,capShape,.291,.032,1.47,.424,nz,-half);
-    profile(b,ridgeRed,capShape,.041,.024,1.47,.307,nz,-half);
-    box(b,capRed,.228,.277,.567,2.095,.408,nz,.031);
-    for(const delta of [-1,1]){
-      box(b,ridgeRed,.715,.023,.021,1.549,.608,nz+.319*delta,.009);
-      cyl(b,capRed,.068,.234,2.189,.534,nz+.189*delta,18,half);
-      box(b,capRed,.044,.237,.094,1.959,.417,nz+.386*delta,.016);
-    }
-    box(b,capRed,.106,.21,.284,1.055,.394,nz,.023);
-    box(b,ridgeRed,.147,.051,.298,1.042,.362,nz,.017);
-    for(let j=0;j<4;j++)box(b,ridgeRed,.021,.102,.014,1.006,.448,nz-.089+.059*j,.005);
-    profile(b,ridgeRed,[
-      [-.185,-.031],[-.031,-.031],[-.031,-.185],[.031,-.185],
-      [.031,-.031],[.185,-.031],[.185,.031],[.031,.031],
-      [.031,.185],[-.031,.185],[-.031,.031],[-.185,.031]
-    ],.024,.007,1.477,.611,nz,-half);
-    // Tapered dull lead post and seal in a recessed tray. The polarity
-    // mark is on the battery itself and stays put while the clamp moves.
-    sleeve(b,shell,.293,.149,.041,nx,.141,nz);
-    sleeve(b,graphite,.237,.152,.042,nx,.176,nz);
-    cyl(b,lead,.132,.33,nx,.336,nz,40,0,0,0,.148);
-    sleeve(b,zinc,.121,.11,.004,nx,.502,nz);
-    // Molded minus mark on the lid beside the negative post (manual
-    // p.457/469): a bold light bar on a dark pad so it reads on black.
-    const marker=group(b,-1.588,.326,.399,-half);
-    box(marker,graphite,.62,.2,.05,0,0,.025,.02);
-    const indicator=box(marker,white,.36,.09,.03,0,0,.06,.012);
-    moving.add(indicator);
-    // Guide ring round the mark and a line traced from it to the post.
-    const traceGlow=glowMat();
-    const markRing=mesh(marker,reuse('markRing',()=>new T.TorusGeometry(.4,.022,8,48)),traceGlow,0,0,.09);
-    markRing.scale.set(1,.42,1); markRing.name='Minus mark';
-    const trace=wire(b,traceGlow,.02,[[-1.58,.43,.5],[-1.55,.62,.66],[-1.5,.67,.82],[-1.47,.62,.93],[-1.47,.56,.979]],40);
-    trace.name='Trace';
-    const postRing=mesh(b,reuse('postRing',()=>new T.TorusGeometry(.2,.022,8,40)),traceGlow,nx,.53,nz,half);
-    postRing.name='Negative post';
-    // The negative terminal is a folded split stamping. Its open throat
-    // faces the pinch ears, and the pinch bolt passes through both ears.
-    const clamp=group(b,nx,seat,nz,0,half);
-    clamp.name='Negative terminal and attached current sensor';
-    const split=(mat,section,angle=.169)=>{
-      const vertices=section.map(v=>new T.Vector2(...v));
-      const geo=new T.LatheGeometry(vertices,44,half+angle,pi*2-2*angle);
-      mesh(clamp,geo,mat);
+    round(blades,pp,.32,.2,0,0,0,half,0,0,.32,32);
+    // Radiator core support, its plastic cover and the hood latch.
+    B(car,shellPaint,13.2,.45,.45,0,1.78,6.12,.05);
+    B(car,pp,12.8,.22,1.3,0,2.15,6.45,.08);
+    B(car,terminal,.5,.38,.3,0,2.43,6.55,.04);
+    B(car,blackBolt,.12,.06,.46,.18,2.6,6.6,.02);
+    // Front: the nose rolls down from the support cover to the grille face,
+    // with smoked headlamp lenses at the corners (context only).
+    const nose=(u,v,lift=0)=>{
+      const x=-8.4+16.8*u,r=(x/8.4)**4,d=v*3.6;
+      let z,y;
+      if(d<.9){z=7.1+d;y=2.3-.12*d;}
+      else if(d<2.471){const a=d-.9;z=8.0+Math.sin(a);y=2.19+Math.cos(a)-1;}
+      else{z=9.0;y=1.19-(d-2.471);}
+      return [x,y+lift,z-.9*r];
     };
-    split(satin,[[.176,-.109],[.186,-.1],[.186,.091],[.181,.1],[.154,.1],
-                 [.146,.093],[.146,-.093],[.153,-.109],[.176,-.109]]);
-    for(const sign of [-1,1]){
-      const y=sign*.096;
-      split(zinc,[[.196,y-.012],[.199,y+.004],[.194,y+.014],[.157,y+.014],
-                  [.15,y+.006],[.157,y-.012],[.196,y-.012]]);
-      profile(clamp,satin,[[.145,-.084],[.339,-.091],[.379,-.049],[.379,.064],[.334,.098],[.145,.088]],.039,.012,0,0,sign*.069);
-      box(clamp,zinc,.157,.173,.06,.289,0,sign*.121,.021);
-      box(clamp,nickel,.171,.024,.072,.279,.086,sign*.093,.011);
+    sheet(car,paint,32,12,nose,.04);
+    for(const s of [-1,1])sheet(car,glass,8,6,(u,v)=>{
+      const q=nose(s>0?.67+.3*u:.03+.3*u,.04+.42*v,.012);
+      return q;
+    },.01);
+    B(car,seal,8.2,1.0,.06,0,.62,9.04,.04);
+
+    // ---- Driver corner: headlamp back, air cleaner, fuse boxes.
+    B(car,pp,2.6,1.8,1.9,6.9,1.4,5.35,.35);
+    round(car,ppSatin,.48,.24,7.15,1.5,4.32,half,0,0,.46,40);
+    for(let k=0;k<12;k++){
+      const a=k*pi/6;
+      B(car,ppSatin,.06,.06,.2,7.15+.47*Math.cos(a),1.5+.47*Math.sin(a),4.32,.01);
     }
-    cyl(clamp,gun,.047,.512,.285,0,.058,22,half);
-    const nut=group(clamp,.285,0,.209);
-    sleeve(nut,bright,.106,.062,.095,0,0,0,half,0,6);
-    sleeve(nut,nickel,.085,.054,.012,0,0,.049,half);
-    sleeve(clamp,zinc,.105,.054,.021,.285,0,.157,half);
-    cyl(clamp,gun,.097,.058,.285,0,-.156,6,half);
-    const thread=[];
-    for(let i=0;i<=108;i++){
-      const theta=i*pi/8;
-      thread.push([.285+.047*Math.cos(theta),.047*Math.sin(theta),.163+.022*i/16]);
+    B(car,ppGrey,.5,.32,.3,6.1,.95,4.32,.05);
+    // Air cleaner (LDI3652 item 8): lower body, flange, domed lid, spring
+    // clips, outlet bellows to the throttle body and the fresh-air duct.
+    B(car,pp,2.45,1.1,2.85,5.125,.7,1.425,.12);
+    B(car,pp,2.57,.08,2.97,5.125,1.27,1.425,.03);
+    B(car,pp,2.45,.78,2.85,5.125,1.66,1.425,.26);
+    for(const [x,z,ry] of [[4.35,2.89,0],[5.9,2.89,0],[6.39,.6,half],[6.39,2.2,half]]){
+      B(car,zincBolt,.13,.42,.05,x,1.27,z,.015,0,ry,0);
+      B(car,zincBolt,.16,.05,.1,x,1.5,z,.01,0,ry,0);
     }
-    wire(clamp,satin,.005,thread,108);
-    cyl(clamp,zinc,.046,.023,.285,0,.316,22,half);
-    // Stepped stamped tongue and crimp into the sensor. A distinct small
-    // latched signal plug sits on the rear edge opposite the heavy cable.
-    profile(clamp,satin,[[-.16,-.068],[-.235,-.068],[-.291,.009],[-.512,.009],
-      [-.512,.069],[-.267,.069],[-.208,.004],[-.16,.004]],.202,.011,0,0,0);
-    for(const sign of [-1,1])box(clamp,zinc,.219,.047,.032,-.384,.079,.091*sign,.011);
-    // Battery current sensor on the negative cable (manual p.469): its own
-    // grey body and a latched signal plug. It stays on the cable.
-    box(clamp,sensorGrey,.379,.298,.373,-.638,-.023,-.038,.033);
-    box(clamp,graphite,.393,.049,.39,-.637,.098,-.039,.017);
-    box(clamp,sensorGrey,.324,.035,.301,-.634,.133,-.026,.014);
-    box(clamp,graphite,.303,.182,.253,-.644,-.038,-.287,.026);
-    box(clamp,shell,.247,.129,.228,-.649,-.042,-.466,.022);
-    box(clamp,latchGrey,.137,.054,.234,-.646,.051,-.407,.014);
-    box(clamp,latchGrey,.139,.032,.112,-.645,.081,-.451,.011);
-    for(let i=0;i<4;i++)box(clamp,shell,.022,.042,.036,-.699+.036*i,.089,-.461,.004);
-    for(const side of [-1,1])box(clamp,rim,.022,.166,.031,-.644+.145*side,-.036,.157,.007);
-    box(clamp,passivate,.146,.148,.182,-.872,-.038,0,.029);
-    for(let i=0;i<2;i++)cyl(clamp,zinc,.101,.068,-.897-.063*i,-.038,0,14,0,0,half);
-    cyl(clamp,rubber,.094,.149,-1.033,-.038,0,20,0,0,half);
-    for(let i=0;i<3;i++)cyl(clamp,shell,.106,.025,-1.013-.032*i,-.038,0,16,0,0,half);
-    // Flexible paths share fixed endpoints on the support and follow the
-    // inboard-facing sensor on lift. Only the moving spans deform. The short
-    // loom below them is context, not an underhood cable-routing diagram.
+    round(car,pp,.42,.32,3.75,1.55,.75,0,0,half,.42,32);
+    ribbed(car,seal,.36,[[3.62,1.55,.75],[3.2,1.5,.95],[2.8,1.45,1.15],[2.5,1.42,1.3]],.11,.1);
+    B(car,pp,.95,.6,2.7,5.0,1.0,4.15,.22);
+    // Fuse/fusible-link boxes along the fender (LDI3652 item 7). Closed.
+    for(const [z,len,top] of [[-.95,1.9,1.45],[1.4,2.6,1.55]]){
+      B(car,pp,1.35,top+.2,len,7.175,(top-.2)/2,z,.06);
+      B(car,ppSatin,1.39,.24,len+.04,7.175,top+.08,z,.07);
+      for(let i=0;i<3;i++)B(car,ppSatin,1.1,.04,.06,7.175,top+.21,z-len*.3+i*len*.3,.015);
+      for(const dz of [-.3,.3])B(car,ppSatin,.08,.26,.22,6.47,top-.04,z+dz*len,.02);
+    }
+    // Main engine-room harness from the fuse box, in front of the battery.
+    ribbed(car,loom,.11,[[6.48,1.0,.6],[5.9,1.35,-.42],[4.6,1.38,-.5],[3.6,1.38,-.35],[2.7,1.3,.2],[1.6,1.65,.4]],.06,.12);
+
+    // ---- 12 V battery (group L2 / H5, 242 x 175 x 190 mm) on its tray.
+    const BX=5.0,BZ=-2.2,NX=4.425,NZ=-3.08,PZ=-1.32;
+    B(car,pp,2.5,.15,2.8,BX,-.075,BZ,.03);
+    for(const s of [-1,1]){
+      B(car,pp,.06,.12,2.8,BX+1.22*s,.04,BZ,.02);
+      B(car,pp,2.5,.12,.06,BX,.04,BZ+1.37*s,.02);
+    }
+    B(car,blackBolt,2.2,.4,.3,BX,-.35,BZ,.04);
+    // Polypropylene case with the base ledge along both long sides.
+    B(car,caseBlack,1.75,1.52,2.42,BX,.76,BZ,.05);
+    for(const s of [-1,1])B(car,caseBlack,.08,.12,2.42,BX+.9*s,.06,BZ,.02);
+    // Sealed lid (no vent caps, manual p.468) with recessed corner pockets
+    // for the posts on the inboard edge: + toward the front, - toward the rear.
+    // The - pocket is wider: the clamp ears and nut sit on its near side.
+    B(car,lidBlack,1.17,.34,1.56,5.29,1.69,-1.77,.04);
+    B(car,lidBlack,.975,.34,.86,5.3875,1.69,-2.98,.04);
+    B(car,lidBlack,.58,.34,.70,4.415,1.69,BZ,.04);
+    B(car,lidBlack,.775,.18,.86,4.5125,1.61,-2.98,.03);
+    B(car,lidBlack,.58,.18,.86,4.415,1.61,-1.42,.03);
+    B(car,caseBlack,1.77,.02,2.44,BX,1.53,BZ,.01);
+    B(car,lidBlack,1.15,.03,1.53,5.29,1.865,-1.775,.012);
+    B(car,lidBlack,.955,.03,.79,5.3875,1.865,-2.97,.012);
+    // Molded polarity marks beside each pocket (manual p.457/469).
+    const markGroup=group(car,5.12,1.86,NZ);
+    B(markGroup,markGrey,.05,.03,.2,0,.012,0,.01);
+    B(car,markGrey,.05,.03,.2,4.98,1.872,PZ,.01);
+    B(car,markGrey,.2,.03,.05,4.98,1.872,PZ,.01);
+    // Six caution pictograms on the lid (manual p.467).
+    decal(car,1.5,.42,batteryCautions,5.42,1.882,BZ,-half,half,0,{roughness:.56,metalness:0});
+    const labelGlow=glowMat(),labelCue=group(car,5.42,1.886,BZ,-half,half,0);
+    for(const [w,h,x,y] of [[1.6,.03,0,.24],[1.6,.03,0,-.24],[.03,.48,.79,0],[.03,.48,-.79,0]]){
+      const edge=mesh(labelCue,reuse('unit',()=>new T.PlaneGeometry(1,1)),labelGlow,x,y,0);
+      edge.scale.set(w,h,1);edge.name='Caution frame';
+    }
+    // Tapered lead posts (SAE sizes) with their seals.
+    for(const [z,r] of [[NZ,.088],[PZ,.096]]){
+      sleeve(car,ppGrey,r+.07,r,.03,NX,1.715,z);
+      round(car,lead,r,.26,NX,1.83,z,0,0,0,r-.009,36);
+    }
+    // Optional fabric sleeve. Its fold and attachment are illustrative.
+    for(const s of [-1,1]){
+      B(car,felt,.06,1.42,2.58,BX+.925*s,1.01,BZ,.025);
+      B(car,felt,1.91,1.42,.06,BX,1.01,BZ+1.26*s,.025);
+    }
+    // Hinged here on the front edge and folded forward over the air cleaner,
+    // which keeps the terminals and the hold-down in view.
+    const flap=group(car,BX,2.24,BZ+1.26,2.72,0,0);
+    B(car,felt,1.91,.55,.05,BX,1.975,BZ+1.26,.02);
+    B(flap,felt,1.91,.05,2.6,0,.025,-1.3,.02);
+    B(flap,hook,1.7,.012,.22,0,-.004,-2.45,.005);
+    // Example tray hold-down (FACTS item 1). Leave this hardware untouched.
+    const hold=group(car,6.04,0,BZ);
+    B(hold,clampSteel,.26,.3,.7,0,.15,0,.03);
+    B(hold,clampSteel,.16,.06,.7,-.12,.15,0,.02);
+    sleeve(hold,zincBolt,.11,.04,.02,.02,.31,0);
+    hexPart(hold,zincBolt,.13,.08,.02,.36,0);
+    // Positive terminal: red flip cover, and the black fusible-link block
+    // over the inboard edge (LDI3272), cables to the starter and fuse box.
+    const plus=group(car,NX,0,PZ);
+    B(plus,capRed,.62,.3,.58,0,1.97,0,.07);
+    B(plus,capRed,.5,.06,.48,0,2.13,0,.03);
+    B(plus,ridgeRed,.04,.02,.24,.02,2.165,0,.008);
+    B(plus,ridgeRed,.24,.02,.04,.02,2.165,0,.008);
+    round(plus,capRed,.05,.5,-.33,2.0,0,half,0,0,.05,16);
+    B(plus,terminal,.5,.05,.18,-.4,1.86,0,.01);
+    B(car,pp,.52,.5,1.1,3.72,1.88,PZ,.06);
+    B(car,ppSatin,.56,.1,1.14,3.72,2.16,PZ,.04);
+    for(const dz of [-.3,0,.3])B(car,ppSatin,.06,.14,.14,3.44,2.06,PZ+dz,.02);
+    wire(car,jacket,.065,[[3.62,1.66,-1.18],[3.2,1.1,-.95],[2.8,.1,-.7],[2.6,-1.4,-.4]],24);
+    wire(car,jacket,.05,[[3.6,1.7,-1.6],[2.95,1.25,-1.9],[2.45,.5,-2.15],[2.3,-.5,-2.2]],24);
+    wire(car,jacket,.045,[[3.82,1.95,-.86],[4.4,2.02,-.66],[5.4,1.92,-.6],[6.2,1.7,-.62],[6.5,1.4,-.7]],28);
+
+    // ---- Negative terminal, 10 mm nut and current sensor (manual p.469,
+    // LDI3272): a split clamp on the post with its ears and pinch bolt on the
+    // near (fender) side, the bolt running fore-aft with a hex toward the
+    // front; a tongue with a stud nut leads to the sensor, which lies along
+    // the far edge of the battery. Exact shapes are tagged for checking.
+    const seat=1.76;
+    const clamp=group(car,NX,seat,NZ);
+    clamp.name='Negative terminal and attached current sensor';
+    const gap=.3;
+    mesh(clamp,reuse('bay:ring',()=>new T.LatheGeometry([[.16,0],[.166,.012],[.166,.168],[.16,.18],[.096,.18],[.09,.168],[.09,.012],[.096,0],[.16,0]].map(v=>new T.Vector2(...v)),44,half+gap,2*pi-2*gap)),terminal);
+    for(const s of [-1,1])B(clamp,terminal,.31,.18,.045,.235,.09,.0495*s,.012);
+    round(clamp,zincBolt,.03,.255,.3,.09,.0475,half,0,0,.03,16);
+    hexPart(clamp,zincBolt,.1,.045,.3,.09,-.0945,half,0,0);
+    const nut=group(clamp,.3,.09,.109);
+    sleeve(nut,bright,.0577,.03,.05,0,0,0,half,0,6);
+    sleeve(nut,nickel,.068,.03,.012,0,0,-.031,half,0,40);
+    for(let i=0;i<3;i++)sleeve(clamp,satin,.032,.026,.012,.3,.09,.146+i*.012,half,0,12);
+    // Tongue over the far edge with the sensor's stud and nut, then the
+    // sensor body lying fore-aft, its connector on top at the rear end.
+    B(clamp,terminal,.4,.035,.17,-.3,.09,0,.012);
+    round(clamp,zincBolt,.028,.14,-.27,.17,0,0,0,0,.028,12);
+    hexPart(clamp,zincBolt,.12,.06,-.27,.15,0);
+    B(clamp,sensorBody,.34,.26,.78,-.62,-.02,-.02,.05);
+    B(clamp,sensorBody,.36,.03,.8,-.62,.1,-.02,.015);
+    B(clamp,ppGrey,.2,.13,.2,-.64,.16,-.28,.03);
+    B(clamp,ppGrey,.13,.03,.1,-.64,.235,-.28,.01);
+    round(clamp,jacket,.075,.16,-.62,-.04,-.49,half,0,0,.075,20);
+    // Flexible cable runs: the clamp end follows the lift, the far end stays.
     const flex=[];
     function flexible(radius,points){
-      const span=wire(b,rubber,radius,points,32);
+      const n=32,span=wire(car,jacket,radius,points,n);
       moving.add(span);
       const {position,normal}=span.geometry.attributes;
       const xyz=position.array.slice(),normals=normal.array.slice();
-      const count=32, stride=position.count/(count+1);
+      const stride=position.count/(n+1);
       const v=new T.Vector3(),a=new T.Vector3(),d=new T.Vector3(),q=new T.Quaternion();
-      const rings=Array.from({length:count+1},(_,i)=>{
+      const rings=Array.from({length:n+1},(_,i)=>{
         const center=new T.Vector3();
         for(let k=0;k<stride-1;k++)center.add(v.fromArray(xyz,3*(i*stride+k)));
         center.multiplyScalar(1/(stride-1));
-        const u=i/count;
-        return {center,next:center.clone(),weight:1-soften(u,.127,.942),slack:Math.sin(pi*u)**2};
+        const u=i/n;
+        return {center,next:center.clone(),weight:1-soften(u,.08,.95),slack:Math.sin(pi*u)**2};
       });
       span.frustumCulled=false;
-      let oldX,oldY,oldZ;
+      let last='';
       flex.push((dx,dy,dz)=>{
-        if(dx===oldX&&dy===oldY&&dz===oldZ)return;
-        oldX=dx;oldY=dy;oldZ=dz;
-        for(const r of rings){
-          r.next.set(r.weight*dx+.071*dy*r.slack,r.weight*dy,r.weight*dz-.18*dy*r.slack).add(r.center);
-        }
-        // Rotate each original ring onto the new tangent instead of shearing
-        // its vertices sideways. Never accumulate deformation across seeks.
-        for(let i=0;i<=count;i++){
-          const left=rings[Math.max(0,i-1)],right=rings[Math.min(count,i+1)],r=rings[i];
-          a.subVectors(right.center,left.center).normalize();
-          d.subVectors(right.next,left.next).normalize();
+        const key=[dx,dy,dz].join();
+        if(key===last)return;
+        last=key;
+        for(const r of rings)r.next.set(r.weight*dx,r.weight*dy-.12*Math.abs(dx)*r.slack,r.weight*dz).add(r.center);
+        for(let i=0;i<=n;i++){
+          const l=rings[Math.max(0,i-1)],rr=rings[Math.min(n,i+1)],r=rings[i];
+          a.subVectors(rr.center,l.center).normalize();
+          d.subVectors(rr.next,l.next).normalize();
           q.setFromUnitVectors(a,d);
           for(let j=0;j<stride;j++){
             const k=i*stride+j;
@@ -949,150 +1049,431 @@ export function makeBench(T, id) {
         span.geometry.computeBoundingSphere();
       });
     }
-    flexible(.084,[[nx,seat-.038,nz+.987],[nx,seat-.038,2.097],
-      [-1.41,.263,2.257],[-1.185,.02,2.345],[-1.067,-.373,2.216],
-      [-1.153,-.841,1.981],[-1.37,-1.165,1.86],[-1.573,-1.481,1.819]]);
-    flexible(.042,[[nx-.527,seat-.042,nz+.649],[-2.146,.304,1.643],
-      [-2.255,.211,1.803],[-2.187,-.233,1.986],[-2.001,-.751,1.952],
-      [-1.842,-1.147,1.846],[-1.739,-1.494,1.802]]);
-    box(b,enamel,.44,1.38,.127,-1.653,-2.094,1.667,.043);
-    box(b,enamel,.451,.197,.578,-1.653,-2.682,1.594,.039);
-    box(b,graphite,.429,.314,.284,-1.653,-1.524,1.801,.036);
-    box(b,shell,.459,.087,.309,-1.653,-1.491,1.806,.022);
-    cyl(b,gun,.104,.041,-1.653,-1.494,1.972,26,half);
-    cyl(b,zinc,.072,.052,-1.653,-1.494,2.008,6,half);
-    cyl(b,rubber,.131,1.037,-1.653,-2.104,1.822,22);
-    for(let i=0;i<16;i++)cyl(b,shell,.149,.032,-1.653,-1.705-i*.054,1.822,18);
-    box(b,graphite,.377,.191,.325,-1.653,-2.583,1.819,.036);
-    // Nonconductive boot and a restraint strap on the cable, shown once the
-    // clamp is clear of its post. The sensor stays on the lead.
-    const cover=group(clamp,.012,0,0);
-    box(cover,bootOrange,.96,.44,.9,0,.06,0,.17);
-    box(cover,bootOrange,.62,.1,.56,0,.3,0,.05);
-    box(cover,rubber,.46,.022,.05,0,.352,0,.01);
-    const restraint=group(clamp,-1.13,-.038,0);
-    mesh(restraint,reuse('cableLoop',()=>new T.TorusGeometry(.125,.032,8,28)),strapYellow,0,0,0,0,half);
-    box(restraint,strapYellow,.07,.46,.13,0,-.36,.13,.02);
-    box(restraint,gun,.1,.12,.16,0,-.17,.13,.02);
-    const clock=group(b,0,.982,-.263,-.565);
-    cyl(clock,ink,.443,.086,0,0,0,44,half);
-    cyl(clock,white,.373,.032,0,0,.049,44,half);
-    for(let i=0;i<12;i++) {
-      const angle=i*pi/6;
-      box(clock,dark,.021,.058,.015,.318*Math.sin(angle),.318*Math.cos(angle),.076,.006,0,0,-angle);
+    flexible(.055,[[NX-.62,seat-.04,NZ-.57],[3.72,1.45,-3.85],[3.58,.8,-3.9],[3.5,0,-3.75],[3.45,-.9,-3.5]]);
+    flexible(.022,[[NX-.64,seat+.24,NZ-.38],[3.75,2.08,-3.6],[3.6,1.9,-3.72],[3.52,1.2,-3.7],[3.48,.4,-3.62]]);
+    // Insulating boot and restraint strap, fitted once the clamp is clear.
+    const cover=group(clamp);
+    B(cover,bootOrange,.66,.3,.5,.1,.12,0,.12);
+    B(cover,bootOrange,.42,.08,.34,.14,.3,0,.04);
+    const restraint=group(clamp);
+    mesh(restraint,reuse('bay:strap',()=>new T.TorusGeometry(.36,.03,8,36)),strapYellow,.1,.12,0,half,0,0);
+    B(restraint,strapYellow,.07,.7,.12,-.27,-.22,.2,.02,0,0,.25);
+    B(restraint,blackBolt,.12,.1,.14,-.25,.14,.22,.02);
+    // Spare boot and strap waiting on the fuse box lid.
+    const kit=group(car,7.1,1.68,-1.05);
+    B(kit,bootOrange,.66,.3,.5,0,.15,0,.12);
+    B(kit,bootOrange,.42,.08,.34,0,.31,0,.04);
+    mesh(kit,reuse('bay:coil',()=>new T.TorusGeometry(.26,.03,8,32)),strapYellow,0,.04,.62,half,0,0);
+    // Guide cues for step 11.
+    const traceGlow=glowMat();
+    const markRing=mesh(markGroup,reuse('bay:markRing',()=>new T.TorusGeometry(.2,.014,8,48)),traceGlow,0,.04,0,half,0,0);
+    markRing.name='Minus mark';
+    const trace=wire(car,traceGlow,.014,[[5.12,1.92,NZ],[4.98,2.06,NZ],[4.76,2.12,NZ],[4.54,2.07,NZ],[NX,2.0,NZ]],40);
+    trace.name='Trace';
+    const postRing=mesh(car,reuse('bay:postRing',()=>new T.TorusGeometry(.15,.014,8,40)),traceGlow,NX,1.99,NZ,half,0,0);
+    postRing.name='Negative post';
+    const fanGlow=glowMat(false);
+    const fanCue=mesh(fan,new T.TorusGeometry(1.62,.045,10,96),fanGlow,0,0,0);
+    fanCue.name='Fan zone';fanCue.renderOrder=6;
+
+    // ---- Hood, hinged at the cowl, and its support rod (manual p.201): the
+    // rod lifts from its clamp and goes into the slot on the passenger side.
+    const hood=group(car,0,3.95,-6.1);
+    const hw=7.5,crown=x=>1-(x/hw)**2;
+    sheet(hood,paint,24,20,(u,v)=>{
+      const x=(u-.5)*2*hw,zf=13.4-.6*(x/hw)**2;
+      return [x,.24*crown(x)*(.75+.25*Math.sin(pi*v))-.02*v,.12+v*(zf-.12)];
+    },.025);
+    const inner=new T.Shape();
+    inner.moveTo(-7.25,.3);inner.lineTo(7.25,.3);inner.lineTo(7.25,12.5);
+    inner.quadraticCurveTo(7.1,12.95,6.4,13.0);inner.lineTo(-6.4,13.0);
+    inner.quadraticCurveTo(-7.1,12.95,-7.25,12.5);inner.closePath();
+    for(const [x0,z0,x1,z1] of [[-6.3,1.2,-.7,4.6],[.7,1.2,6.3,4.6],[-6.3,5.6,-.7,9.2],[.7,5.6,6.3,9.2],[-3.9,10.1,3.9,11.8]]){
+      const h=new T.Path(),r=.45;
+      h.moveTo(x0+r,z0);h.lineTo(x1-r,z0);h.quadraticCurveTo(x1,z0,x1,z0+r);h.lineTo(x1,z1-r);
+      h.quadraticCurveTo(x1,z1,x1-r,z1);h.lineTo(x0+r,z1);h.quadraticCurveTo(x0,z1,x0,z1-r);
+      h.lineTo(x0,z0+r);h.quadraticCurveTo(x0,z0,x0+r,z0);
+      inner.holes.push(h);
     }
-    const hand=group(clock);
-    box(hand,ink,.042,.294,.027,0,.116,.102,.013);
-    cyl(clock,orange,.048,.043,0,0,.124,24,half);
-    // A 10 mm socket on a ratchet (the torque wrench when reconnecting)
-    // comes in along the pinch-bolt axis. No torque value, swing count or
-    // any size beyond the 10 mm nut is implied by this view.
-    let tool;
-    if(id!=='park'){
-      const holder=group(clamp,.285,0,.702),drive=group(holder),arm=group(holder);
-      const socket=driveSocket(drive);
-      socket.scale.setScalar(.468);
-      socket.rotation.x=-half;
-      socket.position.z=-.092;
-      box(drive,satin,.124,.124,.222,0,0,-.128,.011);
-      const body=id==='reconnect'?torqueWrench(arm,2.45,-half):ratchet(arm,1.5);
-      body.scale.setScalar(.88);
-      tool={holder,drive,arm};
+    const innerGeo=new T.ExtrudeGeometry(inner,{depth:.05,bevelSize:.03,bevelThickness:.03,bevelSegments:2,curveSegments:10});
+    mesh(hood,innerGeo,shellPaint,0,-.2,0,half,0,0);
+    for(const s of [-1,1])B(hood,shellPaint,.06,.26,12.6,7.26*s,-.1,6.6,.02);
+    B(hood,shellPaint,14.5,.26,.06,0,-.1,.3,.02);
+    B(hood,shellPaint,12.8,.26,.06,0,-.1,13.0,.02);
+    mesh(hood,reuse('bay:striker',()=>new T.TorusGeometry(.16,.035,8,20,pi)),zincBolt,0,-.3,12.75,0,0,pi);
+    const slot=[-4.6,-.27,11.0];
+    mesh(hood,reuse('bay:grommet',()=>new T.TorusGeometry(.11,.035,8,24)),seal,slot[0],slot[1],slot[2],half,0,0);
+    for(const s of [-1,1]){
+      B(hood,shellPaint,.12,.12,.9,7.0*s,-.12,.45,.03);
+      B(car,shellPaint,.14,.5,.3,7.0*s,3.7,-6.15,.03);
     }
-    if(id==='park') target(3,clock,'Shutdown wait',0,0,.139);
-    if(id==='minus'){
-      target(2,marker,'Molded minus sign',0,0,.08);
-      target(6,clamp,'Current sensor',-.634,.15,-.026);
-      target(7,clamp,'Negative post',0,.168,0);
-      target(8,b,'Keep covered',1.47,.65,nz);
-      target(3,nut,'Clamp nut',0,0,.071);
+    const pivot=new T.Vector3(-4.6,2.3,6.25);
+    const OPEN=45*pi/180,CLOSED=-5.9*pi/180,HELD=6.9*pi/180;
+    const slotAt=b=>new T.Vector3(slot[0],3.95+slot[1]*Math.cos(b)+slot[2]*Math.sin(b),-6.1-slot[1]*Math.sin(b)+slot[2]*Math.cos(b));
+    const rodSpan=slotAt(OPEN).sub(pivot),rodLength=rodSpan.length();
+    const up=new T.Vector3(0,1,0);
+    const propped=new T.Quaternion().setFromUnitVectors(up,rodSpan.clone().normalize());
+    const stowed=new T.Quaternion().setFromUnitVectors(up,new T.Vector3(1,0,0));
+    const rod=group(car,pivot.x,pivot.y,pivot.z);
+    round(rod,rodBlack,.04,rodLength-.1,0,(rodLength-.1)/2,0,0,0,0,.04,12);
+    round(rod,seal,.055,.14,0,rodLength-.08,0,0,0,0,.05,16);
+    B(car,pp,.3,.22,.3,pivot.x,pivot.y-.06,pivot.z,.05);
+    B(car,pp,.22,.18,.22,pivot.x+rodLength-.5,pivot.y-.04,pivot.z,.04);
+
+    // ---- Callouts: legible, secondary, facing the viewer. Once per drawn
+    // frame every shown card is sized for the screen (about 42 to 64 CSS
+    // pixels tall), kept inside the frame and clear of the other cards, and
+    // its leader is redrawn from the part to the card. A callout whose part
+    // is outside the frame (a close-up) stays hidden.
+    const callouts=[];
+    const measure=typeof document!=='undefined'?document.createElement('canvas').getContext('2d'):null;
+    const screen=new T.Vector2(),ndc=new T.Vector3(),span3=new T.Vector3(),size3=new T.Vector3(),
+          turn3=new T.Quaternion(),grow3=new T.Matrix4();
+    // A tiled render (the 4K picture) draws one part of the full frame at a
+    // time: positions are worked out in the full frame.
+    function toFull(v,camera){
+      const o=camera.view;
+      if(o&&o.enabled){
+        const px=o.offsetX+(v.x+1)/2*o.width,py=o.offsetY+(1-v.y)/2*o.height;
+        v.x=px/o.fullWidth*2-1;v.y=1-py/o.fullHeight*2;
+      }
+      return v;
     }
-    if(id==='off'){
-      target(1,nut,'Clamp nut',0,0,.071);
-      target(2,clamp,'Clamp body',-.094,.105,.148);
-      target(3,b,'Negative post',nx,.508,nz);
+    function fromFull(v,camera){
+      const o=camera.view;
+      if(o&&o.enabled){
+        const px=(v.x+1)/2*o.fullWidth,py=(1-v.y)/2*o.fullHeight;
+        v.x=(px-o.offsetX)/o.width*2-1;v.y=1-(py-o.offsetY)/o.height*2;
+      }
+      return v;
     }
-    if(id==='reconnect') target(2,clamp,'Negative clamp',-.094,.105,.148);
-    pose=(t,inspect)=>{
-      // Steps 10–11 are for identification. Never animate a disconnection there.
-      const identify=id==='park'||id==='minus';
-      const back=id==='reconnect';
-      const directed=talking()&&!identify;
-      const move=identify?0:inspect?t:back?1-t:t;
-      let loosen=soften(move,.045,.226);
-      if(tool){
-        const {holder,drive,arm}=tool, lean=.5;
-        arm.rotation.z=lean;
-        if(id==='minus'){
-          // Test fit only: the socket seats on the nut and comes away unturned.
-          const e=talking()?seconds-24.2:-1;
-          const ready=soften(e,0,.78)-soften(e,2.4,3.2);
-          holder.visible=ready>0;
-          holder.scale.setScalar(.001+.999*soften(ready,0,.28));
-          holder.position.z=.687+.659*(1-ready);
-          drive.rotation.z=0;
-        } else {
-          const arrival=back?25.62:12.94;
-          const elapsed=directed?seconds-arrival:-1;
-          const ready=soften(elapsed,0,.78)-soften(elapsed,3.23,4.12);
-          holder.visible=ready>0;
-          holder.scale.setScalar(.001+.999*soften(ready,0,.28));
-          if(directed){
-            const progress=Math.max(0,Math.min(3,(elapsed-.78)*3/2.45));
-            const complete=Math.floor(progress),within=progress-complete;
-            const turn=soften(within,0,.61);
-            const advance=(complete+turn)/3;
-            loosen=back?1-advance:advance;
-            arm.rotation.z=lean+(back?-1:1)*(.948*(turn-soften(within,.61,1))-.474);
-          }
-          holder.position.z=.687+.01*loosen+.659*(1-ready);
-          drive.rotation.z=2.844*loosen;
+    let laid=-1;
+    function layout(renderer,camera){
+      const frame=renderer.info.render.frame;
+      if(frame===laid)return;
+      laid=frame;
+      const el=renderer.domElement;
+      renderer.getSize(screen);
+      const cw=el.clientWidth||screen.x,ch=el.clientHeight||screen.y;
+      const target=Math.min(64,Math.max(42,.07*Math.min(ch,1.4*cw)));
+      const span=Math.tan(camera.fov*pi/360)/camera.zoom,placed=[];
+      for(const c of callouts){
+        c.hide=true;
+        if(!c.on)continue;
+        c.dot.getWorldPosition(c.a);
+        toFull(ndc.copy(c.a).project(camera),camera);
+        if(Math.abs(ndc.x)>1.02||Math.abs(ndc.y)>1.02||Math.abs(ndc.z)>1)continue;
+        c.hide=false;
+        c.card.getWorldPosition(c.b);
+        const tall=2*camera.position.distanceTo(c.b)*span;
+        c.k=Math.min(2.6,Math.max(.25,target*tall/(.31*ch)));
+        c.shift.set(0,0,0);
+        toFull(ndc.copy(c.b).project(camera),camera);
+        if(Math.abs(ndc.z)>=1)continue;
+        const hw=c.ratio*.155*c.k*2/(tall*camera.aspect),hh=.155*c.k*2/tall;
+        const lx=Math.max(0,.96-hw), ly=Math.max(0,1-hh-2*Math.min(46,ch*.18)/ch);
+        const low=Math.min(0,-1+hh+2*Math.min(66,ch*.24)/ch);
+        let x=Math.max(-lx,Math.min(lx,ndc.x)),y=Math.max(low,Math.min(ly,ndc.y));
+        for(const p of placed){
+          if(Math.abs(x-p.x)>=hw+p.hw+.01||Math.abs(y-p.y)>=hh+p.hh+.01)continue;
+          const above=p.y+p.hh+hh+.02,below=p.y-p.hh-hh-.02;
+          if(above>ly&&below<low){c.hide=true;break}
+          y=(y>=p.y?above<=ly:below<low)?above:below;
+        }
+        if(c.hide)continue;
+        placed.push({x,y,hw,hh});
+        if(x!==ndc.x||y!==ndc.y){
+          ndc.x=x;ndc.y=y;
+          c.shift.copy(fromFull(ndc,camera).unproject(camera)).sub(c.b);
         }
       }
-      nut.rotation.z=2.844*loosen;
-      nut.position.z=.211+.01*loosen;
-      const focus=inspect&&!identify?.42:t;
-      stage.rotation.set(.611+.135*Math.sin(focus*pi),-.416+.212*soften(focus,.08,.93),0);
-      const slide=directed?(back?1-at(21.72,23.36):at(21.42,24.87)):soften(move,.479,.789);
-      const lift=directed?(back?1-at(23.4,25.48):at(19.59,21.39)):soften(move,.227,.474);
-      const dx=-.773*slide,dy=.559*lift,dz=.129*slide;
-      clamp.position.set(nx+dx,seat+dy,nz+dz);
+    }
+    function callout(title,note,parent,anchor,at,views,key=''){
+      const f1='bold 46px Arial, sans-serif',f2='bold 34px Arial, sans-serif';
+      let W=360;
+      if(measure){measure.font=f1;W=Math.max(W,measure.measureText(title).width+48);
+        if(note){measure.font=f2;W=Math.max(W,measure.measureText(note).width+48);}}
+      const card=group(parent,...at);
+      const tag=decal(card,W/128,1,(ctx,w,h)=>{
+        ctx.fillStyle='rgba(15,17,20,.9)';rounded(ctx,2,2,w-4,h-4,18);ctx.fill();
+        ctx.strokeStyle='rgba(255,255,255,.28)';ctx.lineWidth=2;ctx.stroke();
+        ctx.textAlign='left';ctx.textBaseline='middle';
+        ctx.fillStyle='#f4f6f7';ctx.font=f1;ctx.fillText(title,22,note?42:66,w-40);
+        if(note){ctx.fillStyle='#ffd27a';ctx.font=f2;ctx.fillText(note,22,94,w-40);}
+      },0,0,0,0,0,0,null,384);
+      const line=new T.MeshBasicMaterial({color:0xe9eef0,transparent:true,opacity:0,depthTest:false,depthWrite:false,toneMapped:false});
+      const a=new T.Vector3(...anchor),b=new T.Vector3(...at),mid=a.clone().add(b).multiplyScalar(.5);
+      const lead=group(parent,mid.x,mid.y,mid.z);
+      lead.quaternion.setFromUnitVectors(up,b.clone().sub(a).normalize());
+      const stem=mesh(lead,reuse('bay:stem',()=>new T.CylinderGeometry(1,1,1,8)),line);
+      stem.scale.y=a.distanceTo(b);
+      const dot=mesh(parent,reuse('bay:dot',()=>new T.SphereGeometry(1,16,12)),line,...anchor);
+      stem.renderOrder=dot.renderOrder=8;stem.name=dot.name='Leader';
+      stem.frustumCulled=dot.frustumCulled=false;
+      const c={card,tag,stem,dot,line,views,key,ratio:W/128,k:1,on:false,hide:true,
+        shift:new T.Vector3(),a:new T.Vector3(),b:new T.Vector3()};
+      stem.onBeforeRender=(r,s,camera)=>{
+        layout(r,camera);
+        span3.copy(c.b).add(c.shift).sub(c.a);
+        const len=Math.max(1e-6,span3.length());
+        turn3.setFromUnitVectors(up,span3.multiplyScalar(1/len));
+        const t=c.hide?0:.0085*c.k;
+        span3.copy(c.b).add(c.shift).add(c.a).multiplyScalar(.5);
+        stem.matrixWorld.compose(span3,turn3,size3.set(t,c.hide?0:len,t));
+      };
+      dot.onBeforeRender=(r,s,camera)=>{
+        layout(r,camera);
+        dot.matrixWorld.compose(c.a,turn3.identity(),size3.setScalar(c.hide?0:.022*c.k));
+      };
+      if(tag){
+        tag.material.depthTest=false;tag.renderOrder=9;tag.name=title;tag.frustumCulled=false;
+        tag.onBeforeRender=(r,s,camera)=>{
+          layout(r,camera);
+          const q=c.hide?0:c.k;
+          const m=tag.matrixWorld.multiply(grow3.makeScale(q,q,q)).elements;
+          m[12]+=c.shift.x;m[13]+=c.shift.y;m[14]+=c.shift.z;
+        };
+      }
+      callouts.push(c);
+    }
+    const rodMid=pivot.clone().addScaledVector(rodSpan,.55);
+    callout('12 V battery','Driver side, behind the air cleaner',car,[BX,1.95,BZ],[BX+.6,6.2,BZ-.6],['wide']);
+    callout('Air cleaner','',car,[5.6,1.7,2.86],[3.6,5.0,4.2],['wide']);
+    callout('Hood support rod','Slot on the passenger side (manual p. 201)',car,rodMid.toArray(),[rodMid.x+1.4,rodMid.y+1.6,rodMid.z+.6],['wide'],'rod');
+    callout('Cooling fan, behind the radiator','Can start even with the ignition OFF',car,[.9,.55,4.9],[-.6,4.2,4.6],['fan']);
+    if(!park){
+      callout('Current sensor','Shape varies',clamp,[-.62,.12,-.02],[-.85,.4,-.95],['battery','clamp']);
+      callout('Negative clamp nut','Confirm tool fit',clamp,[.3,.09,.14],[.925,-.24,.19],['clamp']);
+      callout('Battery hold-down','Leave in place',car,[6.06,.42,BZ],[6.4,.31,-3.75],['battery'],'tray');
+      callout('Shield flap','If fitted',car,[5.5,2.87,.58],[5.9,2.67,1.3],['battery'],'flap');
+    }
+    // Timer for either wait, a guide element at a fixed place on screen,
+    // drawn over the scene (layer by layer) so no part can hide it.
+    const clock=group(stage,park?-2.1:-2.6,1.5,.6);
+    const overlay=m=>{const c=m.clone();c.depthTest=false;return c;};
+    const [cInk,cWhite,cDark,cOrange]=[ink,white,dark,orange].map(overlay);
+    const layer=(o,n)=>{o.renderOrder=n;o.name='Timer';return o;};
+    const dial=group(clock);
+    layer(cyl(dial,cInk,.443,.086,0,0,0,44,half),10);
+    layer(cyl(dial,cWhite,.373,.032,0,0,.049,44,half),11);
+    for(let i=0;i<12;i++){
+      const angle=i*pi/6;
+      layer(box(dial,cDark,.021,.058,.015,.318*Math.sin(angle),.318*Math.cos(angle),.076,.006,0,0,-angle),12);
+    }
+    const hand=group(dial);
+    layer(box(hand,cInk,.042,.294,.027,0,.116,.102,.013),13);
+    layer(cyl(dial,cOrange,.048,.043,0,0,.124,24,half),14);
+    let clockParts=null;
+
+    // ---- A 10 mm socket on a 1/4-in ratchet (the torque wrench when
+    // reconnecting) along the pinch-bolt axis, from the front of the car.
+    const holder=group(clamp,.3,.09,.41),drive=group(holder),arm=group(holder);
+    const socket=driveSocket(drive);
+    socket.rotation.x=-half;
+    socket.scale.set(.2026,.276,.2026);
+    socket.position.z=-.066;
+    box(drive,satin,.064,.064,.07,0,0,-.03,.006);
+    const body=id==='reconnect'?torqueWrench(arm,3.4,-half):ratchet(arm,2.2);
+    body.scale.setScalar(id==='reconnect'?.78:.585);
+    const lean=-.35;
+
+    // ---- Focus targets (studio terminal cues and lesson beats).
+    if(park)target(3,clock,'Shutdown wait',0,0,.139);
+    if(id==='minus'){
+      target(2,markGroup,'Molded minus sign',0,.03,0);
+      target(6,clamp,'Current sensor',-.62,.15,-.02);
+      target(7,car,'Negative post',NX,1.96,NZ);
+      target(8,plus,'Keep covered',0,2.16,0);
+      target(3,nut,'Clamp nut',0,0,.03);
+    }
+    if(id==='off'){
+      target(1,nut,'Clamp nut',0,0,.03);
+      target(2,clamp,'Clamp body',0,.18,0);
+      target(3,car,'Negative post',NX,1.96,NZ);
+    }
+    if(id==='reconnect')target(2,clamp,'Negative clamp',0,.18,0);
+
+    // ---- Staged views: open hood, battery, clamp (decimetre focus point,
+    // scale in world units per decimetre, turn and tilt in radians).
+    const views={
+      wide:{f:[.6,3.9,-.4],s:.335,yaw:-.4,pitch:.34,g:'wide'},
+      fan:{f:[2.4,1.3,1.6],s:.52,yaw:-.66,pitch:.8,g:'fan'},
+      battery:{f:[4.95,1.62,-2.15],s:id==='minus'?1.0:1.12,yaw:-1.02,pitch:.8,g:'battery'},
+      aside:{f:[4.05,1.72,-2.9],s:1.95,yaw:-.52,pitch:.86,g:'clamp'},
+      clamp:{f:[4.2,1.86,-2.95],s:2.55,yaw:-.42,pitch:.86,g:'clamp'}
+    };
+    const knots={
+      park:[[0,'wide'],[22.65,'wide'],[26.5,'battery']],
+      minus:[[0,'wide'],[1.3,'wide'],[3.1,'battery'],[11.9,'battery'],[13.2,'fan'],[14.4,'fan'],[15.9,'battery']],
+      off:[[0,'wide'],[1.6,'wide'],[5.0,'battery'],[9.4,'battery'],[12.4,'clamp'],[19.3,'clamp'],[20.8,'aside'],[28.0,'aside'],[30.0,'battery']],
+      reconnect:[[0,'wide'],[2.0,'wide'],[5.4,'battery'],[18.6,'battery'],[20.3,'aside'],[22.0,'aside'],[23.6,'clamp'],[29.9,'clamp'],[31.2,'battery'],[32.2,'battery'],[34.0,'wide']]
+    }[id];
+    function mixView(a,b,u){
+      const s=a.s*Math.pow(b.s/a.s,u);
+      const w=Math.abs(b.s-a.s)<1e-6?u:(1-a.s/s)/(1-a.s/b.s);
+      const g={};
+      for(const k of ['wide','fan','battery','clamp'])g[k]=(a.g===k?1-u:0)+(b.g===k?u:0);
+      return {f:a.f.map((n,i)=>n+(b.f[i]-n)*w),s,yaw:a.yaw+(b.yaw-a.yaw)*u,pitch:a.pitch+(b.pitch-a.pitch)*u,g};
+    }
+    function viewAt(sec){
+      let i=0;
+      while(i<knots.length-1&&knots[i+1][0]<=sec)i++;
+      const [t0,k0]=knots[i],[t1,k1]=knots[Math.min(i+1,knots.length-1)];
+      return mixView(views[k0],views[k1],t1>t0?soften(sec,t0,t1):0);
+    }
+    const qTurn=new T.Quaternion(),eFace=new T.Euler(0,0,0,'YXZ');
+    let hoodParts=null;
+    pose=(t,inspect)=>{
+      const back=id==='reconnect',minus=id==='minus';
+      const sec=inspect?NaN:talking()?seconds:t*END;
+      const timed=Number.isFinite(sec);
+      const tt=(a,b)=>timed?soften(sec,a,b):0;
+      const v=inspect?mixView(views.battery,views.clamp,park?0:.5):viewAt(sec);
+      if(inspect){v.yaw=-1.05+.6*soften(t,0,1);v.pitch=.84;}
+      // The studio camera swings about 32 degrees round the car during a
+      // lesson. In the battery view the bay follows most of that swing, or
+      // the fender would hide the hold-down late in a step. (Not while the
+      // studio holds its own close-ups of the post in step 11, and not in the
+      // close clamp views, where the raised hood would then block a phone's
+      // taller frame.)
+      const camT=inspect?.45:t,ease=soften(camT,0,1);
+      const closeUp=minus?Math.max(tt(2.75,4.57)*(1-tt(6.84,8.2)),tt(14.76,16.96)*(1-tt(26.55,28.69))):0;
+      const follow=inspect?0:.8*32*ease*(v.g.battery||0)*(1-closeUp);
+      bay.rotation.set(v.pitch,follow*pi/180,0,'YXZ');
+      turn.rotation.set(0,v.yaw,0);
+      car.scale.setScalar(v.s);
+      car.position.set(-v.f[0]*v.s,-v.f[1]*v.s,-v.f[2]*v.s);
+      // Clamp mechanics.
+      let loosen=0,lift=0,slide=0,cap=0;
+      if(!minus&&!park){
+        if(inspect){
+          loosen=soften(t,.045,.226);lift=soften(t,.227,.474);slide=soften(t,.479,.789);cap=soften(t,.786,.98);
+        }else if(back){
+          cap=1-tt(20.35,21.66);slide=1-tt(21.72,23.36);lift=1-tt(23.4,25.48);loosen=1;
+        }else{
+          lift=tt(19.59,21.39);slide=tt(21.42,24.87);cap=tt(25.109,27.89);
+        }
+      }
+      // Tool: test fit in step 11, three swings to loosen or tighten.
+      arm.rotation.z=lean;
+      if(park){
+        holder.visible=false;
+      }else if(minus){
+        const e=timed?sec-24.2:-1;
+        const ready=soften(e,0,.78)-soften(e,2.4,3.2);
+        holder.visible=ready>0;
+        holder.scale.setScalar(.001+.999*soften(ready,0,.28));
+        holder.position.z=.41+2.0*(1-ready);
+        drive.rotation.z=0;
+      }else{
+        const elapsed=timed?sec-(back?25.62:12.94):-1;
+        const ready=soften(elapsed,0,.78)-soften(elapsed,3.23,4.12);
+        holder.visible=ready>0;
+        holder.scale.setScalar(.001+.999*soften(ready,0,.28));
+        if(timed){
+          const progress=Math.max(0,Math.min(3,(elapsed-.78)*3/2.45));
+          const complete=Math.floor(progress),within=progress-complete,turnNow=soften(within,0,.61);
+          const advance=(complete+turnNow)/3;
+          loosen=back?1-advance:advance;
+          arm.rotation.z=lean+(back?-1:1)*(.948*(turnNow-soften(within,.61,1))-.474);
+        }
+        holder.position.z=.41+.02*loosen+2.0*(1-ready);
+        drive.rotation.z=2.844*loosen;
+      }
+      nut.rotation.z=pi/6+2.844*loosen;
+      nut.position.z=.109+.02*loosen;
+      const dx=-.75*slide,dy=.4*lift-.4*soften(slide,.78,1),dz=.25*slide;
+      clamp.position.set(NX+dx,seat+dy,NZ+dz);
       for(const bend of flex)bend(dx,dy,dz);
-      const cap=directed?(back?1-at(20.35,21.66):at(25.109,27.89)):soften(move,.786,.98);
       for(const part of [cover,restraint]){
         part.visible=cap>0;
         part.scale.setScalar(Math.max(.001,.55+.45*soften(cap,0,.42)));
       }
-      cover.position.set(.012,.516*(1-cap),0);
-      // Boot and strap wait on the fuse box lid until they are used.
-      const spare=id==='park'?0:id==='minus'?(talking()?at(27,28.4):inspect?1:soften(t,.66,.74)):1-soften(cap,0,.2);
+      cover.position.y=.5*(1-cap);
+      const spare=park?0:minus?(timed?tt(27,28.4):1):(1-soften(cap,0,.2))*(back?1-tt(30.5,31.45):1);
       kit.visible=spare>0;
       kit.scale.setScalar(Math.max(.001,spare));
-      marker.visible=true;
-      indicator.scale.setScalar(id==='minus'?1+.112*Math.sin(t*pi):1);
-      // Step 11: ring the minus mark (lines 1 and 3), then trace it to the post.
-      const spokenMinus=id==='minus'&&talking();
-      const markOn=spokenMinus?Math.max(at(3.9,4.5)*(1-at(7.2,7.7)),at(16.6,17.1)*(1-at(20.4,21))):0;
-      const drawn=spokenMinus?at(17.5,18.8)*(1-at(20.4,21)):0;
+      // Step 11 cues in spoken order.
+      const mk=minus&&timed;
+      const markOn=mk?Math.max(tt(3.9,4.5)*(1-tt(7.2,7.7)),tt(16.6,17.1)*(1-tt(20.4,21))):0;
+      const drawn=mk?tt(17.5,18.8)*(1-tt(20.4,21)):0;
       traceGlow.opacity=.95*markOn;
       markRing.visible=markOn>.01;
       trace.visible=drawn>.001;
-      trace.geometry.setDrawRange(0,72*Math.ceil(40*(spokenMinus?at(17.5,18.8):0)));
-      postRing.visible=spokenMinus&&markOn>.01&&at(18.6,18.8)>0;
-      // Step 11 cautions in spoken order: printed pictograms, then the fan.
-      const warn=id==='minus'&&talking()?at(8,8.6)*(1-at(11.8,12.3)):0;
-      const zone=id==='minus'&&talking()?at(12.2,12.8)*(1-at(16,16.6)):0;
-      labelGlow.opacity=.92*warn; labelCue.visible=warn>0;
-      fanGlow.opacity=.92*zone; fanCue.visible=zone>0;
-      const run=id==='minus'&&talking()?Math.max(0,Math.min(4.2,seconds-12.4)):0;
+      trace.geometry.setDrawRange(0,72*Math.ceil(40*(mk?tt(17.5,18.8):0)));
+      postRing.visible=mk&&markOn>.01&&tt(18.6,18.8)>0;
+      const warn=mk?tt(8,8.6)*(1-tt(11.8,12.3)):0;
+      const zone=mk?tt(12.4,13.0)*(1-tt(15.4,16.0)):0;
+      labelGlow.opacity=.92*warn;labelCue.visible=warn>0;
+      fanGlow.opacity=.92*zone;fanCue.visible=zone>0;
+      const run=mk?Math.max(0,Math.min(4.2,sec-12.4)):0;
       blades.rotation.z=-1.6*run*run;
-      const wait=id==='off'&&directed?at(28.17,29.12):0;
-      clock.visible=id==='park'||wait>0;
-      clock.scale.setScalar(id==='park'?1:Math.max(.001,wait));
-      hand.rotation.z=-(talking()?(id==='park'?at(29.2,34.45):at(28.22,39.4)):sweep(t))*pi*1.56;
-      b.scale.setScalar(.788);
-      b.position.set(-.62+.118*slide,-.02,-.192);
-      stage.position.y=.47-.119*slide;
+      // The optional flap clears the posts before identification and returns
+      // after the wrench and loose equipment are out of the engine bay.
+      const unfolded=park?0:minus&&timed?tt(1.35,3.05):back&&timed?1-tt(31.5,33.25):1;
+      flap.rotation.x=2.72*unfolded;
+      // Hood: closed in the reconnect step once the tools are clear: the rod
+      // back in its clamp, lowered to about 30 cm, then released to latch.
+      const stow=back&&timed?tt(33.4,34.4):0,lower=back&&timed?tt(34.5,35.9):0,drop=back&&timed?tt(36.0,36.3):0;
+      hood.rotation.set(-(OPEN+(HELD-OPEN)*lower+(CLOSED-HELD)*drop),0,0);
+      rod.quaternion.slerpQuaternions(propped,stowed,stow);
+      // The raised hood would throw the key light's shadow across the whole
+      // battery corner, so it receives light but casts none.
+      // Use a cutaway for close views, including portrait and inspection.
+      // Clone only the hood finishes so the rest of the body stays opaque.
+      if(!hoodParts){
+        hoodParts=[];
+        hood.traverse(o=>{
+          if(!o.isMesh)return;
+          o.material=o.material.clone();
+          hoodParts.push(o);
+        });
+      }
+      const hoodAlpha=soften(v.g.wide||0,.06,.84);
+      hood.visible=hoodAlpha>0;
+      rod.visible=hood.visible;
+      for(const o of hoodParts){
+        o.castShadow=false;
+        const m=o.material;
+        m.opacity=hoodAlpha;
+        const fading=hoodAlpha>0&&hoodAlpha<1;
+        if(m.transparent!==fading){
+          m.transparent=fading;
+          m.depthWrite=!fading;
+          m.needsUpdate=true;
+        }
+      }
+      // Separate wait cues. The dial never supplies a service interval.
+      const wait=park?1:id==='off'&&timed?tt(28.17,29.12):0;
+      if(!clockParts){clockParts=[];clock.traverse(o=>{if(o.isMesh)clockParts.push(o);});}
+      for(const o of clockParts)o.castShadow=false;
+      clock.visible=wait>0;
+      clock.scale.setScalar(Math.max(.001,wait));
+      hand.rotation.z=-(park?(talking()?tt(29.2,34.45):sweep(t)):tt(28.22,39.4))*pi*1.56;
+      // Face the default studio camera; callouts keep a constant size.
+      eFace.set(-(9+3*Math.sin(ease*pi))*pi/180,(12+32*(ease-.37))*pi/180,0,'YXZ');
+      clock.quaternion.setFromEuler(eFace);
+      qTurn.copy(bay.quaternion).multiply(turn.quaternion).invert();
+      qTurn.multiply(clock.quaternion);
+      const open=1-lower;
+      for(const c of callouts){
+        let w=0;
+        for(const k of c.views)w+=v.g[k]||0;
+        if(inspect)w=c.views.includes('clamp')?1:0;
+        if(c.key==='rod')w*=1-stow;
+        if(c.key==='tray')w*=1-closeUp;
+        if(c.key==='flap')w*=soften(unfolded,.99,1)*(1-closeUp);
+        w*=open;
+        const on=w>.02;
+        c.on=on;
+        c.card.visible=c.stem.visible=c.dot.visible=on;
+        c.card.quaternion.copy(qTurn);
+        c.card.scale.setScalar(.31/v.s);
+        c.stem.scale.x=c.stem.scale.z=.0085/v.s;
+        c.dot.scale.setScalar(.022/v.s);
+        c.line.opacity=.85*w;
+        if(c.tag)c.tag.material.opacity=w;
+      }
     };
   } else if (['main','computer','plugs','fault'].includes(id)) {
     // Key and latch are schematic. There are deliberately no contacts or wire assignments.
@@ -1745,7 +2126,7 @@ export function makeBench(T, id) {
         changeSubject(list,a,-1); changeSubject(last,b,-1);
         const later=1-at(25,25.5);
         tiles.forEach((g,k)=>grow(g,at(times[k],times[k]+.45)*later));
-        grow(offs[0],at(25.1,25.6)); grow(offs[1],at(26.8,27.3)); grow(joy,at(29.6,30.3));
+        grow(offs[0],at(24.9,25.37)); grow(offs[1],at(26.8,27.3)); grow(joy,at(29.6,30.3));
         finals.forEach((g,k)=>grow(g,at(finalTimes[k],finalTimes[k]+.45)));
         targets.set(2,seconds<31.5?joyMark:usbMark);
       };

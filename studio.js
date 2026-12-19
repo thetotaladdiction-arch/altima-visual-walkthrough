@@ -124,11 +124,15 @@ const cabinScenes={
   push:s=>smooth(.25,1.05,s)*(1-smooth(14.95,15.7,s))},
  // Lines 1 and 5 are the air bag lamp check: the gauge lamp lights for about
  // 7 s after switch-on, and PASS AIR BAG OFF stays lit with the seat empty.
- function:{show:s=>s<12.6009||s>=48.9374,
-  view:()=>[-18,10,-3.3,.95,.3,3.4,7.6],
+ function:{show:s=>s<25.3935||s>=39.7984&&s<41.9||s>=48.9374,
+  view:s=>{
+   const wheel=[-18,10,-3.3,.95,.3,3.4,7.6],display=[-8,8,-.8,1,.2,4.24,6.62];
+   if(s<25.3935)return lerpPose(wheel,display,smooth(14.15,16.25,s)*(1-smooth(21.24,22.75,s)));
+   return lerpPose([-15,20,-1.75,-1,1.3,5.8,8.45],wheel,smooth(40.95,44.8,s));
+  },
   update:(m,p,s)=>m.update('function',p,s),
   mark:(m,s)=>m.focus('function',s),
-  push:s=>s<12.6009?smooth(1.2,2,s)*(1-smooth(12,12.6,s)):smooth(50.1,50.9,s)}
+  push:s=>s<25.3935?smooth(1.2,2,s)*(1-smooth(24.98,25.36,s)):s<41.9?1-smooth(41.4,41.9,s):smooth(50.1,50.9,s)}
 };
 const framing={rear:1.085,layout:1.052,front:1.052,look:1.09,baseline:1.145,size:1.06,fix:1.8,space:1.325,mats:1.20,seams:1.18,checkdrive:1.21,restore:1.11};
 function pose(id,p){
@@ -285,15 +289,17 @@ function destroy(scene){
  materials.forEach(m=>{Object.values(m).forEach(v=>{if(v?.isTexture)textures.add(v)});m.dispose()});
  geometries.forEach(g=>g.dispose());textures.forEach(t=>t.dispose());
 }
-const sedanModule=()=>import('./models/sedan.js?v=26');
-const dashModule=()=>import('./models/dash.js?v=26');
-export async function buildModel(host,id,valid=()=>true){
+const sedanModule=()=>import('./models/sedan.js?v=33');
+const dashModule=()=>import('./models/dash.js?v=33');
+export async function buildModel(host,lessonId,valid=()=>true){
+ const locationOnly=locationSubjects.has(lessonId),ground=!!groundViews[lessonId];
+ const id=({off:'minus',reconnect:'minus',close:'look',restore:'look'})[lessonId]||lessonId;
  const active=()=>valid()&&host.isConnected;
- const car=carIds.has(id)&&!detailIds.has(id)&&!testIds.has(id),dash=dashIds.has(id);
- const cabin=cabinScenes[id];
+ const car=ground||carIds.has(id)&&!detailIds.has(id)&&!testIds.has(id),dash=dashIds.has(id)||id==='plugs';
+ const cabin=locationOnly?null:cabinScenes[id];
  const cabinModule=cabin?await dashModule():null;
  const importContextCar=async()=> (await sedanModule()).makeSedan(T);
- const lib=await (detailIds.has(id)?import('./models/detail.js?v=26'):testIds.has(id)?import('./models/cameras.js?v=26'):car?sedanModule():dash?dashModule():import('./models/bench.js?v=26'));
+ const lib=await (ground?sedanModule():detailIds.has(id)?import('./models/detail.js?v=33'):testIds.has(id)?import('./models/cameras.js?v=33'):car?sedanModule():dash?dashModule():import('./models/bench.js?v=33'));
  if(!active())return;
  init();
  const contextCar=(id==='park'||detailIds.has(id)&&id!=='length')?(await importContextCar()):null;
@@ -301,14 +307,14 @@ export async function buildModel(host,id,valid=()=>true){
  const scene=new T.Scene(), camera=new T.PerspectiveCamera(26,1,.065,300);
  const stationary=id==='look'||id==='baseline'||id==='home';
  studioLights(scene,car);renderer.toneMappingExposure=1.05;
- const survey=car && id!=="home"?await import('./models/survey.js?v=26'):null;
+ const survey=car && !ground && id!=="home"?await import('./models/survey.js?v=33'):null;
  if(!active()){destroy(scene);return}
  const rail=rails[id]||survey?.surveyRail?.(id);
- const model=detailIds.has(id)?lib.makeDetail(T,id):testIds.has(id)?lib.makeCameras(T,id):car?{root:lib.makeSedan(T)}:dash?lib.makeDash(T,id):lib.makeBench(T,id);
+ const model=ground?{root:lib.makeSedan(T)}:detailIds.has(id)?lib.makeDetail(T,id):testIds.has(id)?lib.makeCameras(T,id):car?{root:lib.makeSedan(T)}:dash?lib.makeDash(T,id):lib.makeBench(T,id);
  const removal=cabinModule?.makeDash(T,id);
  if(removal){dress(removal.root,false);scene.add(removal.root)}
  scene.add(model.root);const glow=dash?null:softShadow(scene,car);
- const extras=car?equipment(model.root,id):null;
+ const extras=car&&!ground?equipment(model.root,id):null;
  const moving=survey?survey.makeSurvey(T,model.root,id):model;
  dress(model.root,car);
  const context=contextCar?establish(scene,model,contextCar,id):null;
@@ -339,7 +345,8 @@ export async function buildModel(host,id,valid=()=>true){
   const ratio=drawRatio();
   if(wpx&&hpx&&renderer.getPixelRatio()!==ratio)renderer.setDrawingBufferSize(wpx,hpx,ratio);
   model.setAspect?.(camera.aspect);
-  if(inspecting)moving.study(id,p);else moving.update?.(id,p,spoken);
+  if(locationOnly)referenceAnimation(lessonId,moving,p);
+  else if(inspecting)moving.study(id,p);else moving.update?.(id,p,spoken);
   const pull=showingRemoval();
   if(removal){
    model.root.visible=!pull;
@@ -349,15 +356,20 @@ export async function buildModel(host,id,valid=()=>true){
   }
   const intro=context?context(spoken,inspecting):1;
   const beat=Math.floor(p*5),frac=p*5-beat;
-  const neg=id==='minus'&&!inspecting;
+  const neg=!locationOnly&&id==='minus'&&!inspecting;
   const timed=(!!rail&&moving.walkFocus)||neg;
   const terminalCue=spoken<3.75?0:spoken<7.7?2:spoken<16.58?0:spoken<18.58?2:spoken<20.3?7:spoken<22.17?3:spoken<23.92?6:spoken<26.63?3:spoken<29.12?0:spoken<31.35?8:0;
-  const follow=!pull&&intro>.98&&!inspecting&&moving.focus&&(timed||beat>=1&&beat<=3)&&host.closest('.studio')?.classList.contains('lesson');
+  const follow=!locationOnly&&!pull&&intro>.98&&!inspecting&&moving.focus&&(timed||beat>=1&&beat<=3)&&host.closest('.studio')?.classList.contains('lesson');
   if(follow)model.root.updateMatrixWorld(true);
   if(pull)removal.root.updateMatrixWorld(true);
   const mark=pull?cabin.mark(removal,spoken):follow?(neg?moving.focus(id,terminalCue):timed?moving.walkFocus(id,spoken):moving.focus(id,beat)):null;
   const push=pull?(mark?cabin.push(spoken):0):mark?timed||id==='cover'?1:smooth(0,.16,frac)*(1-smooth(.87,1,frac)):0;
-  let [a,b,x,y,z,h,w]=viewPose();
+  let [a,b,x,y,z,h,w]=locationOnly?referencePose(lessonId,p):viewPose();
+  if(id==='function'&&!pull&&!inspecting&&spoken>=25.3935&&spoken<31.8){
+   const focus=1-smooth(26.6,30.4,spoken);
+   x=mix(x,-1.55,focus);y=mix(y,.03,focus);
+   h=mix(h,2.6,focus);w=mix(w,4.2,focus);
+  }
   if(context&&intro<1){
    const tire=id==='park'?smooth(6.86,10.2,spoken)*(1-smooth(11.96,14.66,spoken)):0;
    const side=1;
@@ -458,7 +470,11 @@ export async function buildModel(host,id,valid=()=>true){
   const budget=phone?6500000:8400000;
   const ratio=Math.min(Math.max(edgeSamples>1?2:2.5,window.devicePixelRatio||1),3,limit/Math.max(w,h),Math.sqrt(budget/(w*h)));
   if(w===wpx&&h===hpx&&full===ratio)return;
-  if(wpx&&hpx){fingers.clear();pinch=down=null;stopEase()}
+  if(wpx&&hpx){
+   stopEase();
+   if(fingers.size===2)pinch=measure();
+   if(down&&fingers.has(down[4]))down=[...fingers.get(down[4]),az,el,down[4],true,down[6],false];
+  }
   wpx=w;hpx=h;full=ratio;tier=slowFrames=fastFrames=prevDraw=0;
   renderer.setDrawingBufferSize(w,h,ratio);
 
@@ -653,15 +669,15 @@ export async function buildModel(host,id,valid=()=>true){
   hand.prepend(animate);run(!reduceMotion)
  }
  resize();draw();
- return {control,snapshot,view:()=>({zoom,az,el,tx,ty,px:pan3.x,py:pan3.y,pz:pan3.z,lesson:id,revision:26}),restoreView(v){
-  if(!v||(v.lesson&&v.lesson!==id)||(id==='cover'&&v.revision!==26)||![v.zoom,v.az,v.el,v.tx,v.ty].every(Number.isFinite))return;
+ return {control,snapshot,view:()=>({zoom,az,el,tx,ty,px:pan3.x,py:pan3.y,pz:pan3.z,lesson:lessonId,revision:32}),restoreView(v){
+  if(!v||(v.lesson&&v.lesson!==lessonId)||((locationOnly||id==='cover')&&v.revision!==32)||![v.zoom,v.az,v.el,v.tx,v.ty].every(Number.isFinite))return;
   stopEase();zoom=goal=clamp(v.zoom,.52,10);az=v.az;el=v.el;tx=v.tx;ty=v.ty;
   pan3.set(+v.px||0,+v.py||0,+v.pz||0);
   highRes();redraw()
- },hasStudy:typeof moving.study==="function",
+ },locationOnly,hasStudy:!locationOnly&&typeof moving.study==="function",
   render(t,study=false,seconds=spoken,scrub=false){
    if(!study&&seconds!==spoken){spoken=seconds;if(rail||context||moving.narrated||id==='minus')dirty=true}
-   if(study&&!moving.study)return;
+   if(study&&(locationOnly||!moving.study))return;
    if(study!==inspecting){inspecting=study;dirty=true}
    else if(Math.abs(p-t)<.00003&&!dirty)return;
    p=t;dirty=true;if(scrub)redraw();else draw()
@@ -824,4 +840,45 @@ function establish(scene,model,car,id){
    model.root.scale.setScalar(.001+.999*k);
    return k;
  }
+}
+// These remain operable 3D location studies, including in print. They never
+// enter the unverified disassembly, wiring, fastening or calibration motion.
+const locationSubjects=new Set('off reconnect plugs main antenna avm label front rear door boot mirror permanent close restore space mats dimensions corners seams'.split(' '));
+const groundViews={
+ space:[[42,25,0,.60,0,3.6,6.7],[89,73,0,.15,0,5.35,8.7]],
+ mats:[[117,47,0,.32,0,5.4,7.1],[90,87,0,.15,0,4.4,7.25]],
+ dimensions:[[90,77,0,.43,0,4,6.55],[90,12,0,.67,0,3.5,6.55]],
+ corners:[[29,20,0,.68,1.15,3.35,5],[65,72,0,.18,0,5.3,7.2]],
+ seams:[[90,86,0,.18,0,4.4,6.7],[156,58,0,.33,-.61,5.85,6]],
+ permanent:[[28,18,0,.74,.72,3.4,5.72],[148,21,0,.69,-.52,3.6,6.2]]
+};
+function referencePose(key,p){
+ const u=smooth(.05,.85,p);
+ if(groundViews[key])return lerpPose(...groundViews[key],u);
+ if(key==='close'||key==='restore'){
+  const dir=key==='close'?1:-1;
+  return lerpPose([-21*dir,11,-.6,.08,.15,6.3,9.6],[13*dir,12,0,1.05,-.22,4.9,7.5],u);
+ }
+ if(key==='plugs')return cabinScenes.plugs.view(1+11.2*smooth(.1,.55,p));
+ if(key==='reconnect'||key==='off')return [key==='off'?6+9*u:19-15*u,9,0,0,0,4.85,7.35];
+ if(detailIds.has(key))return [u*(key==='door'?10:19),9+2*Math.sin(p*Math.PI),0,0,0,4.65,7.55];
+ return [4+21*u,11+4*Math.sin(Math.PI*p),0,0,0,4.75,7.65];
+}
+function referenceAnimation(key,model,p){
+ const u=smooth(.03,.84,p);
+ switch(key){
+  case 'off':case 'reconnect':
+   // Locate the sensor on an intact battery without a wrench or a moving clamp.
+   return model.update('minus',p,key==='off'?11.7*smooth(0,.6,p):10-9*smooth(.59,.98,p));
+  case 'plugs':return model.update('plugs',.2+.195*smooth(.19,.48,p));
+  case 'close':case 'restore':return model.update('look',0,0);
+  case 'door':return model.update(key,.266*smooth(.4,.72,p));
+  case 'boot':return model.update(key,.21*u);
+  case 'front':return model.update(key,.27*u);
+  case 'rear':return model.update(key,.21*smooth(.29,.73,p));
+  case 'mirror':return model.update(key,.15*u);
+  case 'main':case 'antenna':case 'label':case 'avm':
+   return model.update(key,.025*u,0);
+ }
+ // Ground scenes only contain the parked vehicle and its floor shadow.
 }

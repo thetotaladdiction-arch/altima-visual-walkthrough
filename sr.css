@@ -89,7 +89,7 @@ html.sr body .studio.lesson:not(.wide-view) .transport .lessonText :is(.reverseR
  html.sr body .studio.lesson.wide-view .lessonBar .srProfile{display:none}
  html.sr body .studio.lesson.wide-view .lessonBar .lessonName{display:flex;align-items:flex-start;justify-content:center;flex-direction:column;gap:3px}
 }
-@media(max-width:900px) and (orientation:portrait),(max-width:639px){
+@media(max-width:900px) and (orientation:portrait),(max-width:519px){
  html.sr body .studio.lesson:not(.wide-view){--inset:clamp(18px,5.8vw,42px);grid-template-areas:"navleft brand navright" "notice notice notice" "model model model" "title title title" "text text text";grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:calc(59px + env(safe-area-inset-top,0px)) auto minmax(clamp(175px,30dvh,300px),clamp(204px,calc(100dvh - 415px),52dvh)) max-content minmax(min-content,1fr);height:calc(100dvh - var(--transportHeight));row-gap:0;overflow-y:auto;scroll-padding:0;align-content:start}
  html.sr body .studio.lesson:not(.wide-view) .lessonBar{display:contents!important}
  html.sr body .studio.lesson:not(.wide-view) .lessonBar :is(.openSteps,.overviewLink,.openPrefs,.srProfile){grid-area:navleft;align-self:center;justify-self:start;margin-left:var(--inset);margin-top:env(safe-area-inset-top,0px)}
@@ -108,7 +108,7 @@ html.sr body .studio.lesson:not(.wide-view) .transport .lessonText :is(.reverseR
  html.sr body .studio.lesson:not(.wide-view) .modeChoices{display:none!important}
  html.sr body .studio.lesson:not(.wide-view) .guideTools .play-line{display:none!important}
 }
-@media(max-width:639px) and (max-height:710px){
+@media(max-width:519px) and (max-height:710px){
  html.sr body .studio.lesson:not(.wide-view){grid-template-rows:calc(51px + env(safe-area-inset-top,0px)) auto minmax(clamp(156px,27dvh,194px),clamp(165px,calc(100dvh - 355px),48dvh)) max-content minmax(min-content,1fr)}
  html.sr body .studio.lesson:not(.wide-view) .lessonBar .lessonName{padding:10px 0 0;gap:4px}
  html.sr body .studio.lesson:not(.wide-view) .lessonBar .lessonName span{font-size:1.35rem}
@@ -121,7 +121,7 @@ html.sr body .studio.lesson:not(.wide-view) .transport .lessonText :is(.reverseR
  html.sr body .studio.lesson:not(.wide-view) .transport:not([hidden]) :is(.lessonNav,.play-line):has(.run){padding:4px 17px calc(8px + env(safe-area-inset-bottom,0px))}
  html.sr body .studio.lesson .transport :is(.lessonNav,.play-line) button.run{width:46px;height:46px;min-width:46px;min-height:46px;flex-basis:46px}
 }
-@media(min-width:640px) and (max-width:900px) and (orientation:landscape){
+@media(min-width:520px) and (max-width:900px) and (orientation:landscape){
  html.sr body .studio.lesson .lessonBar .srProfile{display:none}
  html.sr body .studio.lesson .lessonBar{min-height:47px;gap:14px;padding:2px 14px}
  html.sr body .studio.lesson .lessonBar .lessonName span{font-size:1.08rem;letter-spacing:-.025em}
@@ -639,7 +639,7 @@ html.sr body[data-page="toolbox"] main #library .toolChoice{grid-template-column
  html.sr main #shoppingPanel .partRow summary{grid-template-columns:72px minmax(0,1fr) auto;gap:10px}
 }
 
-@media(max-width:900px) and (orientation:portrait),(max-width:639px){
+@media(max-width:900px) and (orientation:portrait),(max-width:519px){
  html.sr body .studio.lesson:not(.wide-view) .transport:not([hidden]) .lessonText :is(p,.lessonTag,.checkActions,.reverseRead){flex-shrink:0}
  html.sr body .studio.lesson:not(.wide-view) .transport:not([hidden]) .lessonText .checkActions:not([hidden]){margin-bottom:0}
  html.sr body .studio.lesson.inStudy:not(.wide-view) .model-shell .model-render{align-self:flex-start;height:calc(100% - 52px);margin:6px 0 0}
@@ -909,7 +909,7 @@ html.sr body .studio.lesson .model-shell .viewMenu .v22-choice-trigger:focus-vis
   justify-self: end;
 }
 
-@media (max-width: 900px) and (orientation: portrait), (max-width: 639px) {
+@media (max-width: 900px) and (orientation: portrait), (max-width:519px) {
   .studio.lesson:not(.wide-view) .guideTools .v22-choice-trigger[data-choice-kind="guide-speed"] {
     display: none;
   }
@@ -1295,7 +1295,7 @@ html.sr body .studio.lesson:not(.wide-view) .model-shell .view-tools button:is([
 
 
 /* Anchor the clock to the same dock as the phone's playback buttons. */
-@media(max-width:900px) and (orientation:portrait),(max-width:639px){
+@media(max-width:900px) and (orientation:portrait),(max-width:519px){
  html.sr body .studio.lesson:not(.wide-view){--clock-height:62px;height:calc(100dvh - var(--transportHeight) - var(--clock-height));scroll-padding-bottom:6px}
  html.sr body .studio.lesson:not(.wide-view) .transport:not([hidden])>.srTimeline{
  position:fixed!important;z-index:99;bottom:var(--transportHeight);left:0;right:0;width:100%;max-width:none;
@@ -1314,7 +1314,7 @@ html.sr body .studio.lesson .model-shell .rigTools button:not([hidden]){min-heig
 html.sr body .studio.lesson .lessonBar .lessonName button.v22-choice-trigger:not([hidden]){min-height:44px}
 
 
-@media(min-width:640px) and (max-width:900px) and (orientation:landscape){
+@media(min-width:520px) and (max-width:900px) and (orientation:landscape){
  html.sr body .studio.lesson:not(.wide-view) .transport:not([hidden]){
   height:calc(100% - var(--transportHeight) - 43px)!important;min-height:0!important;box-sizing:border-box;align-self:start;margin-bottom:0;padding-bottom:5px;scroll-padding-bottom:5px;overflow-y:auto!important
  }
@@ -1448,7 +1448,7 @@ html.sr body .studio.lesson .lessonBar{min-width:0;max-width:100%;box-sizing:bor
 html.sr body .studio.lesson .lessonBar :is(.overviewLink,.openPrefs){flex:none;white-space:nowrap}
 html.sr body .studio.lesson .lessonBar .openSteps[hidden]{display:none!important}
 html.sr body .studio.lesson:not(.wide-view) .model-shell:after{height:43px}
-@media (min-width:901px),(min-width:640px) and (orientation:landscape){
+@media (min-width:901px),(min-width:520px) and (orientation:landscape){
  html.sr body .studio.lesson .lessonBar .lessonName{flex:1 1 0;min-width:0}
 }
 html.sr body.inSteps main #routeResults .powerGroup{padding:8px 12px 5px;border-left:2px solid #73ead5;background:linear-gradient(100deg,#73ead50d,transparent);margin:4px 0 8px}
@@ -1500,7 +1500,7 @@ html.sr body .studio.lesson .readThrough .sequenceEnd strong{font-size:.87em;col
 html.sr body .studio.lesson .readThrough .sequenceEnd[aria-current]{background:#ffc2840a}
 html.sr body .studio.lesson .readThrough .waitAdvice{color:#ffd0a0;margin-top:.3em}
 html.sr body .studio.lesson .guideTools.transport:not([hidden]) .srTimeline{flex-shrink:0}
-@media(max-width:900px) and (orientation:portrait),(max-width:639px){
+@media(max-width:900px) and (orientation:portrait),(max-width:519px){
  html.sr body .studio.lesson:not(.wide-view):not(.inStudy){
  grid-template-rows:calc(52px + env(safe-area-inset-top,0px)) auto clamp(162px,38dvh,460px) max-content minmax(0,1fr)}
  html.sr body .studio.lesson:not(.wide-view):not(.inStudy) .lessonBar .lessonName{padding:9px 0 0;gap:3px}
@@ -1508,7 +1508,7 @@ html.sr body .studio.lesson .guideTools.transport:not([hidden]) .srTimeline{flex
  html.sr body .studio.lesson:not(.wide-view) .guideTools.transport:not([hidden]){padding-top:8px}
  html.sr body .studio.lesson:not(.wide-view) .guideTools.transport:not([hidden]) .lessonText.readThrough{font-size:1.04rem;line-height:1.38}
 }
-@media(max-width:639px) and (max-height:680px){
+@media(max-width:519px) and (max-height:680px){
  html.sr body .studio.lesson:not(.wide-view):not(.inStudy){grid-template-rows:46px auto max(146px,31dvh) max-content minmax(92px,1fr)}
 }
 @media(max-width:900px) and (orientation:landscape){

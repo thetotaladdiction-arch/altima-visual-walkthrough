@@ -7,11 +7,9 @@ html.sr .evidenceNote a,html.sr .evidenceHold a {color:#a9fff2;text-decoration:u
 html.sr .evidenceHold {box-sizing:border-box;position:absolute;inset:0;overflow:auto;display:flex;flex-direction:column;justify-content:safe center;padding:clamp(12px,5vw,54px);background:#171827;z-index:2}
 html.sr .evidenceHold strong {font-size:clamp(1rem,2vw,1.45rem)}
 html.sr .evidenceHold > p {max-width:54ch;font-size:clamp(.86rem,1.4vw,1.08rem)!important}
-html.sr .studio[data-evidence="hold"] .model-shell :is(.model-flag,.view-tools,.rigTools,.rotate-hint){display:none!important}
-html.sr .studio[data-evidence="hold"] .model-shell .model-render{background:#171827}
+html.sr .studio[data-evidence="hold"] .model-shell .model-flag{background:#211928ed;color:#ffcf99;border-left-color:#ffc078}
+html.sr .studio[data-evidence="hold"] .viewMenu,html.sr .studio[data-evidence="hold"] .modeChoices{display:none!important}
 html.sr .studio:not(.wide-view) .evidenceNote {flex:0 0 auto}
-html.sr body .studio.lesson[data-evidence="hold"] .model-shell :is(button[data-camera],.viewMenu,.rigTools,.rotate-hint){display:none!important;visibility:hidden!important;pointer-events:none!important}
-
 html.sr #installReadiness {margin:.85rem 0 0;padding:.65rem .8rem;border:1px solid #a76d43;border-left:3px solid #ffc078;border-radius:8px;background:#211c2a;color:#f4eef8;font-size:.9rem;line-height:1.35;text-align:left;overflow-wrap:break-word}
 html.sr #installReadiness p {margin:.2rem 0;color:inherit}
 html.sr #installReadiness strong {color:#ffcf99}
@@ -48,3 +46,219 @@ html.sr .sourceShelf h3{margin:0 0 3px;color:#f7f3ff}
 html.sr .sourceShelf p{margin:0;color:#d2cce4}
 html.sr .sourceShelf ul{list-style:none;margin:.25rem 0 0;padding:0;display:flex;flex-wrap:wrap;gap:0 1rem}
 html.sr .sourceShelf a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:3px;color:#a9fff2}
+/* Keep one point of reference alongside the active instruction. */
+html.sr .studio .lessonText .carLocation{margin:0 0 .55rem;padding:.15rem 0 .35rem;grid-template-columns:clamp(85px,31%,155px) minmax(0,1fr);column-gap:12px;border:0;border-bottom:1px solid #38394f;border-radius:0;background:none;font-size:clamp(.89rem,1.15vw,1.04rem);font-weight:600;line-height:1.32}
+html.sr .studio .carLocation svg{display:block;max-height:90px}
+html.sr .studio .lessonText .carLocation:has(details[open]){grid-template-columns:1fr}
+html.sr .studio .lessonText .carLocation:has(details[open]) svg{max-height:170px;margin:0 auto .35rem}
+html.sr .studio .lessonText .proofSource{margin:0;font-weight:450;min-width:0}
+html.sr .proofSource summary{color:#7aeadc;font-size:.87rem;line-height:1.4;cursor:pointer;min-height:30px;padding:.25rem 0}
+html.sr .studio[data-evidence="hold"] .proofSource summary{color:#ffc68b}
+html.sr .studio .proofSource summary:focus-visible{outline:2px solid #65fce4;outline-offset:2px}
+html.sr .studio .proofSource summary:hover{text-decoration:underline;text-underline-offset:4px}
+html.sr body .studio.lesson .proofSource .evidenceNote{margin:4px 0 12px;background:#1a1d2d;padding:.7rem .85rem;border-left-color:#5dd8c9;overflow-wrap:anywhere}
+html.sr .proofSource a{display:inline-flex;align-items:center;min-height:38px;font-size:.89rem}
+html.sr body .studio.lesson .proofSource .evidenceNote p{margin:.38rem 0!important;line-height:1.45!important;font-size:.94rem!important}
+@media(max-width:680px){html.sr #home .srLead{grid-template-areas:"intro" "car" "go"}html.sr .studio .lessonText .carLocation{gap:8px;padding:0 0 .18rem;font-size:.9rem}}
+@media(max-height:550px) and (orientation:landscape){html.sr .studio .lessonText .carLocation{margin:0 0 6px;gap:6px;font-size:.88rem}}
+/* Compact hub and an index with visible chapter ranges at phone widths. */
+html.sr body #home #srContinue[hidden]{display:none!important}
+html.sr body #home #srResume:not([hidden]){min-height:40px;font-size:.94rem;line-height:1.25;padding:5px 0;text-decoration:none}
+html.sr body #home #srResume:hover{text-decoration:underline}
+html.sr #home #installReadiness{border-width:0 0 0 2px;border-radius:0;background:linear-gradient(90deg,#ffb56813,transparent);margin:.52rem 0 0;padding:.34rem .65rem;color:#e6e0ef;font-size:.86rem}
+html.sr #installReadiness strong{display:block;font-weight:600}
+html.sr #installReadiness a{display:inline;line-height:1.55;white-space:nowrap}
+html.sr #home .sourceShelf{margin-bottom:0}
+html.sr #home .sourceShelf summary{cursor:pointer;padding:.7rem 0;font-size:1.04rem;font-weight:600}
+html.sr #home .srHubLine{margin:1rem 0 .25rem}
+html.sr #home #srCount{font-size:.9rem;color:#c9c7df;font-variant-numeric:tabular-nums}
+html.sr body main #welcome #srHub a{border-radius:0;min-width:0}
+html.sr body main #welcome #srHub a:hover{background:linear-gradient(90deg,#56ffe30b,transparent)}
+html.sr #routeResults .chapterList{margin:0 auto 16vh;width:min(100%,820px);display:block}
+html.sr #routeResults .chapterList section{margin:0;padding:0;border:none;border-bottom:1px solid #302f42;scroll-margin-top:9rem}
+html.sr #routeResults .chapterList h2{margin:0;padding:0;letter-spacing:normal;font-size:inherit;display:block}
+html.sr #routeResults .chapterList button[data-route]{color:#f7f6ff;display:grid;grid-template-columns:4.5rem 1fr 18px;align-items:center;text-align:left;gap:.36rem;background:none;border:0;box-shadow:none;font:inherit;width:100%;min-height:clamp(53px,7.4svh,76px);padding:.65rem .55rem .65rem .1rem;transition:color .15s}
+html.sr #routeResults .chapterList button[data-route] span{font:600 .89rem/1.2 system-ui;font-variant-numeric:tabular-nums;color:#9d9ab8;letter-spacing:.04em}
+html.sr #routeResults .chapterList button[data-route] b{font-size:clamp(1.04rem,2.2vw,1.32rem);line-height:1.25;font-weight:560;letter-spacing:-.02em}
+html.sr #routeResults .chapterList button[data-route] i{display:block;width:9px;height:9px;border-right:1.7px solid currentColor;border-bottom:1.7px solid currentColor;transform:rotate(45deg);transition:transform .18s}
+html.sr #routeResults .chapterList button[data-route][aria-expanded=true] i{transform:rotate(225deg)}
+html.sr #routeResults .chapterList button:is([aria-expanded=true],:hover,:focus-visible),html.sr #routeResults .chapterList button[aria-expanded=true] span{color:#7bf5e2}
+html.sr #routeResults .chapterList [hidden]{display:none!important}
+html.sr body #routeResults .chapterList .indexRow{display:flex;align-items:center;gap:.85rem;padding:.65rem .55rem;min-height:48px;color:#e5e5f6;text-decoration:none;line-height:1.37;font-size:1rem;font-weight:460;border:0;border-top:1px solid #29283a}
+html.sr body #routeResults .chapterList .indexRow .indexNum{flex:0 0 2.35rem;color:#b3b1ce;font-size:.86rem;font-variant-numeric:tabular-nums;letter-spacing:.035em}
+html.sr body #routeResults .chapterList .indexRow:is(:hover,:focus-visible,[aria-current=step]){background:linear-gradient(90deg,#64ffdf19,transparent);color:#86ffea}
+html.sr body #routeResults .chapterList .indexRow:hover .indexNum{color:inherit}
+html.sr body #routeResults .chapterList .indexRow .doneTick{margin-left:auto}
+html.sr body .studio.lesson .lessonBar .lessonName span:after{display:none!important}
+html.sr body .studio.lesson .lessonBar .lessonName{cursor:default;pointer-events:none}
+html.sr body .studio.lesson .lessonBar .srProfile{justify-content:center;text-decoration:none;font-size:.95rem;letter-spacing:0;color:#bdc8e2!important;white-space:nowrap}
+html.sr body .studio.lesson .lessonBar .srProfile:hover{color:#7cf8e4!important}
+html.sr body .studio.lesson .lessonBar .openPrefs svg{display:none}
+@media(max-width:680px){
+ html.sr body main #welcome #srHub{gap:0 12px}
+ html.sr body main #welcome #srHub a{min-height:clamp(48px,6.1svh,55px);font-size:clamp(.83rem,3.65vw,1rem);gap:7px;line-height:1.2}
+ html.sr body #welcome .srHubLine{margin:.64rem 0 .1rem}
+ html.sr body .studio.lesson:not(.wide-view) .lessonBar .srProfile{font-size:.89rem}
+ html.sr #routeResults .chapterList button[data-route]{grid-template-columns:3.8rem minmax(0,1fr) 14px}
+}
+@media(max-width:355px){
+ html.sr body main #welcome #srHub a svg{width:18px;height:18px}
+ html.sr body .studio.lesson:not(.wide-view) .lessonBar .srProfile{width:88px;font-size:.8rem}
+}
+
+html.sr body .studio.lesson:not(.wide-view) .lessonBar a.srProfile>span{display:flex;align-items:center;justify-content:center;height:100%;width:100%}
+html.sr body .studio .model-shell .actionLens {
+ display:block;position:absolute;inset:auto auto 58px 12px;z-index:5;width:clamp(106px,29%,222px);height:auto;aspect-ratio:332/168;
+ min-height:0;padding:0;background:linear-gradient(155deg,#1a293bee,#0b1020f5);border:1px solid #a2d5ee66;border-radius:12px;
+ box-shadow:0 7px 22px #080d1b38,0 1px 0 #eef7ff11 inset;cursor:zoom-in;isolation:isolate;overflow:hidden;transition:border-color .16s,box-shadow .16s;
+ touch-action:manipulation
+}
+html.sr body .studio .model-shell .actionLens:is(:focus-visible,:hover){border-color:#62f4e1;box-shadow:0 3px 17px #16293f5c}
+html.sr body .studio .model-shell .actionLens svg {width:100%;height:100%;display:block;pointer-events:none;max-width:none;max-height:none}
+html.sr body .studio .model-shell .actionLens:after{content:"";position:absolute;right:6px;top:6px;width:7px;height:7px;border:solid #a5e9e5;border-width:1.5px 1.5px 0 0}
+html.sr body .studio .model-shell .actionLens.focusLens{inset:0;width:100%;height:100%;border:0;border-radius:0;z-index:5;background:radial-gradient(ellipse at 55% 35%,#22324a,#090f1b 88%);cursor:zoom-out;touch-action:none}
+html.sr body .studio .model-shell .actionLens.focusLens svg{box-sizing:border-box;padding:45px 10px 54px}
+html.sr body .studio .model-shell .actionLens.focusLens:after{content:"×  Back to model";inset:10px auto auto 12px;width:auto;height:auto;padding:7px 10px 8px;background:#25354b;color:#ecffff;border:1px solid #85cbc86e;border-radius:18px;font:600 14px/1.2 system-ui}
+html.sr body .studio .model-shell.readingDetail .view-tools{z-index:12!important}
+html.sr body .studio .model-shell.readingDetail :is(.viewMenu,.model-flag,[data-camera="left"],[data-camera="right"]){visibility:hidden!important}
+html.sr body .studio .model-shell .actionLens[hidden],html.sr body .studio.inStudy .actionLens,html.sr body .studio.static-view[data-evidence="hold"] .actionLens{display:none!important}
+@media(max-width:765px),(max-height:470px){html.sr body .studio .model-shell .actionLens:not(.focusLens){left:9px;bottom:54px;width:clamp(99px,28%,153px)}}
+
+/* Keep one instruction and one scalable picture on screen at a time. */
+html.sr body .studio.lesson:not(.wide-view) .guideTools.transport:not([hidden]) .lessonText.oneCue{
+ padding:0 3px 11px 0;scroll-padding-block:46px 16px;scrollbar-width:thin;overflow-y:auto
+}
+html.sr body .studio.lesson:not(.wide-view) .guideTools.transport:not([hidden]) .lessonText.oneCue .lessonTag{
+ display:flex!important;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px;min-height:42px;padding:0
+}
+html.sr body .studio.lesson:not(.wide-view) .guideTools .oneCue .lessonTag strong{color:#73eddc!important;font-size:.80rem;letter-spacing:.09em;font-weight:650}
+html.sr body .studio.lesson:not(.wide-view) .guideTools .oneCue .lessonTag strong:before{display:none!important}
+html.sr body .studio.lesson .oneCue .lessonTag button.stepClarity{
+ display:inline-flex;align-items:center;gap:10px;justify-content:center;min-height:42px;padding:5px 0 5px 10px;color:#d7d6ee;background:none;box-shadow:none;border:0;line-height:1.3;font-size:.95rem;font-weight:530;letter-spacing:normal
+}
+html.sr body .studio.lesson .oneCue .lessonTag button.stepClarity:after{content:"";width:7px;height:7px;border:solid #79f0de;border-width:0 1.8px 1.8px 0;transform:rotate(45deg) translate(-2px,-2px);margin-right:3px}
+html.sr body .studio.lesson .oneCue .lessonTag button.stepClarity[aria-expanded=true]:after{transform:rotate(225deg) translate(-2px,-2px)}
+html.sr body .studio.lesson .oneCue .lessonTag button.stepClarity:hover{color:#82ffed}
+html.sr body .studio.lesson:not(.wide-view) .guideTools.transport .lessonText.oneCue:not(.fullText)>p.spokenNow{
+ display:block!important;font-size:clamp(1.18rem,1.56vw,1.76rem)!important;letter-spacing:-.012em;font-weight:480;line-height:1.47;color:#f4f4fd!important;
+ margin:0 auto 1rem;text-wrap:pretty;max-width:40ch;white-space:normal;overflow-wrap:anywhere
+}
+html.sr body .studio.lesson.largerType:not(.wide-view) .guideTools.transport .oneCue:not(.fullText)>p.spokenNow{font-size:clamp(1.4rem,1.95vw,2rem)!important}
+html.sr body .studio.lesson:not(.wide-view) .oneCue[data-instruction="4"]:not(.fullText)>p.spokenNow{color:#ffe1bb!important}
+html.sr body .studio.lesson:not(.wide-view) .oneCue:not(.fullText)>:is(.sequence,.beginnerHelp,.carLocation),
+html.sr body .studio.lesson:not(.wide-view) .oneCue:not(.fullText):not([data-instruction="4"])>.checkActions,
+html.sr body .studio.lesson:not(.wide-view) .oneCue:not(.fullText):not([data-instruction="0"])>.sequenceKit{display:none!important}
+html.sr body .studio.lesson:not(.wide-view) .oneCue.fullText>.lessonTag{position:sticky;top:0;background:#0c0d18;z-index:3;border-bottom:1px solid #343748}
+html.sr body .studio.lesson:not(.wide-view) .oneCue.fullText .sequence button.sequenceLine{padding:1em .6em;line-height:1.54}
+html.sr body .studio.lesson:not(.wide-view) .oneCue.fullText .carLocation{margin:12px 0 18px;padding-bottom:12px;gap:16px}
+html.sr body .studio.lesson:not(.wide-view) .oneCue .sequenceKit{line-height:1.5;font-size:1rem;color:#c9cadc;margin:12px 0}
+html.sr body .studio.lesson:not(.wide-view) .oneCue .sequenceKit:before{content:"Tools  ";color:#7ff0e0;font-weight:620;padding-right:5px}
+html.sr body .studio.lesson:not(.wide-view) .oneCue:not(.fullText) .viewResult{margin:.25rem 0;font-size:.94rem;min-height:44px;color:#afc9cf}
+@media (max-width:725px),(max-height:500px) {
+ html.sr body .studio.lesson:not(.wide-view) .guideTools.transport:not([hidden]) .lessonText.oneCue .lessonTag{margin-bottom:4px}
+ html.sr body .studio.lesson:not(.wide-view) .guideTools.transport .lessonText.oneCue:not(.fullText)>p.spokenNow{font-size:1.14rem!important;line-height:1.42;margin-bottom:.6rem}
+ html.sr body .studio.lesson:not(.wide-view) .oneCue .sequenceKit{font-size:.94rem}
+}
+html.sr body .studio.lesson.largerType:not(.wide-view) .guideTools.transport:not([hidden]) .lessonText.oneCue:not(.fullText)>p.spokenNow{font-size:clamp(1.34rem,1.96vw,2rem)!important}
+html.sr body main #welcome #home h1{letter-spacing:-.041em;line-height:1.04;margin-bottom:10px}
+html.sr body main #welcome #home .srPlate{margin-bottom:12px}
+html.sr body main #welcome #home .srReading{gap:clamp(16px,3.5vw,36px);margin:16px 0 8px}
+html.sr body main #welcome #home .srReading a{min-height:50px}
+html.sr body main #welcome #home #srResume:not([hidden]){min-height:46px;line-height:1.45;text-wrap:pretty}
+html.sr body #home #installReadiness{margin:14px 0 0;padding:9px 15px;line-height:1.6;font-size:.94rem}
+html.sr body #welcome .srHubLine{margin:clamp(28px,4.5vh,52px) 0 13px}
+html.sr body main #welcome #srHub{column-gap:clamp(14px,2vw,30px)}
+html.sr body main #welcome #srHub a{min-height:76px;line-height:1.32;letter-spacing:0}
+@media(max-width:735px){
+ html.sr body main #welcome #home .srReading{margin:10px 0 4px;justify-content:space-between}
+ html.sr body main #welcome #srHub a{min-height:65px;gap:10px;font-size:.97rem}
+ html.sr body main #welcome #home .srReading #startBtn{padding-inline:12px!important;gap:9px}
+ html.sr body main #welcome #home .srReading a{font-size:.94rem;line-height:1.38}
+ html.sr body main #welcome #home #heroStudio{height:clamp(180px,25svh,235px)}
+}
+@media(max-width:355px){html.sr body main #welcome #home .srReading a{font-size:.86rem}html.sr body main #welcome #srHub a{font-size:.9rem}}
+
+
+html.sr #routeResults .chapterList button[data-route]{min-height:clamp(62px,8svh,80px);padding-block:14px;gap:.68rem}
+html.sr body #routeResults .chapterList .indexRow{min-height:56px;padding-block:12px}
+html.sr body .studio.lesson:not(.wide-view) .oneCue .sequenceKit:before{content:"Tools";margin-right:4px}
+@media (max-width:725px),(max-height:500px){
+ html.sr body .studio.lesson:not(.wide-view) .oneCue:not(.fullText)>.viewResult,
+ html.sr body .studio.lesson:not(.wide-view) .oneCue:not(.fullText)>.viewResult+.srAnswer{display:none!important}
+}
+@media(max-width:365px){html.sr #routeResults .chapterList button[data-route]{grid-template-columns:3.3rem minmax(0,1fr) 12px}}
+
+
+/* Fit the available window, including split-screen and a moving browser UI. */
+html.sr main #shoppingPanel .partRow summary > span:only-child{grid-column:1 / 3;min-width:0}
+html.sr body main #welcome{
+ padding-left:max(env(safe-area-inset-left,0px),clamp(12px,3vw,44px))!important;
+ padding-right:max(env(safe-area-inset-right,0px),clamp(12px,3vw,44px))!important;
+ padding-top:max(env(safe-area-inset-top,0px),clamp(18px,3svh,40px))!important;
+ padding-bottom:max(env(safe-area-inset-bottom,0px),30px)!important
+}
+html.sr body .studio.lesson[data-evidence="hold"] .model-shell .actionLens:not(.focusLens){
+ bottom:calc(4px + env(safe-area-inset-bottom,0px));left:max(9px,env(safe-area-inset-left,0px));width:clamp(86px,26%,118px)
+}
+html.sr body .studio.lesson[data-subject="door"] .model-shell .model-flag{display:none!important}
+html.sr body .studio.lesson .model-shell .actionLens.focusLens svg{padding:clamp(30px,5svh,46px) 6px clamp(39px,6svh,56px)}
+html.sr body .studio.lesson .actionLens.focusLens:after{top:5px;left:max(7px,env(safe-area-inset-left,0px));font-size:13px;padding:6px 10px}
+html.sr body .studio.lesson .model-shell .model-render img.poster,html.sr body .studio.lesson .oneCue{touch-action:pan-y pinch-zoom}
+html.sr body .studio.lesson .lessonBar .lessonName span{letter-spacing:-.024em}
+@media(max-width:900px) and (orientation:portrait),(max-width:519px){
+ html.sr body .studio.lesson:not(.wide-view) .lessonBar .overviewLink{margin-left:max(var(--inset),env(safe-area-inset-left,0px))}
+ html.sr body .studio.lesson:not(.wide-view) .lessonBar .openPrefs{margin-right:max(var(--inset),env(safe-area-inset-right,0px))}
+ html.sr body .studio.lesson:not(.wide-view) .transport:not([hidden])>:is(.srTimeline,.lessonNav,.play-line){
+  padding-left:max(var(--inset,15px),env(safe-area-inset-left,0px));padding-right:max(var(--inset,15px),env(safe-area-inset-right,0px))
+ }
+ html.sr body .studio.lesson:not(.wide-view) .lessonBar .lessonName span{line-height:1.16}
+}
+@media(max-width:519px) and (max-height:720px){
+ html.sr body.lessonOn{--transportHeight:calc(56px + env(safe-area-inset-bottom,0px))}
+ html.sr body .studio.lesson:not(.wide-view){--clock-height:51px;--inset:clamp(12px,4.2vw,20px)}
+ html.sr body .studio.lesson:not(.wide-view):not(.inStudy){
+  grid-template-rows:calc(46px + env(safe-area-inset-top,0px)) auto clamp(148px,31dvh,204px) max-content minmax(146px,1fr);
+  overflow-y:auto
+ }
+ html.sr body .studio.lesson:not(.wide-view) .lessonBar .lessonName{padding-top:6px;flex-direction:row;justify-content:flex-start;align-items:baseline;gap:3px 10px!important}
+ html.sr body .studio.lesson[data-subject="cover"] .model-shell:has(.targetSpot:not([hidden])) .model-flag{display:none!important}
+ html.sr body .studio.lesson:not(.wide-view):not(.inStudy) .lessonBar .lessonName b{margin-right:3px}
+ html.sr body .studio.lesson:not(.wide-view) .lessonBar .lessonName b{font-size:.73rem;letter-spacing:.025em;flex-shrink:0}
+ html.sr body .studio.lesson:not(.wide-view):not(.inStudy) .lessonBar .lessonName span{font-size:1.08rem;line-height:1.2;letter-spacing:-.016em}
+ html.sr body .studio.lesson:not(.wide-view) .guideTools.transport:not([hidden]){padding-top:3px}
+ html.sr body .studio.lesson:not(.wide-view) .guideTools.transport .lessonText.oneCue:not(.fullText)>p.spokenNow{font-size:1.045rem!important;line-height:1.39}
+ html.sr body .studio.lesson:not(.wide-view) .guideTools.transport:not([hidden]) .lessonText.oneCue .lessonTag{margin-bottom:0;min-height:39px}
+ html.sr body .studio.lesson .oneCue .lessonTag button.stepClarity{min-height:39px}
+ html.sr body .studio.lesson:not(.wide-view) .transport:not([hidden])>.srTimeline .srTrack{min-height:30px;flex-basis:31px}
+ html.sr body .studio.lesson .model-shell .actionLens.focusLens svg{padding:28px 4px 42px}
+ html.sr body .studio.lesson .model-shell .actionLens.focusLens:after{top:3px;font-size:12px;padding:4px 9px}
+ html.sr body .studio.lesson .model-shell .actionLens:not(.focusLens){width:88px;bottom:48px}
+ html.sr body .studio.lesson:not(.wide-view) .model-shell .model-render.live~.model-flag{font-size:.66rem;top:6px}
+}
+@media(orientation:landscape) and (min-width:520px) and (max-width:900px){
+ html.sr body .studio.lesson:not(.wide-view){--strip:clamp(268px,49vw,404px);grid-template-columns:minmax(0,1fr) var(--strip);height:100dvh}
+ html.sr body .studio.lesson:not(.wide-view) .lessonBar{padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}
+ html.sr body .studio.lesson:not(.wide-view) .transport:not([hidden]){
+  padding:6px max(14px,env(safe-area-inset-right,0px)) 4px 15px;
+  scrollbar-width:thin
+ }
+ html.sr body .studio.lesson:not(.wide-view) .transport:not([hidden])>:is(.srTimeline,.lessonNav,.play-line){
+  width:var(--strip);padding-inline:12px max(12px,env(safe-area-inset-right,0px))
+ }
+ html.sr body .studio.lesson:not(.wide-view) .model-shell .viewMenu{left:max(6px,env(safe-area-inset-left,0px))}
+ html.sr body .studio.lesson:not(.wide-view) .guideTools.transport:not([hidden]) .lessonText.oneCue .lessonTag{margin-bottom:1px}
+}
+@media(orientation:landscape) and (max-height:410px){
+ html.sr body .studio.lesson:not(.wide-view) .lessonBar .lessonName b{font-size:.71rem;letter-spacing:.025em}
+ html.sr body .studio.lesson:not(.wide-view) .lessonBar .lessonName span{font-size:1rem;white-space:normal;line-height:1.12}
+ html.sr body .studio.lesson:not(.wide-view) .guideTools.transport .lessonText.oneCue:not(.fullText)>p.spokenNow{font-size:1.045rem!important;line-height:1.42}
+ html.sr body .studio.lesson:not(.wide-view) .transport:not([hidden]) :is(.lessonPrev,.lessonNext,.motionNext,.motionPrev) {font-size:.92rem;gap:5px}
+}
+@media(orientation:landscape) and (min-width:901px) and (max-height:650px){
+ html.sr body .studio.lesson:not(.wide-view) .lessonBar{min-height:52px;padding:4px max(16px,env(safe-area-inset-right,0px)) 4px max(16px,env(safe-area-inset-left,0px))}
+ html.sr body .studio.lesson:not(.wide-view) .guideTools.transport:not([hidden]){padding:15px max(18px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) 22px}
+ html.sr body .studio.lesson:not(.wide-view) .guideTools.transport .lessonText.oneCue:not(.fullText)>p.spokenNow{font-size:1.16rem!important;line-height:1.46}
+}
+@media(horizontal-viewport-segments:2) and (orientation:landscape) and (min-width:520px){
+ html.sr body .studio.lesson:not(.wide-view){--strip:env(viewport-segment-width 1 0,50vw);grid-template-columns:env(viewport-segment-width 0 0,50vw) var(--strip);column-gap:max(0px,calc(env(viewport-segment-left 1 0,50vw) - env(viewport-segment-right 0 0,50vw)))}
+}

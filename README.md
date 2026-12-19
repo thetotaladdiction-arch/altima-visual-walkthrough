@@ -1,10 +1,10 @@
 # Altima visual walkthrough
 
-An illustrated 3D install guide, built as a plain static web site: fitting a Joying JY-UTS23N12 13.3-inch screen and a four-camera 360 kit in a 2025 Nissan Altima SR. Every scene is drawn from scratch with Three.js, with narration, step checks, a tool library and printable PDFs.
+An illustrated 3D install guide, built as a plain static web site: fitting a Joying JY-UTS23N12 13.3-inch screen and a four-camera 360 kit in a 2025 Nissan Altima SR. The walkthrough pairs original Three.js scenes with 153 animated SVG details. Choose Full step for a location map, tool list where applicable, source notes and individual actions. The library includes illustrated tools and printable guides.
 
 GitHub Pages serves this repository's `main` branch. A push to `main` goes live in a few minutes.
 
-The illustrations are not proof of physical fit. Follow the written checks and the makers' instructions.
+Use this for planning. Confirm fit before purchase or removal. A location-only or example view identifies what to verify. It does not establish a release method, pinout, cable route or calibration target. Check the service procedure for the exact vehicle and the supplier documents for the delivered kit before work.
 
 ## Files
 

@@ -42,12 +42,12 @@ step("look",0,"Match your dashboard","dash","Compare the center stack drawing wi
 "Below the strip: two center vents with the PASS AIR BAG lamp and red HAZARD triangle between them. Then the climate panel, fan knob left, temperature knob right. Lowest: a panel with USB-C 1, USB-A 2 and AUX, by a covered 12 V outlet.",
 "Check your equipment list for a 2025 Altima SR AWD with the standard 8-inch screen and six speakers, not Bose. Take a straight-on photo of your own dash."],
 "Stop if you have the 12.3-inch screen, Bose audio or a different layout. Metra’s removal steps and this wiring plan cover only the 8-inch standard radio.",
-"The goal is a 13.3-inch Joying screen with four cameras. Keep the Nissan speakers, controls and parts for a return to stock. The two blank top-row climate buttons look like empty heated-seat spots (unconfirmed).",[metra,rec]);
+"The goal is a 13.3-inch Joying screen with four cameras. Keep the Nissan speakers, controls and original parts for a return to stock.",[metra,rec]);
 step("baseline",0,"Make a before-and-after record","baseline","Use the same phone and cables before and after.","Wheel chocks, phone, USB-C and USB-A data cables, notebook",[
 "Park outdoors on level ground in P with the parking brake on. Empty the passenger seat. At ON, check both air bag lights as in step 24. Write down your presets. Switch off and note when the radio stops, including when the driver’s door opens.",
 "Check sound at each corner, AM, FM, SiriusXM, the wheel audio, phone and voice buttons, calls, the microphone and phone projection. With Bluetooth audio and wireless projection off, test charging and data at USB-C 1 and USB-A 2, and AUX if used.",
 "Check each window (one-touch where marked A), locks, handles, both mirrors, hazards and trunk release. Note if the blind-spot lamps by the mirrors light at ON. Do the factory reverse check below. Write results only back in P."],
-"Record existing faults. Phone away, never lean out in gear. Stop for any warning light that stays on.",
+"Record existing faults. Put the phone away before shifting. Stay seated and stop for any abnormal warning light.",
 "Clear the area, close the trunk, chock the wheels, set the parking brake. In P, engine off, press START/STOP once without the brake for ON. Hold the brake, select R and look for the rear view. Back to P before lifting your foot. If P fails, stay seated, keep braking, call for help. Switch off in P.",[["Airbag lights","#function"],om("Ignition and reverse",278),om("Nissan • rear view",227),om("Nissan • USB ports",167),om("Nissan • retained power",280)]);
 step("plan",0,"Check your workspace and exits","measurekit","One flat spot must hold the car for the whole job, calibration included.","Metric tape measure, painter’s tape and chalk",[
 "Choose dry, flat ground away from traffic. Leave a clear exit and room to open the hood, both front doors fully and the trunk lid.",
@@ -63,8 +63,8 @@ step("size",0,"Try a paper screen while parked","outline","310 × 192 mm is the 
 "Compare Joying’s drawing with the real bezel, knobs, bracket and display lead. Nissan warns against white paper on the dash because glare can upset the windshield camera. Never drive with the paper in place or use it to mark holes.",[["Print paper preview","Paper-Screen.pdf"],rec,om("Nissan • windshield camera",387)]);
 step("layout",0,"Check the parts before ordering","four","Front, rear, left and right refer to the view from the driver’s seat.","Itemized quote and packing list",[
 "Specify JY-UTS23N12 with its 13.3-inch screen, support, fixings, display lead, a frame for the Altima 8-inch standard-radio dash and matching vehicle wiring. Confirm the display lead reaches the proposed position.",
-"Select the native 360° package once. Joying says the four cameras, camera harness and activation are included. Check for mounts, four extensions and the four-way harness. Confirm cable lengths and seals separately.",
-"Ask for the calibration diagram and correct targets. The cloth is separate. Separately check the AM/FM adapter, antenna power, USB data adapter, microphone and any decoder."],
+"Request one native 360° package. Verify four matched cameras, activation, mounts, extensions, the four-way harness, cable lengths and seals on your itemized quote.",
+"Ask for the calibration diagram and matching targets. Confirm whether cloths are included. Check the AM/FM adapter, antenna power, USB data adapter, microphone and any decoder."],
 "Get the exact part numbers, delivered price and return conditions in writing. Request a frame test for this dashboard. Fit remains unverified.",
 "The receiver page showed a $110 add-on. Recheck the price. Avoid adding another four-camera set, AR pair, separate processor or second display for this plan. The exact Sony sensor remains unclear.",[rec,cams,fit,mats]);
 step("computer",0,"Map the controls and computer settings","can","A decoder translates car messages for a compatible radio. Your harness determines whether you need one.","Harness diagram, decoder label and a function checklist",[
@@ -82,7 +82,7 @@ step("tools",0,"Set up your work area","tools","Keep separate labeled trays for 
 step("records",0,"Collect the service procedures","safegear","Use the 2025 U.S. Altima service information for the equipment on your car.","Nissan service manual SM25EA0L34, recall lookup and offline copies",[
 "Use Nissan’s private vehicle lookup to check for open recalls. Address relevant door or air bag issues before disturbing either area. Record the normal warning-light sequence at ON, including both blind-spot lamps by the mirrors.",
 "Get the matching procedures for power isolation, battery connection, audio unit, trim, front doors, mirrors, trunk and resets from service manual SM25EA0L34. It may need a subscription.",
-"Record both wait times, clamp torque, radio screw torque and any required resets, with source page and units. Nissan’s Altima accessory sheets give 3 minutes per wait but 5 N·m and 5.4 N·m for the terminal nut. They disagree, so use the service manual."],
+"Record the shutdown wait, the wait after disconnection, both clamp and radio screw torques, and required resets. Write down the source pages and units. Stop if the instructions conflict."],
 "Stop before battery work if a value or procedure is missing. The owner’s manual describes the car but does not cover this conversion.",
 "The owner’s manual gives the window reset only as the fix when one-touch closing stops working. Nissan recommends a dealer for electrical work near air bag systems.",[service,["Nissan recall lookup","https://www.nissanusa.com/owners/recalls-vin.html"],om("Nissan • airbag precautions",82),om("Nissan • side indicators",312)]);
 step("kit",0,"Check before paying and before removal","pair","Frame fit and electrical compatibility are separate checks.","Written quote and fit evidence, then the delivered kit",[
@@ -93,41 +93,41 @@ step("kit",0,"Check before paying and before removal","pair","Frame fit and elec
 "Joying says its plug-and-play adapter replaces Connects2. Get that, the photo approval process and refund conditions in writing before paying.",[rec,terms,bundle,["Decoder and controls","#computer"]]);
 phase("radio","Remove the factory radio","Preview until your vehicle records, frame and wiring checks pass.");
 step("park",1,"Park and power down","safegear","Every power-off starts here, even for one camera plug.","Wheel chocks, key, timer and Nissan procedure",[
-"On dry, level ground at the final work site, shift to P, pull the parking brake switch up and chock the wheels. Let the engine cool.",
-"Unlock and prepare access, and set windows as Nissan specifies. Leave an exit. Pull the hood release (low, left of the steering column) and secure the hood open. Press START/STOP to OFF (button unlit) and take the key out of the car.",
-"Close the doors and set switches as Nissan specifies. Wait 3 minutes (Nissan’s Altima accessory sheet). Restart if anything wakes the car."],
+"On dry, level ground at the final work site, select P, pull up the parking brake switch and chock the wheels. Let the car cool. Keep an exit clear.",
+"Before isolating power, set the windows as Nissan specifies. For the door example, lower both front windows fully only if the 2025 procedure agrees. Switch OFF and move the key away. Secure the hood with the rod in the passenger-side slot.",
+"Set doors and switches as Nissan specifies. Time the full shutdown wait in the matching service procedure. Restart the wait if anything wakes the car."],
 "First wait only. Leave every plug connected until the negative clamp is off and the second wait is done.",
-"For a gear check, use the separate parked reverse procedure. For electrical work, continue through the next two steps.",[service,om("Under the hood",456),["Identify the clamp","#minus"]]);
-step("minus",1,"Identify the negative battery clamp","battery","Use the mark molded into your battery case. Positions and colors can differ.","Glasses, flashlight, 10 mm socket, insulating cover and the Nissan battery diagram",[
+"Find the hood release low on the driver’s left. Opening a front door cuts retained window power. If the glass is in the wrong position, stop before opening trim.",[service,om("Power windows",176),om("Hood support",211),om("Under the hood",456),["Identify the clamp","#minus"]]);
+step("minus",1,"Identify the negative battery clamp","battery","Use the mark molded into your battery case. Positions and colors can differ.","Glasses, flashlight, verified socket, insulating cover and the Nissan battery diagram",[
 "Wear safety glasses. Remove rings, watches and other metal jewelry. Keep sparks, flames and smoking away, because the battery gives off explosive gas. Stay clear of the cooling fan, which can start even with the ignition OFF.",
-"The battery sits in the engine bay. Find the minus mark molded on its case and trace it to the post. The current sensor sits on the negative cable near the battery. Identify the clamp nut separately from it.",
-"Nissan’s Altima accessory sheet loosens this nut with a 10 mm socket. Check yours fits before turning. Have an insulating cover and restraint ready. Leave the positive cover in place."],
+"Facing the engine from the front bumper, look to your right, behind the air cleaner. Trace the minus mark on the battery case to its post. Identify the clamp nut separately from the current sensor on the negative cable.",
+"Verify the socket against Nissan’s procedure and the nut itself. Check that it seats fully without turning it. Prepare an insulating cover and restraint. Leave the positive cover in place."],
 "Stop for damaged cables, corrosion, leakage, an unclear symbol or any mismatch with the manual. Never open or tip the sealed battery.",
-"Leave the negative cable sensor and its wiring intact. Never ground an accessory straight to the battery terminal. Nissan says that bypasses its voltage control. Ground to the body, such as the frame or engine block area.",[om("Battery current sensor",469),om("Under the hood",456),service]);
-step("off",1,"Isolate the battery and wait again","battery","The disconnected clamp must stay clear of its post throughout the job.","Safety glasses, 10 mm socket and ratchet, insulating cover, restraint and timer",[
-"With safety glasses on and the first wait complete, follow Nissan’s procedure. Loosen the negative clamp nut with the 10 mm socket only enough to release the clamp. Keep tools clear of the positive terminal.",
+"Leave the negative cable sensor and its wiring intact. Never ground an accessory straight to the battery terminal. Nissan says that bypasses its voltage control. Ground to the body, such as the frame or engine block area.",[om("Battery location",457),om("Battery current sensor",469),om("Under the hood",456),service]);
+step("off",1,"Isolate the battery and wait again","battery","The disconnected clamp must stay clear of its post throughout the job.","Safety glasses, verified socket and ratchet, insulating cover, restraint and timer",[
+"With safety glasses on and the first wait complete, follow Nissan’s isolation procedure. Use the verified socket to loosen the negative clamp nut only enough to release the clamp. Keep tools clear of the positive terminal.",
 "Lift the clamp off the post by its body. Never pry, twist the sensor or pull the wires. Cover the clamp and tie it back so it cannot spring onto the post.",
-"Time the full post-disconnection wait before touching any connector. Nissan’s Altima accessory sheet says 3 minutes. Keep the key away and the ignition off."],
+"Keep the ignition OFF and the key away. Time the full post-disconnection wait specified for this car before touching any connector. The animation does not time the wait."],
 "Stop if the clamp can spring back or the wait is unknown. Leave air bag connectors and harnesses completely alone.",
 "‘Isolate power’ means Park, shutdown wait, clamp off and secured, then the second wait. Repeat it before changing installation wiring, including camera or display harnesses.",[off,service,om("Airbag precautions",82)]);
-step("cover",1,"Lift off the trim panel behind the screen","cap","Metra Figure A: one trim panel wraps the back of the 8-inch screen. Four clips hold it to the dash and it lifts straight up. Its front is easily damaged.","Plastic panel removal tool and two soft towels",[
-"Power stays isolated (steps 10 to 12). Drape one towel over the screen face and one over the climate panel. Work from the passenger seat, where you can see behind the screen. Find the trim panel wrapping the back of the screen; its front shows as a raised shoulder on each side.",
-"Compare it with Metra Figure A, drawn from the passenger side. The black, textured panel wraps the back of the screen down to the dash top. Four clips hold it. Slide the plastic tool into the seam at a clip confirmed on your car and lift gently straight up.",
-"Hold the panel close to each clip as it pops. Release all four, one at a time, then lift the panel up and away. Lay it face up on a towel. Any clip left in the dash goes back onto the panel."],
+step("cover",1,"Lift off the trim panel behind the screen","cap","Metra Figure A shows the four-clip panel behind the 8-inch screen. Protect the fragile front edge.","Plastic panel removal tool and two soft towels",[
+"Keep power isolated after steps 10–12. Protect the screen and console. From the passenger seat, look between the windshield and the back of the factory screen for the trim panel.",
+"Compare the panel with Metra Figure A. Confirm the release points and direction on your car. Use the plastic panel tool only at a confirmed point and support the plastic beside the clip.",
+"Release the clips one at a time. Lift the panel clear and lay it on a towel. Account for all four clips. Check Nissan’s instructions if a clip stays in the dash."],
 "All four clips are released and the panel is off in one piece. Stop if the plastic bends, cracks or turns white, or if it differs from Figure A. Leave the vents and hazard panel in place.",
-"Metra warns that the front of this panel is easily damaged, so never lever against that edge. To refit, line up all four clips and press down by hand until each snaps in. Replace any clip that breaks.",[metra,off]);
+"Protect the thin front edge. Never lever against it. Before refitting, check for damaged clips and confirm which trim the replacement kit uses.",[metra,off]);
 step("screws",1,"Remove the four 10 mm radio screws","bolts","Metra Figure B: two 10 mm screws on each side of the radio, one upper and one lower. The lower brackets angle inward, which hides the bottom two from easy view.","Flashlight, 10 mm socket on a short extension, ratchet, magnetic tray and padded support",[
-"With the panel off, shine the light down the left side of the radio. The upper screw sits on the side bracket at the screen’s left edge, just above the VOL knob. Repeat on the right side.",
-"Follow each bracket down. The lower brackets angle inward, so each lower screw sits just below the upper one and is easy to miss. Reach them with the socket on the extension. That makes four screws in total, two on each side.",
-"Steady the radio with one hand. Take out both lower screws first, then the two uppers, so the radio cannot drop. Put each screw in the tray as it comes out."],
+"With power isolated and the cover off, shine a light down each side of the radio. Match the left and right brackets to Metra Figure B.",
+"Follow the angled brackets inward to find the lower pair. Count all four fasteners. Test the 10 mm socket on each head and seat it fully before turning.",
+"Support the radio throughout removal. Follow the service sequence and keep the unit steady as the last screw comes free. Put all four in the Nissan tray."],
 "All four screws are in the tray and the radio is steady. Pick up anything you drop before power returns. Stop if a screw will not turn or the radio shifts.",
 "10 mm is the socket size, not a tightening value. Look up the reinstall torque in the Nissan service manual, and start each screw by hand so it threads straight.",[metra,off,service]);
 step("plugs",1,"Slide the radio out and unplug it","tab","Metra: slide the radio out, then unplug and remove it. The 3D shows typical plugs; confirm the number and latches on your car.","Padded support, phone camera, tape labels and a marker",[
 "Draw the radio straight back toward the seats, a few inches at a time and only as far as the cables allow. Rest it on the padded support so no wire carries its weight.",
 "Photograph the whole back of the radio. Put a matching letter (A, B, C and so on) on each plug and on the socket it came from, including the antenna lead. Note any empty sockets.",
-"Press each latch and pull the plug by its plastic body, never by the wires. Lift the radio out and box it with its four screws and the trim panel."],
+"Follow the release instructions for each lock. Grip the connector housing and withdraw it without pulling the wires. Lift the radio out and box it with its screws and trim."],
 "Every plug is labelled and photographed, and the radio is out. Stop if a cable is tight before the latch releases. Never pull on wires or put metal into the pins.",
-"Leave all Nissan wiring intact, including the original rear camera lead. Never unplug or cut a yellow or orange connector, because that color marks air bag wiring. Your photos and labels make the return to stock simple.",[metra,restore]);
+"Preserve the original rear camera lead. Leave restraint wiring and yellow or orange connectors alone. Stop if you cannot identify a connector from the diagram.",[metra,restore]);
 phase("fit","Fit and connect the screen","Work with power isolated. Match the actual diagrams on a padded surface.");
 step("mount",1,"Assemble the matched frame","frame","Side view of the concept. Actual support and fixing holes depend on the frame.","Joying frame drawing, the supplied screws, a matching driver and a towel-covered table",[
 "Match the frame, bracket and radio case to the photos for your exact kit. Separate the kit screws by length and position.",
@@ -138,7 +138,7 @@ step("mount",1,"Assemble the matched frame","frame","Side view of the concept. A
 step("trial",1,"Check the real screen from your seat","dash","Use the center stack drawing to identify the controls that must remain accessible.","Frame steps, padded support, kit screws",[
 "With power isolated, fit and latch the display lead as specified. Use the approved mounting points to secure the trial assembly. Keep slack behind the connector.",
 "Sit normally. Check the road view, gauges and warning lights, the PASS AIR BAG lamp, both vent tabs, the red HAZARD button, both climate knobs, the USB panel, shifter and START/STOP.",
-"Note the only position that clears everything. With power still isolated, support and remove the trial assembly as needed for wiring. Record which leads came off."],
+"Record a position that clears everything. With power still isolated, support and remove the trial assembly as needed for wiring. Record which leads came off."],
 "If no approved position clears every control and the road view, refit the Nissan radio.",
 "Leave room for plug depth and cable bends. Cable pressure can damage the socket.",[restore,fit]);
 step("main",1,"Match the vehicle harness on the table","harness","Read every label. A matching plug shape cannot verify the wiring.","Both wiring diagrams, your lettered plug photos and labels",[
@@ -172,18 +172,18 @@ step("label",1,"Label and connect the four cameras","branches","Use the same nam
 "No exposed conductors, hanging parts or loose cables. Never feed battery voltage directly to cameras or combine trigger sources.",
 "Automatic left and right switching is a separate feature. Leave it unconnected unless the harness diagram explicitly identifies how it works.",[fit,reverse,on]);
 phase("test","Test before routing","Brief parked checks only. Keep cameras and wires secured clear of all controls.");
-step("reconnect",1,"Reconnect for radio and camera checks","safegear","Repeat this checklist every time power returns.","Safety glasses, 10 mm socket, torque wrench and the Nissan procedure",[
+step("reconnect",1,"Reconnect for radio and camera checks","safegear","Repeat this checklist every time power returns.","Safety glasses, verified socket, torque wrench and the Nissan procedure",[
 "Check the radio, vehicle plugs, door harnesses, switches and indicators. For Joying, include the display lead and all four camera feeds. Secure everything. Clear people and tools.",
-"Wear safety glasses. With the ignition OFF and the key away, reconnect the negative clamp in Nissan’s sequence, never with the ignition ON. Tighten to the service-manual value (Nissan’s accessory sheets say 5 N·m and 5.4 N·m). Check seating and sensor clearance.",
-"Clear tools, close the hood and trunk. Parked outdoors with the brake set, press START/STOP without the brake for ON, engine off. Test each window’s one-touch close and run the window reset only on one that fails. Keep hands clear of the glass."],
+"Wear safety glasses. With ignition OFF and the key away, reconnect the negative clamp in Nissan’s sequence. Use the exact torque and units from your matching procedure. Check seating and sensor clearance.",
+"Clear tools. Stow the hood rod, lower the hood to about 30 cm above the latch, release it and verify it latched. Close the trunk. Outdoors in P with the parking brake set, switch ON without starting the engine. Check warning lights before the windows."],
 "Stop for heat, smoke, battery distress, damaged wiring or a new safety warning. Switch off if safe. Never cycle power to clear a fault.",
-"Do not leave the ignition ON while waiting on support, laying out targets or measuring. Nissan warns it can drain the battery and leave the car stranded.",[service,om("Battery precautions",456),om("Ignition positions",279),["New warning or fault","#fault"]]);
+"Keep openings clear. Check one-touch close where fitted and use the window reset only if it fails. Never test pinch protection with a hand. Switch off between checks to conserve the battery.",[service,om("Hood closing",211),om("Window reset",179),om("Battery precautions",456),om("Ignition positions",279),["New warning or fault","#fault"]]);
 step("function",1,"Test the radio and factory controls","phone","Record a separate result for each button, port and data cable.","Baseline notes, phone and matching USB data leads",[
 "Check warning lights first. Use only the documented decoder profile. Compare low-volume sound at each corner, AM and FM, navigation, the wheel audio buttons, voice and calls.",
 "Turn off wireless projection and Bluetooth audio. Verify wired data directly at Joying, then at USB-C 1 and USB-A 2 with a known data lead. Unplug to confirm the wired session actually ends.",
 "With the vehicle secured in P, switch off and open the driver’s door. Compare radio shutdown with your baseline. Write down each difference."],
 "At ON the gauge air bag light glows about 7 seconds, then goes out. If it stays on, flashes or never lights, get dealer service. With the passenger seat empty, the PASS AIR BAG lamp stays lit. Stop for abnormal lights.",
-"Look in two places: the air bag light is in the gauges, and the PASS AIR BAG lamp is between the center vents. Keep objects off and under the passenger seat, because its weight sensor sets that lamp.",[om("Airbag warning",98),om("Passenger indicator",75),["USB help","#fault"]]);
+"Check the air bag warning light in the gauges and the passenger status lamp between the center vents. Keep the passenger seat empty and the space underneath clear.",[om("Airbag warning",98),om("Passenger indicator",75),["USB help","#fault"]]);
 step("activation",1,"Activate the 360° app","connect","Menu names and icons depend on the software version.","Trusted Wi-Fi or phone hotspot and the order details",[
 "In a short parked session, open the panoramic or 360° app. Use the supplied activation instructions and connect to a trusted network if needed.",
 "If activation is requested, record only what Joying needs. Switch off while you wait for support, because ON with the engine off drains the battery. Keep codes and QR images private.",
@@ -206,9 +206,9 @@ phase("route","Plan all four cable paths","Inspect the entire route before commi
 step("length",1,"Check cable reach before opening trim","route","Measure around bends and moving joints. A cable can reach even when its plug will not fit.","String, tape, marker, service drawings and connector measurements",[
 "While everything is intact, trace four candidate routes with string against the service diagrams. Include the connector bodies, bends, trunk and door movement, slack and access for service.",
 "Confirm the documented firewall and door passages, protected attachment points and keep-out areas, including the curtain air bags in the roof rails. Compare each string with its labeled cable. Stop for any unknown passage.",
-"Set window positions as Nissan specifies. Isolate power completely before disconnecting cameras. Mark each disconnected end and keep it clean and dry."],
+"Before isolating power, confirm the required window positions for both front doors. If Nissan specifies fully down, lower both now. Complete steps 10–12, then unplug and label the cameras. Keep the ends clean and dry."],
 "Do not enter trim or route cables until every path has a documented plan. Recheck actual clearances as panels open. Never disturb airbag paths, restraints, pedals or factory sensor wiring.",
-"If a cable falls short, confirm a compatible extension. Keep molded ends intact. No holes, crushed seals or exposed metal edges.",[off,service,om("Nissan • restraint systems",80)]);
+"If a cable falls short, confirm a compatible extension. Keep molded ends intact. No holes, crushed seals or exposed metal edges.",[off,service,om("Power windows",176),om("Nissan • restraint systems",80)]);
 step("front",2,"Inspect the front route and sensors","front","The sketch cannot define a safe sensor clearance or mounting site.","Service drawings, inspection light and mirror",[
 "With power isolated, use Nissan’s diagrams to locate the front radar (on the front of the car, exact spot unconfirmed), the active grille shutters behind the grille, the hood latch and the cooling parts. The cooling fan can start even with the ignition OFF.",
 "Compare the proposed removable bracket with the actual clearances. Keep the mount and wires away from the radar, NISSAN emblem, moving grille shutters, fan, belts, hot parts and latch travel.",
@@ -216,33 +216,33 @@ step("front",2,"Inspect the front route and sensors","front","The sketch cannot 
 "Stop if the route would need bumper alteration, drilling a firewall, shifting a sensor or guessing a clearance. Do not remove or alter the front bumper.",
 "Nissan says no stickers, accessories or metal parts near the radar. An unobstructed camera picture cannot show that the radar or the grille shutters still work.",[om("Radar precautions",386),om("Engine compartment",456),["Nissan • SR equipment","https://www.nissanusa.com/content/dam/Nissan/us/vehicle-brochures/2025/2025-nissan-altima-brochure-en.pdf#page=8"],service]);
 step("rear",2,"Inspect the trunk lid and rear route","rear","Protect the moving loop where the trunk lid pivots.","Trunk service drawing, clip tool, lamp and removable tape",[
-"With power isolated, support the lid. Check the service diagram before releasing the liner. Photograph clips and inspect both sides of the proposed mount.",
+"With power isolated, support the open lid. Photograph the liner clips. Confirm the release order in Nissan’s service procedure before lifting the liner. Inspect both sides of the proposed mount.",
 "Keep clear the factory camera just above the plate, the plate, lamps, latch, the glow-in-the-dark release handle inside the lid, both rear-corner radars and any sonar. Confirm a protected sealed entry and cabin path clear of seat belts and seat tracks.",
-"Allow a slack loop at the hinge. With hands clear, move the lid partway at a time. Stop and inspect at each position. A fixed phone can record hidden movement for review."],
+"At the moving hinge, follow the documented path and slack allowance. Keep hands clear. Move the lid in stages and check for pull or pinching after each movement."],
 "Never close against resistance or trap the wire in weatherstripping. If the path cannot be verified alone, leave the cable out.",
 "Do a final latch, release, lighting and seal check after the liner goes back. Keep the trunk closed for reverse checks.",[om("Factory camera",227),om("Rear corner radar",331),om("Rear sonar, if fitted",424),service]);
 const catalog="https://parts.nissanusa.com/v-2025-nissan-altima--sr--2-5l-l4-gas/";
-step("door",2,"Match the 2025 door panel before removal","safegear","No verified 2025 removal demonstration. The older door-panel procedure is not a substitute.","Matching Nissan service procedure, a photo of the intact panel and independent panel support",[
-"With the door assembled, check the required window position and power-isolation sequence in the 2025 service procedure. Set the window before disconnecting power if the procedure calls for it.",
-"Photograph the intact panel. Match the covers, fasteners, release points and sensor locations to the exact procedure before removing anything.",
-"If the service procedure matches, follow it with the panel independently supported. Record handle cables, switches and the moisture barrier; leave the sensors and restraint wiring alone."],
-"Stop if anything differs, or if work would disturb a sensor or restraint harness. Have a qualified installer handle it if the correct procedure is missing.",
-"Use the exact Nissan reassembly checks. The exploded parts diagram identifies the panel, not the removal order.",[om("Side impact sensors",72),["Front door trim",catalog+"body--interior-trim-front-door"],service]);
+step("door",2,"Match the 2025 door panel before removal","safegear","The 2019–24 example cannot establish pry points on your 2025 panel. Check the Nissan procedure before removal.","Matching Nissan service procedure, a photo of the intact panel and independent panel support",[
+"Open one front door. Confirm both waits are complete, the clamp is isolated and the glass is already in the required position. Leave power off. Locate the pressure sensor and restraint wiring in Nissan’s procedure.",
+"Photograph the panel. The older guide shows covers behind the inside handle and in the armrest pull cup. Verify both covers, every fastener and the clip releases on your car before using a tool.",
+"Follow the matching Nissan sequence. Support the panel independently. Record how the handle cables, switch plug and moisture barrier fit. Keep the sensor, restraint wiring, drains and seals intact."],
+"Stop if the glass needs moving, a fastener is hidden, a clip resists or the procedure differs. Leave power isolated and get qualified help if the panel is already loose.",
+"Keep a second exit clear. Use Nissan’s refit checks. Complete the boot and mirror checks on this door before starting the other side.",[om("Power windows",176),om("Side impact sensors",72),["Earlier door example (2019–24)","https://www.paulstravelpictures.com/2019-2024-Nissan-Altima-Interior-Door-Panel-Removal-Guide/"],["Front door trim",catalog+"body--interior-trim-front-door"],service]);
 step("boot",2,"Check both ends of each door boot","boot","A flexible rubber sleeve can hide a solid multipin connector.","Inspection mirror, lamp, door wiring diagram and plug dimensions",[
-"With power isolated, trace the factory passage from the door to the body. Identify what sits behind each end before releasing a seal.",
+"With power isolated, look in the hinge gap at the forward edge of the open door. Trace the factory sleeve to the body pillar. Identify what sits behind each end before releasing a seal.",
 "Check that an approved passage fits the entire molded plug. If verified, route clear of window glass, regulator, hinges, locks, drains and sensors.",
 "Seat both ends of the sleeve. Keep fingers clear. Move this door in stages and check for pull or pinching. Stay on this side for the mirror check."],
 "A solid connector with no approved passage is a stop. Never drill it, cut off a plug or route a wire through a closing seam.",
 "Keep connections dry and supported. Confirm cable length and how to restore the barrier before continuing.",[service,om("Airbag precautions",82)]);
-step("mirror",2,"Check clearance under both mirrors","mirror","Generic cross-section. Your SR mirrors have no factory cameras.","Actual mount, supplied template and mirror procedure",[
+step("mirror",2,"Check clearance under both mirrors","mirror","The mirror drawing illustrates clearance only. Confirm the housing and equipment on your car.","Actual mount, supplied template and mirror procedure",[
 "Stay on this door with power isolated. Match its mirror, base and wiring to Nissan’s drawing. The blind-spot lamp is inside, on the door’s upper front corner by the mirror.",
-"Allow room for the glass, motor, any heater, pivot and wiring. The mirror folds by hand and adjusts only at ON. Never force the glass. Check the fixture and lead through the full safe range.",
+"Check clearance for glass, motor, heater if fitted, pivot and wiring. Never force the glass or restore power while the panel is off. Check powered movement after reassembly at step 34.",
 "Photograph the position and slack. Restore wiring, handle cables, seals and trim. Check the latch and handles. Repeat steps 31 through 33 on the other door before testing power."],
 "Leave the glass and housing intact if access, clearances or a valid template are missing. Never drill from this sketch.",
 "Check the actual view at step 34. A surround-view mirror drawing cannot prove clearance. Keep the inside blind-spot lamp visible.",[["Mirror variants",catalog+"body--outside-mirrors"],om("Mirror operation",219),om("Blind-spot lamp location",311),service]);
 step("fix",2,"Test the temporary positions","four","Check all four views and target visibility while the mounts are reversible.","Secure temporary fixtures, approved targets and the kit layout",[
 "With power isolated, secure the temporary mounts. Reconnect all four cameras, the harness and display. Restore switches, seals and panels. Check latches and cable slack.",
-"With ignition off, match the target count and pattern to the app. Center each cloth as shown. Use the specified reference edges and gaps, compare both sides and flatten folds.",
+"With ignition off, match the target count and pattern to the saved app diagram. Use its specified axes, reference edges and gaps. Compare both sides and flatten folds.",
 "Clear the area. Follow step 23. In P, engine off, verify windows, locks, mirrors and both blind-spot lamps. Stop for tension or binding. Check orientation, coverage and markers in all feeds. Switch off before adjustments."],
 "If a view or marker is missing, stay with temporary mounts. Never drive with loose fixtures or temporary wiring.",
 "Mark the angles on tape. Repeat full isolation before touching plugs or trim. If a window’s one-touch close then fails, use the window reset under Troubleshoot. Never test auto-reverse with a hand.",[on,off,cams]);
@@ -256,7 +256,7 @@ step("permanent",3,"Install the proven mounts","holdtools","The lens diameter ca
 step("close",3,"Reassemble the doors, trunk and dash","frame","Close each area only after all its connections are accounted for.","Photos, torque values, service instructions and spare clips",[
 "With power isolated, restore both moisture barriers, cables, connectors, indicators and trim per Nissan. Verify the latch and handle linkages and a safe exit before closing each door.",
 "Secure trunk wiring, restore the liner and check hinge slack, release and latch. Recheck display, camera and harness locks. Keep ventilation paths clear.",
-"Seat the radio without force. Start each screw by hand and tighten to verified values. Snap the trim panel wrapping the back of the screen onto its four clips as the kit directs. Account for every clip and tool."],
+"Seat the radio without force. Start the correct fasteners by hand and tighten to the verified values. Fit only the trim and clips specified for this kit. Account for every clip and tool."],
 "No part moves or pinches. The controls, sight lines, passenger airbag area and footwells remain clear.",
 "Never pull the assembly into place with screws. Isolate power before reopening any panel or changing any connection.",[off,service,["Trunk trim",catalog+"body--interior-trim-trunk"]]);
 step("mounted",3,"Check the installed rear view and doors","reverse","The screen must show the actual area behind the closed trunk.","Baseline notes, wheel chocks and a soft stationary target",[
@@ -283,7 +283,7 @@ step("dimensions",4,"Record exactly what the arrows measure","measure","Wheelbas
 "With ignition off, measure each distance twice. Record the starting point, ending point, number and unit together. Confirm both readings agree.",
 "Photograph original settings. In a brief parked session, select the matching profile and enter only the requested values. Read them back."],
 "Stop for ambiguous units or endpoints. Wheelbase, track, body width and camera spacing are different measurements.",
-"Nissan lists length 4,900 mm, width 1,852 mm without mirrors, wheelbase 2,825 mm, track 1,595 mm and height 1,458 mm for the AWD SR. 4.4 m equals 4,400 mm.",[["Target setup","#mats"],om("Body dimensions",528)]);
+"For reference, Nissan lists 4,900 mm length without the plate bracket, 1,852 mm width without mirrors, 2,825 mm wheelbase and 1,595 mm track. U.S. AWD SR roof height is 1,458 mm at base curb weight. Use the app’s actual measurement points.",[["Target setup","#mats"],om("Body dimensions",528),om("AWD height and track",529)]);
 step("corners",4,"Align the markers on the screen","corners","A target corner is the junction of edges, not the middle of a square.","Actual camera app instructions",[
 "In P, start the approved alignment routine. Use automatic detection if supported. Check every point against the highlighted target.",
 "If manual adjustment is supported, follow the app’s order and zoom where possible. Place each marker exactly on its indicated corner.",
@@ -309,16 +309,16 @@ step("fault",-1,"Troubleshoot a failed check","harness","Start with the last kno
 "For a USB issue compare direct wired data with each adapter. For sound or controls compare the documented decoder profile. For a missing view check activation and camera labels. If several items are dead, check the extended storage switch in the fuse panel left of the wheel is pushed fully in.",
 "If manual rear view works but automatic switching fails, verify the specified reverse source on the diagram. Isolate power before touching any plug. Do not tap unknown wires or bypass a fuse."],
 "Do not drive until safety functions work. For an unresolved fault, arrange qualified diagnosis or transport. Never erase safety codes as a test.",
-"If a window’s one-touch close stops working: at ON, open it more than halfway, pull and hold the switch up until closed plus 3 seconds, release and test. Repeat per window. If it still fails, get service.",[om("Window initialization",179),om("SRS warnings",98),off,restore]);
+"If one-touch close fails, clear the opening. At ON, open the window more than halfway. Hold the switch up through full closure and for more than 3 seconds afterward. Release and retest. Get service if it still fails.",[om("Window initialization",179),om("SRS warnings",98),off,restore]);
 step("restore",-1,"Restore the original radio","tab","A radio swap alone cannot repair a hole, damaged seal or unsafe circuit.","Original unit, hardware, photos and Nissan procedures",[
 "For a reversible fit or compatibility failure, isolate power through both waits. Support the new assembly. Disconnect only the added components using their release instructions.",
 "Match every factory connector to its original photo, including the original camera path. Remove or safely secure and isolate added wiring. Restore all seals, switches, panels, the four 10 mm screws and the trim panel.",
 "Only if the wiring is undamaged and safe, follow Nissan’s power restoration and reset procedures. Compare all baseline functions and the parked reverse test with the original results."],
 "Keep the car parked if the rear view, warnings, normal door operation, sealing or secure mounting cannot be restored. Arrange qualified service.",
-"The factory predicted course lines may be off after the battery was disconnected. With the engine running, turn the wheel lock to lock, then drive straight for over 5 minutes. Verify the area directly.",[off,on,om("Nissan • rear view lines",230),["Original checklist","#baseline"]]);
+"After battery work the factory predicted lines may be inaccurate. Check directly. Complete all parked safety checks first. If the lines need correction, follow Nissan’s rear-view instructions only when safe to drive.",[off,on,om("Nissan • rear view lines",230),["Original checklist","#baseline"]]);
 function card(id,title,art,caption,actions,check,refs=[]){step("tool-"+id,0,title,art,caption,"",actions,check,"",refs,"tool")}
 card("socket","10 mm socket and ratchet","socket","The socket fits the fastener head. The square drive joins the tools.",[
-"Metra lists a 10 mm socket for the four radio screws, and Nissan’s Altima accessory sheet uses 10 mm on the negative battery nut. Confirm the fit on each first.",
+"Metra lists a 10 mm socket for the four radio screws. Check full engagement on each head. Verify the battery clamp socket separately against the Nissan procedure and the actual nut.",
 "Match the ratchet, extension and socket drive sizes. A quarter-inch drive is one option.",
 "Seat both joints and check that the socket sits squarely and reaches the two lower radio screws on the inward-angled brackets."],
 "Do not use socket size as a torque value. Check other fasteners individually.",[metra]);
@@ -329,7 +329,7 @@ card("bits","Trim lever and screwdriver","bits","Protect the finish and match th
 "Stop when plastic bends or the driver slips. Get the correct tool and spare retainers first.",[metra,service]);
 card("torque","Select the right torque wrench","tools","Use a calibrated torque wrench for final tightening. A ratchet alone cannot measure torque.",[
 "Write down each exact torque and unit from the correct service or kit page. Keep battery, dash and mirror entries distinct.",
-"Choose a wrench whose calibrated range includes that value. Nissan’s accessory sheets give 5 N·m and 5.4 N·m (about 44 to 48 in-lb) for the battery nut, so it needs a low range. Match the drive and socket.",
+"Choose a wrench whose calibrated range covers the verified torque in the correct units. Match the drive and socket. Never copy a battery value from a different accessory installation.",
 "Read the units again before setting the tool. Follow the wrench instructions for final tightening."],
 "Never substitute foot-pounds for inch-pounds. An example from another assembly cannot set your wrench.",[service]);
 card("safegear","Protect the car and yourself","safegear","Set up before touching the car.",[

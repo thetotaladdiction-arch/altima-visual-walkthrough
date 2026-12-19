@@ -42,6 +42,14 @@ function altimaSymbol(name) {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,k=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[k]));
 const all=guide.flatMap(ch=>ch.steps), steps=all.filter(s=>s.gate>=0), recovery=all.filter(s=>s.gate<0), pages=[...all,...tools];
+for(const page of pages){
+ const evidence=altimaEvidence.get(page.id);
+ if(evidence.hold&&evidence.copy){
+  page.caption=evidence.copy[0];page.actions=evidence.copy.slice(1,4);
+  page.check=evidence.copy[4];page.tip=evidence.detail;page.stop=true;
+ }
+}
+const checkable=steps.filter(s=>!altimaEvidence.get(s.id).hold);
 const byId=new Map(pages.map(s=>[s.id,s])), groups=[...guide,{name:"Tool tray",steps:tools}];
 const key="altimaSolo_2", state={done:[],proof:{},fields:{},voice:"",last:"look"};
 let refFrom="",stored=true,current=null,audioRun=0,returnId="",interrupted=false;
@@ -113,7 +121,7 @@ $("recordsPanel").addEventListener("input",e=>{
    item.closest('label').querySelector('.recheck').hidden=false;
   }
  }
- state.done=state.done.filter(id=>byId.has(id)&&allowed(byId.get(id)));
+ state.done=state.done.filter(id=>byId.has(id)&&!altimaEvidence.get(id).hold&&allowed(byId.get(id)));
  $("recordsPanel").firstChild.textContent=[...gates.keys()].filter(completed).length+" of "+gates.length+" checklists complete";
  }else if(d.field)state.fields[d.field]=e.target.value;
  save();const summary=$("recordsPanel").querySelector('.saveState'),text=progress();if(summary.textContent!==text)summary.textContent=text;
@@ -121,13 +129,13 @@ $("recordsPanel").addEventListener("input",e=>{
 function refresh(){
  const first=steps[0];
  const last=byId.get(state.last)||first;
- const resume=last!==first&&steps.includes(last)&&(state.visited||state.done.length||places.has(last.id))&&allowed(last);
- $("startBtn").href="#"+first.id;
- $("startBtn").textContent="Start at step 1";
+ const resume=steps.includes(last)&&(state.visited||state.done.length||places.has(last.id));
+ $("startBtn").href="#park";
+ $("startBtn").textContent="Start installation";
  $("srResume").href="#"+last.id;
  $("srResume").hidden=!resume;
- $("srResume").textContent="Resume "+last.tag.toLowerCase();
- $("srCount").textContent=steps.filter(s=>state.done.includes(s.id)).length+' / '+steps.length+' checked';
+ $("srResume").textContent="Resume "+last.tag.toLowerCase()+" · "+walkthrough.title(last);
+ $("srCount").textContent=checkable.filter(s=>state.done.includes(s.id)).length+' / '+checkable.length+' checks';
  $("srContinue").textContent=resume?walkthrough.title(last):'Start parked with the factory radio still installed.';
  $("srFit").textContent=completed(0)?'Review fit record':'Fit pending';
   $('welcome').querySelector('.status-card a[href="#layout"]').hidden=(resume&&last.id==='layout')||(!$('backGuide').hidden&&taskPath==='layout');
@@ -208,7 +216,7 @@ function buildStep(s,expanded=false){
  s.actions.map((a,i)=>'<li><button type="button" aria-label="Listen from action '+(i+1)+'" title="Listen from here">'+(i+1)+'</button><p data-read>'+esc(a)+'</p></li>').join('')+
  '</ol><p class="action-note">Tap a number to play from that action.</p></div></div><div class="check-card '+(s.stop?"stop":"")+'"><strong>'+(s.stop?'Pause':'Check')+'</strong><p data-read>'+esc(s.check)+'</p></div>'+
  '<div id="companion"></div><section class="ref-layout">'+(!evidence.hold?imagePanel(s):'')+'<div class="help-copy"><p class="eyebrow">DETAILS &amp; PRECAUTIONS</p>'+(s.tip?'<p class="step-tip" data-read>'+esc(s.tip)+'</p>':'')+scopeNote(s)+sourceLinks(s)+'</div></section>'+(extra?'<div class="quick-links">'+extra+'</div>':'')+
- (refFrom||ix<0?'':
+ (evidence.hold?'<p class="locked">Location reference only. Confirm on your car before doing any work.</p>':refFrom||ix<0?'':
  locked?'<p class="locked">Preview only. Complete the missing checks to record this step.</p>':
  '<label class="complete-control"><input type="checkbox" id="markComplete" '+(state.done.includes(s.id)?'checked':'')+'>'+(s.id==="kit"?"I reviewed the current fit status":"I completed and checked this step")+'</label>')+'</article>';
  if(locked){
@@ -312,7 +320,9 @@ function remember(){
   places.set(mounted,place);
   if(mounted===state.last)writeCache('altimaPlace14',{id:state.last,place});
  }
+ const row=visiblePath==='steps'?[...document.querySelectorAll('#routeResults .indexRow[href]')].find(x=>x.getClientRects().length&&x.getBoundingClientRect().bottom>125):null;
  const snapshot={
+  row:row?{hash:row.hash,offset:row.getBoundingClientRect().top,width:window.innerWidth}:null,
   focus:document.activeElement?.closest('a[href^="#"]')?.hash,notes:$('welcome').querySelector('.srNotes').open,
   y:window.scrollY,place:places.get(taskPath),chapter:expanded,
   query:visiblePath==='steps'?find.value:$('sceneQuery')?.value||'',
@@ -366,7 +376,7 @@ function visit(path,{replace=false,auto=false,fresh=false,root=false}={}){
  const preview=!!(dest&&(path.startsWith('ref/')||path.startsWith('demo/')||switching&&entry.preview||!switching&&/^(parts|toolbox|drawings|animations|proof\d)/.test(visiblePath)));
  if(fresh||dest&&!switching&&/^(motion|demo)\//.test(path))places.delete(path);
  else if(dest&&switching){
-  const old=places.get(path)||{},mode=path.startsWith('motion/')?path.endsWith('/in')?2:1:0;
+  const old=places.get(path)||{},mode=path.startsWith('motion/')&&!altimaEvidence.get(dest?.id).hold?path.endsWith('/in')?2:1:0;
   places.set(path,{...old,inspection:old.inspection?.mode===mode?old.inspection:undefined,enlarged:places.get(taskPath)?.enlarged});
  }
  const next={altima18:true,path,trail,task,id:keyFor(),preview:dest?preview:entry.preview};
@@ -380,7 +390,7 @@ const topics=[
 ];
 const sceneGroups=groups.map((g,i)=>({name:topics[i]?.[0]||g.name,steps:g.steps.map(s=>({...s,title:walkthrough.title(s)}))}));
 function stepLink(s,active){
- const selected=s===active,done=state.done.includes(s.id),n=steps.indexOf(s)+1;
+ const selected=s===active&&state.visited,done=state.done.includes(s.id),n=steps.indexOf(s)+1;
  const number=n?String(n).padStart(2,'0'):'!';
  return '<a class="indexRow" href="#'+s.id+'"'+(selected?' aria-current="step"':'')+'><span class="indexNum">'+number+'</span><span>'+esc(walkthrough.title(s))+'</span>'+(done?'<span class="doneTick" aria-label="Checked">✓</span>':'')+'</a>';
 }
@@ -400,74 +410,43 @@ function showIndex(focus=false){
   const num=q.match(/^(?:step\s*)?0*(\d+)$/);
   const keys=q.split(/\s+/);
   const hits=num&&steps[+num[1]-1]?[steps[+num[1]-1]]:all.filter(s=>{
-   const body=[s.title,walkthrough.title(s),s.ch,s.id,...s.actions,s.caption,s.check,s.tip,s.use,s.tag,specials[s.id]].join(' ').toLowerCase();
+   const body=[s.title,walkthrough.title(s),s.ch,s.id,...s.actions,s.caption,s.check,s.tip,s.use,s.tag,specials[s.id],altimaEvidence.get(s.id).detail].join(' ').toLowerCase();
    return keys.every(k=>body.includes(k))
   }).sort((a,b)=>Number(b.title.toLowerCase().includes(q))-Number(a.title.toLowerCase().includes(q)));
   results.innerHTML='<div class="hits"><p role="status">'+(hits.length?hits.length+(hits.length===1?' match':' matches'):'No matches. Try a step number or a shorter name.')+'</p>'+hits.map(s=>stepLink(s,anchor)).join('')+'</div>';
   return;
  }
- const names=['Start here','Remove radio','Fit screen','Test screen','Camera cables','Mount and close','Set up overhead view','Final checks','Get help'];
- const active=guide.findIndex(g=>g.steps.includes(anchor));
- const here=expanded??active;
- const tabs=guide.map((g,i)=>'<button type="button" data-route="'+i+'" aria-current="'+(i===here?'location':'false')+'">'+names[i]+'</button>').join('');
- const feed=guide.map((g,i)=>{
-  const art=i?srChapterArt(i):'<img src="art/sr-flash.svg" alt="">';
-  const safety=['park','minus','off'];
-  const group=g.steps.filter(s=>safety.includes(s.id));
-  const body=g.steps.map(s=>{
-   if(s.id==='cover')return '<h3 class="removeHeading">Remove the factory radio</h3>'+stepLink(s,anchor);
-   if(!safety.includes(s.id))return stepLink(s,anchor);
-   if(s.id!=='park')return '';
-   return '<div class="powerGroup" role="group" aria-label="Power-off safety"><h3>Isolate power</h3><p>Use a separate timer for both Nissan waits.</p>'+group.map(item=>stepLink(item,anchor)).join('')+'</div>';
-  }).join('');
-  return '<section class="srSection" data-section="'+i+'"><h2>'+art+'<span>'+topics[i][0]+'</span></h2>'+body+'</section>';
- }).join('');
- results.innerHTML='<div class="srIndex"><div class="srTabs" role="group" aria-label="Jump to chapter">'+tabs+'</div><div class="srFeed">'+feed+'</div></div>';
- const tab=results.querySelector('[aria-current="location"]');
- if(tab)tab.parentElement.scrollLeft=tab.offsetLeft-tab.parentElement.offsetLeft-12;
- revealTab(tab?.parentElement,tab);
- if(focus&&active>0)jumpToGroup(active,true);
-}
-// v25: in landscape the chapter tabs form a scrolling column; keep the current one in view.
-function revealTab(tabs,b){
- if(!tabs||!b||getComputedStyle(tabs).flexDirection==='row')return;
- const r=b.getBoundingClientRect(),c=tabs.getBoundingClientRect();
- if(r.top<c.top||r.bottom>c.bottom)tabs.scrollTop+=r.top-c.top-(c.height-r.height)/2;
+ // One vertical index works by touch, keyboard and search. Preserve the exact
+ // open chapter when returning from a lesson, including native browser Back.
+ const names=['Preparation','Power & radio removal','Fit the screen','Test the screen','Camera locations','Mounts & reassembly','Calibration','Final checks','Troubleshooting'];
+ const ranges=guide.map(g=>g.steps.map(s=>steps.indexOf(s)+1));
+ results.innerHTML='<div class="chapterList">'+guide.map((g,i)=>{
+  const ns=ranges[i], span=ns[0]?(ns.length>1?String(ns[0]).padStart(2,'0')+'–'+String(ns.at(-1)).padStart(2,'0'):String(ns[0])):'Help';
+  const open=expanded===i;
+  return '<section data-section="'+i+'"><h2><button type="button" data-route="'+i+'" aria-expanded="'+open+'" aria-controls="chapter-'+i+'"><span>'+span+'</span><b>'+esc(names[i])+'</b><i aria-hidden="true"></i></button></h2>'+
+   '<div id="chapter-'+i+'"'+(open?'':' hidden')+'>'+g.steps.map(s=>stepLink(s,anchor)).join('')+'</div></section>';
+ }).join('')+'</div>';
 }
 function jumpToGroup(i,current=false){
- const section=results.querySelector('[data-section="'+i+'"]'),tabs=results.querySelector('.srTabs');
- if(!section||!tabs)return;
- expanded=i;
+ const section=results.querySelector('[data-section="'+i+'"]');
+ if(!section)return;
+ expanded=expanded===i&&!current?null:i;
+ for(const button of results.querySelectorAll('button[data-route]')){
+  const show=Number(button.dataset.route)===expanded;
+  button.setAttribute('aria-expanded',String(show));
+  $(button.getAttribute('aria-controls')).hidden=!show;
+ }
  const position=current?section.querySelector('[aria-current="step"]'):null;
- const bar=find.parentElement.getBoundingClientRect();
- const pad=bar.bottom+(getComputedStyle(tabs).flexDirection==='row'?tabs.offsetHeight:0)+6;
- const offset=position?Math.max(section.getBoundingClientRect().top-pad,position.getBoundingClientRect().top-Math.max(pad+18,innerHeight*.38)):section.getBoundingClientRect().top-pad;
- window.scrollBy({top:offset,behavior:'instant'});
- for(const b of tabs.children) b.setAttribute('aria-current',+b.dataset.route===i?'location':'false');
+ const pad=find.parentElement.getBoundingClientRect().bottom+6;
+ const sectionTop=section.getBoundingClientRect().top;
+ const focusTop=position?.getBoundingClientRect().top||0;
+ if(expanded!==null||sectionTop<pad||sectionTop>innerHeight-56)
+  window.scrollBy({top:Math.max(sectionTop-pad,focusTop-Math.max(pad+10,innerHeight*.4)),behavior:'instant'});
 }
 results.addEventListener('click',e=>{
  const b=e.target.closest('button[data-route]');
  if(b){jumpToGroup(+b.dataset.route);b.focus({preventScroll:true})}
 });
-let readingFrame=0;
-window.addEventListener('scroll',()=>{
- if(visiblePath!=='steps'||readingFrame||find.value)return;
- readingFrame=requestAnimationFrame(()=>{
-  readingFrame=0;
-  if(visiblePath!=='steps')return;
-  const tabs=results.querySelector('.srTabs');if(!tabs)return;
-  let i=0;
-  for(const h of results.querySelectorAll('[data-section]')){
-   if(h.getBoundingClientRect().top<=Math.max(220,innerHeight*.32))i=Number(h.dataset.section)
-  }
-  if(window.scrollY+innerHeight>=document.documentElement.scrollHeight-4)i=guide.length-1;
-  if(expanded===i)return;expanded=i;
-  for(const b of tabs.children)b.setAttribute('aria-current',+b.dataset.route===i?'location':'false');
-  const b=tabs.children[i],l=b.offsetLeft-tabs.offsetLeft;
-  if(l<tabs.scrollLeft||l+b.offsetWidth>tabs.scrollLeft+tabs.clientWidth)tabs.scrollLeft=l-tabs.clientWidth/2+b.offsetWidth/2;
-  revealTab(tabs,b);
- });
-},{passive:true});
 function accordions(root,selector){
  root.addEventListener('click',e=>{
   const title=e.target.closest('summary'),item=title?.parentElement;
@@ -486,7 +465,7 @@ find.onkeydown=e=>{if(e.key==='Enter'){
  const links=results.querySelectorAll('a');
  if(links.length===1)links[0].click()
 }};
-const destinations=[['steps','All steps'],['animations','3D animations'],['toolbox','Tool library'],['parts','Parts & prices'],['drawings','Diagrams & PDFs'],['compare','Before & after'],['ready','Safety checks'],['fault','Troubleshooting']];
+const destinations=[['steps','All steps'],['toolbox','Tool library'],['parts','Parts & prices'],['drawings','Diagrams & PDFs'],['animations','3D views'],['compare','Before & after'],['ready','Safety checks'],['fault','Troubleshooting']];
 $('srHub').innerHTML=destinations.map(([path,label])=>'<a href="#'+path+'">'+altimaSymbol(path)+'<span>'+esc(label)+'</span></a>').join('');
 function menu(s){
  const link=([path,label])=>'<a href="#'+path+'">'+altimaSymbol(path)+'<span>'+label+'</span><i aria-hidden="true"></i></a>';
@@ -499,7 +478,7 @@ function positionHeader(s){
  const target=parent(),hasParent=entry.trail.length>0;
  const backLink=$('returnTask'),direct=$('backGuide');
  backLink.hidden=visiblePath==='home';backLink.classList.toggle('noTrail',!hasParent);
- backLink.href='#'+target;backLink.textContent=hasParent?'Back':target==='home'?'Overview':describe(target);
+ backLink.href='#'+target;backLink.textContent=target==='home'?'Overview':hasParent?'Back':describe(target);
  backLink.onclick=e=>{e.preventDefault();back()};
  direct.hidden=visiblePath==='home'||target===taskPath||visiblePath===taskPath||(!state.visited&&!state.done.length&&taskPath==='look');
  direct.href='#'+taskPath;direct.textContent=pageStep(taskPath).tag;
@@ -511,14 +490,14 @@ function positionHeader(s){
  prevLink.hidden=prevLink.textContent==='Return'||['#home','#parts','#toolbox','#ready','#steps'].includes(prevLink.hash)||prevLink.hash===nextLink.hash;
  nextLink.hidden=false;
  const closes=hasParent&&(nextLink.hash==='#'+target||nextLink.textContent==='Return'&&!refFrom);
- studio.session().book.syncLinks(hasParent,back,prevLink.hidden?'':describe(prevLink.hash.slice(1)),closes);
+ studio.session().book.syncLinks(hasParent,back,prevLink.hidden?'':describe(prevLink.hash.slice(1)),closes,target);
 }
 function showImage(src){
  const root=$('imageView');
  root.innerHTML='<div class="drawingSurface"><img alt="Enlarged reference" draggable="false"></div><div class="drawingControls" role="group" aria-label="Drawing zoom"><button aria-label="Zoom out" type="button">−</button><button type="button" aria-label="Fit to screen">Fit</button><button type="button" aria-label="Zoom in">+</button></div>';
  const surface=root.firstElementChild,img=surface.firstElementChild,[out,fit,plus]=root.querySelectorAll('button');
  const touches=new Map(),limit=src.endsWith('.svg')?14:5;
- let scale=1,panX=0,panY=0,didMove=false,begin,oldDistance;
+ let scale=1,panX=0,panY=0,didMove=false,begin,oldDistance,priorW=0,priorH=0;
  function bounds(){
   const w=surface.clientWidth,h=surface.clientHeight;
   const ratio=(img.naturalWidth||w)/(img.naturalHeight||h);
@@ -527,6 +506,11 @@ function showImage(src){
  }
  function paint(){
   const [w,h,W,H]=bounds();
+  if(!w||!h||!W||!H)return;
+  if(priorW&&priorH&&(W!==priorW||H!==priorH)){
+   panX*=W/priorW;panY*=H/priorH;
+  }
+  priorW=W;priorH=H;
   const dx=Math.max(0,(W*scale-w)/2)+Math.min(w,W*scale)*.37,dy=Math.max(0,(H*scale-h)/2)+Math.min(h,H*scale)*.37;
   panX=Math.min(dx,Math.max(-dx,panX));panY=Math.min(dy,Math.max(-dy,panY));
   // Ask the browser to paint the vector at the requested pixel dimensions.
@@ -631,8 +615,8 @@ function render(next,auto=false,restore=false,fresh=false){
   showIndex(false);
  }
  if(finish){
- let remaining=steps.filter(a=>!state.done.includes(a.id)),idx=unmet(gates.length);
- $("finishPanel").innerHTML='<p class="eyebrow">END OF THE GUIDE</p><h1>'+state.done.length+' of '+steps.length+' steps checked</h1><p>'+
+ let remaining=checkable.filter(a=>!state.done.includes(a.id)),idx=unmet(gates.length);
+ $("finishPanel").innerHTML='<p class="eyebrow">END OF THE GUIDE</p><h1>'+checkable.filter(s=>state.done.includes(s.id)).length+' of '+checkable.length+' checks recorded</h1><p>'+
  (idx>=0?"Checklist "+(idx+1)+" is incomplete. Keep the car parked if work has begun and safety checks are outstanding.":remaining.length?"Review the remaining steps and compare the car with your baseline.":"Review the car again after the first rain and overnight. A completed checklist cannot verify physical safety.")+
  '</p><div class="quick-links">'+(remaining.length?itemHref(remaining[0].id,"First unchecked step"):"")+(remaining[0]?.id==="checkdrive"?"":itemHref("checkdrive","Final parked test"))+itemHref("fault","Troubleshooting")+'</div>';
  }
@@ -644,7 +628,12 @@ function render(next,auto=false,restore=false,fresh=false){
  if(id==='steps'&&!snap&&!find.value&&pageStep(entry.trail.at(-1)||''))requestAnimationFrame(()=>{if(entry===next)jumpToGroup(guide.findIndex(g=>g.steps.includes(pageStep(taskPath))),true)});
   window.scrollTo({top:y,behavior:'instant'});
  if(!lesson&&snap?.focus)requestAnimationFrame(()=>{if(entry===next)[...document.querySelectorAll('main a[href^="#"]')].find(a=>a.hash===snap.focus&&a.getClientRects().length)?.focus({preventScroll:true})});
- if(!lesson&&y)requestAnimationFrame(()=>{if(entry===next)window.scrollTo({top:y,behavior:'instant'})});
+ if(!lesson&&y)requestAnimationFrame(()=>{
+   if(entry!==next)return;
+   const restored=snap?.row;
+   const row=id==='steps'&&restored&&restored.width!==window.innerWidth?[...document.querySelectorAll('#routeResults .indexRow[href]')].find(x=>x.hash===restored.hash&&x.getClientRects().length):null;
+   window.scrollTo({top:row?window.scrollY+row.getBoundingClientRect().top-Math.min(Math.max(96,restored.offset),window.innerHeight*.65):y,behavior:'instant'});
+ });
  if(afterResume){const done=afterResume;afterResume=null;if(lesson&&done.task===task)done.run()}
 }
 function loadPage(){

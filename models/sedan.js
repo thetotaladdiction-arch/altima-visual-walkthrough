@@ -4,9 +4,11 @@
 export function makeSedan(THREE) {
   const car = new THREE.Group();
   car.name = 'SR AWD • exterior';
+  // Display positions for loose kit optics only. Keep them in open space,
+  // clear of the car and its factory rear camera. No mounting dimensions.
   car.userData.locations = {
-    front: [0, .5, 2.448], rear: [0, .829, -2.469],
-    left: [.977, .953, .696], right: [-.977, .953, .696]
+    front: [0, .5, 2.62], rear: [.36, .79, -2.65],
+    left: [1.165, .936, .596], right: [-1.165, .936, .596]
   };
   // Every surface shares a buffer with the other parts of the same finish.
   const patches = [];
@@ -17,7 +19,7 @@ export function makeSedan(THREE) {
   }
   // Preserve the finish identifier consumed by the studio's clearcoat pass.
   // Reference photographs show a very dark neutral body and black mirror caps.
-  // The owner's car is solid black: keep the base neutral so the studio's
+  // The exact paint code is unknown. Keep the base neutral so the studio's
   // clearcoat reflections, not the paint itself, carry any colour.
   const paint = finish('Graphite metallic', 0x1b1c1f, .49, .235);
   const crease = finish('Panel gaps', 0x0a1018, .16, .52);
@@ -32,6 +34,7 @@ export function makeSedan(THREE) {
   const ruby = finish('Tail light guides', 0xf43537, .12, .22, 0x820909);
   const white = finish('Headlight guides', 0xf4fcff, .16, .19, 0xa5d7ff);
   const amber = finish('Amber reflectors', 0xee8926, .16, .25, 0x5a2900);
+  const smokedAmber = finish('Unlit rear indicators', 0x894415, .23, .3);
   const plate = finish('Plate', 0xd5dae0, .14, .43);
   const {abs, cos, sin, sqrt, PI, max, min} = Math, TAU = PI * 2;
   const mix = (a,b,t) => a + (b-a)*t;
@@ -164,10 +167,12 @@ export function makeSedan(THREE) {
     return width(z)+(sideShape(h)-flute)*(.16+.84*arch)*(1-.58*ease((abs(z)-1.83)/.59));
   }
   // Pull the chin and rear valance under the bumper. Roll the hood edge
-  // forward just over the grille, then blend into the corner return.
+  // forward just over the grille, then blend into the corner return. Above
+  // the bumper the nose leans back about 6 cm by the hood edge, as in both
+  // side photographs of the owner's car.
   function endSetback(x,y,e) {
     const q=abs(x)/.86;
-    return e>0 ? .107*q*q+.155*q**7+.24*(y-.435)**2+.032*ease((.403-y)/.172)
+    return e>0 ? .107*q*q+.155*q**7+(y>.435?.5:.24)*(y-.435)**2+.032*ease((.403-y)/.172)
                    -.009*ease((y-.66)/.084)
                : .075*q*q+.109*q**7+.23*(y-.556)**2+.08*ease((.6-y)/.331)
                    +.018*ease((y-.855)/.161);
@@ -238,19 +243,31 @@ export function makeSedan(THREE) {
     across(dark,34,u=>side(s,mix(-.99,1.045,u),.192,.002),u=>side(s,mix(-.99,1.045,u),.225,.008));
     path(crease,.0036,28,u=>side(s,mix(-.947,.954,u),.254+.027*(1-u)**6,.005));
     // Fine upper crease runs to the tail. It dies away over each wheel arch.
+    // It runs through both door handles, rising from 0.79 m at the front
+    // door to 0.96 m at the rear door, then stays level (both side photos).
+    const charY=profile([[-1.65,.962],[-1.4,.959],[-1.15,.963],[-.9,.9575],[-.7,.938],[-.5,.9135],
+      [-.3,.889],[-.1,.864],[.1,.8385],[.3,.8195],[.5,.8085],[.7,.7985],[.95,.788]]);
     path(paint,.0028,40,u=>{
-      const z=mix(-1.65,1.34,u);
-      return side(s,z,mix(sill(z),deck(z)-.029,.88),.0009);
+      const z=mix(-1.65,.95,u);
+      return side(s,z,charY(z),.0009);
     });
-    for(const [a,b,c] of [[.915,.934,.86],[-.272,-.267,-.296],[-.845,-.962,-1.407]]) {
-      const seam=profile([[0,a],[.41,b],[1,c]]);
+    // Door shut lines, traced on both side photographs and averaged (about
+    // 1.5 cm uncertainty). The front door's leading edge bows forward and
+    // turns back under the mirror; the rear door's trailing edge sweeps down
+    // from the base of the C-pillar and meets the wheel-arch lip 0.58 m up.
+    for(const [y0,pts] of [
+      [.226,[[0,.879],[.15,.912],[.44,.946],[.6,.951],[.77,.9435],[.95,.922],[1,.897]]],
+      [.226,[[0,-.235],[.35,-.221],[.66,-.2265],[1,-.258]]],
+      [.575,[[0,-1.081],[.16,-1.1205],[.33,-1.1915],[.47,-1.2575],[.64,-1.327],[.87,-1.376],[1,-1.395]]]]) {
+      const seam=profile(pts);
       path(crease,.0048,32,u=>{
         const z=seam(u);
-        return side(s,z,mix(.226,deck(z)-.022,u),.002);
+        return side(s,z,mix(y0,deck(z)-.022,u),.002);
       });
     }
-    for(const z of [-1.036,-.102]) {
-      const y=deck(z)-.153;
+    // Handle centres measured on both side photographs (grips about 25 cm
+    // long, sitting on the character line).
+    for(const [z,y] of [[-1.107,.933],[-.064,.846]]) {
       // Oval pocket and a body-colored grip with a separate cap. The grip is
       // seated in its pocket and stands about 10 mm proud of the door, so
       // like the real handles it stays inside the 1,852 mm body width. Its
@@ -276,10 +293,12 @@ export function makeSedan(THREE) {
     path(crease,.003,16,u=>side(s,mix(-1.679,-2.01,u),.596+.302*u**1.45,.0019),4);
     path(crease,.003,12,u=>side(s,mix(1.749,1.999,u),.573+.193*u,.0025),4);
     grid(paint,28,4,(u,v)=>side(s,mix(-.963,1.01,u),.24+.054*v+.03*(1-u)**6,.001+.009*sin(PI*v)*sin(PI*u)));
-    // Flush fuel filler flap on the driver's rear quarter.
+    // Flush fuel filler flap on the driver's rear quarter, sized and placed
+    // from the owner's driver-side photograph (about 20 x 17 cm, its top
+    // just under the upper character line).
     if(s>0) path(crease,.0032,36,u=>{
       const rounded=t=>Math.sign(t)*abs(t)**.595;
-      return side(s,-1.683+.092*rounded(cos(TAU*u)),.833+.074*rounded(sin(TAU*u)),.0021);
+      return side(s,-1.69+.1*rounded(cos(TAU*u)),.865+.086*rounded(sin(TAU*u)),.0021);
     },4);
   }
 
@@ -321,51 +340,64 @@ export function makeSedan(THREE) {
         if(s>0) bezel(glass,(x,y,d)=>shield(.011*x,.06+.012*y,d),[[1,.0114],[.01,.0117]],12);
         grid(dark,8,3,(u,v)=>shield(.142*u*(1-.08*v*v),.116+.055*v,.0102));
       } else {
-        for(let j=0;j<12;j++) grid(chrome,18,1,(u,v)=>shield(.958*u,.125+.061*j+.0035*v,.0084));
-        // High-mounted stop lamp through the lower part of the backlight.
+        // Defroster grid: fine dark lines, barely visible in the photographs.
+        for(let j=0;j<12;j++) grid(crease,18,1,(u,v)=>shield(.958*u,.125+.061*j+.0016*v,.0084));
+        // High-mounted stop lamp inside, at the base of the backlight (owner's
+        // manual). Unlit, as in the photographs: a dark housing and lens.
         grid(black,7,3,(u,v)=>shield(u*(.241+.061*v),.812+.117*v,.009));
-        grid(red,7,2,(u,v)=>shield(u*.199,.852+.038*v,.012));
-        for(let j=0;j<6;j++)grid(ruby,1,1,(u,v)=>shield(.005+.032*j+.023*u,.86+.018*v,.015));
+        grid(red,7,2,(u,v)=>shield(u*.199,.856+.024*v,.012));
       }
     }
     const edgeA=profile([[-1.585,1.147],[-1.38,1.083],[-1.095,1.06],[-.34,1.032],[.19,1.061],[.527,1.12],[.92,1.56]]);
-    const edgeB=profile([[-1.585,1.147],[-1.535,1.294],[-1.269,1.792],[-1.212,1.824],[-.34,1.897],[.46,1.831],[.83,1.768],[.92,1.56]]);
+    // Lower glass edge. Along both doors it follows the belt moulding measured
+    // on the owner's two side photographs (0.99 m at the front door rising to
+    // 1.05 m at the rear door), then kicks up steeply to 1.19 m at z -1.33,
+    // where the chrome ends at the black C-pillar.
+    const edgeB=profile([[-1.585,1.147],[-1.45,1.13],[-1.33,1.17],[-1.25,1.483],[-1.15,1.797],[-1.1,1.909],
+      [-1,1.958],[-.9,1.964],[-.5,1.964],[-.1,1.965],[.3,1.96],[.5,1.951],[.62,1.916],[.83,1.768],[.92,1.56]]);
     const pane=(u,v,h=.006)=>{const z=mix(-1.585,.92,u);return canopy(z,mix(edgeA(z),edgeB(z),v),s,h)};
     grid(glass,47,9,(u,v)=>pane(u,v));
-    for(const v of [0,1]){
-      path(dark,.0135,48,u=>pane(u,v,.007));
-      path(v? silver:dark,v?.008:.006,48,u=>pane(u,v,.018));
-    }
-    for(const [a,b,w] of [[-.401,-.327,.147],[-1.157,-1.13,.024],[.723,.683,.046]]) {
+    // Run channels: a full seal along the top, a slim one under the moulding.
+    path(dark,.0135,48,u=>pane(u,0,.007));
+    path(dark,.006,48,u=>pane(u,0,.018));
+    path(dark,.006,48,u=>pane(u,1,.006));
+    // The rear door glass ends at a slim black divider near z -1.0 (photos).
+    // The black B-pillar runs from the raked rear edge of the front glass to
+    // the upright front edge of the rear glass: 11 cm wide at the top and
+    // 16 cm at the belt (both side photographs agree within 1 cm).
+    for(const [a,b,w,wb=w] of [[-.2995,-.254,.111,.16],[-.982,-1.026,.024],[.723,.683,.046]]) {
       grid(dark,4,9,(u,v)=>{
-        const z=mix(a,b,v)+w*(u-.5);
+        const z=mix(a,b,v)+mix(w,wb,v)*(u-.5);
         return canopy(z,mix(edgeA(z),edgeB(z),v),s,.012);
       });
       for(const off of [-.5,.5]) path(crease,.0037,11,v=>{
-        const z=mix(a,b,v)+w*off;
+        const z=mix(a,b,v)+mix(w,wb,v)*off;
         return canopy(z,mix(edgeA(z),edgeB(z),v),s,.014);
       },4);
     }
     // Black floating C-pillar extension and black mirror caps.
     grid(dark,14,4,(u,v)=>canopy(mix(-1.893,-1.44,u),mix(1.27,1.134,u)+v*(.107+.308*u),s,.011));
-    // A single strip along the belt line avoids coincident bright faces
-    // where the raised C-pillar trim transitions into the door trim.
+    // A single bright moulding runs under the glass from the mirror to the
+    // top of the C-pillar kick-up, about 1 cm tall, a little wider where it
+    // climbs the kick-up.
     const strip=(u,v,d)=>{
-      const z=mix(-1.571,.813,u),k=ease((z+1.571)/.425);
-      return canopy(z,edgeB(z)+mix(.167,.042,k)*v,s,d);
+      const z=mix(-1.33,.813,u),k=ease((z+1.33)/.3);
+      return canopy(z,edgeB(z)+mix(.09,.05,k)*v,s,d);
     };
-    grid(silver,58,2,(u,v)=>strip(u,v,.021));
-    across(dark,58,u=>strip(u,1,.001),u=>strip(u,1,.021));
+    grid(silver,64,2,(u,v)=>strip(u,v,.013));
+    across(dark,64,u=>strip(u,1,.001),u=>strip(u,1,.013));
     // The housing has a flat inboard wall, tucked lower shell and rounded
     // outer shoulder. Keep the mirror target below the shell as before.
+    // Along the car it runs from about z 0.51 to 0.71 with the stalk under
+    // its front end (owner's driver-side photograph, perspective corrected).
     const cap=(a,r,d)=>{
       const p=Math.sign(cos(a))*abs(cos(a))**.693;
       const q=Math.sign(sin(a))*abs(sin(a))**.727;
-      return [s*(.977+.108*r*p),1.047+.066*q*r-.011*p*r,.711+d-.023*p*r];
+      return [s*(.977+.108*r*p),1.047+.066*q*r-.011*p*r,.611+1.15*d-.023*p*r];
     };
     grid(dark,20,7,(u,v)=>{
       const t=TAU*u;
-      return [s*(.815+.15*v),.995+.021*cos(t)+.019*v,.729+.047*sin(t)-.031*v];
+      return [s*(.815+.15*v),.995+.021*cos(t)+.019*v,.729+.047*sin(t)-.08*v];
     });
     const capSkin=(mat,profile)=>grid(mat,28,profile.length-1,(u,v,i,j)=>cap(TAU*u,...profile[j]));
     capSkin(dark,[[.001,.086],[.46,.08],[.74,.061],[.932,.028],[1,-.018],[.984,-.057],[.923,-.068],[.879,-.067]]);
@@ -374,7 +406,7 @@ export function makeSedan(THREE) {
     path(crease,.0027,6,u=>cap(-.116,.984+.016*u,-.057+.039*u));
     path(black,.0028,22,u=>{
       const t=PI*u;
-      return [s*(.977+.106*cos(t)),1.039-.01*cos(t),.701+.095*sin(t)-.023*cos(t)];
+      return [s*(.977+.106*cos(t)),1.039-.01*cos(t),.601+.109*sin(t)-.023*cos(t)];
     });
     path(crease,.003,30,u=>canopy(mix(-.941,.135,u),.928,s,.002));
   }
@@ -442,16 +474,17 @@ export function makeSedan(THREE) {
   reveal(black,6,1,emblemPlate,.017,.004);
   // Nissan rings, letter bars and SR scripts. Coordinates follow the panel
   // in each viewing direction, including the reversed rear-facing X axis.
-  roundel((x,y,d)=>[.07*x,.602+.07*y,2.459+.006*d-.001*x*x]);
+  roundel((x,y,d)=>[.07*x,.602+.07*y,2.4517+.006*d-.001*x*x]);
   roundel((x,y,d)=>R(-.051*x,.983+.051*y,.012+.012*d));
-  const frontSR=(x,y,d)=>F(.292+x,.603+y,d);
-  const rearSR=(x,y,d)=>R(-.485-x,.967+y,d);
+  const frontSR=(x,y,d)=>F(.292+.78*x,.603+.78*y,d);
+  const rearSR=(x,y,d)=>R(-.485-.73*x,.967+.73*y,d);
   for(const place of [frontSR,rearSR]){
     script('SR',.092,.026,.26,.21,.012,crease,(x,y)=>place(x,y,.019));
     script('SR',.092,.026,.26,.21,.0086,chrome,(x,y)=>place(x,y,.021));
     script('SR',.092,.026,.26,.21,.0063,ruby,(x,y)=>place(x,y,.024));
   }
-  for(const [name,x,y,w,h] of [['ALTIMA',.432,.97,.209,.026],['AWD',-.42,.665,.108,.02]]){
+  // AWD sits level with the lower part of the plate (rear photographs).
+  for(const [name,x,y,w,h] of [['ALTIMA',.432,.97,.209,.026],['AWD',-.42,.705,.108,.02]]){
     for(const [mat,d,k] of [[crease,.011,.32],[chrome,.016,.266],[plate,.02,.178]]){
       script(name,w,h,.273,.035,h*k,mat,(u,v)=>R(x-u,y+v-.022*u,d));
     }
@@ -498,20 +531,23 @@ export function makeSedan(THREE) {
     for(let i=0;i<11;i++){
       grid(dark,1,2,(u,v)=>lamp(.29+i*.039+.006*u+.033*v,.19+.42*v,.022));
     }
-    for(const [offset,r] of [[.495,.66],[.735,.84]]){
+    // One projector shows in the outer half of the lens (photographs).
+    for(const [offset,r] of [[.735,.84]]){
       const optic=(x,y,d)=>lamp(offset+x*.106*r,.481+.315*y*r+.12*(offset-.4),d);
       bezel(crease,optic,[[1.09,.019],[1.04,.024],[.68,.028],[0,.028]]);
       bezel(dark,optic,[[1.012,.024],[.905,.031],[.776,.029],[.69,.026]]);
       bezel(dark,optic,[[.748,.027],[.62,.033],[.01,.036]]);
-      bezel(chrome,optic,[[.578,.034],[.376,.038],[.01,.04]]);
+      bezel(dark,optic,[[.578,.034],[.376,.038],[.01,.04]]);
       bezel(silver,optic,[[.225,.039],[.002,.041]],16);
       grid(silver,8,1,(u,v)=>optic(.67*cos(PI*(.12+.735*u)),(.63+.076*v)*sin(PI*(.12+.735*u)),.037));
     }
-    // The swept LED has a bright inner dogleg and a long, tapering brow.
-    const guide=(u,v)=>lamp(.036+.3*u+.123*v,.275+.485*u-.015*v,.031+.004*sin(PI*v));
-    grid(white,8,3,guide);
-    grid(white,9,2,(u,v)=>lamp(.036+.208*u+.075*v,.268-.097*u+.169*v,.033));
-    grid(white,13,3,(u,v)=>lamp(.336+.532*u,.737+.132*u+(.16-.131*u)*v,.031+.003*sin(v*PI)));
+    // LED signature from the owner's photographs (lamps lit): a bold "<" in
+    // the inner third. The upper arm climbs along the top of the lens, the
+    // short lower arm runs out along its lower edge. A fine bright line
+    // finishes the top edge; the outer half stays dark around the projector.
+    grid(white,12,3,(u,v)=>lamp(.03+.5*u,.3+.42*u+.22*v,.042+.004*sin(PI*v)));
+    grid(white,9,3,(u,v)=>lamp(.03+.32*u,.12+.18*(1-u)+.17*v,.043+.003*sin(PI*v)));
+    path(silver,.0022,13,u=>lamp(.53+.36*u,.9,.031),4);
     // Narrow light return beneath the boomerang. Cut prisms carry the
     // highlight around the corner without covering the projector lenses.
     grid(silver,12,2,(u,v)=>lamp(.106+.712*u,.055+.036*v,.027));
@@ -533,8 +569,9 @@ export function makeSedan(THREE) {
     path(crease,.004,18,u=>corner(u,1,.011));
     path(crease,.0037,18,u=>corner(u,0,.011));
     // Rear lenses are split at the trunk opening.
+    // The outer lamp is about 16 cm tall at the corner (rear photographs).
     const tail=(u,v,d=.01)=>{
-      const y=mix(.815-.092*u+.054*(1-u)**4,.902+.056*u,v);
+      const y=mix(.815-.015*u+.054*(1-u)**4,.902+.056*u,v);
       return R(s*mix(.346+.091*(1-v),flank(-2.45,y),u),y,d);
     };
     grid(dark,23,6,(u,v)=>tail(u,v));
@@ -546,7 +583,7 @@ export function makeSedan(THREE) {
     // Outer (quarter-panel) section: red over a full-width amber band with a
     // dark divider. Inner (lid) section: red with a dark slit, clear reverse
     // lamp at its inboard tip.
-    grid(amber,12,2,(u,v)=>tail(.432+.533*u,.095+.3*v,.022+.002*sin(PI*v)));
+    grid(smokedAmber,12,2,(u,v)=>tail(.432+.533*u,.095+.3*v,.022+.002*sin(PI*v)));
     grid(crease,12,1,(u,v)=>tail(.432+.533*u,.395+.055*v,.023));
     grid(crease,8,1,(u,v)=>tail(.205+.19*u,.415+.032*v,.022));
     grid(ruby,22,3,(u,v)=>tail(.071+.819*u,.606+.14*v+.042*u,.025+.002*sin(PI*v)));
@@ -554,30 +591,34 @@ export function makeSedan(THREE) {
     grid(silver,8,3,(u,v)=>tail(.058+.139*u,.146+.493*v,.024+.003*u));
     for(let j=0;j<5;j++)grid(plate,1,3,(u,v)=>tail(.069+.023*j+.013*u,.185+.379*v,.03));
     path(dark,.006,8,u=>tail(.197,.137+.552*u,.029),4);
+    // Quarter-panel part of the lamp, measured on both side photographs:
+    // red from about 0.87 m to 0.98 m at the corner, tapering to a thin
+    // tip near z -1.87, with the amber band low at the rear corner.
     const lens=(u,v,d=.008)=>{
       const z=-2.45+.578*u-.115*u**.65*ease((.677-v)/.338);
-      return side(s,z,mix(.723+.173*u,.958+.027*u,v),d);
+      return side(s,z,mix(.8+.13*u,.958+.027*u,v),d);
     };
     grid(dark,20,10,(u,v)=>lens(u,v));
     reveal(crease,20,10,lens,.008);
     grid(dark,2,8,(u,v)=>lerp(tail(1,v),lens(0,v),u));
-    grid(red,16,4,(u,v)=>lens(u*.878,.435+.417*v+.226*u*(1-v),.012+.003*sin(v*PI)));
+    grid(red,16,4,(u,v)=>lens(u*.878,.42+.5*v+.1*u*(1-v),.012+.003*sin(v*PI)));
     grid(ruby,13,2,(u,v)=>lens(u*.819,.683+.108*v+.035*u,.017));
-    grid(amber,6,2,(u,v)=>lens(.17*u,.44+.17*v,.0168));
+    grid(smokedAmber,6,2,(u,v)=>lens(.17*u,.44+.17*v,.0168));
     path(crease,.004,20,u=>lens(u,1,.012));
     // Follow the painted trunk surface below and above the lamp. Only the
     // section crossing the lens needs to rise above its embossed light guides.
     const lip=top(-2.45,.677);
     const parting=u=>{
-      const y=mix(.578,lip[1],u);
+      const y=mix(.613,lip[1],u);
       const x=mix(.458,.584,ease(u/.451))+(lip[0]-.584)*ease((u-.738)/.262);
-      const height=.002+.026*ease((y-.776)/.038)*(1-ease((y-.927)/.024));
+      const height=.002+.026*ease((y-.806)/.03)*(1-ease((y-.927)/.024));
       return R(s*x,y,height);
     };
-    path(crease,.0046,44,parting,5);
-    path(crease,.0048,15,u=>R(s*.458*u,.565+.013*u**8,.002),4);
-    // The only bright strip on the lid runs below the plate, near its edge.
-    path(chrome,.0055,12,u=>R(s*.352*u,.587+.004*u**6,.003),4);
+    path(crease,.0048,44,parting,5);
+    // Lid lower edge, and the one bright strip on the lid, about 7 cm below
+    // the plate and a little over twice its width (rear photographs).
+    path(crease,.0048,15,u=>R(s*.458*u,.6+.013*u**8,.002),4);
+    path(chrome,.0055,12,u=>R(s*.352*u,.64+.004*u**6,.003),4);
     // Beveled reflector pocket in each corner of the rear bumper.
     const pocket=(u,v,d)=>R(s*mix(.536+.063*(1-v),.768,u),.347+.133*v+.006*u,d);
     grid(dark,12,5,(u,v)=>pocket(u,v,.014));
@@ -601,32 +642,29 @@ export function makeSedan(THREE) {
   path(dark,.022,40,u=>F((2*u-1)*.742,.224+.026*(2*u-1)**4,.004),7);
   grid(dark,38,6,(u,v)=>R((u*2-1)*mix(.71,.764,v),mix(.262,.405-.028*(2*u-1)**2,v),.012));
   path(chrome,.0075,24,u=>R((u*2-1)*.704,.396-.017*(2*u-1)**2,.018));
-  // Sculpted lower diffuser. Taper each molded vane toward its upper edge.
-  for(const sign of [-1,1]) for(const x of [.13,.27,.4]){
-    grid(black,3,3,(u,v)=>R(sign*(x+.052*(u-.5)+.038*(1-v)),.268+.087*v,.013+.003*(1-v)+.003*sin(PI*u)));
-    path(chrome,.0028,6,u=>R(sign*(x+.04*(1-u)),.27+.08*u,.021-.006*u),4);
-  }
-  // Raised trunk relief over the plate and nested plate border.
-  grid(paint,18,6,(u,v)=>R(.631*(u-.5),.852+.056*v+.015*sin(PI*u),
-    .001+.016*sin(PI*v)*sin(PI*u)));
+  // The lower valance between the tips is plain black (rear photographs).
+  // The upper lid face overhangs a shallow step just above the plate. The
+  // plate is screwed flat to the lid: the rear photographs show no recess
+  // or frame. Its top sits about 8 cm below the top of the tail lamps.
+  grid(paint,18,6,(u,v)=>R(.631*(u-.5),.9+.03*v+.008*sin(PI*u),
+    .001+.012*sin(PI*v)*sin(PI*u)));
   for(const [material,w,y,h,depth,seat] of [
-    [dark,.43,.616,.216,.01,-.001],
-    [chrome,.332,.632,.173,.013,.009],
-    [plate,.312,.64,.157,.016,.012]
+    [dark,.318,.712,.163,.011,-.001],
+    [plate,.312,.715,.157,.016,.011]
   ]){
     const panel=(u,v,d)=>R(w*(u-.5),y+h*v,d);
     grid(material,12,5,(u,v)=>panel(u,v,depth));
     reveal(material,12,5,panel,depth,seat);
   }
-  for(const s of [-1,1]) oval(crease,s*.096,.781,R(s*.096,.781,.018)[2],.006,.006,.004,8,4);
-  // Factory rear-view camera in the top lip of the plate recess, flanked by
-  // the two plate lamps. The stock car has no other exterior cameras.
-  const lidCam=(u,v,d)=>R(.024*u,.8235+.0085*v,d);
+  for(const s of [-1,1]) oval(crease,s*.096,.856,R(s*.096,.856,.018)[2],.006,.006,.004,8,4);
+  // Factory rear camera above the plate (2025 manual, PDF page 227).
+  // Lateral position and lamp spacing are illustrative. Confirm on your car.
+  const lidCam=(u,v,d)=>R(.024*u,.8985+.0085*v,d);
   bezel(dark,lidCam,[[1.08,.0105],[1.0,.0175],[.82,.0215],[0,.0215]],20);
   const camLens=(u,v,d)=>lidCam(.25*u,.706*v,d);
   bezel(chrome,camLens,[[1.36,.0218],[1.12,.0226]],16);
   bezel(glass,camLens,[[1.0,.0228],[.01,.0236]],14);
-  for(const s of [-1,1]) grid(glass,4,1,(u,v)=>R(s*(.092+.05*u),.8255+.007*v,.0128));
+  for(const s of [-1,1]) grid(glass,4,1,(u,v)=>R(s*(.092+.05*u),.9005+.007*v,.0128));
 
   // Build a half-profile around the axle. Rim face and tire have independent
   // contours, so the dark sidewall and polished lip catch separate highlights.
@@ -662,52 +700,67 @@ export function makeSedan(THREE) {
     for(const q of [.18,.57])grid(silver,3,2,(u,v)=>caliper(q+.13*u,.309+.541*v,.08));
     lathe(dark,[[.201,.084],[.222,.102],[.245,.106],[.249,.103]]);
     lathe(black,[[.231,.106],[.238,.109],[.246,.108],[.249,.105]],70);
-    lathe(black,[[.064,.054],[.075,.087],[.065,.109],[.001,.109]],30);
+    lathe(black,[[.068,.054],[.082,.09],[.075,.109],[.001,.109]],30);
     lathe(silver,[[.029,.109],[.031,.114],[.035,.114],[.037,.11]],30);
     lathe(dark,[[.001,.113],[.029,.112]],30);
     roundel((u,v,d)=>[s*(.9107+.0029*d),radius+.028*v,z-s*.028*u],true);
     for(let i=0;i<5;i++) {
+      // Nissan 5 x 114.3 mm bolt circle.
       const angle=TAU*i/5+(z>0?.823:.407);
-      const [x,y,q]=wheel(angle,.051,.109);
+      const [x,y,q]=wheel(angle,.057,.109);
       const lug=(u,v,d)=>[x+s*d,y+.012*u,q+.012*v];
       bezel(chrome,lug,[[1.19,.001],[1.09,.003],[.85,.002]],10);
       bezel(silver,lug,[[.879,.001],[.851,.006],[.692,.0075],[.001,.0075]],6);
-      // Five machined spokes, traced from both side photographs. Seen from
-      // outside, each bright stroke leaves the hub and hooks clockwise into a
-      // pointed arc along the rim, on both sides of the car (one casting).
-      // A gloss-black flank trails each stroke; two thin black blades sit in
-      // every window. Positive offsets run clockwise as seen from outside.
-      const at=(r,a,h)=>wheel(angle+PI/5-s*a,r,h);
-      const half=r=>(.0088+.0047*clamp((r-.062)/.16))/r;
-      const level=.1125;
-      const stroke=(u,v,h=level)=>{
-        const r=mix(.062,.219,u);
-        return at(r,(2*v-1)*half(r),h);
+      // Spoke pattern traced from close crops of the owner's side photographs.
+      // It is one casting, so it reads the same from outside on both sides.
+      // Local X runs clockwise as seen from outside, local Y outward through
+      // this wheel nut. The machined strip bends near the rim, an arc
+      // follows the rim clockwise and
+      // hooks inward to a point, a gloss-black spoke body fills from that
+      // point to the next strip, and two thin black blades cross each window.
+      const at=(X,Y,h)=>wheel(angle-s*Math.atan2(X,Y),Math.hypot(X,Y),h);
+      const level=.1125, rim=.2368;
+      const ribbon=(mat,pts,w,h,wall)=>{
+        const n=pts.length-1;
+        const nrm=pts.map((p,k)=>{
+          const a=pts[max(0,k-1)],b=pts[min(n,k+1)],dx=b[0]-a[0],dy=b[1]-a[1],m=Math.hypot(dx,dy);
+          return [dy/m,-dx/m];
+        });
+        const edge=(k,e)=>[pts[k][0]+nrm[k][0]*(e-.5)*w[k],pts[k][1]+nrm[k][1]*(e-.5)*w[k]];
+        grid(mat,n,1,(u,v,k)=>at(...edge(k,v),h));
+        for(const e of [0,1]) grid(black,n,1,(u,v,k)=>at(...edge(k,e),h-wall*v));
       };
-      grid(silver,10,2,(u,v)=>stroke(u,v));
-      for(const e of [0,1]) grid(black,10,1,(u,v)=>stroke(u,e,level-.024*v));
-      grid(dark,8,2,(u,v)=>{
-        const r=mix(.068,.214,u);
-        return at(r,half(r)+v*(.012-.004*u)/r,level-.0025-.011*v);
-      });
-      // The arc begins on the stroke's leading edge and tapers to a point
-      // that turns slightly in toward the hub.
-      const hook=(t,v,h=level)=>{
-        const tip=ease((t-.6)/.4), bend=ease((t-.82)/.18);
-        const outer=.2368-.015*bend, inner=mix(.2185,outer-.0015,tip);
-        const r=mix(inner,outer,v);
-        return at(r,mix(-half(r),.88,t),h);
+      const P1=[-.00574,.02843], K=[.171*sin(-.733),.171*cos(-.733)], P2=[rim*sin(-.628),rim*cos(-.628)];
+      const strip=Array.from({length:11},(_,k)=>k<=7?lerp(P1,K,.04+.96*k/7):lerp(K,P2,(k-7)/3));
+      ribbon(silver,strip,strip.map((_,k)=>.008+.011*k/10),level,.02);
+      const arc=[], lip=rim-.0072;
+      for(let k=0;k<=14;k++){const t=mix(-.662,.02,k/14);arc.push([lip*sin(t),lip*cos(t)]);}
+      const A=arc[14], C=[lip*sin(.12),lip*cos(.12)], T=[.1965*sin(.227),.1965*cos(.227)];
+      for(let k=1;k<=6;k++){const t=k/6;arc.push([0,1].map(j=>(1-t)**2*A[j]+2*t*(1-t)*C[j]+t*t*T[j]));}
+      ribbon(silver,arc,arc.map((_,k)=>k<=14?.0144:.0144*(1-(k-14)/6)**.8),level,.02);
+      // Black body: from the hook back to the centre of the next strip.
+      // The casting meets the back of both legs of the machined face.
+      const stripAt=r=>{
+        const [start,end]=r<=.171?[P1,K]:[K,P2];
+        const D=[end[0]-start[0],end[1]-start[1]], DD=D[0]**2+D[1]**2;
+        const PD=start[0]*D[0]+start[1]*D[1], PP=start[0]**2+start[1]**2;
+        const t=(-PD+sqrt(max(0,PD*PD-DD*(PP-r*r))))/DD;
+        return Math.atan2(start[0]+t*D[0],start[1]+t*D[1]);
       };
-      grid(silver,18,2,(u,v)=>hook(u,v));
-      grid(black,18,1,(u,v)=>hook(u,0,level-.024*v));
-      grid(black,3,1,(u,v)=>hook(0,u,level-.024*v));
-      for(const k of [.4,.68]) {
+      const left=profile([[.075,.3],[.1965,.227],[.2085,.19],[.22,.13],[.2296,.06],[.2362,.03]]);
+      const body=(u,v,h)=>{
+        const r=mix(.075,.2362,u), t=mix(left(r),TAU/5+stripAt(r),v);
+        return at(r*sin(t),r*cos(t),h);
+      };
+      grid(dark,12,8,(u,v)=>body(u,v,level-.003));
+      grid(black,12,1,(u,v)=>body(u,0,level-.003-.02*v));
+      for(const [t0,t1] of [[-.22,-.17],[.1,0]]) {
         const vane=(u,v,h)=>{
-          const r=mix(.074,.216,u);
-          return at(r,k+.11*u*u+(2*v-1)*(.0042+.0026*u)/r,h+.004*sin(PI*u));
+          const r=mix(.08,.224,u), t=mix(t0,t1,u)+(2*v-1)*(.0037+.0012*u)/r;
+          return at(r*sin(t),r*cos(t),h+.003*sin(PI*u));
         };
-        grid(dark,8,1,(u,v)=>vane(u,v,.1015));
-        for(const e of [0,1]) grid(black,8,1,(u,v)=>vane(u,e,.1015-.022*v));
+        grid(dark,8,1,(u,v)=>vane(u,v,.1035));
+        for(const e of [0,1]) grid(black,8,1,(u,v)=>vane(u,e,.1035-.016*v));
       }
     }
   }
@@ -716,7 +769,8 @@ export function makeSedan(THREE) {
     // wheelbase, windshield angle or the overhang of the mirrors.
     for(let k=2;k<p.length;k+=3) {
       const z=p[k];
-      p[k]-=ease((abs(z)-1.88)/.56)*(z>0?.01528:-.01921);
+      // Leaves the body 4,900 mm long, as in the owner's manual.
+      p[k]-=ease((abs(z)-1.88)/.56)*(z>0?.01278:-.01241);
       p[k-1]=max(0,p[k-1]);
       const x=p[k-2], a=abs(x);
       if(a>.92) p[k-2]-=Math.sign(x)*(a-.92)*.396*(1-ease((a-.93)/.035));
