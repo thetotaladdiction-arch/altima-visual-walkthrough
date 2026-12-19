@@ -150,7 +150,11 @@ const studio=(()=>{
   if(!stage)return;
   const serial=++version, id=step?.id||'home',host=stage.querySelector(".model-render");
   let book=null,held=false,canvasRef=null,waiting=false,natural=false;
-  if(id==='screws')stage.querySelector('.model-flag').textContent='Figure B illustration';
+  const evidence=step?altimaEvidence.get(id):null;
+  const hold=!!evidence?.hold;
+  const badge=evidence?.label||'3D illustration';
+  if(step)stage.dataset.evidence=hold?'hold':'reference';
+  stage.querySelector('.model-flag').textContent=badge;
   let alive=true, model, study=null, frame=0, tick=0,progress=0, current=-1, lineData=null, times=null, length=0,manualTime=0,manual=false,playing=false, last=0,expanded=false;
   let queuedTime=Number.isFinite(place?.time)?place.time:0;
   let trackUrl=null;const trackLoad=new AbortController();
@@ -171,10 +175,11 @@ const studio=(()=>{
    if(!alive)return;
    study?.unavailable();host.classList.remove("live");
    const still=new Image();still.className='poster';still.src='posters/'+id+'.jpg';still.alt='Rendered illustration. Live 3D is unavailable.';host.replaceChildren(still);
-   stage.classList.add('static-view');one('.model-flag').textContent='Model still';
+   stage.classList.add('static-view');one('.model-flag').textContent=evidence?badge+' - still':'Model still';
    one(".rotate-hint").textContent=home?"Exterior study":"Drag the timeline for narration";
   }
-  import('./studio.js?v=26').then(async lib=>{
+  if(hold){host.replaceChildren(altimaEvidence.card(id,true));stage.classList.add('static-view');}
+  else import('./studio.js?v=26').then(async lib=>{
    if(!alive||serial!==version)return;
    const result=await lib.buildModel(host,id,()=>alive&&serial===version);
    if(!alive){result?.dispose();return;}
@@ -186,7 +191,7 @@ const studio=(()=>{
    canvasRef?.addEventListener('webglcontextrestored',restoreDisplay);
   }).catch(err=>{console.error("Model load",id,err.message);unavailable()});
   function lostDisplay(e){e.preventDefault();if(!alive)return;pause();stage.classList.add('recovering');one('.model-flag').textContent='Restoring 3D…'}
-  function restoreDisplay(){if(!alive)return;stage.classList.remove('recovering');one('.model-flag').textContent=study?.active()?'3D preview':id==='screws'?'Figure B illustration':'3D illustration';model?.control('recover')}
+  function restoreDisplay(){if(!alive)return;stage.classList.remove('recovering');one('.model-flag').textContent=badge;model?.control('recover')}
   const light=one('.lampBtn'),photo=one('.stillBtn');
   function displayLight(){
    stage.classList.toggle('light-rig',brightRig);
@@ -264,7 +269,7 @@ const studio=(()=>{
     track.show(t,Number(speed.value));
     const within=Math.min(1,Math.max(0,(t-times[i])/(times[i+1]-times[i])));
     progress=(i+within)/5;
-    if(id==='kit')one('.model-flag').textContent=progress>=.34&&progress<=.95?'Fit preview · unverified':'Frame comparison';
+    if(id==='kit')one('.model-flag').textContent=badge;
     syncTime=t;
     book?.follow(t,i,lineData[i],playing,length);
     model?.render(progress,false,t,track.dragging());
@@ -303,6 +308,7 @@ const studio=(()=>{
     pauseGuide,caption:step.caption,stopDevice:()=>legacy?.(),render:(t,drag)=>model?.render(t,true,undefined,drag),
     resumeGuide:()=>{current=-1;update(syncTime);refreshButton()}
   });
+  if(hold)study.unavailable();
   pause=()=>{pauseGuide();study.pause()};
   function seek(t){
    if(!length)return;
@@ -361,13 +367,13 @@ const studio=(()=>{
    navigate:flow.to,resume:flow.resume,pause:()=>pause(),goto:i=>jump(i),stopVoice:()=>legacy?.(),resize:()=>model?.resize(),
    collapse:()=>{if(expanded){expanded=false;detailed()}}
   });
-  if(flow.expanded){expanded=true;detailed()}
+  if(flow.expanded&&!hold){expanded=true;detailed()}
   many('[data-cue]').forEach(b=>b.onclick=()=>jump(Number(b.dataset.cue)));
   actions.forEach((li,i)=>{
     const button=li.querySelector('button');
     if(button)button.onclick=()=>flow.resume(()=>jump(i+1,true));
   });
-  session={book,expand:()=>{if(!expanded){expanded=true;detailed()}},remember:()=>({
+  session={book,expand:()=>{if(!expanded&&!hold){expanded=true;detailed()}},remember:()=>({
     // Restore the check without firing a second audio-ended event.
     time:length?syncTime:queuedTime,held,reading:book?.readPosition(),
     view:model?.view()||place?.view,inspection:study.position()

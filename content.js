@@ -222,12 +222,12 @@ step("rear",2,"Inspect the trunk lid and rear route","rear","Protect the moving 
 "Never close against resistance or trap the wire in weatherstripping. If the path cannot be verified alone, leave the cable out.",
 "Do a final latch, release, lighting and seal check after the liner goes back. Keep the trunk closed for reverse checks.",[om("Factory camera",227),om("Rear corner radar",331),om("Rear sonar, if fitted",424),service]);
 const catalog="https://parts.nissanusa.com/v-2025-nissan-altima--sr--2-5l-l4-gas/";
-step("door",2,"Remove the front door panel","safegear","Method from 2019-2024 cars: a 10 mm bolt behind the inside handle, a screw in the armrest pull cup, then clips. Your 2025 panel is a newer part, so confirm both covers first.","Plastic trim tool, small flat screwdriver, 10 mm socket and ratchet or a Phillips screwdriver, towel",[
-"With power isolated, lower the window and open the door wide. Pry out the cover behind the inside handle from its rear edge, then the one in the pull cup.",
-"Remove the 10 mm bolt and the pull-cup screw. Pop the clips with the plastic tool along the bottom edge, then up both sides.",
-"Tilt the panel’s top toward you and support it. Unhook both cable collars, free the handle cable’s ball and the lock cable’s peg, then unplug the switch connector."],
-"Stop if anything still holds after the bolt and screw, a clip won’t release with steady pressure, or you’d need to touch a sensor or a yellow air bag connector.",
-"Never let the panel hang by its cables or wire; rest it on a towel. Refit in reverse, top edge over the window ledge, then test the handle, lock and window.",[om("Side impact sensors",72),["Nissan • sensors",catalog+"electrical--sensors"],["Front door trim",catalog+"body--interior-trim-front-door"],["Door panel removal photos (2019-2024 Altima)","https://www.paulstravelpictures.com/2019-2024-Nissan-Altima-Interior-Door-Panel-Removal-Guide"],service]);
+step("door",2,"Match the 2025 door panel before removal","safegear","No verified 2025 removal demonstration. The older door-panel procedure is not a substitute.","Matching Nissan service procedure, a photo of the intact panel and independent panel support",[
+"With the door assembled, check the required window position and power-isolation sequence in the 2025 service procedure. Set the window before disconnecting power if the procedure calls for it.",
+"Photograph the intact panel. Match the covers, fasteners, release points and sensor locations to the exact procedure before removing anything.",
+"If the service procedure matches, follow it with the panel independently supported. Record handle cables, switches and the moisture barrier; leave the sensors and restraint wiring alone."],
+"Stop if anything differs, or if work would disturb a sensor or restraint harness. Have a qualified installer handle it if the correct procedure is missing.",
+"Use the exact Nissan reassembly checks. The exploded parts diagram identifies the panel, not the removal order.",[om("Side impact sensors",72),["Front door trim",catalog+"body--interior-trim-front-door"],service]);
 step("boot",2,"Check both ends of each door boot","boot","A flexible rubber sleeve can hide a solid multipin connector.","Inspection mirror, lamp, door wiring diagram and plug dimensions",[
 "With power isolated, trace the factory passage from the door to the body. Identify what sits behind each end before releasing a seal.",
 "Check that an approved passage fits the entire molded plug. If verified, route clear of window glass, regulator, hinges, locks, drains and sensors.",

@@ -1,0 +1,13 @@
+/* Verification is part of the lesson, not a hidden footnote. */
+html.sr .evidenceNote {border-left:3px solid #ffc078;background:#211c2a;padding:9px 12px;margin:0 0 10px;color:#ffdec3}
+html.sr .evidenceNote strong,html.sr .evidenceHold strong {display:block;color:#ffcf99;font-size:.94rem;line-height:1.25;letter-spacing:.015em}
+html.sr body .studio.lesson .evidenceNote p,html.sr .evidenceHold p {color:#f4eef8!important;font-size:.85rem!important;line-height:1.3!important;margin:4px 0}
+html.sr .evidenceNote ul,html.sr .evidenceHold ul {padding:0;margin:4px 0 0;list-style:none}
+html.sr .evidenceNote a,html.sr .evidenceHold a {color:#a9fff2;text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:30px;font-size:.82rem}
+html.sr .evidenceHold {box-sizing:border-box;position:absolute;inset:0;overflow:auto;display:flex;flex-direction:column;justify-content:safe center;padding:clamp(12px,5vw,54px);background:#171827;z-index:2}
+html.sr .evidenceHold strong {font-size:clamp(1rem,2vw,1.45rem)}
+html.sr .evidenceHold > p {max-width:54ch;font-size:clamp(.86rem,1.4vw,1.08rem)!important}
+html.sr .studio[data-evidence="hold"] .model-shell :is(.model-flag,.view-tools,.rigTools,.rotate-hint){display:none!important}
+html.sr .studio[data-evidence="hold"] .model-shell .model-render{background:#171827}
+html.sr .studio:not(.wide-view) .evidenceNote {flex:0 0 auto}
+html.sr body .studio.lesson[data-evidence="hold"] .model-shell :is(button[data-camera],.viewMenu,.rigTools,.rotate-hint){display:none!important;visibility:hidden!important;pointer-events:none!important}

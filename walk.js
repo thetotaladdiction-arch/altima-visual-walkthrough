@@ -216,13 +216,6 @@ const cameraCopy={
     "Leave a loose loop at the hinge. Keep hands clear and move the lid in stages. Check for pulling or pinching at each stop.",
     "Never force the lid or trap wiring in a seal. Leave the cable out if you can’t verify the path."
   ],
-  door:[
-    "Remove the front door panel: one 10 mm bolt, one screw, then clips. Find both covers on your 2025 door first.",
-    "With power isolated, lower the window and open the door wide. Pry out the cover behind the inside handle from its rear edge, then the cover in the armrest pull cup.",
-    "Remove the 10 mm bolt behind the handle and the screw in the pull cup. Pop the clips with a plastic tool along the bottom edge, then up both sides.",
-    "Tilt the top of the panel toward you and support it. Free both cable collars, lift the handle cable’s ball and the lock cable’s peg, then press the tab and unplug the white switch connector.",
-    "Stop if anything still holds after the bolt and screw, or you’d have to touch the impact sensor or a yellow air bag plug. Never hang the panel from its cables."
-  ],
   boot:[
     "Check whether the plug fits through the door’s rubber sleeve.",
     "With power isolated, trace the factory wiring from door to body. Inspect both ends of the sleeve before releasing either seal.",

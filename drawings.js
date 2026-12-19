@@ -33,10 +33,10 @@ function drawingLibrary(back,tag,byId,topic=''){
  };
  if(topic==='pdf')return page('PDFs and downloads',
   '<div class="diagramPanel diagramFiles">'+
-  '<a class="diagramFile" href="Altima-Joying-Installation.pdf#page=71"><strong>Printable model views</strong><span>Open the installation guide at page 71</span></a>'+
+  '<a class="diagramFile" href="#animations"><strong>Current visual lessons</strong><span>See the evidence status for each view</span></a>'+
   '<a class="diagramFile" href="Paper-Screen.pdf"><strong>Letter-size paper screen test</strong><span>Only this preview prints at actual size. Print at 100% and check both scale bars.</span></a>'+
-  '<div class="masterPack"><button class="saveMaster" type="button" data-book="large">Prepare the large-print PDF</button><span class="saveStatus" role="status">One tall page per step, with bigger text and 51 full-size pictures.</span></div>'+
-  '<div class="masterPack"><button class="saveMaster" type="button">Prepare the full 4K PDF</button><span class="saveStatus" role="status">Includes the drawings, worksheets and all 51 full-size model illustrations.</span></div></div>');
+  '<p class="paymentNote">Earlier print editions are not current installation instructions. Use the live lessons and manufacturer references.</p>'+
+  '</div>');
  if(topic==='car')return page('Vehicle details',
   '<div class="diagramPanel"><h2>Vehicle configuration</h2><p>2025 Nissan Altima SR · 2.5 L · AWD sedan. This guide shows the 8-inch system with standard audio. Confirm the equipment before ordering the harness.</p>'+
   '<p>Use your own VIN to check Nissan’s current recalls and service campaigns before ordering.</p>'+

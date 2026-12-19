@@ -168,13 +168,15 @@ const inspections=(()=>{
 function motionIndex(groups,back,tag,escape){
  const chapter=(g,k)=>'<section class="motionGroup"><h2><small>'+String(k+1).padStart(2,"0")+'</small>'+escape(g.name)+'</h2><div class="motionGrid">'+g.steps.map(s=>{
   const thumb=s.id==='look'?'art/dash.svg':s.id==='park'?'art/sr-flash.svg':["minus","mount","avm","front","rear","boot","mirror","tools"].includes(s.id)?'art/plate-'+s.id+'.svg':'posters/'+s.id+'.jpg';
+  const proof=altimaEvidence.get(s.id);
+  if(proof.hold)return '<article class="motionCard"><a class="motionLead" href="#demo/'+s.id+'"><span><span class="eyebrow">'+escape(s.tag)+'</span><b>'+escape(s.title)+'</b><span class="motionGuided">Reference needed</span></span></a></article>';
   const [out,inside]=inspections.names[s.id];
   return '<article class="motionCard"><a class="motionLead" href="#demo/'+s.id+'"><img src="'+thumb+'" loading="lazy" alt=""><span><span class="eyebrow">'+escape(s.tag)+'</span><b>'+escape(s.title)+'</b><span class="motionGuided">Guided</span></span></a>'+
     '<div class="motionLinks"><a href="#motion/'+s.id+'">'+out+'</a><a href="#motion/'+s.id+'/in">'+inside+'</a></div></article>';
  }).join('')+'</div></section>';
  return '<div class="sceneTop"><label class="motionSearch"><input type="search" id="sceneQuery" aria-label="Find an animation" placeholder="Search animations"></label><a href="#drawings">Diagrams</a></div>'+
   '<div class="scopeHint"><b>Preview only until your checks pass.</b> Keep the car intact through step 9. Use the matching service procedure for work order, fastener locations and torque.</div>'+
-  '<p id="sceneCount" role="status">51 demonstrations</p>'+
+  '<p id="sceneCount" role="status">51 lessons and references</p>'+
   groups.map(chapter).join('');
 }
 function enableMotionSearch(groups){
@@ -186,6 +188,6 @@ function enableMotionSearch(groups){
    let found=0;
    list.forEach((card,i)=>{card.hidden=!words.every(w=>index[i].includes(w));if(!card.hidden)found++});
    sections.forEach(el=>el.hidden=!el.querySelector('article:not([hidden])'));
-   count.textContent=found?found+' demonstration'+(found===1?'':'s'):'No matches. Try a shorter name.';
+   count.textContent=found?found+(found===1?' lesson or reference':' lessons or references'):'No matches. Try a shorter name.';
  };
 }

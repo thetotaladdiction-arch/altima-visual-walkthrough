@@ -50,11 +50,11 @@ function shoppingMarkup(back,tag){
  const tags=['JY-UTS23N12','360° option · one set','Fit check pending','Sold separately','Verify connectors','On hold','Workshop','Vehicle records','Order terms'];
  return '<div class="paymentNote"><strong>Wait for fit confirmation before paying.</strong> Get the frame test and harness details from Joying in writing.</div>'+
  '<div class="shelf">'+rows.map(([a,b,c,refs],i)=>'<details class="partRow" data-part="'+pictures[i]+'">'+
- '<summary><img src="posters/'+pictures[i]+'.jpg" loading="lazy" alt=""><span>'+b+'<small>'+tags[i]+'</small></span></summary>'+
+ '<summary>'+(altimaEvidence.get(pictures[i]).hold?'':'<img src="posters/'+pictures[i]+'.jpg" loading="lazy" alt="">')+'<span>'+b+'<small>'+tags[i]+'</small></span></summary>'+
  '<div class="partBody"><p>'+c+'</p>'+
  (i===0?'<p>The receiver was listed at $612 on promotion or $680 regular. The four-camera option was $110. Together they came to <strong>$722 or $790</strong>, before the frame, wiring, cloths, tools, tax or shipping. Recheck the current price.</p>':'')+
  '<div class="buy-links">'+refs.map(x=>source(...x)).join('')+'</div>'+(i===0?detailMarkup({id:"parts"}):'')+'</div></details>').join('')+'</div>'+
- '<div class="quick-links">'+source("Dimensions and drawings","#drawings")+source("Print edition","Altima-Joying-Installation.pdf")+'</div>';
+ '<div class="quick-links">'+source("Dimensions and drawings","#drawings")+source("Live lessons","#animations")+'</div>';
 }
 
 function detailMarkup(s){
@@ -93,7 +93,7 @@ async function companion(s,byId,esc){
  const refLink=(id,label)=>'<a href="#ref/'+s.id+'/'+id+'">'+esc(label)+'</a>';
  const used=new Set();
  const rows=equipment[s.id].map(([name,why,to],index)=>{
-  const img=to?'<img alt="" loading="lazy" src="posters/'+to+'.jpg">':typeof toolIcon==="function"?toolIcon(name):'';
+  const img=to&&!altimaEvidence.get(to).hold?'<img alt="" loading="lazy" src="posters/'+to+'.jpg">':typeof toolIcon==="function"?toolIcon(name):'';
   const target=byId.get(to);
   const call=target&&to!==s.id&&!used.has(to)?refLink(to,to.startsWith('tool-')?'Watch '+target.tag.toLowerCase()+' in 3D':'See '+target.tag.toLowerCase()):"";
   if(to)used.add(to);
@@ -101,7 +101,7 @@ async function companion(s,byId,esc){
  }).join("");
  const help=ref!==s.id&&byId.has(ref)?{href:'#ref/'+s.id+'/'+ref,label:byId.get(ref).title}:null;
  const back=help&&!used.has(ref)?refLink(ref,help.label):'';
- target.innerHTML='<section class="what"><h3 tabindex="-1">Tools for this step</h3><div class="tool-group">'+rows+'</div><div class="detailLinks"><a class="readLink" rel="noopener" href="posters/'+s.id+'.jpg">4K model view</a></div></section>'+
+ target.innerHTML='<section class="what"><h3 tabindex="-1">Tools for this step</h3><div class="tool-group">'+rows+'</div>'+(altimaEvidence.get(s.id).hold?'':'<div class="detailLinks"><a class="readLink" rel="noopener" href="posters/'+s.id+'.jpg">4K illustration</a></div>')+'</section>'+
  '<section class="outcome"><h3>Check your result</h3><div class="split"><div><strong>Ready to continue</strong><p>'+esc(pass)+'</p></div><div><strong>'+esc(issue)+'</strong><p>'+esc(remedy)+'</p>'+back+'</div></div></section>'+detailMarkup(s)+serviceNotes(s.id);
  companionPages.set(target,{id:s.id,pass,issue,remedy,help,tray:target.querySelector('.tool-group').cloneNode(true)});
 

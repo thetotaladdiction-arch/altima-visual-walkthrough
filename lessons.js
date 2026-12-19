@@ -47,6 +47,8 @@ const lessons=(()=>{
   if(locked)locked.textContent=locked.dataset.gate==='1'?'Stop before work · Verify fit':'Stop before work · Checklist '+locked.dataset.gate;
   const box=document.createElement('section');box.className='lessonText lessonOnly';
   box.innerHTML='<div class="lessonTag"><strong></strong><span class="autoFlag"><label><input type="checkbox"> Pause after each action</label></span></div><p class="spokenNow"></p><button class="reverseRead" type="button">Read the parked test</button><button type="button" class="viewResult reverseRead" hidden>What if something looks wrong?</button>';
+  const evidence=altimaEvidence.get(id);
+  if(!evidence.hold)box.querySelector('.spokenNow').before(altimaEvidence.card(id));
   const actions=document.createElement('div');actions.className='checkActions';actions.hidden=true;
   const mark=inside('#markComplete');
   if(mark){
@@ -208,6 +210,8 @@ const lessons=(()=>{
     if(step.tip)append('p',step.tip);
     const trayLink=append('a','Browse the tool library');trayLink.href='#toolbox';
 
+   }else if(evidence.hold){
+    const message=altimaEvidence.card(id);wrap.append(message);
    }else{
     const img=append('img','');img.src='art/'+step.art+'.svg';img.alt=step.caption;
     append('p',step.caption);

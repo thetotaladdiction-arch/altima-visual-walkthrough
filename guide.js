@@ -198,6 +198,7 @@ function imagePanel(s){
 }
 function buildStep(s,expanded=false){
  const ix=steps.indexOf(s),inTray=tools.includes(s),locked=!allowed(s);
+ const evidence=altimaEvidence.get(s.id);
  const extra=["baseline","function","mounted","checkdrive"].includes(s.id)?itemHref("compare","Fill in the before and after record"):s.id==="kit"?itemHref("proof0","Review the four checks before disassembly"):"";
  $("stepHost").innerHTML='<article class="step-article"><h2 id="title" data-read tabindex="-1">'+esc(walkthrough.title(s))+'</h2>'+
  '<div '+(s.gate>0?'data-read':'')+'>'+headerNotice(s)+'</div>'+
@@ -205,7 +206,7 @@ function buildStep(s,expanded=false){
  '<div class="step-main">'+studio.markup(s)+'<div class="task-list"><p class="eyebrow actions-heading">THREE ACTIONS IN ORDER</p><ol class="action-list">'+
  s.actions.map((a,i)=>'<li><button type="button" aria-label="Listen from action '+(i+1)+'" title="Listen from here">'+(i+1)+'</button><p data-read>'+esc(a)+'</p></li>').join('')+
  '</ol><p class="action-note">Tap a number to play from that action.</p></div></div><div class="check-card '+(s.stop?"stop":"")+'"><strong>'+(s.stop?'Pause':'Check')+'</strong><p data-read>'+esc(s.check)+'</p></div>'+
- '<div id="companion"></div><section class="ref-layout">'+imagePanel(s)+'<div class="help-copy"><p class="eyebrow">DETAILS &amp; PRECAUTIONS</p>'+(s.tip?'<p class="step-tip" data-read>'+esc(s.tip)+'</p>':'')+scopeNote(s)+sourceLinks(s)+'</div></section>'+(extra?'<div class="quick-links">'+extra+'</div>':'')+
+ '<div id="companion"></div><section class="ref-layout">'+(!evidence.hold?imagePanel(s):'')+'<div class="help-copy"><p class="eyebrow">DETAILS &amp; PRECAUTIONS</p>'+(s.tip?'<p class="step-tip" data-read>'+esc(s.tip)+'</p>':'')+scopeNote(s)+sourceLinks(s)+'</div></section>'+(extra?'<div class="quick-links">'+extra+'</div>':'')+
  (refFrom||ix<0?'':
  locked?'<p class="locked">Preview only. Complete the missing checks to record this step.</p>':
  '<label class="complete-control"><input type="checkbox" id="markComplete" '+(state.done.includes(s.id)?'checked':'')+'>'+(s.id==="kit"?"I reviewed the current fit status":"I completed and checked this step")+'</label>')+'</article>';
@@ -248,6 +249,7 @@ function buildStep(s,expanded=false){
   const list=inTray?tools:isStep(s)?steps:recovery;
  const i=list.indexOf(s),prev=list[i-1],next=list[i+1];
  const end=isStep(s)?"finished":backTo();
+ if(evidence.hold)$('stepHost').querySelector('.help-copy').prepend(altimaEvidence.card(s.id));
  for(const k of ["previousStep"]){$(k).href="#"+(prev?.id||(isStep(s)?"home":backTo()));$(k).textContent=prev?"Previous":isStep(s)?"Home":"Return";}
  for(const k of ["nextStep"]){$(k).href="#"+(next?.id||end);$(k).textContent=next?"Next":(isStep(s)?"Review":"Return");}
  $("navPosition").textContent=(i+1)+" / "+list.length;
