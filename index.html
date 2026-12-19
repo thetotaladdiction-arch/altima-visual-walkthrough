@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="navigation.css?v=26">
   <link rel="stylesheet" href="finish.css?v=26">
   <link rel="stylesheet" href="sr.css?v=26">
-  <link rel="stylesheet" href="evidence.css?v=29">
+  <link rel="stylesheet" href="evidence.css?v=31">
 </head>
 <body>
   <header class="site-header">
@@ -45,7 +45,7 @@
           <div id="heroStudio"></div>
           <div class="srGo">
             <div class="srReading"><a id="startBtn" href="#look">Start at step 1</a><a id="srPrep" href="#steps">All steps</a></div>
-            <p id="srContinue"></p>
+            <p id="srContinue"></p><a id="srResume" href="#look" hidden>Resume last step</a>
             <aside id="installReadiness" aria-labelledby="installReadinessTitle">
               <p id="installReadinessTitle"><strong>Not ready for installation</strong></p>
               <p>Start with the factory checks while parked. Leave the radio, doors and mirrors assembled.</p>
@@ -54,8 +54,30 @@
             </aside>
           </div>
         </section>
-        <div class="srHubLine"><h2>Overview</h2><span id="srCount"></span></div>
+        <section class="beginnerPath" aria-labelledby="beginnerTitle">
+          <div class="srHubLine"><h2 id="beginnerTitle">Your path, start to finish</h2><span id="srCount"></span></div>
+          <p>Never done this before? Start at step 1. Every lesson shows what to look for, what to do, and how to check it. If a step says it needs verification, stop there instead of copying the illustration.</p>
+          <ol id="beginnerRoute">
+            <li><a href="#look"><span aria-hidden="true">1</span><div><strong>Get to know your car</strong><small>Start parked. Check your factory screen and controls.</small></div><i>Start here</i></a></li>
+            <li><a href="#park"><span aria-hidden="true">2</span><div><strong>Remove the old radio</strong><small>Power safety, clips, screws and plugs.</small></div><i>Preview</i></a></li>
+            <li><a href="#mount"><span aria-hidden="true">3</span><div><strong>Fit and test the new screen</strong><small>Brackets, wiring and checks before mounting cameras.</small></div><i>Preview</i></a></li>
+            <li><a href="#length"><span aria-hidden="true">4</span><div><strong>Install the four cameras</strong><small>Cable routes, mounts, and putting the car back together.</small></div><i>Preview</i></a></li>
+            <li><a href="#space"><span aria-hidden="true">5</span><div><strong>Set up the overhead view</strong><small>Position the mats and align the four views.</small></div><i>Preview</i></a></li>
+            <li><a href="#checkdrive"><span aria-hidden="true">6</span><div><strong>Check everything before driving</strong><small>Compare the new setup against the original controls.</small></div><i>Preview</i></a></li>
+          </ol>
+        </section>
+        <div class="srHubLine"><h2>Tools, parts and references</h2></div>
         <nav id="srHub" aria-label="Guide sections"></nav>
+        <section class="sourceShelf" aria-labelledby="sourceShelfTitle">
+          <h3 id="sourceShelfTitle">Videos and diagrams from the makers</h3>
+          <p>These show factory features or identify factory parts. They do not show the full Joying install.</p>
+          <ul>
+            <li><a href="https://www.youtube.com/watch?v=_IL6WSR1UJE" target="_blank" rel="noopener noreferrer">Nissan video: front USB ports</a></li>
+            <li><a href="https://www.youtube.com/watch?v=NWoyXH5N8Zg" target="_blank" rel="noopener noreferrer">Nissan video: rear parking sensors</a></li>
+            <li><a href="https://www.nissanusa.com/content/dam/Nissan/us/manuals-and-guides/altima/2025/2025-nissan-altima-owner-manual.pdf#page=227" target="_blank" rel="noopener noreferrer">Nissan diagram: factory rear camera</a></li>
+            <li><a href="https://metraonline.nyc3.digitaloceanspaces.com/system-assets/485be005b594047a9a6ad2b7e1ad47cfe5f274557e4276e8c61a9843c78dbc6e.pdf#page=2" target="_blank" rel="noopener noreferrer">Metra drawings: 8-inch dash trim and screws</a></li>
+          </ul>
+        </section>
         <details class="srNotes"><summary><span id="srFit">Fit pending</span>Fit notes</summary>
       <div class="vinHome"><strong><span>✓</span> 2025 Altima SR AWD · 2.5 L</strong></div>
       <p class="paymentNote">Use the live lessons. Older print editions predate these verification notes and are not current installation instructions.</p>
@@ -96,8 +118,8 @@
   <script src="phrases.js?v=26"></script>
   <script src="walk.js?v=28"></script>
   <script src="evidence.js?v=30"></script>
-  <script src="lessons.js?v=28"></script>
+  <script src="lessons.js?v=31"></script>
   <script src="player.js?v=28"></script>
-  <script src="guide.js?v=29"></script>
+  <script src="guide.js?v=31"></script>
 </body>
 </html>

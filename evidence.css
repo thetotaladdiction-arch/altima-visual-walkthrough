@@ -16,3 +16,35 @@ html.sr #installReadiness {margin:.85rem 0 0;padding:.65rem .8rem;border:1px sol
 html.sr #installReadiness p {margin:.2rem 0;color:inherit}
 html.sr #installReadiness strong {color:#ffcf99}
 html.sr #installReadiness a {display:inline-flex;align-items:center;min-height:44px;color:#a9fff2;text-decoration:underline;text-underline-offset:3px}
+
+html.sr #srResume:not([hidden]),html.sr .beginnerHelp{display:inline-flex;align-items:center;min-height:44px;color:#a9fff2;text-decoration:underline;text-underline-offset:3px}
+html.sr #srResume[hidden]{display:none}
+html.sr #beginnerRoute{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;list-style:none;margin:.8rem 0 0;padding:0}
+html.sr #beginnerRoute li{margin:0;padding:0;min-width:0}
+html.sr #beginnerRoute a{display:grid;grid-template-columns:2.05rem minmax(0,1fr) auto;align-items:center;gap:.62rem;height:100%;min-height:64px;padding:.65rem;border:1px solid #58536d;border-radius:9px;text-decoration:none;color:#f7f3ff;background:#1b192b}
+html.sr #beginnerRoute a:focus-visible{outline:2px solid #a9fff2;outline-offset:3px}
+html.sr #beginnerRoute a>span{width:2rem;height:2rem;display:grid;place-items:center;border-radius:50%;background:#2c3651;color:#d5fef7;font-weight:700}
+html.sr #beginnerRoute a strong,html.sr #beginnerRoute a small{display:block;line-height:1.25}
+html.sr #beginnerRoute a small{margin-top:3px;color:#cbc4df;font-size:.87rem}
+html.sr #beginnerRoute a i{font-size:.76rem;font-style:normal;color:#ffd28b}
+html.sr #beginnerRoute li:first-child a i{color:#a9fff2}
+html.sr .beginnerPath>p{max-width:70ch;color:#d2cce4}
+@media(max-width:680px){html.sr #home .srLead{grid-template-areas:"intro" "go" "car"} html.sr #beginnerRoute{grid-template-columns:minmax(0,1fr)}}
+
+html.sr .carLocation{display:grid;grid-template-columns:minmax(110px,42%) minmax(0,1fr);gap:8px;align-items:center;border:1px solid #5b5670;border-radius:8px;background:#19192b;margin:6px 0;padding:5px 7px;color:#f5efff}
+html.sr .carLocation svg{width:100%;height:auto;min-height:38px}
+html.sr .carLocation text{fill:#e2daf0;font:9px system-ui}
+html.sr .carLocation .locOutline{fill:#2c3046;stroke:#a79bbc;stroke-width:1.5}
+html.sr .carLocation .locGlass{fill:#393d56;stroke:#746d8a;stroke-width:1}
+html.sr .carLocation .locWheels{stroke:#91849f;stroke-width:5}
+html.sr .carLocation .locHighlight{stroke:#ffb773;fill:#f090568c}
+html.sr body .studio .carLocation p{color:inherit!important;margin:0!important;font-size:.86rem!important;line-height:1.16!important}
+html.sr .carLocation :is(strong,span,small){display:block}
+html.sr .carLocation strong{color:#ffcf99;margin-bottom:2px}
+html.sr .carLocation small{font-size:.68rem;color:#d0c2e2;margin-top:3px}
+
+html.sr .sourceShelf{margin:14px 0 6px;padding:12px 0;border-top:1px solid #58536d}
+html.sr .sourceShelf h3{margin:0 0 3px;color:#f7f3ff}
+html.sr .sourceShelf p{margin:0;color:#d2cce4}
+html.sr .sourceShelf ul{list-style:none;margin:.25rem 0 0;padding:0;display:flex;flex-wrap:wrap;gap:0 1rem}
+html.sr .sourceShelf a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:3px;color:#a9fff2}

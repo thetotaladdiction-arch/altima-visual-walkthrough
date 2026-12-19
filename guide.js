@@ -124,8 +124,9 @@ function refresh(){
  const resume=last!==first&&steps.includes(last)&&(state.visited||state.done.length||places.has(last.id))&&allowed(last);
  $("startBtn").href="#"+first.id;
  $("startBtn").textContent="Start at step 1";
- $("srPrep").href=resume?"#"+last.id:"#steps";
- $("srPrep").textContent=resume?"Resume "+last.tag.toLowerCase():"All steps";
+ $("srResume").href="#"+last.id;
+ $("srResume").hidden=!resume;
+ $("srResume").textContent="Resume "+last.tag.toLowerCase();
  $("srCount").textContent=steps.filter(s=>state.done.includes(s.id)).length+' / '+steps.length+' checked';
  $("srContinue").textContent=resume?walkthrough.title(last):'Start parked with the factory radio still installed.';
  $("srFit").textContent=completed(0)?'Review fit record':'Fit pending';
@@ -405,7 +406,7 @@ function showIndex(focus=false){
   results.innerHTML='<div class="hits"><p role="status">'+(hits.length?hits.length+(hits.length===1?' match':' matches'):'No matches. Try a step number or a shorter name.')+'</p>'+hits.map(s=>stepLink(s,anchor)).join('')+'</div>';
   return;
  }
- const names=['Prep','Remove radio','Fit screen','Test','Cable routes','Secure','Calibrate','Finish','Help'];
+ const names=['Start here','Remove radio','Fit screen','Test screen','Camera cables','Mount and close','Set up overhead view','Final checks','Get help'];
  const active=guide.findIndex(g=>g.steps.includes(anchor));
  const here=expanded??active;
  const tabs=guide.map((g,i)=>'<button type="button" data-route="'+i+'" aria-current="'+(i===here?'location':'false')+'">'+names[i]+'</button>').join('');
