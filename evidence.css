@@ -306,3 +306,11 @@ html.sr body main .jyRear figcaption{display:flex;justify-content:space-between;
 html.sr body main .jyRear button.jyZoom{font:inherit;font-weight:650;color:#8bf4e4;border:1px solid #435965;background:#18273a;min-height:44px;min-width:5rem;border-radius:10px;padding:.45rem;cursor:pointer}
 html.sr body main .jyRear button.jyZoom:is(:hover,:focus-visible){background:#253951;color:white}
 
+
+html.sr body main #recordsPanel .srCircuit .srSignal{max-width:32rem;margin-inline:auto}
+html.sr body main #recordsPanel .srCircuit .srSignal.magnified svg{width:max(34rem,132%)}
+html.sr body main #recordsPanel .srCircuit .srSignal .jyMapPan:focus-visible{outline:2px solid #85ebdd;outline-offset:-3px}
+html.sr body main #recordsPanel .srCircuit .srSignal text{letter-spacing:normal}
+html.sr body main #recordsPanel .srCircuit .srSignal figcaption{flex-wrap:wrap}
+html.sr body main #recordsPanel .srCircuit .srSignal figcaption span{flex:1 1 8rem}
+

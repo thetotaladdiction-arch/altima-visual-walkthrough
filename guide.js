@@ -88,20 +88,63 @@ function radioScope(){
  const relevant=held.filter(s=>radio.includes(s.id));
  const added=held.length-relevant.length;
  return `<aside class="radioReview" aria-label="Radio installation requirements">
- <p><strong>Radio first?</strong> Leave the 360° kit for later. Joying says its Altima adapter replaces Connects2. Automatic factory rear view in Reverse is still unconfirmed. Keep the factory radio installed until all four checks pass.</p>
+ <p><strong>Screen first · fit pending</strong><br>Leave the 360° kit for later. Joying says its Altima adapter replaces Connects2. Keep the original radio installed until all four checks pass.</p>
+ ${altimaRadioMap()}
  <details><summary>Open items · ${relevant.length} radio &amp; shared · ${added} camera</summary>
- <p>These counts refer to lessons awaiting evidence. One document can settle several.</p>
+ <p>The counts refer to lessons. The 13 camera lessons can wait. Automatic factory rear view in Reverse still needs confirmation for the screen alone.</p>
  <dl><dt>What Joying confirmed</dt><dd>Joying expects the steering buttons and parking alerts to work and offers a USB adapter. The bench demo shows the screen in the frame. The metal receiver is separate. It does not show where the receiver mounts in the Altima.</dd>
  <dt>Before paying</dt><dd>Match the frame, receiver support, cable clearance, adapter ID and wiring diagram to the 8-inch standard system. Confirm the factory camera supply, video and Reverse signal with the 360° kit unplugged. Check phone and voice controls, data on both USB ports, antenna power and return terms.</dd>
  <dt>Free Nissan references</dt><dd>Six accessory guides describe a delay after shutdown with doors closed and another after battery isolation. The seven guides disagree on clamp torque. Do not use them as the radio service procedure.
  <br><a href="https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/W/X/1WX32.PDF#page=6" rel="noreferrer">Recorder · p. 6, 20</a> · <a href="https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/X/K/1XK39.PDF#page=5" rel="noreferrer">USB · p. 5, 8</a> · <a href="https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/W/Z/1WZ6.PDF#page=24" rel="noreferrer">Virtual key · p. 24</a></dd>
- <dt>Before removal</dt><dd>Use Nissan’s 2025 Altima <b>SM25EA0L34</b> or an equivalent vehicle-specific procedure. Verify shutdown and disconnect waits, clamp nut torque, radio fasteners, connector locks, refit and resets. Match the 8-inch audio wiring diagrams to the actual adapter. Leave unknown plugs connected.</dd></dl>
+ <dt>Before removal</dt><dd>In Nissan’s 2025 Altima <b>SM25EA0L34</b> or equivalent service data, verify battery timing and clamp torque, the 8-inch radio connector locks and the bracket refit. Check the adapter against the factory diagrams. Leave unknown plugs connected.</dd>
+ <dt>Before restoring power</dt><dd>Get the reconnection and reset list for this car. Check window initialization, idle learning and climate settings. Compare the <a href="https://lemon-manuals.la/Nissan-Datsun/2024/Altima%20S/Repair%20and%20Diagnosis/Electrical/Motors%2C%20Switches%2C%20Relays/Power%20Supply%2C%20Ground%20And%20Circuit%20Elements/Basic%20Inspection/Power%20Supply%2C%20Ground%20Circuit%20Elements/Additional%20Service%20When%20Removing%20Battery%20Negative%20Terminal/After%20Work%20Procedure/" rel="noreferrer">2024 reset list</a> and confirm which items apply to your 2025. Keep the original unit, brackets and wiring for a return to stock.</dd></dl>
  <p>${relevant.map(s=>itemHref(s.id,({off:'Isolation',plugs:'Factory plugs',main:'Adapter',antenna:'Antenna',reconnect:'Reconnect',close:'Refit',restore:'Recovery'})[s.id])).join(' · ')}</p>
  <p>The added cameras have separate checks for inputs, routing, mounts and calibration. Those checks still apply if you install the kit.</p>
- <p><a href="https://www.nissan-techinfo.com/?tab=publications" rel="noreferrer">Nissan publications</a> · <a href="https://static.nhtsa.gov/odi/tsbs/2023/MC-10237564-0001.pdf#page=6" rel="noreferrer">Find the wiring diagrams</a></p>
+ <p><a href="https://www.nissan-techinfo.com/?tab=publications" rel="noreferrer">Nissan publications</a> · <a href="https://rts.i-car.com/crn-1934.html" rel="noreferrer">Find Nissan’s eWD</a></p>
  </details>
  <a class="radioJump" href="#compare">Radio checks before and after →</a>
  </aside>`;
+}
+function altimaRadioMap(){
+ const base='https://lemon-manuals.la/Nissan-Datsun/2025/Altima%20SR%2C%20AWD/Repair%20and%20Diagnosis/Electrical/Wiring%20Diagrams/System%20Wiring%20Diagrams/Radio/';
+ const ref=(url,label)=>'<a rel="noreferrer" href="'+url+'">'+label+'</a>';
+ return `<details class="srCircuit">
+ <summary>Factory wiring · 8-inch, non-Bose</summary>
+ <p>On the factory radio, <b>M131</b> tells the screen when to switch. <b>M132</b> handles camera power and video. The adapter must handle both with the 360° kit unplugged.</p>
+ <figure class="jyRear srSignal">
+ <div class="jyMapPan" tabindex="0" aria-label="Scrollable diagram of the original rear camera circuits">
+ <svg role="img" aria-label="Reverse reaches the factory radio on M131 terminal 8. The radio supplies the original trunk camera via M132 terminals 28 and 29. Video returns on 49 with shield 48." viewBox="0 0 360 268" style="aspect-ratio:360/268" xmlns="http://www.w3.org/2000/svg" fill="none" font-family="system-ui,sans-serif">
+ <g stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+ <path stroke="#ffca8c" d="M51 51l5 7 5-7"/>
+ <path stroke="#84eedb" d="M56 137v23h248v-23m-5 6 5-6 5 6"/>
+ <path stroke="#b8b0ff" d="M329 137v85H31v-85m-5 6 5-6 5 6"/>
+ <g stroke="#53617d" fill="#1b2337"><rect x="13" y="58" width="92" height="79" rx="12"/><rect x="255" y="58" width="92" height="79" rx="12"/></g>
+ <path d="M30 71h58l3 32H27zM38 107h42" stroke="#c2cedd" fill="#0e1322"/>
+ <path d="M41 95l8-16h20l8 16m-31-9h25m-28 5h31" stroke="#84eedb"/>
+ <g fill="#c2cedd"><circle cx="33" cy="97" r="2"/><circle cx="85" cy="97" r="2"/></g>
+ <path d="M281 79h41l7 9v14h-55V88zM270 76h62" stroke="#bdcee4" fill="#0d1121"/>
+ <circle cx="301" cy="92" r="12" fill="#1c2b45" stroke="#c2cedd"/><circle cx="301" cy="92" r="7" fill="#131524" stroke="#b8b0ff"/><circle cx="298" cy="89" r="2.7" fill="#e3e9ff"/>
+ <path stroke="#ffca8c" d="M290 31H56v27"/><rect x="290" y="17" width="29" height="29" rx="6" stroke="#ffca8c"/><text x="304.5" y="37" text-anchor="middle" fill="#ffca8c" font-weight="700" font-size="16">R</text>
+ </g>
+ <g text-anchor="middle" font-weight="650" font-size="15">
+ <rect x="81" y="14" width="198" height="32" rx="8" fill="#101524"/>
+ <text fill="#ffd099" x="180" y="35">M131 · 8   Reverse</text>
+ <text fill="#f1f6ff" x="59" y="125">Radio</text><text fill="#f1f6ff" x="301" y="125">Trunk lid</text>
+ <text fill="#a7b3cc" x="180" y="86" font-size="12" letter-spacing="1.3">FACTORY</text>
+ <text fill="#e9efff" x="180" y="108" font-size="18">8-inch</text>
+ <rect x="81" y="147" width="198" height="27" rx="6" fill="#101524"/>
+ <text fill="#8af4dd" x="180" y="165">M132 · Camera power</text>
+ <text fill="#dae2f5" x="180" y="187" font-size="14" font-weight="500">28 supply  /  29 ground</text>
+ <rect x="81" y="208" width="198" height="26" rx="6" fill="#101524"/>
+ <text fill="#c1baff" x="180" y="227">M132 · Video return</text>
+ <text fill="#dae2f5" x="180" y="249" font-size="14" font-weight="500">49 signal  /  48 shield</text></g>
+ </svg></div><figcaption><span>Signal flow only · No plug orientation</span><button type="button" aria-pressed="false" class="jyZoom">Enlarge</button></figcaption></figure>
+ <p><strong>For comparing diagrams only.</strong> The numbers identify factory circuits. They do not identify Joying pins. Never feed 12 V to the camera, probe the plugs or move terminals using this drawing.</p>
+ <dl><dt>Both USB ports</dt><dd>The front USB ports share a controller with a data link to M133. Confirm data on both ports. Charging alone cannot verify this.</dd>
+ <dt>AM/FM reception</dt><dd>M134 includes a separate antenna amplifier feed. Match the plug and power lead before choosing an adapter.</dd>
+ <dt>Steering controls</dt><dd>The switches connect through the instrument cluster. Check the decoder for volume, track, call and voice functions.</dd></dl>
+ <p>2025 SR AWD · third-party wiring diagrams<br>${ref(base+'#S29367551872025062500000','14 · Radio')} · ${ref(base+'#S07051191382025062500000','15 · USB and antenna')} · ${ref(base+'#S30198130862025062500000','16 · Controls')} · ${ref('https://lemon-manuals.la/Nissan-Datsun/2025/Altima%20SR%2C%20AWD/Repair%20and%20Diagnosis/Electrical/Wiring%20Diagrams/System%20Wiring%20Diagrams/Navigation/#S04799181352025062500000','20 · Rear camera')}</p>
+ </details>`;
 }
 function radioChecks(){
  return `<aside class="radioReview">

@@ -299,8 +299,8 @@ function destroy(scene){
  materials.forEach(m=>{Object.values(m).forEach(v=>{if(v?.isTexture)textures.add(v)});m.dispose()});
  geometries.forEach(g=>g.dispose());textures.forEach(t=>t.dispose());
 }
-const sedanModule=()=>import('./models/sedan.js?v=39');
-const dashModule=()=>import('./models/dash.js?v=39');
+const sedanModule=()=>import('./models/sedan.js?v=40');
+const dashModule=()=>import('./models/dash.js?v=40');
 export async function buildModel(host,lessonId,valid=()=>true){
  const locationOnly=locationSubjects.has(lessonId),ground=!!groundViews[lessonId];
  const id=({off:'minus',reconnect:'minus',close:'look',restore:'look'})[lessonId]||lessonId;
@@ -309,7 +309,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
  const cabin=locationOnly?null:cabinScenes[id];
  const cabinModule=cabin?await dashModule():null;
  const importContextCar=async()=> (await sedanModule()).makeSedan(T);
- const lib=await (ground?sedanModule():detailIds.has(id)?import('./models/detail.js?v=39'):testIds.has(id)?import('./models/cameras.js?v=39'):car?sedanModule():dash?dashModule():import('./models/bench.js?v=39'));
+ const lib=await (ground?sedanModule():detailIds.has(id)?import('./models/detail.js?v=40'):testIds.has(id)?import('./models/cameras.js?v=40'):car?sedanModule():dash?dashModule():import('./models/bench.js?v=40'));
  if(!active())return;
  init();
  const contextCar=(id==='park'||detailIds.has(id)&&id!=='length')?(await importContextCar()):null;
@@ -317,7 +317,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
  const scene=new T.Scene(), camera=new T.PerspectiveCamera(26,1,.065,300);
  const stationary=id==='look'||id==='baseline'||id==='home';
  studioLights(scene,car);renderer.toneMappingExposure=1.05;
- const survey=car && !ground && id!=="home"?await import('./models/survey.js?v=39'):null;
+ const survey=car && !ground && id!=="home"?await import('./models/survey.js?v=40'):null;
  if(!active()){destroy(scene);return}
  const rail=rails[id]||survey?.surveyRail?.(id);
  const model=ground?{root:lib.makeSedan(T)}:detailIds.has(id)?lib.makeDetail(T,id,locationOnly,id==='rear'?(await sedanModule()).makeTrunkBadges:null):testIds.has(id)?lib.makeCameras(T,id):car?{root:lib.makeSedan(T)}:dash?lib.makeDash(T,id):lib.makeBench(T,id);
