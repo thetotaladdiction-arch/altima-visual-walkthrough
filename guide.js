@@ -43,7 +43,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,k=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[k]));
 const all=guide.flatMap(ch=>ch.steps), steps=all.filter(s=>s.gate>=0), recovery=all.filter(s=>s.gate<0), pages=[...all,...tools];
 const byId=new Map(pages.map(s=>[s.id,s])), groups=[...guide,{name:"Tool tray",steps:tools}];
-const key="altimaSolo_2", state={done:[],proof:{},fields:{},voice:"",last:"park"};
+const key="altimaSolo_2", state={done:[],proof:{},fields:{},voice:"",last:"look"};
 let refFrom="",stored=true,current=null,audioRun=0,returnId="",interrupted=false;
 try{
  const old=JSON.parse(localStorage.getItem(key)||'null');
@@ -119,17 +119,17 @@ $("recordsPanel").addEventListener("input",e=>{
  save();const summary=$("recordsPanel").querySelector('.saveState'),text=progress();if(summary.textContent!==text)summary.textContent=text;
 });
 function refresh(){
- const last=byId.get(state.last)||steps[0];
- const resume=!!(state.visited||state.done.length||last.id!=='park'||places.has(last.id));
- $("startBtn").href="#"+last.id;
- $("startBtn").textContent=resume?"Resume "+last.tag.toLowerCase():"Start installation";
- const planning=steps.indexOf(last)>=0&&steps.indexOf(last)<9;
- $("srPrep").href=planning?'#park':'#look';
- $("srPrep").textContent=planning?'Start install':'Prep checks';
+ const first=steps[0];
+ const last=byId.get(state.last)||first;
+ const resume=last!==first&&steps.includes(last)&&(state.visited||state.done.length||places.has(last.id))&&allowed(last);
+ $("startBtn").href="#"+first.id;
+ $("startBtn").textContent="Start at step 1";
+ $("srPrep").href=resume?"#"+last.id:"#steps";
+ $("srPrep").textContent=resume?"Resume "+last.tag.toLowerCase():"All steps";
  $("srCount").textContent=steps.filter(s=>state.done.includes(s.id)).length+' / '+steps.length+' checked';
- $("srContinue").textContent=resume?walkthrough.title(last):'Power off, remove the radio, then fit the screen.';
+ $("srContinue").textContent=resume?walkthrough.title(last):'Start parked with the factory radio still installed.';
  $("srFit").textContent=completed(0)?'Review fit record':'Fit pending';
-  $('welcome').querySelector('.status-card a[href="#layout"]').hidden=(!$("startBtn").hidden&&last.id==='layout')||(!$('backGuide').hidden&&taskPath==='layout');
+  $('welcome').querySelector('.status-card a[href="#layout"]').hidden=(resume&&last.id==='layout')||(!$('backGuide').hidden&&taskPath==='layout');
  $("gateTitle").textContent=completed(0)?"Your fit record":"Waiting on fit";
  $("homeGate").textContent=completed(0)?"You marked the first checklist complete. Review the recorded evidence before touching the car.":"The fit photos and exact harness details were missing at review. Keep the Nissan radio installed until the first checklist passes.";
 }
@@ -285,7 +285,7 @@ function imageSource(path){
 }
 const isDrawing=p=>/^drawings(?:\/(?:[1-9]|1[0-2]|car|pdf))?$/.test(p);
 const valid=p=>pageStep(p)||Object.hasOwn(titles,p)||/^proof[0-4]$/.test(p)||isDrawing(p)||imageSource(p);
-const start=()=>isStep(byId.get(state.last))?state.last:'park';
+const start=()=>isStep(byId.get(state.last))?state.last:'look';
 function describe(path){
  if(pageStep(path))return pageStep(path).tag;
  if(path.startsWith('drawings/'))return path.endsWith('/pdf')?'Downloads':path.endsWith('/car')?'Vehicle':'Altima SR';
@@ -498,7 +498,7 @@ function positionHeader(s){
  backLink.hidden=visiblePath==='home';backLink.classList.toggle('noTrail',!hasParent);
  backLink.href='#'+target;backLink.textContent=hasParent?'Back':target==='home'?'Overview':describe(target);
  backLink.onclick=e=>{e.preventDefault();back()};
- direct.hidden=visiblePath==='home'||target===taskPath||visiblePath===taskPath||(!state.visited&&!state.done.length&&taskPath==='park');
+ direct.hidden=visiblePath==='home'||target===taskPath||visiblePath===taskPath||(!state.visited&&!state.done.length&&taskPath==='look');
  direct.href='#'+taskPath;direct.textContent=pageStep(taskPath).tag;
  direct.setAttribute('aria-label',direct.textContent+' · Resume guide');
  direct.onclick=e=>{e.preventDefault();if(entry.trail.includes(taskPath))resumeTask();else visit(taskPath)};
