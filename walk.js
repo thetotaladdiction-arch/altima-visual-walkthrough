@@ -60,7 +60,7 @@ const installCopy = {
   kit: [
     "Confirm fit and wiring before paying.",
     "Get the frame test, installed photos, harness diagram, total and return terms in writing. Check screen support, cable space and access to controls.",
-    "Confirm the Altima harness and how it retains each factory function on the 2025 8-inch standard system. Ask whether it replaces Connects2.",
+    "Match the Joying adapter diagram to the 2025 Altima with standard 8-inch audio. Check each factory function, especially the automatic rear view.",
     "After delivery, compare the parts and labels with the photos and diagram on a padded table. Verify that the radio rest holds it hands-free. Keep original hardware and arrange backup transport.",
     "Hold payment until fit and wiring are documented. After delivery, leave the Nissan radio installed until Checklist 1 passes."
   ],

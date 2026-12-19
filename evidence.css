@@ -285,3 +285,24 @@ html.sr body #routeResults .powerNote{border-left:2px solid #ffb368;color:#ffdfb
 html.sr body main #welcome #home .srReading #srPrep{min-width:4.5rem;padding-inline:1rem!important;color:#a1fbe8!important;border-radius:12px!important;background:#1c2b39!important}
 html.sr body main #welcome #home .srReading #srPrep:is(:focus-visible,:hover){background:#23464a!important;color:white!important}
 html.sr body .studio.lesson:not([hidden]) a.previewAlert[data-prep="true"]{font-size:clamp(.84rem,3.4vw,1rem);line-height:1.28;min-height:32px;padding:7px 6px}
+
+/* Radio-only review shares the before/after record without opening a new window. */
+html.sr body main #recordsPanel .radioReview{margin:.8rem 0 1.25rem;padding:0 0 1.2rem;border-bottom:1px solid #35384c;color:#dce3f0;max-width:68ch;font-size:1rem;line-height:1.55}
+html.sr body main #recordsPanel .radioReview h3{font-size:clamp(1.18rem,3.8vw,1.5rem);line-height:1.25;letter-spacing:-.015em;color:#fff;margin:0 0 .55rem}
+html.sr body main #recordsPanel .radioReview p{font-size:inherit;line-height:inherit;margin:.6rem 0;color:inherit}
+html.sr body main #recordsPanel .radioReview strong{color:#ffce95}
+html.sr body main #recordsPanel .radioReview :is(summary,a){color:#83efdd;line-height:1.4;font-weight:600;text-underline-offset:.21em}
+html.sr body main #recordsPanel .radioReview :is(summary,.radioJump){padding:.7rem 0;min-height:44px;cursor:pointer;font-size:.97rem}
+html.sr body main #recordsPanel .radioReview .radioJump{display:inline-flex;align-items:center}
+html.sr body main #recordsPanel .radioReview :is(summary,a):is(:hover,:focus-visible){color:white}
+html.sr body main #recordsPanel .radioReview dl{margin:1em 0}
+html.sr body main #recordsPanel .radioReview dt{font-weight:650;color:#fff}
+html.sr body main #recordsPanel .radioReview dd{margin:.25em 0 .9em}
+html.sr body main .jyRear{margin:1rem 0;width:100%;min-width:0;max-width:100%;box-sizing:border-box;background:#101524;border:1px solid #364054;border-radius:12px;overflow:hidden}
+html.sr body main .jyRear .jyMapPan{display:block;overflow:auto;max-width:100%;overscroll-behavior-x:contain;scrollbar-color:#6f9bae #192139}
+html.sr body main .jyRear .jyMapPan svg{display:block;width:100%;height:auto;max-width:none;aspect-ratio:680/313}
+html.sr body main .jyRear.magnified .jyMapPan svg{width:max(740px,135%)}
+html.sr body main .jyRear figcaption{display:flex;justify-content:space-between;gap:.6rem;align-items:center;padding:.25rem .65rem .45rem;color:#c4d2e6;font-size:.85rem;line-height:1.35;text-align:left}
+html.sr body main .jyRear button.jyZoom{font:inherit;font-weight:650;color:#8bf4e4;border:1px solid #435965;background:#18273a;min-height:44px;min-width:5rem;border-radius:10px;padding:.45rem;cursor:pointer}
+html.sr body main .jyRear button.jyZoom:is(:hover,:focus-visible){background:#253951;color:white}
+

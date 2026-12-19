@@ -7,7 +7,7 @@ const gates=[
  "I can support the radio securely alone. My original parts, backup transport and return plan are ready."]},
  {title:"Before opening trim for camera cables",link:"length",items:[
  "All four labeled cameras work. Activation, screen controls and automatic reverse switching passed while parked.",
- "I have matching service pages and a protected route for each plug, including both doors and the firewall. Cable lengths reach without tension."]},
+ "I have matching service pages and a protected route for each plug, including every door or firewall crossing the route actually requires. Cable lengths reach without tension."]},
  {title:"Before committing to any mount",link:"fix",items:[
  "The exact mounts, templates, clearances, corrosion protection and seals are documented. I checked both sides of each site.",
  "Temporary views, windows, locks, mirrors and indicators passed. All moving parts clear the cables. Sensor and airbag areas are clear."]},
@@ -91,7 +91,7 @@ step("kit",0,"Verify the frame and wiring","pair","Frame fit and electrical comp
 "Confirm how each original function will work on the 2025 8-inch standard radio: wheel buttons, USB-C 1, USB-A 2, AUX, radio shutoff and the automatic rear view. A plug that fits cannot prove the wiring or the view from your seat.",
 "After delivery, match the parts and labels to the photos and diagram on a padded table. Check the radio support holds it hands-free. Keep the hardware and a ride home."],
 "Fit and wiring proof is still missing. Hold payment. After delivery, leave the radio installed until checklist 1 passes.",
-"Joying says its plug-and-play adapter replaces Connects2. Get that, the photo approval process and refund conditions in writing before paying.",[rec,terms,bundle,["Decoder and controls","#computer"]]);
+"Joying says its proposed adapter replaces Connects2. Leave Connects2 off the order. Ask for the exact adapter ID, frame test results and return terms.",[rec,terms,bundle,["Decoder and controls","#computer"]]);
 phase("radio","Remove the factory radio","Preview until your vehicle records, frame and wiring checks pass.");
 step("park",1,"Secure the car and shut down","safegear","Every power-off starts here, even for one camera plug.","Wheel chocks, key, timer and Nissan procedure",[
 "On dry, level ground at the final work site, select P, pull up the parking brake switch and chock the wheels. Let the car cool. Keep an exit clear.",

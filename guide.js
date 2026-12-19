@@ -82,11 +82,40 @@ function reference(s,url){
  const owner=refFrom||s.id;
  return url==="#"+owner?url:"#ref/"+owner+"/"+url.slice(1);
 }
+function radioScope(){
+ const radio=['off','plugs','main','antenna','reconnect','close','restore'];
+ const held=pages.filter(s=>altimaEvidence.get(s.id).hold&&!tools.includes(s));
+ const relevant=held.filter(s=>radio.includes(s.id));
+ const added=held.length-relevant.length;
+ return `<aside class="radioReview" aria-label="Radio installation requirements">
+ <p><strong>Radio first?</strong> Verify automatic factory rear view without the 360° kit. Joying says its vehicle adapter replaces Connects2. Keep the factory radio installed until all four checks pass.</p>
+ <details><summary>Open items · ${relevant.length} radio &amp; shared · ${added} camera</summary>
+ <p>These counts refer to lessons awaiting evidence. One document can settle several.</p>
+ <dl><dt>Joying · before payment</dt><dd>Get the completed frame test, mounting instructions and cable clearances. Match the adapter ID and diagram to the 2025 8-inch standard system. Verify the factory camera supply, video and Reverse signal without the added cameras. Confirm controls, USB data and the antenna adapter.</dd>
+ <dt>Nissan · before removal</dt><dd>Use the 2025 Altima service manual <b>SM25EA0L34</b> or have Nissan confirm the procedures. Check both waits, the negative clamp pinch nut, radio fasteners, connector locks, refit, resets and recovery. Use the 8-inch audio wiring diagrams in eWD. Leave any unknown connection alone.</dd></dl>
+ <p>${relevant.map(s=>itemHref(s.id,({off:'Isolation',plugs:'Factory plugs',main:'Adapter',antenna:'Antenna',reconnect:'Reconnect',close:'Refit',restore:'Recovery'})[s.id])).join(' · ')}</p>
+ <p>The added cameras have separate checks for inputs, routing, mounts and calibration. Those checks still apply if you install the kit.</p>
+ <p><a href="https://www.nissan-techinfo.com/?tab=publications" rel="noreferrer">Nissan publications</a> · <a href="https://static.nhtsa.gov/odi/tsbs/2023/MC-10237564-0001.pdf#page=6" rel="noreferrer">Find the wiring diagrams</a></p>
+ </details>
+ <a class="radioJump" href="#compare">Radio checks before and after →</a>
+ </aside>`;
+}
+function radioChecks(){
+ return `<aside class="radioReview">
+ <h3>Radio only · final parked checks</h3>
+ <p>Record the original behavior first. Repeat only after documented refit, power restoration and resets. Leave the 360° work for the separate camera checklists.</p>
+ <details><summary>How to check the radio safely</summary>
+ <p>Check secure mounting, clear vents, hazard access and unobstructed sight lines. Compare startup warnings, key detection, USB data, wheel buttons, calls, speakers and shutdown with the original radio.</p>
+ <p>Use the <a href="#reverse">parked Reverse procedure</a> in a clear, level outdoor area with the trunk shut and brakes secured. Do not move the car. The live rear image should appear automatically within two seconds of R, stay visible and return on the next selection. Compare the direction and coverage with the factory display. Check parking alerts separately. Never stage a hazard.</p>
+ <p><strong>Keep the car parked</strong> if the image is delayed, frozen, missing or requires opening an app, or if a warning, missing alert or unsafe fit remains. Have the fault corrected or the original equipment restored before driving.</p>
+ <p>This is a field check. The <a href="https://www.law.cornell.edu/cfr/text/49/571.111" rel="noreferrer">federal timing benchmark</a> has its own test conditions. See <a href="${manual}227" rel="noreferrer">Nissan RearView Monitor</a>.</p>
+ </details></aside>`;
+}
 function readiness(){
  const saved=[...gates.keys()].filter(completed).length;
  if(visiblePath==='compare'){
   const field=(name,brand,label)=>'<label><span>'+brand+'</span><input type="text" aria-label="'+esc(label+' '+brand)+'" data-field="'+name+'" value="'+esc(state.fields[name]??'')+'" placeholder="Result" autocomplete="off"></label>';
-  $('recordsPanel').innerHTML='<div class="comparisonPage"><p>Record how each feature works with the original Nissan radio. Use the same phone and data leads for the Joying test.</p><p class="saveState" role="status">'+progress()+'</p>'+
+  $('recordsPanel').innerHTML='<div class="comparisonPage">'+radioChecks()+'<p>Use the same phone and data leads for both tests.</p><p class="saveState" role="status">'+progress()+'</p>'+
    labels.map((name,i)=>'<fieldset><legend>'+esc(name)+'</legend><div>'+field('b'+i+'0','Nissan · Before',name)+field('b'+i+'1','Joying · After',name)+'</div></fieldset>').join('')+'</div>';
   return;
  }
@@ -94,13 +123,13 @@ function readiness(){
  const status='<p class="checkSummary">'+saved+' of '+gates.length+' checklists complete</p>';
  const hint='<p class="saveState" role="status">'+progress()+'</p>';
  if(only<0){
-  $('recordsPanel').innerHTML=status+'<p>Tick an item only after you verify it. If an earlier check changes, confirm the later checks again.</p>'+hint+
+  $('recordsPanel').innerHTML=status+'<p>Start with checklist 1 for the radio. Use 2–5 for the added 360° cameras. Confirm later checks again if an earlier result changes.</p>'+hint+
    '<div class="checkMenu">'+gates.map((g,i)=>'<a href="#proof'+i+'"><b>'+String(i+1).padStart(2,'0')+'</b><span>'+esc(g.title)+'</span><small>'+g.items.filter((_,j)=>checked(i+'-'+j)).length+' / '+g.items.length+'</small></a>').join('')+'</div>'+
-   '<div class="quick-links">'+itemHref('compare','Before & after')+'<a href="Altima-Joying-Installation.pdf" download>Save a blank PDF</a></div><p>The PDF has separate fields for your notes.</p>';
+   '<div class="quick-links">'+itemHref('compare','Radio · before & after')+'<a href="Altima-Joying-Installation.pdf" download>Save a blank PDF</a></div><p>The PDF has separate fields for your notes.</p>';
   return;
  }
  $('recordsPanel').innerHTML=status+hint+
- gates.map((g,i)=>only>=0&&i!==only?'':'<section class="proof" id="proof'+i+'"><h2><span>'+String(i+1).padStart(2,"0")+'</span>'+g.title+'</h2>'+
+ gates.map((g,i)=>only>=0&&i!==only?'':'<section class="proof" id="proof'+i+'"><h2><span>'+String(i+1).padStart(2,"0")+'</span>'+g.title+'</h2>'+(i===0?radioScope():'')+
  g.items.map((t,j)=>{let k=i+"-"+j;return '<label><input type="checkbox" data-confirm="'+k+'" '+(checked(k)?'checked':'')+'><span><strong class="recheck" '+(state.review[k]?'':'hidden')+'>Confirm again · </strong>'+esc(t)+'</span></label>'}).join('')+
  '<label class="notes">Evidence, measurements and source pages<textarea rows="2" data-field="gate'+i+'" placeholder="Record the exact part, value, unit and source here.">'+esc(state.fields["gate"+i])+'</textarea></label>'+
  (g.link===(taskPath||state.last)?'':'<div class="quick-links">'+itemHref(g.link,"Review "+byId.get(g.link).tag.toLowerCase())+'</div>')+'</section>').join("")+
@@ -141,7 +170,7 @@ function refresh(){
  $("srContinue").textContent=resume?walkthrough.title(last):'Start parked with the factory radio still installed.';
  $("srFit").textContent=completed(0)?'Review fit record':'Fit pending';
   $('welcome').querySelector('.status-card a[href="#layout"]').hidden=(resume&&last.id==='layout')||(!$('backGuide').hidden&&taskPath==='layout');
- $("gateTitle").textContent=completed(0)?"Your fit record":"Waiting on fit";
+ $("gateTitle").textContent=completed(0)?"Your fit record":"Preview only · Fit unconfirmed";
  $("homeGate").textContent=completed(0)?"You marked the first checklist complete. Review the recorded evidence before touching the car.":"The fit photos and exact harness details were missing at review. Keep the Nissan radio installed until the first checklist passes.";
 }
 function sourceLinks(s){
@@ -487,6 +516,15 @@ function accordions(root,selector){
  });
 }
 accordions($('shoppingPanel'),'details.partRow');
+document.addEventListener('click',event=>{
+ const button=event.target.closest?.('button.jyZoom');
+ if(!button)return;
+ const figure=button.closest('.jyRear'),pan=figure.querySelector('.jyMapPan');
+ const zoom=figure.classList.toggle('magnified');
+ button.setAttribute('aria-pressed',String(zoom));
+ button.textContent=zoom?'Fit view':'Enlarge';
+ pan.scrollLeft=0;
+});
 find.oninput=()=>{if(!find.value.trim())expanded=visiblePath==='steps'?1:null;showIndex();window.scrollTo({top:0,behavior:'instant'})};
 find.onkeydown=e=>{if(e.key==='Enter'){
  e.preventDefault();find.blur();
