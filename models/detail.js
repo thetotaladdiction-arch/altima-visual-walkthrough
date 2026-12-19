@@ -1,6 +1,6 @@
 // Illustrative parts. Dimensions below are model coordinates, never vehicle specifications.
 // The guides use +Z for the inspection view. Every pose is a pure function of playback time.
-export function makeDetail(T, id) {
+export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
   const root = new T.Group();
   root.name = 'Clearance study · ' + id;
   const pi = Math.PI, half = pi / 2;
@@ -1165,7 +1165,6 @@ export function makeDetail(T, id) {
     // photos (natural cream panel back, yellow pop clips, white collars, blue plug lock).
     const ppBack=grain(tone('Panel back, natural plastic',0xd6cfbd,.8),.004,30);
     const housingBlack=tone('Handle housing',0x16171a,.55,.02);
-    const clipNylon=tone('Yellow trim clip',0xe0b028,.5);
     const nylonWhite=tone('White connector',0xe6e3da,.48);
     const lockBlue=tone('Connector lock',0x2f62c8,.45);
     const collarGrey=tone('Cable collar, white nylon',0xe8e5dc,.45);
@@ -1173,8 +1172,6 @@ export function makeDetail(T, id) {
     const zinc=tone('Zinc fastener',0x9aa0a6,.34,.86);
     const cableSteel=tone('Braided cable',0xb5b9bd,.38,.85);
     const sheath=tone('Cable sheath',0x111214,.55);
-    const srsYellow=tone('SRS yellow',0xe2b21c,.5);
-    const sensorBlack=tone('Sensor housing',0x1c1d20,.55,.02);
     const butyl=tone('Butyl bead',0x0e0f10,.92);
     const tape=tone('Harness tape',0x101113,.74);
     const towelMat=grain(tone('Microfibre towel',0x5a6270,.97),.03,18,true);
@@ -1242,23 +1239,14 @@ export function makeDetail(T, id) {
     const panel=markLayer(group(rig,0,1.22,-.07),'Door trim panel');
     const card=group(panel,0,0,zOff);card.scale.z=kz;
 
-    // ---- Door shell: perimeter walls, painted inner sheet with access holes, outer skin. ----
+    // Keep the inner sheet plain. No access opening or clip pattern is verified.
     const shell=grow(contour,1.045,1.06);
-    // Access holes sit under the sealing screen traced below.
-    const holeA=rounded(-.3,.04,1.3,.44,.12), holeB=rounded(-.575,-.68,.75,.4,.1),
-      holeC=rounded(1.12,.1,.52,.4,.1), holeS=circle(1.12,-.86,.17);
     ring(door,paint,shell,[contour],.4,.02,0,0,-.23);
-    ring(door,innerPaint,shell,[holeA,holeB,holeC,holeS],.024,.008,0,0,0);
+    cut(door,innerPaint,shell,.024,.008,0,0,0);
     cut(door,ecoat,shell,.02,.006,0,0,-.42);
-    // Pressed flanges around the access holes.
-    for(const h of [holeA,holeB,holeC])
-      edgeLine(door,innerPaint,trace(new T.Shape(),h).getSpacedPoints(64),.011,1,.012);
     // Window ledge: the inner sheet's top lip that the panel hooks over.
     box(door,innerPaint,3.56,.07,.07,.02,.79,-.01,.022,0,0,.024);
     box(door,rubberBlack,3.52,.04,.05,.02,.83,-.17,.016,0,0,.024);
-    // Clip holes punched in the inner sheet (example spots, see clips below).
-    const clips=[[-1.22,-1.12],[-.45,-1.14],[.3,-1.14],[.92,-1.12],[-1.6,-.55],[-1.66,.22],[1.47,-.42],[1.6,.25]];
-    place(door,hole,new T.BoxGeometry(.046,.046,.004),clips.map(([x,y])=>[x,y,.0125]));
     // Stamped brackets with clip nuts that take the bolt and the screw.
     box(door,ecoat,.085,.085,.17,.8,.48,.085,.018);
     box(door,ecoat,.16,.14,.012,.8,.48,.014,.006);
@@ -1323,16 +1311,6 @@ export function makeDetail(T, id) {
     // Grey service plug near the middle and the taped harness run at the upper front.
     turn(barrier,tone('Grey service plug',0x8a8d92,.62),[[0,-.006],[.06,-.006],[.068,.004],[.062,.014],[.04,.02],[0,.022]],-.25,-.05,.034,half,0,32);
     wire(barrier,tape,.012,[[1.45,.3,.04],[1.2,.26,.042],[.9,.33,.045],[.62,.36,.042]],20);
-
-    // ---- Side-impact pressure sensor (manual p.72 shows one in each front door). The spot
-    // drawn here, upper front behind the barrier, is approximate. ----
-    const sensor=markLayer(group(door,1.2,.13,-.035),'Side-impact sensor, approximate spot');
-    box(sensor,sensorBlack,.13,.1,.05,0,0,0,.014);
-    box(sensor,sensorBlack,.06,.035,.014,.0,.07,-.012,.006);
-    cyl(sensor,zinc,.0173,.012,0,.07,.0,6,half);
-    box(sensor,srsYellow,.07,.05,.06,0,-.075,.004,.01);
-    box(sensor,srsYellow,.03,.012,.012,0,-.075,.038,.004);
-    wire(sensor,tape,.011,[[0,-.1,0],[0,-.15,-.02],[-.04,-.22,-.06],[-.1,-.3,-.1]],16);
 
     // ---- Trim card: grained black hard trim, soft insert and armrest, orange stitching. ----
     const face0=.08;
@@ -1481,18 +1459,12 @@ export function makeDetail(T, id) {
     for(const [x,y] of [[.5,.535],[.49,.43]])box(panel,housingBlack,.05,.042,.024,x,y,.05,.008);
     box(panel,ppBack,.13,.075,.05,.8,-.36,.047,.012);
     const socket=[.8,-.4225,.047];
-    // Push clips: a tower on the card back and a fir-tree shank into each door hole.
-    for(const [x,y] of clips)box(back,ppBack,.075,.075,.035,x,y,.0545,.01);
-    const fir=new T.LatheGeometry([[0,-.006],[.028,-.006],[.028,0],[.016,0],[.016,.006],[.006,.012],[.015,.02],
-      [.006,.028],[.013,.036],[.005,.046],[0,.05]].map(([r,h])=>new T.Vector2(r,h)),20);
-    place(back,clipNylon,fir,clips.map(([x,y])=>[x,y,.037,-half,0,0]));
 
     // ---- The two covers and the two fasteners (10 mm hex head with a Phillips recess). ----
     const coverA=group(panel,1.012,.48,Z(.16)+.006);
     cut(coverA,coverMat,roundPoly([[-.392,-.075],[-.027,-.075],[.033,.072],[-.387,.08]],.022),.008,.004,0,0,0);
     const coverB=group(panel,-.032,-.36,Z(.13)+.006);
     cut(coverB,coverMat,roundPoly([[-.338,-.09],[-.003,-.09],[.002,.065],[-.373,.065]],.016),.008,.004,0,0,0);
-    for(const [x,y,z] of [[.8,.48,Z(.1)+.001],[-.21,-.37,Z(.08)+.003]])cyl(panel,hole,.026,.004,x,y,z,28,half);
     function fastener(p,x,y,z){
       const f=group(p,x,y,z);
       cyl(f,zinc,.021,.006,0,0,.003,28,half);
@@ -1564,13 +1536,6 @@ export function makeDetail(T, id) {
     box(towel,towelMat,3.9,.03,2.1,0,0,0,.012);
     box(towel,towelMat,3.9,.026,.5,0,.024,-.88,.012);
 
-    // ---- X-ray highlight for the approximate pressure sensor area. ----
-    const xray=(color,opacity=.95)=>new T.MeshBasicMaterial({color,transparent:true,opacity,depthTest:false,depthWrite:false,toneMapped:false});
-    const ringMat=xray(0xff5a36,.9);
-    const sensorRing=group(sensor,0,0,.05);
-    mesh(sensorRing,new T.RingGeometry(.15,.172,48),ringMat).renderOrder=24;
-    mesh(sensorRing,new T.RingGeometry(.205,.214,48),ringMat).renderOrder=24;
-
     // Small labels, kept inside the frame and drawn on top.
     function chip(lines){
       if(typeof document==='undefined')return null;
@@ -1595,13 +1560,11 @@ export function makeDetail(T, id) {
       return m;
     }
     const tags={
-      example:chip(['Driver door example from 2019–24','!Confirm on your car before removal']),
-      ghost:chip(['Side-impact pressure sensor','!Location approximate (PDF p. 72)']),
+      example:chip(['Driver door example from 2019–24','!Confirm on your car before removal','!Leave the pressure sensor alone']),
       check:chip(['Verify both covers and fasteners','!Stop if you cannot verify them']),
       clips:chip(['Check for more fasteners first','!Clip count and locations may vary']),
       cables:chip(['Support the panel. Check both cables.','!Confirm the ends and routing']),
       plug:chip(['Identify the switch plug and its latch','!Leave airbag wiring alone']),
-      sensor:chip(['Keep clear of the pressure sensor','!Location approximate (PDF p. 72)']),
       barrier:chip(['Keep the moisture barrier sealed','!Shape may vary']),
       towel:chip(['Rest the panel on a towel'])
     };
@@ -1726,26 +1689,19 @@ export function makeDetail(T, id) {
       swing.position.z=onScrew?.31:.094;
       ratchet.position.copy(onScrew?screw.position:bolt.position).add(tmpA.set(0,0,.006+.5*(1-(onScrew?rB:rA))));
       swing.rotation.set(0,0,.5+.35*Math.sin((onScrew?S.screw:S.bolt)*pi*8));
-      // The pressure sensor is a caution, never a locator or an access point.
-      const ghostLine=study?0:inspectDuring(k,.012,.035,.16,.178);
       const stop=study?soften(q,.8,.95):soften(k,.83,.86);
-      const ringOn=Math.max(ghostLine,stop);
-      sensorRing.visible=ringOn>.002;
-      ringMat.opacity=ringOn*(.62+.3*Math.sin(k*90));
       const see=inspectDuring(k,.64,.66,.77,.79);
       for(const [o,solid,ghost,opaque] of ghostParts){
         o.material=see>.002?ghost:solid;
         if(see>.002)ghost.opacity=solid.opacity*(1-(solid===carrierMat?1:.8)*see);
         if(opaque)o.castShadow=see<.5;
       }
-      pin(tags.ghost,sensor,0,0,0,-1.25,.55,ghostLine>.5);
       // Reserve the top band for a warning in both guided and inspection views.
       pin(tags.example,root,0,2,0,0,0,true);
       pin(tags.check,panel,0,-.8,.05,0,-.5,k>=.18&&k<.535);
       pin(tags.clips,panel,-.45,-1.14,.05,.2,-.55,k>=.535&&k<.62);
       pin(tags.cables,panel,.37,.49,.05,-1.25,.55,see>.5&&k<.728);
       pin(tags.plug,panel,.8,-.36,.03,-.2,-.6,see>.5&&k>=.728);
-      pin(tags.sensor,sensor,0,0,0,-.4,.85,stop>.5);
       pin(tags.barrier,barrier,-.6,-.3,.03,-.9,.15,stop>.5);
       pin(tags.towel,towel,-.8,0,.6,-.6,.25,study?q>.95:k>.84);
     };
@@ -1760,8 +1716,6 @@ export function makeDetail(T, id) {
     housing.name='Car · Mirror housing';housing.color.setHex(0x1b1e23);housing.vertexColors=true;
     const nylon=tone('Nylon',0xe3ddcf,.55), seamShade=tone('Seam shadow',0x07080a,.75);
     const edgeGlass=tone('Glass edge',0x4f5d5b,.3,.15), cutFace=tone('Cut section',0x232528,.85);
-    const windowGlass=new T.MeshPhysicalMaterial({name:'Car · Window glass',color:0x2a3a44,roughness:.06,metalness:.1,
-      clearcoat:1,clearcoatRoughness:.05,transparent:true,opacity:.5,depthWrite:false});
     // Rounded polygon, then a plate extruded along z (or along x for the door corner).
     const rounded=(pts,r)=>{
       const s=new T.Shape(), n=pts.length;
@@ -1975,8 +1929,8 @@ export function makeDetail(T, id) {
     // Cabin side below the belt: the door panel's padded top and upper band.
     box(door,softBlack,.66,.3,7.25,.66,-.16,-.825,.13);
     box(door,softBlack,.08,1.2,7.25,.95,-.9,-.825,.035);
-    // Above the belt everything leans in. The glass front edge runs in a rubber channel.
-    side(upper,windowGlass,[[0,-.35],[2.62,-.35],[2.62,2.64,.18],[.68,2.55],[0,2.2]],.1,.15,.004,.02);
+    // Same isolated door as the panel illustration. The pane remains below
+    // the belt line and outside this upper-corner crop. Keep its rubber run.
     // Glass run under the upper frame, the frame itself, and the gloss black sash trim
     // that closes the door's rear edge.
     wire(upper,rubberBlack,.05,[[.125,2.58,.6],[.125,2.62,1.6],[.125,2.67,2.62]],24);
@@ -2150,8 +2104,8 @@ export function makeDetail(T, id) {
       const backing=study?soften(q,.38,.85):inspectDuring(t,.362,.41,.548,.59);
       const adjust=study?soften(q,.6,.95):inspectDuring(t,.496,.52,.54,.564);
       const loose=study?soften(q,.5,.7):inspectDuring(t,.462,.49,.556,.585);
-      const wireOn=study?1-soften(q,.15,.3):Math.max(inspectDuring(t,.165,.185,.238,.25),inspectDuring(t,.578,.598,.69,.71));
-      const lampOn=study?0:inspectDuring(t,.254,.274,.33,.345);
+      const wireOn=locationOnly?0:study?1-soften(q,.15,.3):Math.max(inspectDuring(t,.165,.185,.238,.25),inspectDuring(t,.578,.598,.69,.71));
+      const lampOn=locationOnly||study?0:inspectDuring(t,.254,.274,.33,.345);
       // Layers come apart only to show what needs room; the housing stays on the door.
       shell.position.set(1.6*backing,.273,-.428);
       glassPart.position.set(-1.9*split,.269+.12*split,.019+1.0*split);
@@ -2166,7 +2120,7 @@ export function makeDetail(T, id) {
       route.visible=wireOn>.002;
       lampLens.emissiveIntensity=.12+2.3*lampOn;
       if(iconMat)iconMat.emissiveIntensity=1.05*lampOn;
-      pin(tags.base,door,-.3,-.45,-1.75,-.4,-.75,route.visible&&(study||t<.5));
+      pin(tags.base,door,-.3,-.45,-1.75,-.4,-.75,locationOnly?t>.145&&t<.24:route.visible&&(study||t<.5));
       pin(tags.lamp,lamp,0,0,0,-.2,.85,!study&&t>.262&&t<.336);
       pin(tags.room,shell,0,1.1,0,-.3,.75,split>.002);
       pin(tags.loose,cam,0,0,0,.6,-.55,cam.visible);
@@ -2174,14 +2128,9 @@ export function makeDetail(T, id) {
       pin(tags.stop,door,-.3,.5,-1.0,-.5,1.2,!study&&t>.845);
     };
   } else if (id==='rear') {
-    // v26 rear: the owner's black 2025 Altima SR, built in metres (S model units per metre).
-    // The rear face is scaled from the owner's photos (kept private, never in the site)
-    // with the 12 x 6 in plate as the ruler. Factory camera just above the plate
-    // (owner's manual p.227), glow-in-the-dark release inside the lid (p.213), two corner
-    // radars behind the bumper corners (p.331), sonar spots on the bumper only if fitted
-    // (p.424). Gooseneck hinges with torsion bars (Nissan parts catalog, trunk lid page).
-    // Liner clip count, plate-lamp spots and the hinge side used by the lid harness are not
-    // confirmed: the scene says so. The mount and the cable loop are examples only.
+    // 2025 SR. The rear face follows the private exterior reference.
+    // Nissan PDF pp. 212–213 and 227 identify the opener, release and factory lens.
+    // Show lid movement without inventing fasteners, cable runs or mounting sites.
     const S=2.6;
     const car=group(stage,0,0,.4*S);car.scale.setScalar(S);  // the trunk's centre sits on the stage origin
     // ---- Plan of the rear face: a gentle bow that wraps round the corners to the sides ----
@@ -2271,24 +2220,19 @@ export function makeDetail(T, id) {
     // ---- Finishes ----
     const eCoat=tone('Black e-coat steel',0x1d1f23,.48,.42);
     const zinc=tone('Zinc plate',0xaeb2ab,.36,.82);
-    const springSteel=tone('Black spring steel',0x26292d,.42,.6);
     const armCoat=tone('Black hinge steel',0x2c2f34,.42,.5);
     const deep=tone('Black recess',0x0e0f11,.8,.02);
-    const radome=tone('Radar cover',0x24272b,.42,.05);
     const redDeep=tone('Tail lamp red',0x8a1019,.2,.3,0x2a0004);
     const satinBlack=tone('Satin black diffuser',0x16171a,.5,.08);
-    const linerBoard=grain(tone('Lid liner board',0x1e1f22,.9),.02,26,true);
-    const clipBlack=tone('Push clip',0x0f1012,.45,.05);
+    const linerBoard=grain(tone('Lid liner board',0x34373b,.9),.02,26,true);
     const plateWhite=tone('Blank plate',0xe8ebec,.48,.05);
     const screwBrass=tone('Plate screw',0xa8955f,.34,.82);
     const lensGlass=new T.MeshPhysicalMaterial({name:'Car · lamp lens',color:0x000000,roughness:.05,metalness:0,
       clearcoat:1,clearcoatRoughness:.03,transparent:true,blending:T.AdditiveBlending,depthWrite:false});
-    const plateLight=new T.MeshStandardMaterial({name:'Car · plate lamp lens',color:0xf3f1ea,emissive:0xfff1d8,emissiveIntensity:.15,roughness:.2});
     const glow=new T.MeshStandardMaterial({name:'Car · glow-in-the-dark release',color:0xe1f4d2,emissive:0x93c47f,emissiveIntensity:.6,roughness:.55});
-    const ringMat=new T.MeshStandardMaterial({name:'Car · clip marker',color:0x0f8f7d,emissive:0x1fd8bd,emissiveIntensity:1.2,roughness:.4,transparent:true,depthWrite:false});
-    const fitMark=new T.MeshStandardMaterial({name:'Car · if-fitted marker',color:0xc77a2a,emissive:0xd9822b,emissiveIntensity:.9,roughness:.4,transparent:true,depthWrite:false});
-    const coated=tone('Example parts (proposal colour)',0x2fa597,.42,.1);
-    coated.emissive=new T.Color(0x0b3a34);
+    const tailEdge=tone('Tail lamp upper reflector',0xb8242a,.22,.35,0x3b0404);
+    const tailShade=tone('Smoked tail lamp divider',0x260f14,.26,.25);
+    const tailAmber=tone('Rear amber lens',0x924013,.26,.28,0x160700);
     const honey=printed(512,512,(g,w,h)=>{
       g.fillStyle='#0b0c0e';g.fillRect(0,0,w,h);
       g.strokeStyle='#2c2f35';g.lineWidth=6;g.lineJoin='round';
@@ -2302,24 +2246,11 @@ export function makeDetail(T, id) {
     });
     if(honey){honey.wrapS=honey.wrapT=T.RepeatWrapping;honey.repeat.set(4,3);}
     const honeyMat=new T.MeshStandardMaterial({name:'Car · diffuser texture',map:honey,color:honey?0xffffff:0x16181b,roughness:.6,metalness:.05});
-    // Badge lettering stretched to the badge's measured width and letter height.
-    function badgeText(p,str,fill,edge,font,x,y,width,height){
-      const wide=width/height>5,cw=wide?1024:512,ch=256,W=width/.92,H=W*ch/cw;
-      const px=parseFloat(font.match(/(\d+)px/)[1]);
-      const tex=printed(cw,ch,(g,w,h)=>{
-        g.clearRect(0,0,w,h);g.font=font;g.textAlign='center';g.textBaseline='alphabetic';g.lineJoin='round';
-        const kx=.92*w/(g.measureText(str).width||1),ky=(height/H*h)/(.72*px);
-        g.translate(w/2,h/2+.36*px*ky);g.scale(kx,ky);
-        g.lineWidth=8/Math.min(kx,ky);g.strokeStyle=edge;g.strokeText(str,0,0);g.fillStyle=fill;g.fillText(str,0,0);
-      });
-      return decals(onto(p,x,y),decalMaterial(tex,.3,.6),[[0,0,0,W,H,0,0,1,1]]);
-    }
-
     // ================= Trunk lid (moves about the hinge axis) =================
     const pivot=group(car,0,.10,-.62);
     const lid=group(pivot,0,-.10,.62);
     const lidSkin=markLayer(group(lid),'Trunk lid outer panel · seen through, nothing removed');
-    const lidFix=markLayer(group(lid),'On the trunk lid · camera, plate, plate lamps, latch, release');
+    const lidFix=markLayer(group(lid),'Trunk lid · camera, plate, opener, latch and release');
     const lidR=[[.40,.275],[.55,.27],[.60,.258],[.615,.215],[.612,.15],[.60,.124],[.45,.122],[.36,.10],[.317,.063],
       [.40,.028],[.60,.025],[.585,-.05],[.56,-.13],[.538,-.195],[.52,-.207],[.30,-.208]];
     skin(lidSkin,paint,[[0,.276],...lidR,[0,-.208],...lidR.slice().reverse().map(([x,y])=>[-x,y])],[],.035,.004,0,.03);
@@ -2348,43 +2279,20 @@ export function makeDetail(T, id) {
     surface(lidSkin,paint,140,26,(u,v,o)=>{slabLoop(u,deckW(v),.034,.009,ls);deckTop(ls[0],v,o);o.y+=ls[1];return o;},true);
     // Inner tail lamps on the lid, reverse lamps in their inner half (owner's photos).
     const lampInR=[[.60,.124],[.45,.122],[.36,.10],[.317,.063],[.40,.028],[.60,.025]];
-    const reverseR=[[.335,.063],[.37,.092],[.455,.106],[.455,.035],[.40,.034]];
+    const reverseR=[[.337,.065],[.377,.091],[.423,.105],[.473,.039],[.404,.035]];
     for(const sg of [1,-1]){
       const f=o=>sg>0?o:flipX(o);
       skin(lidSkin,redDeep,f(lampInR),[],.03,.0015,.001,.015);
-      skin(lidSkin,tone('Reverse lamp lens',0xc9ced3,.16,.4),f(reverseR),[],.004,.001,.0022,.012);
+      skin(lidSkin,tone('Reverse lamp lens',0xb3b9c0,.16,.4),f(reverseR),[],.004,.001,.0022,.012);
+      skin(lidSkin,tailShade,f([[.456,.064],[.60,.065],[.60,.074],[.448,.074]]),[],.002,.0005,.003,.012);
+      skin(lidSkin,tailEdge,f([[.348,.093],[.45,.119],[.60,.122],[.60,.114],[.45,.112]]),[],.002,.0004,.003,.012);
       skin(lidSkin,lensGlass,f(lampInR),[],.003,.0012,.0045,.015);
     }
-    // NISSAN emblem, ALTIMA, SR and AWD where the photos show them; dark chrome strip low on the lid.
-    const nameArt=printed(1024,256,(g,w,h)=>{
-      g.clearRect(0,0,w,h);
-      g.font='700 150px Arial, Helvetica, sans-serif';g.textBaseline='middle';g.textAlign='center';
-      for(let k=0;k<6;k++){
-        g.save();g.translate(w/2+(k-2.5)*w/6.55,h/2+8);g.scale(1.16,1);
-        g.lineWidth=6;g.strokeStyle='#30353b';g.strokeText('NISSAN'[k],0,0);
-        g.fillStyle='#e9edf0';g.fillText('NISSAN'[k],0,0);
-        g.restore();
-      }
-    });
-    {
-      const k=.6,badge=onto(lidSkin,0,.20,.008);
-      cyl(badge,piano,.061*k,.006,0,0,-.002,40,half);
-      const rO=.075*k,rI=.062*k,gapY=.019*k;
-      for(const sg of [1,-1]){
-        const a0=Math.asin(gapY/rO),a1=Math.asin(gapY/rI),pts=[];
-        for(let i=0;i<=24;i++){const a=a0+(pi-2*a0)*i/24;pts.push([Math.cos(a)*rO,sg*Math.sin(a)*rO]);}
-        for(let i=24;i>=0;i--){const a=a1+(pi-2*a1)*i/24;pts.push([Math.cos(a)*rI,sg*Math.sin(a)*rI]);}
-        mesh(badge,new T.ExtrudeGeometry(shapeOf(pts),{depth:.004,bevelEnabled:true,bevelSegments:3,bevelSize:.0015,bevelThickness:.002,curveSegments:4}),chrome);
-      }
-      box(badge,chrome,.157*k,.032*k,.007,0,0,.002,.0025);
-      box(badge,tone('Emblem bar field',0x2b2f34,.34,.45),.147*k,.023*k,.003,0,0,.0052,.001);
-      decals(badge,decalMaterial(nameArt,.3,.6),[[0,0,.0068,.134*k,.0335*k,0,0,1,1]]);
+    // The letters stay attached to the curved lid throughout its swing.
+    if(rearBadges){
+      const metal={alloy:tone('Satin trunk chrome',0xdce1e7,.205,.54),red:tone('SR enamel',0xb12924,.26,.38),black:piano};
+      rearBadges(T,(x,y,d)=>face(x,y,d+.004).toArray(),(finish,geo)=>mesh(lidSkin,geo,metal[finish]));
     }
-    // Sizes from the owner's photos: ALTIMA about 176 x 19 mm, SR 66 x 21 mm, AWD 86 x 17 mm.
-    const chromeLetters='700 168px Arial, Helvetica, sans-serif';
-    badgeText(lidSkin,'A L T I M A','#e6eaee','#3a4047',chromeLetters,-.476,.165,.176,.019);
-    badgeText(lidSkin,'SR','#d8262a','#c9ced2','italic 900 190px "Arial Black", Arial, sans-serif',.496,.177,.066,.021);
-    badgeText(lidSkin,'AWD','#e6eaee','#3a4047',chromeLetters,.425,-.086,.086,.017);
     skin(lidSkin,darkChrome,rounded([[-.35,-.1365],[.35,-.1365],[.35,-.1455],[-.35,-.1455]],[.004,.004,.004,.004],2),[],.004,.0015,.0045,.03);
     // Plate on the upright lower face: two screws above, two holes below (owner's photos).
     const plate=group(lidFix);face(0,0,.0065,plate.position);
@@ -2398,16 +2306,10 @@ export function makeDetail(T, id) {
     box(camera,charcoal2,.034,.024,.022,0,0,-.006,.004);
     sleeve(camera,chrome,.0085,.0065,.003,0,0,.0055,half,0,24);
     cyl(camera,lacquer('Camera lens, rear',0x0b0e12,.06,.5,.9,.03),.0065,.006,0,0,.004,24,half);
-    // Plate lamps on either side of it. Exact spots: confirm on your car.
-    const plateLamps=[];
-    for(const sx of [-1,1]){
-      const g=onto(lidFix,sx*.125,.103,.0025);plateLamps.push(g);
-      box(g,plateLight,.046,.015,.004,0,0,0,.0015);
-      box(g,charcoal2,.052,.021,.024,0,0,-.0135,.004);
-    }
+    // No lamp spacing or proposed attachment points are established by the photographs.
     // Latch at the bottom centre inside the lid. The owner's manual drawing (p.213) puts the
     // glow-in-the-dark release on the lid's inner panel toward the driver's side of the latch,
-    // its cable running to the latch. Exact spot: confirm on your car.
+    // without establishing a service route for the release cable.
     const latch=markLayer(group(lidFix,0,-.192,-.052),'Trunk lid latch · inside, bottom centre');
     box(latch,eCoat,.09,.01,.05,0,.012,0,.003);
     box(latch,zinc,.058,.03,.036,0,-.006,0,.004);
@@ -2417,51 +2319,32 @@ export function makeDetail(T, id) {
     box(release,charcoal2,.03,.022,.007,0,0,.0035,.003);
     box(release,glow,.007,.038,.005,0,-.022,0,.002);
     box(release,glow,.052,.012,.009,0,-.045,0,.004);
-    wire(lidFix,tone('Release cable',0x3a3d42,.6,.2),.0018,[[-.248,-.11,-.061],[-.19,-.146,-.06],[-.1,-.176,-.058],[-.03,-.188,-.056]],16);
     // Trunk opener switch beside the camera, on the camera's right as seen from behind
     // (manual p.202 inset; this car has the lid request switch, manual p.17 and p.213).
     const opener=markLayer(onto(lidFix,.058,.104,.0055),'Trunk opener switch · beside the camera');
     box(opener,graphiteTrim,.062,.020,.008,0,0,-.004,.004);
     box(opener,rubberBlack,.056,.014,.012,0,0,-.003,.005);
-    // Liner: deck underside and inside of the rear face, plastic push clips round the edges.
-    const liner=markLayer(group(lid),'Lid liner · confirm clip count and positions on your car');
+    // The liner stays installed. The catalog does not establish the clip layout.
+    const liner=markLayer(group(lid),'Trunk lid liner');
     surface(liner,linerBoard,40,22,(u,v,o)=>{const vv=.05+.87*v;deckTop((.9-1.8*u)*deckW(vv),vv,o);o.y-=.037;return o;});
     skin(liner,linerBoard,rounded([[-.50,.20],[.50,.20],[.50,-.172],[-.50,-.172]],[.03,.03,.03,.03],3),[],.006,.002,-.041,.03);
-    const deckClips=[[.3,.07],[.75,.07],[-.3,.07],[-.75,.07],[.9,.35],[.9,.65],[-.9,.35],[-.9,.65],[.4,.9],[-.4,.9]].map(([s,v])=>{
-      const p=deckTop(s*deckW(v),v,new T.Vector3());p.y-=.039;return p;});
-    const faceClips=[[-.40,-.162],[-.18,-.162],[.18,-.162],[.40,-.162],[-.485,.03],[.485,.03]].map(([x,y])=>face(x,y,-.0505));
-    place(liner,clipBlack,new T.CylinderGeometry(.0085,.0085,.004,16),deckClips.map(p=>[p.x,p.y,p.z]));
-    place(liner,clipBlack,new T.CylinderGeometry(.0085,.0085,.004,16).rotateX(half),faceClips.map(p=>[p.x,p.y,p.z]));
-    const clipRef=group(liner);clipRef.position.copy(deckClips[7]);
-    const rings=markLayer(group(lid),'Clip markers');
-    place(rings,ringMat,new T.TorusGeometry(.017,.0024,8,28).rotateX(half),deckClips.map(p=>[p.x,p.y-.003,p.z]));
-    place(rings,ringMat,new T.TorusGeometry(.017,.0024,8,28),faceClips.map(p=>[p.x,p.y,p.z-.004]));
-    // Gooseneck hinges (move with the lid) and the factory lid harness along one of them.
-    const armPts=[[0,.10,-.62],[0,.07,-.56],[0,.072,-.47],[0,.11,-.385],[0,.19,-.32],[0,.25,-.297]];
+    // The hinge arms follow the moving lid. Their pivot stays fixed.
+    const armPts=[[0,.10,-.62],[0,.055,-.56],[0,-.017,-.47],[0,-.028,-.385],[0,.053,-.32],[0,.158,-.309],[0,.25,-.297]];
     const arms=[];
     for(const sx of [-1,1]){
       const arm=group(lidFix,sx*.48,0,0);arms.push(arm);
       wire(arm,armCoat,.013,armPts,40).scale.x=.32;
       box(arm,armCoat,.05,.01,.075,0,.25,-.30,.003);
     }
-    const harnessArm=[[-.461,.237,-.302],[-.461,.185,-.322],[-.461,.108,-.385],[-.461,.064,-.47],[-.461,.06,-.55]];
-    wire(lidFix,rubberBlack,.0075,harnessArm,40);
-    // Detached accessory study. The two lower holes in the plate do not establish attachment points.
-    const mountBase=group(root,2.97,1.23,0,.20,-.32,-.1);mountBase.scale.setScalar(3.8);
-    const mount=markLayer(group(mountBase),'Example rear camera · no mount or cable route verified');
-    box(mount,coated,.22,.02,.003,0,-.057,-.003,.0012);
-    box(mount,coated,.022,.045,.003,0,-.082,.004,.0012);
-    box(mount,tone('Camera body',0x1f2125,.42,.2),.032,.024,.028,0,-.098,.017,.006);
-    cyl(mount,lacquer('Camera lens, example',0x0b0e12,.06,.5,.9,.03),.007,.006,0,-.098,.032,24,half);
-
     // ================= Body (fixed) =================
     const body=markLayer(group(car),'Body · nothing removed');
     // Quarter panels round the outer tail lamps (red with an amber band low down).
     const qTopPts=[[.606,.276],[.70,.268],[.78,.245],[.85,.205],[.91,.15],[.95,.09],[.975,.04]];
     const qR=[...qTopPts,[.975,-.205],[.53,-.205],[.544,-.195],
       [.566,-.13],[.591,-.05],[.606,.025],[.606,.124],[.618,.15],[.621,.215],[.612,.255]];
-    const lampOutR=[[.64,.148],[.80,.152],[.86,.13],[.875,.07],[.855,0],[.645,0],[.635,.07]];
-    const amberR=[[.643,.02],[.859,.02],[.866,.052],[.638,.052]];
+    // The outer lamp meets the lid lamp across a narrow painted shut line.
+    const lampOutR=[[.613,.124],[.796,.158],[.854,.137],[.875,.07],[.856,.009],[.613,.025]];
+    const amberR=[[.617,.035],[.855,.020],[.864,.054],[.617,.064]];
     const qTop=x=>{for(let i=1;i<qTopPts.length;i++)if(x<=qTopPts[i][0]){const a=qTopPts[i-1],b=qTopPts[i];return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]);}return .04;};
     // The driver's side (towards the camera in the side views) can turn see-through.
     const nearSide=markLayer(group(body),"Driver's side body and trunk trim · seen through, nothing removed");
@@ -2469,7 +2352,9 @@ export function makeDetail(T, id) {
       const f=o=>sg>0?o:flipX(o),side=sg>0?body:nearSide;
       skin(side,paint,f(qR),[f(lampOutR)],.03,.004,0,.03);
       skin(side,redDeep,f(lampOutR),[],.03,.0015,.001,.015);
-      skin(side,amberLens,f(amberR),[],.004,.001,.0025,.012);
+      skin(side,tailAmber,f(amberR),[],.004,.001,.0025,.012);
+      skin(side,tailShade,f([[.613,.064],[.866,.054],[.868,.066],[.613,.074]]),[],.002,.0005,.003,.012);
+      skin(side,tailEdge,f([[.613,.122],[.795,.155],[.851,.136],[.795,.146],[.613,.114]]),[],.002,.0004,.003,.012);
       skin(side,lensGlass,f(lampOutR),[],.003,.0012,.0045,.015);
       // Top of the quarter beside the deck, and the body side going forward.
       surface(side,paint,34,12,(u,v,o)=>{const x=.606+.369*(sg>0?u:1-u);face(sg*x,qTop(x),0,o);o.y+=.03*v;o.z-=.9*v;return o;});
@@ -2492,20 +2377,6 @@ export function makeDetail(T, id) {
       mesh(tip,new T.ShapeGeometry(oval(.041,.026),24),deep,0,0,-.03);
     }
     skin(bumperShell,darkChrome,[[-.55,-.4265],[.55,-.4265],[.55,-.4325],[-.55,-.4325]],[],.003,.001,.0075,.03);
-    // Corner radars behind both bumper corners (manual p.331): hidden, nothing to remove.
-    const radars=[];
-    for(const sg of [1,-1]){
-      const r=markLayer(group(body),'Rear corner radar · behind the bumper');
-      face(sg*.80,-.31,-.075,r.position);r.rotation.set(0,yawAt(sg*.80)+sg*.3,0,'YXZ');
-      box(r,charcoal2,.085,.07,.03,0,0,0,.006);
-      box(r,radome,.074,.058,.005,0,0,.016,.002);
-      box(r,eCoat,.11,.012,.006,0,.04,-.01,.002);
-      radars.push(r);
-    }
-    // Sonar spots along the bumper, only if your car has them (manual p.424).
-    const sonar=markLayer(group(body),'Rear sonar spots · only if fitted');
-    const sonarAt=[[-.58,-.36],[-.22,-.385],[.22,-.385],[.58,-.36]].map(([x,y])=>{const g=onto(sonar,x,y,.004);
-      mesh(g,new T.TorusGeometry(.013,.0019,8,28),fitMark);return g;});
     // Trunk: carpet floor, felt sides with wheel-arch bulges, ribbed sill plate with the
     // striker in its centre pocket (owner's photos), weatherstrip on the opening flange.
     const trunk=markLayer(group(body),'Trunk opening and compartment');
@@ -2525,41 +2396,14 @@ export function makeDetail(T, id) {
     const sealPts=[[-.55,-.203,-.09],[0,-.203,-.092],[.55,-.203,-.09],[.585,-.05,-.085],[.595,.18,-.09],[.575,.23,-.30],[.545,.255,-.47],
       [0,.262,-.485],[-.545,.255,-.47],[-.575,.23,-.30],[-.595,.18,-.09],[-.585,-.05,-.085]];
     mesh(seal,new T.TubeGeometry(new T.CatmullRomCurve3(sealPts.map(p=>new T.Vector3(...p)),true,'centripetal'),140,.0085,10,true),rubberBlack);
-    const sealMark=mesh(seal,new T.TubeGeometry(new T.CatmullRomCurve3(sealPts.map(p=>new T.Vector3(...p)),true,'centripetal'),140,.0115,10,true),fitMark.clone());
-    // Underside of the parcel shelf over the hinge pivots, and the two torsion bars.
-    box(trunk,trimBlack,1.14,.018,.24,0,.252,-.59,.006);
+    // Show the central shelf only, clear of both moving arms. No inferred
+    // torsion spring ends or fastener positions on this illustrative support.
+    box(trunk,trimBlack,.84,.018,.24,0,.252,-.59,.006);
     for(const sx of [-1,1]){
+      box(trunk,eCoat,.063,.084,.078,sx*.534,.10,-.62,.003);
       box(trunk,eCoat,.012,.09,.08,sx*.50,.10,-.62,.003);
       cyl(trunk,zinc,.009,.03,sx*.49,.10,-.62,16,0,0,half);
     }
-    for(const [y,z] of [[.13,-.66],[.11,-.68]])
-      wire(trunk,springSteel,.0055,[[-.47,y-.005,-.585],[-.455,y,-.64],[-.42,y,z],[0,y,z],[.42,y,z],[.455,y,-.64],[.47,y-.005,-.585]],60);
-    // ---- Moving leads: the factory harness end and the example cable with its slack loop ----
-    function hose(p,m,r,n=28){
-      const g=wire(p,m,r,[[0,0,0],[.1,0,0],[.2,0,0]],n);
-      const geo=g.geometry,{position,normal}=geo.attributes,v=new T.Vector3(),q=new T.Vector3();
-      const update=curve=>{
-        curve.updateArcLengths();
-        const f=curve.computeFrenetFrames(n,false);
-        for(let j=0;j<=n;j++){
-          curve.getPointAt(j/n,v);
-          for(let k=0;k<=12;k++){
-            const a=pi*k/6,i=j*13+k;
-            q.copy(f.normals[j]).multiplyScalar(-Math.cos(a)).addScaledVector(f.binormals[j],Math.sin(a));
-            position.setXYZ(i,v.x+q.x*r,v.y+q.y*r,v.z+q.z*r);normal.setXYZ(i,q.x,q.y,q.z);
-          }
-        }
-        position.needsUpdate=normal.needsUpdate=true;geo.computeBoundingSphere();
-      };
-      return {mesh:g,update};
-    }
-    const hv=n=>Array.from({length:n},()=>new T.Vector3());
-    const harnessPts=hv(4),harnessCurve=new T.CatmullRomCurve3(harnessPts,false,'centripetal');
-    const loopPts=hv(6),loopCurve=new T.CatmullRomCurve3(loopPts,false,'centripetal');
-    const harnessHose=hose(body,rubberBlack,.0075);
-    const loopHose=hose(body,coated,.0034,36);
-    const loopRef=group(body);
-    const swing=(x,y,z,a,o)=>{const dy=y-.10,dz=z+.62,c=Math.cos(a),s=Math.sin(a);return o.set(x,.10+dy*c-dz*s,-.62+dy*s+dz*c);};
     // ---- Labels: legible, secondary, with leaders that follow their parts ----
     function plaque(lines,bg=charcoal,h=.2){
       if(typeof document==='undefined')return null;
@@ -2610,35 +2454,23 @@ export function makeDetail(T, id) {
         g.rod.quaternion.setFromUnitVectors(Y,te.sub(ta).normalize());
       }
     }
-    const tHinge=tag(['Gooseneck hinges','with torsion bars'],[[arms[0],[0,.11,-.385]]],-2.55,1.85);
-    const tHarness=tag(['Example harness','confirm on your car'],[[lidFix,harnessArm[2]]],2.3,1.85);
-    const tLiner=tag(['Clip layout','confirm on your car'],[[clipRef,[0,0,0]]],-2.65,.15);
-    const tMount=tag(['Example only','No mount verified'],[[mount,[.075,-.057,.003]]],2.72,.22,sea);
-    const tCam=tag(['Factory camera','just above the plate'],[[camera,[0,0,.01]]],-2.55,1.85);
-    const tLatch=tag(['Latch and glow release','inside the lid'],[[latch,[0,-.01,.02]],[release,[0,-.045,0]]],2.3,1.85);
-    const tPlate=tag(['Plate lamps (2)','spots: confirm on car'],plateLamps.map(g=>[g,[0,0,.004]]),-2.65,.15);
-    const tOpener=tag(['Trunk opener','beside the camera'],[[opener,[0,0,.003]]],2.45,.15);
-    const tSonar=tag(['Sonar spots','only if fitted'],[[sonarAt[1],[0,0,0]],[sonarAt[0],[0,0,0]]],-2.55,-1.72,amber);
-    const tRadar=tag(['Corner radars (2)','behind the bumper'],radars.map(r=>[r,[0,0,.02]]),2.15,-1.72);
-    const tLoop=tag(['Example slack loop','No route verified'],[[loopRef,[0,0,0]]],2.15,-1.72,sea);
-    const tSeal=tag(['Never trap the wire','in the weatherstrip'],[[seal,sealPts[4]]],-2.55,-1.72,amber);
-    const tOut=tag(['No route verified','Leave the cable out'],[],2.3,1.85,amber);
-    // See-through view, nothing removed: lid skin, liner and bumper turn to a faint ghost.
+    const tCam=tag(['Factory camera','above the plate'],[[camera,[0,0,.01]]],-2.35,1.78);
+    const tHinge=tag(['Moving hinge','Route unverified'],[[arms[0],armPts[3]]],-2.38,1.78);
+    // Only fade the near quarter panel for a profile of the hinge. The liner stays visible.
     const ghosts=[];
     {
       const made=new Map();
-      [[lidSkin,0],[liner,0],[bumperShell,0],[nearSide,1]].forEach(([layer,set])=>layer.traverse(o=>{
+      nearSide.traverse(o=>{
         if(!o.isMesh)return;
-        const key=set+'/'+o.material.uuid;
+        const key=o.material;
         let g=made.get(key);
         if(!g){g=o.material.clone();g.transparent=true;g.depthWrite=false;made.set(key,g);}
-        ghosts.push({mesh:o,set,solid:null,cast:false,ghost:g,base:o.material.opacity});
-      }));
+        ghosts.push({mesh:o,solid:null,cast:false,ghost:g,base:o.material.opacity});
+      });
     }
     locate=i=>{
-      if(i===1)return at(clipRef,'Liner clips · confirm count and positions on your car',0,0,0);
-      if(i===2)return at(camera,'Factory camera · just above the plate',0,0,.01);
-      if(i===3&&loopHose.mesh.visible)return at(loopRef,'Example slack loop · no route verified',0,0,0);
+      if(i===1)return at(camera,'Factory camera · above the plate',0,0,.01);
+      if(i===3)return at(arms[0],'Moving hinge · no route verified',...armPts[3]);
       return null;
     };
     const deg=pi/180,step=(t,a)=>soften(t,a,a+.025);
@@ -2649,59 +2481,25 @@ export function makeDetail(T, id) {
         :72*soften(t,.06,.13)-34*soften(t,.35,.40)+12*step(t,.615)+11*step(t,.67)+11*step(t,.725)-72*soften(t,.84,.985);
       const a=-open*deg;
       pivot.rotation.x=a;
-      const xray=study?soften(q,.62,.8):inspectDuring(t,.41,.44,.57,.60);
-      const clipGlow=study?soften(q,.3,.4)*(1-soften(q,.55,.6)):inspectDuring(t,.17,.20,.33,.35);
-      const shown=study?inspectDuring(q,.38,.42,.60,.65):inspectDuring(t,.245,.265,.33,.35);
-      const loopGlow=study?inspectDuring(q,.20,.25,.55,.60):inspectDuring(t,.60,.62,.80,.82);
-      const sealGlow=study?0:inspectDuring(t,.83,.86,.97,.99);
-      const fitGlow=study?soften(q,.7,.8):inspectDuring(t,.455,.47,.57,.60);
       // Side views (lines 1 and 4) show the gooseneck in profile through the driver's side.
       const sideView=study?0:soften(t,.015,.06)*(1-soften(t,.135,.17))+inspectDuring(t,.60,.635,.79,.825);
       const low=study?soften(q,.3,.4)*(1-soften(q,.55,.6)):inspectDuring(t,.15,.19,.32,.355);
       for(const g of ghosts){
-        const amount=g.set?sideView:xray;
+        const amount=sideView;
         if(amount>.002){
           if(g.mesh.material!==g.ghost){g.solid=g.mesh.material;g.cast=g.mesh.castShadow;g.mesh.material=g.ghost;}
-          g.ghost.opacity=g.base*(1-(g.set?.93:.86)*amount);
+          g.ghost.opacity=g.base*(1-.93*amount);
           g.mesh.castShadow=g.cast&&amount<.3;
         } else if(g.solid&&g.mesh.material===g.ghost){g.mesh.material=g.solid;g.mesh.castShadow=g.cast;}
       }
-      rings.visible=clipGlow>.01;ringMat.opacity=clipGlow;
-      sonar.visible=fitGlow>.01;fitMark.opacity=fitGlow;
-      sealMark.visible=sealGlow>.01;sealMark.material.opacity=.85*sealGlow;
-      mount.visible=shown>.02;
-      loopHose.mesh.visible=loopGlow>.02;
-      mount.scale.setScalar(Math.max(.001,shown));
-      // Factory harness end and the example loop follow the lid about the hinge axis.
-      swing(-.461,.06,-.55,a,harnessPts[0]);swing(-.461,.035,-.585,a,harnessPts[1]);
-      harnessPts[2].set(-.53,.16,-.69);harnessPts[3].set(-.565,.21,-.70);
-      harnessHose.update(harnessCurve);
-      swing(-.446,.064,-.55,a,loopPts[0]);swing(-.446,.03,-.58,a,loopPts[1]);
-      const sag=.07+.05*Math.cos(a);
-      loopPts[2].set(-.47,.10-sag,-.62);loopPts[3].set(-.515,.14-.6*sag,-.675);
-      loopPts[4].set(-.54,.185,-.70);loopPts[5].set(-.56,.205,-.705);
-      loopHose.update(loopCurve);
-      loopRef.position.copy(loopPts[2]);
       // The side views turn the driver's side towards the camera and step the model back
       // so the near bumper corner stays inside the frame.
       stage.rotation.set(.26-.36*low-.12*sideView,.24+.92*sideView,0,'YXZ');
       stage.position.set(-.05+.1*sideView,-.36+.22*low+.12*sideView,-1.6*sideView);
       stage.scale.setScalar(1);
       root.updateMatrixWorld(true);
-      const named=(a0,b0,qa,qb)=>study?(qa===undefined?0:soften(q,qa,qa+.04)*(1-soften(q,qb,qb+.04))):soften(t,a0,a0+.02)*(1-soften(t,b0,b0+.02));
-      showTag(tHinge,named(.03,.31,.12,.55));
-      showTag(tHarness,Math.max(named(.08,.31,.16,.55),loopGlow));
-      showTag(tLiner,named(.17,.33,.3,.55));
-      showTag(tMount,mount.visible?1:0);
-      showTag(tCam,named(.355,.58,.72,1.1));
-      showTag(tPlate,named(.385,.58,.74,1.1));
-      showTag(tLatch,named(.415,.58,.76,1.1));
-      showTag(tRadar,named(.445,.58,.78,1.1));
-      showTag(tSonar,named(.465,.58,.8,1.1));
-      showTag(tOpener,named(.495,.58,.82,1.1));
-      showTag(tLoop,loopHose.mesh.visible?1:0);
-      showTag(tSeal,named(.835,.985));
-      showTag(tOut,named(.895,.985));
+      showTag(tCam,1-soften(open,2,7));
+      showTag(tHinge,soften(open,8,15));
     };
   } else if(id==='front') {
     // v26 front: the owner's black 2025 Altima SR (2023-2025 facelift), built in metres

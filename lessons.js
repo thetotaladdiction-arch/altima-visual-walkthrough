@@ -1,8 +1,8 @@
 const lessons=(()=>{
  const names={"look":["Check your parked Altima","Find the screen and two knobs","Locate the vents and warning lights","Verify audio and photograph the dash","Stop if the dashboard differs"],"baseline":["Record what works before installation","Check airbag lights and radio shutdown","Test audio and both USB ports","Read the parked reverse test first","Record faults only when in Park"],"plan":["Plan the whole job in one spot","Allow room for every door","Measure the car and plan radio support","Fit all mats around the parked car","Arrange a backup ride"],"size":["Preview the screen with paper","Print and check both scale bars","Check paper placement with ignition off","Check your view and controls","Never drill from the paper preview"],"layout":["Check what the package includes","Confirm the exact radio and parts","Verify the complete four-camera set","Confirm the targets and adapters","Confirm prices and return terms"],"computer":["Learn what the decoder does","Confirm the exact decoder settings","List how factory features will work","Confirm which rear camera will display","Stay parked without automatic rear view"],"tools":["Set up hands-free radio support","Match the tools to the fasteners","Prepare safety gear and padded support","Save instructions and photograph parts","Use a solid radio support"],"records":["Find service instructions for your car","Check your VIN for recalls","Save the Nissan service procedures","Record both waits and tightening values","Stop if any value is missing"],"kit":["Confirm fit before disturbing the radio","Get written proof before paying","Match wiring to your Altima","Check delivered parts and radio support","Wait for proof before paying"],"park":["Confirm readiness for the first wait","Set parking brake and chock wheels","Prepare access and switch fully off","Time the full shutdown wait","Leave every plug connected"],"minus":["Identify the clamp without disconnecting","Wear glasses and remove metal jewelry","Find the minus sign and sensor","Prepare clamp tools and insulation","Stop for damage or unclear markings"],"off":["Confirm the first wait is complete","Follow Nissan’s negative clamp procedure","Insulate and secure the removed clamp","Time the full second wait","Stop if isolation is uncertain"],"cover":["Locate the trim panel behind the screen","Confirm isolation and protect the console","Check the clip release procedure","Protect the edge and count clips","Stop if the cover bends"],"screws":["Locate all four radio fasteners","Confirm isolation and find both pairs","Support the radio and check socket fit","Remove fasteners with the radio supported","Find all four before restoring power"],"plugs":["Protect the wiring from strain","Support the radio with power isolated","Photograph and label each plug","Release latches without pulling wires","Stop if any wire stretches"],"mount":["Match the screen to its support","Verify brackets and sort kit screws","Check screw depth and air openings","Check the display latch and adjustment","Stop if mounting holes differ"],"trial":["Test screen position with power isolated","Secure the unpowered trial assembly","Check your view and every control","Record position and support the assembly","Reject any position that blocks controls"],"main":["Identify the radio wiring harness","Check harness photos with power isolated","Verify decoder labels and safety controls","Leave the vehicle end disconnected","Stop for any unexplained connection"],"antenna":["Compare push-in and threaded connectors","Match both antenna adapter ends","Verify power needs before fitting adapter","Match wireless leads to their labels","Verify actual plugs before buying"],"usb":["Separate USB data from charging","Match the adapter with power isolated","Choose a safe microphone position","Secure cables clear of moving parts","Require a documented cable route"],"avm":["Identify the surround camera socket","Protect lenses with power isolated","Verify socket markings and key shape","Use only the matching camera harness","Never identify sockets by pin count"],"label":["Identify left on the driver’s side","Label every camera and matching lead","Match connections with power isolated","Verify required plugs against your photos","Never apply battery voltage to cameras"],"reconnect":["Review every check before restoring power","Secure every plug and clear tools","Follow Nissan’s clamp and torque steps","Stay parked through the required resets","Stop for smoke or safety warnings"],"function":["Empty the seat and check airbag lights","Check warnings before audio and controls","Test wired data with wireless off","Compare shutdown with the original radio","Stop for abnormal airbag lights"],"activation":["Check activation before mounting cameras","Use the supplied activation instructions","Switch off while awaiting support","Record camera profiles and target layouts","Require four live views before mounting"],"lens":["Identify each loose camera while parked","Shade only the left lens in Park","Match each lens to one image","Check image direction and switch off","Isolate power before changing plugs"],"reverse":["Read the entire stationary test first","Secure the car with engine off","Keep braking until back in Park","Recheck switching and return to Park","Require a live rear view before driving"],"length":["Check cable length and plug clearance","Trace four possible routes with string","Verify protected passages and cable reach","Isolate power before disconnecting cameras","Document every route before opening trim"],"front":["Leave the radar and bumper untouched","Locate hazards with power isolated","Check bracket and wiring clearances","Verify both sides of cabin entry","Keep bumper and firewall intact"],"rear":["Allow cable slack at the trunk hinge","Support the lid with power isolated","Check the route and factory equipment","Check hinge slack with hands clear","Stop if the lid resists"],"door":["Protect the door impact sensor","Check isolation and locate sensor wiring","Photograph and support the panel","Preserve seals and record handle cables","Stop before disturbing sensors or wiring"],"boot":["Inspect both ends of the door sleeve","Trace the passage with power isolated","Verify the entire plug fits safely","Reseat seals and check door travel","Stop without an approved passage"],"mirror":["Finish one door at a time","Match this mirror to Nissan’s drawing","Check mirror movement without forcing it","Restore this door before repeating","Keep the housing intact if unsure"],"fix":["Test removable mounts while parked","Secure mounts with power isolated","Position targets with the ignition off","Verify door movement and camera views","Never drive with temporary wiring"],"permanent":["Require successful trials and verified fit","Repeat isolation and inspect both sides","Follow mounting and sealing instructions","Secure all leads with power isolated","Stop before any undocumented cut"],"close":["Reassemble using the original photos","Restore door seals and verify handles","Recheck trunk wiring and display locks","Seat the radio without force","Check clearances and secure every part"],"mounted":["Verify the mounted rear camera","Check resets and warning lights first","Check for binding and live images","Repeat the parked reverse test","Stay parked if any view fails"],"space":["Prepare for camera alignment","Check parking position and normal load","Clean lenses with power off","Match target markings to the app","Confirm spacing and units before starting"],"mats":["Match the cloths to your screen","Verify target count and dimensions","Measure from the specified points","Check every marker in its view","Stop if markers are cropped"],"dimensions":["Identify both ends of each measurement","Record the app’s endpoints and units","Measure twice with the ignition off","Save settings and verify new entries","Stop for unclear units or endpoints"],"corners":["Match screen markers to ground points","Check each detected point in Park","Follow the app’s manual alignment order","Verify all four previews before accepting","Resolve hidden points or distorted views"],"seams":["Look for breaks between camera views","Place test lines with ignition off","Compare ground lines with the screen","Verify saved alignment and clear targets","Correct any breaks between views"],"checkdrive":["Stay parked for the final review","Compare controls with your original record","Retest shutdown and automatic rear view","Leave chocks until all checks pass","Stay parked for any safety fault"],"fault":["Stop at the first failed check","Keep power off after danger signs","Compare settings for simple faults only","Check the documented reverse signal","Stay parked until safety functions work"],"restore":["Check for damage before restoring parts","Isolate power before removing added parts","Match factory plugs to your photos","Require safe wiring before restoring power","Stay parked if restoration fails"],"tool-socket":["Identify both ends of a socket","Verify the radio fastener socket fits","Match the square drive sizes","Check seating and lower fastener reach","Keep socket size separate from torque"],"tool-bits":["Match tools to fasteners and clips","Verify clip position and release direction","Support the panel near each clip","Check the driver tip fits firmly","Stop if plastic bends or tools slip"],"tool-torque":["Identify the tightening value and unit","Record each specified torque separately","Match the calibrated wrench range","Recheck units before setting the wrench","Never confuse inch-pounds and foot-pounds"],"tool-safegear":["Arrange a stable work area","Prepare chocks and battery safety gear","Support the radio without blocking exits","Gather labels and separate parts trays","Stop if parts need extra hands"],"tool-measurekit":["Gather camera setup supplies","Pack measuring tapes and inspection tools","Prepare a lens card and targets","Verify cloth sizes and available space","Keep tape and chalk off targets"],"tool-holdtools":["Wait for verified mounting instructions","Compare the template with actual clearance","Verify cable protection and weather seals","Test temporary mounts and cable routes","Never drill connectors or unverified areas"]};
  const zones={
-  look:['dash','Center screen above the vents'],
-  baseline:['cabin','Driver’s seat and front console'],
+  look:['dash','From the driver’s seat, the screen is right of the steering wheel, above the center vents.'],
+  baseline:['cabin','The shifter is to the driver’s right. Two cup holders sit beside it on the passenger side.'],
   plan:['around','Clear space around all four doors'],
   size:['dash','In front of the factory screen'],
   layout:['bench','Radio and camera kit on the table'],
@@ -10,24 +10,24 @@ const lessons=(()=>{
   tools:['bench','Tools and padded radio support'],
   records:['bench','Service records at your workbench'],
   kit:['bench','Radio and brackets on the table'],
-  park:['park','Driver’s seat and wheels'],
+  park:['park','START/STOP is ahead and left of the shifter. The (P) parking brake switch is behind it.'],
   minus:['hood','Battery label under the hood'],
   off:['hood','Negative clamp under the hood'],
-  cover:['dash','Trim behind the center screen'],
-  screws:['dash','Brackets behind the screen'],
-  plugs:['dash','Back of the factory radio'],
+  cover:['dash','Passenger side. Find the trim between screen and windshield. Clip positions are unverified.'],
+  screws:['dash','Driver side first. The cutaway shows both brackets. Confirm angle and order on your car.'],
+  plugs:['dash','Radio above the center vents. Use separate padded support clear of the shifter and brake.'],
   mount:['bench','Screen support on the workbench'],
-  trial:['dash','Driver’s view of the new screen'],
+  trial:['dash','View from the driver’s seat, facing the screen to the right of the steering wheel.'],
   main:['dash','Harness behind the radio'],
   antenna:['dash','Antenna lead behind the radio'],
-  usb:['console','Front ports below the climate dials'],
-  avm:['dash','Camera socket on the new radio'],
+  usb:['console','Front cubby ahead of the shifter. USB-C 1, USB-A 2 and AUX sit beside the covered 12 V outlet.'],
+  avm:['bench','Back of the replacement radio on the workbench'],
   label:['bench','Four loose camera leads on the table'],
   reconnect:['power','Battery, then the driver’s seat'],
-  function:['cabin','Gauges and center dash'],
+  function:['cabin','Airbag warning in the gauges. Passenger airbag status light between the center vents.'],
   activation:['dash','New screen above the vents'],
   lens:['dash','Loose cameras and center screen'],
-  reverse:['reverse','Rear view on the center screen'],
+  reverse:['reverse','From the driver’s seat, the rear view appears on the center screen.'],
   length:['four','Grille, trunk and both mirrors'],
   front:['nose','Front grille and bumper area'],
   rear:['back','Trunk lid, hinges and rear plate'],
@@ -164,7 +164,8 @@ const lessons=(()=>{
   head.prepend(signature);
   head.querySelector('b').textContent=step.tag;
   const num=Number(step.tag.match(/\d+/)?.[0]);
-  head.style.setProperty('--chapterPos',step.gate>=0&&step.tag.startsWith('Step')?num*100/43+'%':'0%');
+  const preparation=step.tag.startsWith('Prep');
+  head.style.setProperty('--chapterPos',preparation||step.tag.startsWith('Step')?num*100/(preparation?12:31)+'%':'0%');
   head.querySelector('.lessonName span').textContent=walkthrough.title(step);
   stage.prepend(head);
   let previous='',returnAtEnd=false;
@@ -173,16 +174,18 @@ const lessons=(()=>{
    const b=one('.overviewLink');
    b.hidden=false;
    b.onclick=goBack;
-   const backLabel=target==='home'?'Overview':target==='steps'?'All steps':target==='toolbox'?'Tools':'Back';
+   const backLabel=target==='home'?'Overview':target==='steps'?'Steps':target==='prep'?'Prep':target==='toolbox'?'Tools':'Back';
    b.querySelector('span').textContent=backLabel;
    b.setAttribute('aria-label',backLabel);
-   const jump=one('.openPrefs');
-   jump.textContent=target==='steps'?'Overview':'Steps';
-   jump.setAttribute('aria-label',jump.textContent);
-   jump.onclick=()=>api.navigate(target==='steps'?'home':'steps');
-   one('.openSteps').hidden=true;
    const headTag=inside('#stepCount').textContent;
-   one('.lessonName b').textContent=headTag.replace(/STEP (\d+) OF (\d+)/,(_,x,y)=>+x<=9?'PREP  '+x.padStart(2,'0')+' / 09':+x===10?'INSTALLATION START':(+x<=12?'POWER OFF':+x<=15?'RADIO':'STEP')+'  '+x.padStart(2,'0')+' / '+y);
+   const fromPrep=headTag.startsWith('PREP ')&&target!=='prep';
+   const jump=one('.openPrefs');
+   jump.textContent=target==='steps'?'Overview':fromPrep?'Prep':'Steps';
+   jump.setAttribute('aria-label',jump.textContent);
+   jump.onclick=()=>api.navigate(target==='steps'?'home':fromPrep?'prep':'steps');
+   one('.openSteps').hidden=true;
+
+   one('.lessonName b').textContent=headTag.replace(/(PREP|STEP) (\d+) OF (\d+)/,(_,kind,x,y)=>kind+' '+x.padStart(2,'0')+' / '+y);
    previous=prevLabel;returnAtEnd=closes;
    studyPrevious.hidden=!previous;
    studyNext.hidden=returnAtEnd;
@@ -194,7 +197,7 @@ const lessons=(()=>{
    update(last);
   }
   const guide=one('.guideTools'),locked=one('.previewAlert'),shell=one('.model-shell');
-  if(locked)locked.textContent=locked.dataset.gate==='1'?'Stop before work · Verify fit':'Stop before work · Checklist '+locked.dataset.gate;
+  if(locked&&!locked.dataset.prep)locked.textContent=locked.dataset.gate==='1'?'Stop before work · Verify fit':'Stop before work · Checklist '+locked.dataset.gate;
   const box=document.createElement('section');box.className='lessonText lessonOnly';
   box.innerHTML='<div class="lessonTag"><strong></strong><span class="autoFlag"><label><input type="checkbox"> Pause after each action</label></span></div><p class="spokenNow"></p><button class="reverseRead" type="button">Read the parked test</button><button type="button" class="viewResult reverseRead" hidden>What if something looks wrong?</button>';
   const evidence=altimaEvidence.get(id);
@@ -339,7 +342,7 @@ const lessons=(()=>{
    }else if(result){
     const card=companionPage(id);
     if(card&&!card.unavailable){
-     append('h3','Ready to continue');
+     append('h3',evidence.hold?'Verification required':'Ready to continue');
      append('p',card.pass);
      append('h3',card.issue);
      append('p',card.remedy);

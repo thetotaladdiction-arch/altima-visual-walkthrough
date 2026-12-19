@@ -1,5 +1,5 @@
 // A visual study of the supplied 8-inch dash. Proportions follow visible controls.
-// Removal follows Metra 99-7637: one trim panel behind the screen on four clips,
+// Removal follows Metra 95-7637: one trim panel behind the screen on four clips,
 // then four 10 mm bolts on the side brackets (lower brackets angled inward).
 // Clip positions, bracket depths, plug shapes and wire runs are illustrative.
 export function makeDash(THREE,lesson='look') {
@@ -25,7 +25,6 @@ export function makeDash(THREE,lesson='look') {
   const comparison = group(model,'Separate display and receiver');
   const sample = group(comparison,'Example replacement display');
   const shroud = group(body,'Illustrative housing behind the fitted display');
-  const tray = group(factory,'Magnetic parts tray · original bolts');
   function paint(color,roughness=.58,metalness=.08) {
     return new T.MeshStandardMaterial({color,roughness,metalness});
   }
@@ -57,8 +56,8 @@ export function makeDash(THREE,lesson='look') {
   const plugWhite=paint(0xe3dfd4,.62), plugGray=paint(0x7d8186,.6);
   // Hand tools and workshop items keep their own materials so they can fade.
   const toolChrome=paint(0xe6e6e3,.2,.88), toolGrip=paint(0x232529,.8);
-  const toolNylon=paint(0xe3aa2c,.56), trayMetal=paint(0xc9cccd,.26,.8);
-  const cardboard=paint(0xa9845a,.88), towel=paint(0x6c7f95,.95), boxTape=paint(0xe9e5da,.7);
+  const toolNylon=paint(0xe3aa2c,.56);
+  const cardboard=paint(0x303a45,.74), towel=paint(0x6c7f95,.95);
 
   function mesh(g, geo, mat, x=0,y=0,z=0) {
     const m = new T.Mesh(geo,mat);
@@ -88,7 +87,7 @@ export function makeDash(THREE,lesson='look') {
     const s = Array.isArray(path) ? profile(path,radius) : path;
     const b = Math.min(bevel,depth*.4);
     const geo=new T.ExtrudeGeometry(s,{depth:depth-2*b,bevelEnabled:b>0,
-      bevelSize:b,bevelThickness:b,steps:1,bevelSegments:2,curveSegments:4});
+      bevelSize:b,bevelThickness:b,steps:1,bevelSegments:g===stock?5:2,curveSegments:g===stock?14:5});
     return mesh(g,geo,mat,x,y,front-depth+b);
   }
   function block(g,x,y,z,w,h,d,m,r=1,b=.5) {
@@ -271,11 +270,19 @@ export function makeDash(THREE,lesson='look') {
   // The centre stack is a cutaway. The side wings taper into the silver strip.
   const mirror=(half)=>[...half,...half.slice().reverse().map(([x,y,r])=>[-x,y,r])];
   // The radio sits in a pocket in the top of the panel, under the trim panel.
-  slab(body,mirror([[228,12,6],[228,91,3],[420,91,19],[420,-56,20],[251,-121,60],[232,-220,21],[204,-236,17]]),
+  // Open a section beside each bracket only for the labeled tool cutaway.
+  const pocket=lesson==='screws'?272:228;
+  slab(body,mirror([[pocket,12,6],[pocket,91,3],[420,91,19],[420,-56,20],[251,-121,60],[232,-220,21],[204,-236,17]]),
     charcoal,-19,186,14,7);
   for(const s of [-1,1])
-    slab(body,[[228,101,3],[415,101,24],[415,45,14],[276,28,13],[228,22,4]].map(([x,y,r])=>[s*x,y,r]),
-      charcoal,-12,198,8,5);
+    slab(body,[[pocket,99,2],[415,99,12],[415,45,14],[286,28,13],[pocket,22,4]].map(([x,y,r])=>[s*x,y,r]),
+      charcoal,-12,198,8,2);
+  // The top surface returns to the front edge of the bezel. Maintain a
+  // continuous dark shoulder, including under the two narrow panel ends.
+  for(const s of [-1,1]){
+    fin(body,[[-17,100.4,1.2],[-11.8,100.4,1.7],[-5,98.6,1.5],[2.4,92.5,1.4],
+      [2.4,85,1.8],[-17,85,1.4]],charcoal,211,305.5*s,1.8,.55);
+  }
   const sweep=mirror([[414,65,10],[414,22,4],[341,13,20],[312,4,16],[225,-70,30],[185,-80,12]]);
   slab(body,sweep,dark,-3,30,6,3);
   const trim=mirror([[412,80,8],[412,33,4],[328,18,21],[219,-63,29],[175,-70,12]]);
@@ -289,7 +296,6 @@ export function makeDash(THREE,lesson='look') {
     const trace=(points,z)=>points.map(([x,y])=>[side*x,y,z]);
     lip(body,trace([[410,92],[333,92],[269,92],[261,69],[247,48],[221,24],[180,-22],[156,-31],[0,-32]],4.15),.86,satin);
     lip(body,trace([[410,91],[334,91],[271,91],[263,67],[248,47],[223,23],[182,-23],[157,-32],[0,-33]],4.23),.51,chrome);
-    lip(body,trace([[410,97],[364,97],[292,97],[282,96],[251,93],[227,92],[181,91]],3.75),.88,graphite);
     lip(body,trace([[410,36],[363,31],[325,23],[307,15],[227,-46],[210,-57],[183,-64],[0,-66]],2.14),1.06,chrome);
   }
   const vent=group(body,'Air outlets');
@@ -457,14 +463,12 @@ export function makeDash(THREE,lesson='look') {
   slab(body,mirror([[199,67,7],[162,37,8]]),aluminum,11,10,5,.6);
   // Pocket under the trim panel: dark floor, a top plate towards the
   // windshield and the frame tabs the four radio bolts thread into.
-  block(body,0,14,-14,456,4,118,dark,2,.5);
-  block(body,0,99,-156,456,6,50,charcoal,2,.6);
-  // Metra: four clips. Their positions are not published: one front and one
-  // rear under each shoulder is a plain guess, labelled to confirm on the car.
-  const clipSpots=[[1,-34],[1,-120],[-1,-120],[-1,-34]].map(([s,z])=>[236*s,z]);
-  for(const [x,z] of clipSpots)block(body,x,101.4,z+9,15,.8,18,cavity,0);
+  block(body,0,14,-14,2*pocket,4,118,dark,2,.5);
+  block(body,0,99,-156,2*pocket,6,50,charcoal,2,.6);
+  // Metra Figure A supplies a count, not clip coordinates or release points.
+  // Do not add clip sockets or suggested pry sites to the instrument pad.
   const UP=new T.Vector3(0,1,0), FORE=new T.Vector3(0,0,1);
-  const outward=s=>new T.Vector3(.68*s,.26,.68).normalize();
+  const outward=s=>new T.Vector3(.68*s,.38,.68).normalize();
   // Upper bolts stand straight up through the outer ears. The lower brackets
   // are turned inward under the ears, so their bolts face the door side and
   // the seats and cannot be seen from above (Metra Figure B).
@@ -473,7 +477,7 @@ export function makeDash(THREE,lesson='look') {
   // right lower, right upper, left upper). Metra gives no order.
   const boltSeats=[[-1,'lower'],[1,'lower'],[1,'upper'],[-1,'upper']].map(([s,kind])=>kind==='upper'?
     {side:s,kind,at:new T.Vector3(206*s,117,-72),axis:UP.clone()}:
-    {side:s,kind,at:new T.Vector3(185*s,80,-80),axis:outward(s)});
+    {side:s,kind,at:new T.Vector3(185*s,80,-64),axis:outward(s)});
   // A flat plate whose front face sits at `at` (less `back`) facing `axis`.
   function plate(g,at,axis,w,h,t,mat,back=0){
     const m=block(g,0,0,0,w,h,t,mat,1,.35);
@@ -490,7 +494,7 @@ export function makeDash(THREE,lesson='look') {
     block(body,s*196,42,-74,10,58,12,frameSteel,1,.4);
   }
 
-  // Trim panel behind the screen (Metra 99-7637 step 1 and Figure A, the
+  // Trim panel behind the screen (Metra 95-7637 step 1 and Figure A, the
   // owner's dash photo, a Metra product photo). From the seats it shows as a
   // raised shoulder each side of the screen: top edge level with the middle of
   // the glass, a seam on the silver strip below. The driver's shoulder runs
@@ -521,7 +525,7 @@ export function makeDash(THREE,lesson='look') {
   }
   const shoulderCut=sidePath(shoulderSide),screenCut=sidePath(screenSide);
   // Front view of each outer end [level to, reaches the strip at, corner share].
-  const ends={'-1':[232,277,.55],'1':[199,252,.25]};
+  const ends={'-1':[232,277,.55],'1':[SHOULDER,252,.25]};
   function endHeight(x){
     const [flat,foot,c]=ends[Math.sign(x)];
     const q=clamp01((Math.abs(x)-flat)/(foot-flat)),b=1/(1-c/2);
@@ -570,26 +574,8 @@ export function makeDash(THREE,lesson='look') {
     panelShell(capBase,s>0?rows:rows.reverse());
     panelShell(capBase,s>0?wall:wall.reverse());
   }
-  const fragile=paint(0x28292d,.7,0);
-  const retention=paint(0xd7d1c0,.62);
-  // Metra: the front of the panel is easily damaged. A slim bead traces the
-  // visible front edge so it can be highlighted; it matches the panel.
-  for(const s of [-1,1]){
-    const reach=ends[s][1]-3;
-    lip(capBase,[[s*201,166,-31],[s*201,150,-25.6],[s*201,126,-20.3],[s*201,103,-15.6]],1.1,fragile);
-    lip(capBase,[[s*202,101.9,-15.6],[s*(202+(reach-202)/3),101.9,-15.6],[s*(202+2*(reach-202)/3),101.9,-15.6],[s*reach,101.9,-15.6]],1.1,fragile);
-  }
-  // One finish per clip so each can be counted as it lets go.
-  const clipMats=clipSpots.map(()=>retention.clone());
-  clipSpots.forEach(([x,z],i)=>{
-    // A boss from the underside of the shell down to the clip.
-    let roof=Infinity;
-    for(const [cz,cy] of inside(squash(shoulderCut,endHeight(x))))if(Math.abs(cz-z)<=5)roof=Math.min(roof,cy);
-    if(!Number.isFinite(roof))roof=SEAM;
-    block(capBase,x,(roof+96)/2,z+5,12,roof-96+.5,10,capField,1.5,.5);
-    block(capBase,x,91,z+6,12,10,12,clipMats[i],1.5,.4);
-    for(const k2 of [-1,1])block(capBase,x+k2*7,88,z+6,2.4,9,9,clipMats[i],.6,.2).rotation.z=k2*.35;
-  });
+  // The panel highlight covers the entire shell. A bright line along the
+  // join could be mistaken for a specified tool insertion point.
   stock.rotation.x=-.112;
   const shell=mirror([[176,229,21],[196,35,10],[170,3,9]]);
   slab(stock,shell,plastic,-6,33,12,5.5);
@@ -878,7 +864,7 @@ export function makeDash(THREE,lesson='look') {
     block(stackedFrame,leg,-586,39,101,42,250,steelBlue,9,1.3);
   }
   block(stackedFrame,0,-589,-26,795,34,186,steelBlue,7,1.4);
-  // Four 10 mm flange bolts (6 mm thread). Each has its own finish so the
+  // Four illustrative fasteners with 10 mm heads. Each has its own finish so the
   // count can light them one at a time. Local +y is the bolt axis.
   const bolts=[],boltMats=[];
   boltSeats.forEach((seat,i)=>{
@@ -893,22 +879,7 @@ export function makeDash(THREE,lesson='look') {
     mesh(bolt,head,m,0,6.9,0);
     turned(bolt,0,0,0,[[9.12,11.05],[8.3,11.6],[0,11.6]],m,24);
   });
-  // Magnetic parts tray (about 70 mm across) with a masking-tape label.
-  turned(tray,0,0,0,[[0,-2.6],[46,-2.6],[47.5,-1],[47.5,0],[0,0]],rubber,40);
-  turned(tray,0,0,0,[[0,0],[44,0],[49,1.2],[55,12.6],[56.6,14.2],[55.7,15],[54,13.6],[48.3,3.2],[43.6,2],[0,2]],trayMetal,48);
-  const trayLabel=group(tray,'Tray label',0,2.3,34.5);
-  trayLabel.rotation.x=-PI/2;
-  decal(trayLabel,0,0,0,40,7,1325,822,388,68,c=>{
-    c.fillStyle='#ece2c4';c.fillRect(0,0,388,68);
-    type(c,194,36,'NISSAN · 4 × 10 mm',40,'#23252a',700);
-  });
-  // Resting places: each bolt lies on its flange and thread tip, heads
-  // alternating so four fit side by side.
-  const trayRest=[[-31,.07],[-14.5,-.06],[2,.05],[18.5,-.08]].map(([z,turn],k)=>{
-    const tilt=.266,sign=k%2?-1:1,yaw=(sign>0?0:PI)+turn;
-    return {at:new T.Vector3(6*sign,12.9,z),
-      q:new T.Quaternion().setFromUnitVectors(UP,new T.Vector3(Math.cos(yaw)*Math.cos(tilt),Math.sin(tilt),Math.sin(yaw)*Math.cos(tilt)))};
-  });
+  // Fastener storage is shown separately in the player's count inset.
   // 10 mm six-point socket on a short 3/8 in extension and a ratchet.
   // Local zero is the open end of the socket; +y runs up the extension.
   const wrench=group(model,'10 mm socket, extension and ratchet');
@@ -939,11 +910,10 @@ export function makeDash(THREE,lesson='look') {
   const hang=new T.Path();hang.absarc(232,0,5,0,2*PI,true);bladeShape.holes.push(hang);
   slab(blade,bladeShape,toolNylon,3,6,2,1);
   for(let i=0;i<4;i++)block(blade,150+14*i,0,4.4,4,26,2,toolNylon,1,.4);
-  // Padded support: a sturdy box with a folded towel, standing on the console.
-  // Local zero is the middle of the towel's top face.
-  const rest=group(model,'Padded support on the console');
-  block(rest,0,-224,95,200,404,190,cardboard,3,1);
-  block(rest,0,-74,95.6,36,104,1.2,boxTape,0);
+  // Section view of a padded resting surface. The real base depends on
+  // the support selected. Never depict a stand over the shifter or brake.
+  const rest=group(model,'Separate padded support · surface only');
+  block(rest,0,-28,99,214,12,198,cardboard,5,1);
   block(rest,0,-11,99,214,22,198,towel,9,3);
   block(rest,0,-15,101,216,9,5,towel,3,1.5);
   // Wiring from the rear plugs into the dash. Rebuilt in place as the radio
@@ -1110,11 +1080,11 @@ export function makeDash(THREE,lesson='look') {
   }
   finish([charcoal,panelGlow],stipple,83,.00092);
   // The trim panel matches the fine-grained dash top around it.
-  finish([coverEdge,fragile],stipple,37,.00048);
-  finish([rubber,plastic,graphite,retention,dial,trayMat,slatePad,cardboard,toolNylon,plugWhite,plugGray,capField,...clipMats],stipple,41,.00032);
+  finish([coverEdge],stipple,37,.00048);
+  finish([rubber,plastic,graphite,dial,trayMat,slatePad,cardboard,toolNylon,plugWhite,plugGray,capField],stipple,41,.00032);
   finish([towel],stipple,23,.0011);
   finish([ribbon,brushed,edge,zinc],brush,94,.00042);
-  finish([steel,aluminum,steelBlue,satin,fanRim,bracketSteel,lowerBracket,frameSteel,trayMetal,toolChrome,...boltMats],brush,41,.00016);
+  finish([steel,aluminum,steelBlue,satin,fanRim,bracketSteel,lowerBracket,frameSteel,toolChrome,...boltMats],brush,41,.00016);
   // Extrusions and turned pieces have very different native UV scales.
   // Project once per vertex on the dominant plane of the finished rigid part.
   model.traverse(o=>{
@@ -1153,8 +1123,8 @@ export function makeDash(THREE,lesson='look') {
   instruments?.(false,false);
   const kitFurniture=lesson==='kit'?[stockDeck,kitDeck,stackedFrame].map(dissolve):[];
   const kitCabin=lesson==='kit'&&cabin?dissolve(cabin):null;
-  const accents=[surround,knobs,rightKnob,tabs,rightTab,hazard,airbag,climate,coverEdge,link,retention,fragile,port,fanRim,
-    ...clipMats,towel,plugWhite,plugGray];
+  const accents=[surround,knobs,rightKnob,tabs,rightTab,hazard,airbag,climate,coverEdge,link,port,fanRim,
+    towel,plugWhite,plugGray];
   // Highlights draw a turquoise halo just outside the part (a shell pushed out
   // along smoothed normals, brightest where it turns away from the viewer), so
   // the part keeps its real colour. A tint turned the black hazard key teal.
@@ -1221,7 +1191,7 @@ export function makeDash(THREE,lesson='look') {
   // scratch objects, so scrubbing in either direction gives the same frame.
   const vA=new T.Vector3(),vB=new T.Vector3(),vC=new T.Vector3(),qA=new T.Quaternion(),qB=new T.Quaternion();
   const mA=new T.Matrix4();
-  const TRAY_AT=new T.Vector3(286,103.6,-66), REST_AT=new T.Vector3(40,96,140);
+  const REST_AT=new T.Vector3(40,96,140);
   function frame(x,y){
     // Orthonormal turn whose local +y is `y` and whose local +x leans to `x`.
     const Yv=y.clone().normalize(),Xv=x.clone().addScaledVector(Yv,-x.dot(Yv)).normalize();
@@ -1229,12 +1199,9 @@ export function makeDash(THREE,lesson='look') {
   }
   // Ratchet handles lie level towards the seats on the upper bolts and stand
   // up beside the screen on the lower ones, so every swing clears the screen.
-  const handleWay=s=>new T.Vector3(.45*s,0,1);
+  const handleWay=s=>new T.Vector3(1.54*s,0,1);
   const seatTurn=boltSeats.map(seat=>frame(seat.kind==='upper'?handleWay(seat.side):UP,seat.axis));
   const socketAt=boltSeats.map(seat=>seat.at.clone().addScaledVector(seat.axis,2.7));
-  const overTray=TRAY_AT.clone().add(new T.Vector3(0,62,0)), overTurn=frame(handleWay(1),UP);
-  const wrenchHome=new T.Vector3(400,240,170), homeTurn=frame(handleWay(1),new T.Vector3(.4,1,.5));
-  const traySpot=trayRest.map(r=>r.at.clone().add(TRAY_AT));
   // Guided timing follows the narration: count, find, rest, test the socket,
   // then both lower bolts before the two uppers, each straight into the tray.
   const boltPlan=[
@@ -1242,11 +1209,10 @@ export function makeDash(THREE,lesson='look') {
     {a:[.641,.657],u:[.657,.680],c:[.680,.696]},
     {a:[.696,.709],u:[.709,.731],c:[.731,.747]},
     {a:[.747,.758],u:[.758,.781],c:[.781,.796]}];
-  boltPlan.back=[.796,.83];
   const studyPlan=[0,1,2,3].map(i=>{const o=.04+.23*i;return {a:[o,o+.06],u:[o+.06,o+.15],c:[o+.15,o+.23]};});
   const span=(t,r)=>clamp((t-r[0])/(r[1]-r[0]));
-  const wrenchMats=[toolChrome,toolGrip], hoodMats=[coverEdge,fragile,capField,...clipMats], toolMats=[toolNylon];
-  const supportMats=[cardboard,towel,boxTape];
+  const wrenchMats=[toolChrome,toolGrip], hoodMats=[coverEdge,capField], toolMats=[toolNylon];
+  const supportMats=[cardboard,towel];
   // Hidden or solid parts stay opaque, so the studio's illustrated finish
   // (applied to opaque materials at load) still reaches them.
   function fade(mats,amount){
@@ -1310,27 +1276,16 @@ export function makeDash(THREE,lesson='look') {
   function seatBolts(){
     bolts.forEach((bolt,i)=>{
       bolt.visible=true;
+      fade([boltMats[i]],1);
       bolt.position.copy(boltSeats[i].at);
       bolt.quaternion.copy(seatTurn[i]);
     });
   }
-  function trayBolt(i){
-    bolts[i].visible=true;
-    bolts[i].position.copy(traySpot[i]);
-    bolts[i].quaternion.copy(trayRest[i].q);
-  }
-  function boltsInTray(){for(let i=0;i<4;i++)trayBolt(i);}
-  // Socket, extension and ratchet. Paths arc over the screen when the next
-  // bolt is on the other side of the car.
+  function trayBolt(i){bolts[i].visible=false;}
+  function boltsInTray(){bolts.forEach(b=>{b.visible=false;});}
+  // Only show the approach along each head's axis. A path between sides
+  // would imply verified clearance and can run through the radio itself.
   function grip(){drive.rotation.set(0,0,0);ratchet.rotation.set(0,0,0);}
-  const crosses=(a,b)=>a.x*b.x<0;
-  function travel(from,fromTurn,to,toTurn,s,high){
-    s=ease(s);
-    const h=high?170:60;
-    vA.copy(from);vA.y+=h;vB.copy(to);vB.y+=h;
-    bezier(from,vA,vB,to,s,wrench.position);
-    wrench.quaternion.slerpQuaternions(fromTurn,toTurn,s);
-  }
   function engage(i,out,angle,swing){
     const seat=boltSeats[i];
     wrench.position.copy(socketAt[i]).addScaledVector(seat.axis,out);
@@ -1342,63 +1297,51 @@ export function makeDash(THREE,lesson='look') {
   // Four working strokes back the bolt out (anticlockwise seen from the head)
   // and the return strokes only click. The rise is exaggerated so it reads;
   // it is not a turn count or a torque figure.
-  const STROKE=.5;
+  const STROKE=.26;
   function turnOut(i,u){
     const x=4*u,k=Math.min(3,Math.floor(x)),f=x-k,s=Math.sin(2*PI*f);
     const angle=2*STROKE*k+(f<.25?STROKE*s:f<.75?STROKE:2*STROKE+STROKE*s);
-    engage(i,6*angle,angle,STROKE*s);
+    engage(i,24*angle/(8*STROKE),angle,STROKE*s);
   }
-  function approach(i,a,from,fromTurn){
-    const seat=boltSeats[i];
+  function approach(i,a){
     grip();
-    if(a<.72){
-      vC.copy(socketAt[i]).addScaledVector(seat.axis,36);
-      travel(from,fromTurn,vC,seatTurn[i],a/.72,crosses(from,vC));
-    } else {
-      wrench.position.copy(socketAt[i]).addScaledVector(seat.axis,36*(1-ease((a-.72)/.28)));
-      wrench.quaternion.copy(seatTurn[i]);
-    }
+    level.wrench*=ease(a/.33);
+    wrench.position.copy(socketAt[i]).addScaledVector(boltSeats[i].axis,48*(1-ease(a)));
+    wrench.quaternion.copy(seatTurn[i]);
   }
   function carry(i,c){
     const seat=boltSeats[i];
-    if(c<.22){
-      wrench.position.copy(socketAt[i]).addScaledVector(seat.axis,24+24*ease(c/.22));
-      wrench.quaternion.copy(seatTurn[i]);
-    } else {
-      vC.copy(socketAt[i]).addScaledVector(seat.axis,48);
-      travel(vC,seatTurn[i],overTray,overTurn,(c-.22)/.78,crosses(vC,overTray));
-    }
+    wrench.position.copy(socketAt[i]).addScaledVector(seat.axis,24+36*ease(c));
+    wrench.quaternion.copy(seatTurn[i]);
+    const alpha=1-ease((c-.55)/.45);
+    level.wrench*=alpha;
+    fade([boltMats[i]],alpha);
+    if(alpha<=.002)bolts[i].visible=false;
     drive.rotation.set(0,8*STROKE,0);ratchet.rotation.set(0,0,0);
-    // The bolt rides in the socket, then drops into its place in the tray.
+    // Keep the fastener seated through extraction. The count inset records its transfer.
     vA.set(0,-2.7,0).applyQuaternion(wrench.quaternion).add(wrench.position);
     qB.copy(wrench.quaternion).multiply(qA.setFromAxisAngle(UP,8*STROKE));
-    const drop=clamp((c-.86)/.14);
-    bolts[i].position.lerpVectors(vA,traySpot[i],drop*drop);
-    bolts[i].quaternion.slerpQuaternions(qB,trayRest[i].q,ease(drop));
+    bolts[i].position.copy(vA);
+    bolts[i].quaternion.copy(qB);
   }
   // Returns the index of the bolt being worked on (4 when all are out).
   function unscrew(plan,t){
     wrench.visible=true;
     for(let i=0;i<4;i++)if(t>=plan[i].c[1])trayBolt(i);
     for(let i=0;i<4;i++){
-      const p=plan[i],from=i?overTray:wrenchHome,fromTurn=i?overTurn:homeTurn;
-      if(t<p.a[0]){grip();wrench.position.copy(from);wrench.quaternion.copy(fromTurn);return i;}
-      if(t<p.a[1]){approach(i,span(t,p.a),from,fromTurn);return i;}
+      const p=plan[i];
+      if(t<p.a[0]){wrench.visible=false;return i;}
+      if(t<p.a[1]){approach(i,span(t,p.a));return i;}
       if(t<p.u[0]){engage(i,0,0,.12*Math.sin(4*PI*(t-p.a[1])/(p.u[0]-p.a[1])));return i;}
       if(t<p.u[1]){turnOut(i,span(t,p.u));return i;}
       if(t<p.c[1]){carry(i,span(t,p.c));return i;}
     }
     grip();
-    if(plan.back)travel(overTray,overTurn,wrenchHome,homeTurn,span(t,plan.back),false);
-    else{wrench.position.copy(overTray);wrench.quaternion.copy(overTurn);}
+    wrench.visible=false;
     return 4;
   }
-  // The trim panel: four clip pops, then a lift straight up (Metra Figure A
-  // arrows). It slides back with the screen's lean so it clears the housing.
-  // `flip` turns it over so the four clips can be counted: towards the seats
-  // (toward -1, the guided view) or the windshield (+1, the study view).
-  // `aside` carries it off towards the passenger seat.
-  // Clip order: passenger front, passenger rear, driver rear, driver front.
+  // Show the panel only as one released part. Preserve the four-clip
+  // count in the caption. The attachment locations are not documented.
   function hoodPose(fr,br,bl,fl,lift=0,flip=0,aside=0,toward=-1){
     const free=5*Math.min(fr,br,bl,fl);
     const front=4.5*(fr+fl-br-bl),right=4.5*(fr+br-bl-fl);
@@ -1426,8 +1369,7 @@ export function makeDash(THREE,lesson='look') {
   function withdraw(amount,rise){
     radioPath(clamp(amount/.86),ease((amount-.86)/.14),rise);
     level.support=ease((amount-.05)/.3);
-    tray.visible=amount>.004;
-    if(tray.visible)boltsInTray();
+    if(amount>.004)boltsInTray();
   }
   // A single timeline builds every pose from scratch. Fades are applied once
   // per frame so a material never flips between opaque and see-through twice.
@@ -1438,6 +1380,7 @@ export function makeDash(THREE,lesson='look') {
   // with the radio seated, and the air bag check from ignition on.
   const lessonEnd={look:31.3455,baseline:45.2478,checkdrive:59.3033,restore:56.7787,function:62.7829};
   function powerAt(id,s){
+    if(s<0)return false; // Intact, isolated reference for close and recovery.
     if(id==='look'||id==='baseline')return true;
     if(id==='checkdrive')return s<37.9;
     if(id==='restore')return s>=36;
@@ -1505,8 +1448,6 @@ export function makeDash(THREE,lesson='look') {
     stock.visible=!shop&&!fitted;
     // Screens and lamps are switched by power in pose().
     powered.visible=!inspection&&['look','baseline','restore'].includes(id);
-    tray.visible=false;
-    tray.position.copy(TRAY_AT);
     wrench.visible=panelTool.visible=false;
     level.support=0;level.hood=level.wrench=level.tool=1;
     for(const m of boltMats)glow(m,0);
@@ -1563,11 +1504,8 @@ export function makeDash(THREE,lesson='look') {
       displayRest.rotation.set(0,sample.rotation.y,0);
     }
     if (id==='screws') {
-      // Metra step 2: four 10 mm bolts, two per side bracket. The tray waits
-      // on the passenger side of the dash top for the whole step.
-      tray.visible=true;
+      // Four fasteners, two per bracket. Keep the entire dash clear of loose items.
       if(inspection){
-        level.support=1;
         const active=unscrew(studyPlan,t);
         if(active<4)glow(boltMats[active],.32);
       } else {
@@ -1576,13 +1514,11 @@ export function makeDash(THREE,lesson='look') {
         for(let i=0;i<4;i++)glow(boltMats[i],.62*window(.02+.026*i,.03+.026*i,.112,.129)
           +.7*(i<2?window(.129,.14,.19,.2)+window(.37,.38,.39,.40):window(.298,.31,.33,.34)));
         glow(lowerBracket,.55*(window(.129,.14,.19,.2)+window(.34,.35,.36,.37)));
-        level.support=move(.40,.47);
+        level.support=move(.40,.44)*(1-move(.49,.535));
         glow(towel,.42*window(.43,.47,.51,.539));
         level.wrench=move(.505,.53)*(1-move(.80,.83));
         const active=unscrew(boltPlan,t);
         if(active<4&&t>.539)glow(boltMats[active],.3);
-        // All four accounted for, one at a time, in the tray.
-        if(t>.8)for(let i=0;i<4;i++)glow(boltMats[i],.62*window(.805+.01*i,.812+.01*i,.84,.86));
       }
       return;
     }
@@ -1590,18 +1526,18 @@ export function makeDash(THREE,lesson='look') {
       if(inspection){
         const freed=move(.07,.17);
         hoodPose(freed,freed,freed,freed,.6*move(.17,.45),move(.5,.9),0,1);
-        clipMats.forEach((m,i)=>glow(m,.6*window(.55+.08*i,.6+.08*i,.86,.97)));
-        glow(fragile,.5*window(.2,.3,.45,.55));
+        glow(coverEdge,.36*window(.51,.58,.85,.94));
+        glow(coverEdge,.27*window(.2,.3,.45,.55));
       } else {
         // Show the panel once freed without implying a clip order or pry point.
         coverStage=t;
         pulse(coverEdge,.05,.19,.5);pulse(coverEdge,.30,.40,.55);
         // Line 5: the vents and the hazard panel stay in the dash.
         pulse(tabs,.85,.93,.45);
-        glow(fragile,.82*window(.595,.614,.675,.715));
+        glow(coverEdge,.32*window(.595,.614,.675,.715));
         const free=move(.687,.701);
         hoodPose(free,free,free,free,move(.701,.745),move(.745,.79),move(.80,.845));
-        for(let i=0;i<4;i++)glow(clipMats[i],.66*window(.755+.008*i,.762+.008*i,.80,.815));
+        glow(coverEdge,.38*window(.755,.77,.80,.815));
         level.hood=1-move(.815,.85);
         level.tool=0;
         pulse(hazard,.921,1,.5);
@@ -1735,7 +1671,7 @@ export function makeDash(THREE,lesson='look') {
       } else if(id==='plugs'&&!inspection){
         // The bolts are already in the tray. Up and clear of the trim strip,
         // towards the seats only as far as the slack allows, then onto the rest.
-        tray.visible=true;boltsInTray();
+        boltsInTray();
         level.support=1;
         radioPath(move(.20,.329),move(.329,.398));
         glow(towel,.5*window(.03,.08,.15,.2));
@@ -1747,7 +1683,7 @@ export function makeDash(THREE,lesson='look') {
         const pop=move(.01,.06),off=move(.06,.30);
         hoodPose(pop,pop,pop,pop,.3*off);
         cap.position.z-=120*off;
-        withdraw(move(.28,.78),72);
+        withdraw(move(.28,.78));
         // The box support belongs to the plug and refit lessons only; in the
         // other exploded views it would hide the climate panel.
         if(id!=='plugs'&&id!=='restore')level.support=0;
@@ -1876,20 +1812,20 @@ export function makeDash(THREE,lesson='look') {
     ],
     cover:[
       target('Trim panel behind the screen',capBody,212,166,-62),
-      null, // No verified pry point. Use the whole trim silhouette.
+      ()=>coverStage>=.574?target('Fragile edge · do not pry here',capBody,213,120,-20)():null,
       // Front edge until the panel is turned over, then its clips.
       (()=>{
-        const edge=target('Fragile front edge',capBody,214,103.5,-16);
-        const clips=target('4 clips · confirm on your car',capBody,0,112,-84);
+        const edge=target('Protect the front edge',capBody,213,120,-20);
+        const clips=target('4 clips · positions unverified',capBody,0,112,-84);
         return ()=>coverStage>=.76?clips():edge();
       })()
     ],
     screws:[
       // Fixed points on the dash, so the camera does not chase the tools.
       target('2 left bolts · Metra Fig. B',body,-196,98,-76),
-      target('First bolt · test the socket',body,-185,80,-80),
-      // Between both brackets, so the left pair and the tray stay in view.
-      target('Four bolts · into the tray',body,40,100,-76)
+      target('Lower head · cutaway',body,-185,80,-64),
+      // Between both brackets after the screws have cleared.
+      target('Keep all four off the dash',body,40,100,-76)
     ],
     mount:[
       target('Radio case',chassis,width/2,0,-depth/2),
@@ -2559,10 +2495,8 @@ function addShell(T,parent) {
       [x,Math.max(y+40,488-10*q),z-6,0x1d1c20],[x,Math.max(y+49,495-10*q),z-18,cut],
       [x,566,z-21,coal],[x,625,z-90,cut]];
   }));
-  line(plastic,edge,5,[[611,295,-373],[1152,277,-397],[1701,273,-400],[2066,279,-397]],16);
-  line(plastic,0x424146,3,[[2170,277,-395],[2192,275,-393],[2220,277,-394]]);
-  line(soft,0x2c2b2f,1.7,[[2410,246,-476],[2435,259,-429],[2461,280,-412],
-    [2560,303,-361],[2820,313,-334],[3244,349,-206]]);
+  // The instrument pad is one molded skin. The former unattached tubes
+  // above the radio did not follow its contour and resembled loose wires.
   // Lower dash and knee bolsters. Keep a continuous dark back behind the
   // climate controls and the tunnel, even during an oblique inspection.
   loft(soft,[[117,628,4],[159,641,-23],[225,649,-49],[430,666,-85],

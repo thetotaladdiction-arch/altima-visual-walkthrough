@@ -97,7 +97,7 @@ const motion={
  kit:[[-14,8,0,.99,.2,8.1,8],[7,6,0,.79,.2,7.3,8]],
  // v27: from the driver's seat leaning in, as Metra Figure B is drawn: the
  // left pair, with the lower bolt under its inward-angled bracket. Then up
- // over the console so both sides and the tray stay in view.
+ // over the console so both brackets stay in view.
  screws:[[-34,30,-.9,1,-.55,3.8,5.7],[-3,51,0,.95,-.6,3.5,6.6]],
  // v25: mount and trial are wider so the 13.3-inch screen stays in frame.
  mount:[[125,16,0,.54,-.3,6.7,6.6],[72,16,0,.54,-.3,6.7,6.6]],
@@ -134,7 +134,7 @@ const cabinScenes={
   mark:(m,s)=>m.focus('function',s),
   push:s=>s<25.3935?smooth(1.2,2,s)*(1-smooth(24.98,25.36,s)):s<41.9?1-smooth(41.4,41.9,s):smooth(50.1,50.9,s)}
 };
-const framing={rear:1.085,layout:1.052,front:1.052,look:1.09,baseline:1.145,size:1.06,fix:1.8,space:1.325,mats:1.20,seams:1.18,checkdrive:1.21,restore:1.11};
+const framing={'tool-socket':1.28,'tool-torque':1.10,rear:1.085,layout:1.052,front:1.052,look:1.09,baseline:1.145,size:1.06,fix:1.8,space:1.325,mats:1.20,seams:1.18,checkdrive:1.21,restore:1.11};
 function pose(id,p){
  const values=shot(id,p);
  let pad=framing[id]||1;
@@ -149,11 +149,21 @@ function shot(id,p){
   // Metra Figure A is drawn from). Screen, vents, hazard block, dash top and
   // windshield base stay in frame; never a shot from the windshield side.
   const seat=[12,20,0,1.25,-.4,5.2,7.8],find=[34,28,.45,1.45,-.6,4.3,6.6];
-  const tool=[50,30,1.6,1.25,-.5,3.4,5.1],lift=[34,30,.7,2.15,-.7,5,7];
+  const tool=[49,34,1.56,1.34,-.5,3.75,5.83],lift=[34,30,.7,2.15,-.7,5.85,7.85];
   let v=lerpPose(seat,find,smooth(.1,.3,p));
   v=lerpPose(v,tool,smooth(.4,.5,p));
   v=lerpPose(v,lift,smooth(.6,.71,p));
   return lerpPose(v,[14,18,0,1,-.3,5.5,8.1],smooth(.82,.95,p));
+ }
+ if(id==='screws'){
+  // Stay outside the bracket with the socket in view. Cut to the other
+  // side only during a tool change. No sweep through the radio glass.
+  const full=[0,53,0,1.18,-.54,5.45,8.25];
+  const side=s=>[s*31,38,s*1.65,1.83,-.28,5.49,7.58];
+  const left=side(-1),right=side(1);
+  if(p<.641)return lerpPose(left,full,.88*smooth(.16,.31,p)*(1-smooth(.41,.514,p)));
+  if(p<.747)return lerpPose(right,full,.72*smooth(.69,.742,p));
+  return lerpPose(left,full,smooth(.788,.875,p));
  }
  if(motion[id])return lerpPose(...motion[id],smooth(.01,.89,p));
  const a=[...(poses[id]||[12,9,0,0,0,4.6,7.55])];
@@ -289,8 +299,8 @@ function destroy(scene){
  materials.forEach(m=>{Object.values(m).forEach(v=>{if(v?.isTexture)textures.add(v)});m.dispose()});
  geometries.forEach(g=>g.dispose());textures.forEach(t=>t.dispose());
 }
-const sedanModule=()=>import('./models/sedan.js?v=33');
-const dashModule=()=>import('./models/dash.js?v=33');
+const sedanModule=()=>import('./models/sedan.js?v=34');
+const dashModule=()=>import('./models/dash.js?v=34');
 export async function buildModel(host,lessonId,valid=()=>true){
  const locationOnly=locationSubjects.has(lessonId),ground=!!groundViews[lessonId];
  const id=({off:'minus',reconnect:'minus',close:'look',restore:'look'})[lessonId]||lessonId;
@@ -299,7 +309,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
  const cabin=locationOnly?null:cabinScenes[id];
  const cabinModule=cabin?await dashModule():null;
  const importContextCar=async()=> (await sedanModule()).makeSedan(T);
- const lib=await (ground?sedanModule():detailIds.has(id)?import('./models/detail.js?v=33'):testIds.has(id)?import('./models/cameras.js?v=33'):car?sedanModule():dash?dashModule():import('./models/bench.js?v=33'));
+ const lib=await (ground?sedanModule():detailIds.has(id)?import('./models/detail.js?v=34'):testIds.has(id)?import('./models/cameras.js?v=34'):car?sedanModule():dash?dashModule():import('./models/bench.js?v=34'));
  if(!active())return;
  init();
  const contextCar=(id==='park'||detailIds.has(id)&&id!=='length')?(await importContextCar()):null;
@@ -307,15 +317,16 @@ export async function buildModel(host,lessonId,valid=()=>true){
  const scene=new T.Scene(), camera=new T.PerspectiveCamera(26,1,.065,300);
  const stationary=id==='look'||id==='baseline'||id==='home';
  studioLights(scene,car);renderer.toneMappingExposure=1.05;
- const survey=car && !ground && id!=="home"?await import('./models/survey.js?v=33'):null;
+ const survey=car && !ground && id!=="home"?await import('./models/survey.js?v=34'):null;
  if(!active()){destroy(scene);return}
  const rail=rails[id]||survey?.surveyRail?.(id);
- const model=ground?{root:lib.makeSedan(T)}:detailIds.has(id)?lib.makeDetail(T,id):testIds.has(id)?lib.makeCameras(T,id):car?{root:lib.makeSedan(T)}:dash?lib.makeDash(T,id):lib.makeBench(T,id);
+ const model=ground?{root:lib.makeSedan(T)}:detailIds.has(id)?lib.makeDetail(T,id,locationOnly,id==='rear'?(await sedanModule()).makeTrunkBadges:null):testIds.has(id)?lib.makeCameras(T,id):car?{root:lib.makeSedan(T)}:dash?lib.makeDash(T,id):lib.makeBench(T,id);
  const removal=cabinModule?.makeDash(T,id);
  if(removal){dress(removal.root,false);scene.add(removal.root)}
  scene.add(model.root);const glow=dash?null:softShadow(scene,car);
  const extras=car&&!ground?equipment(model.root,id):null;
  const moving=survey?survey.makeSurvey(T,model.root,id):model;
+ if(id==='fix'){const front=model.root.getObjectByName('Loose kit example · confirm on your car · front');if(front)front.visible=false}
  dress(model.root,car);
  const context=contextCar?establish(scene,model,contextCar,id):null;
  const canvas=renderer.domElement;host.appendChild(canvas);
@@ -370,7 +381,11 @@ export async function buildModel(host,lessonId,valid=()=>true){
    x=mix(x,-1.55,focus);y=mix(y,.03,focus);
    h=mix(h,2.6,focus);w=mix(w,4.2,focus);
   }
-  if(context&&intro<1){
+  if(context&&intro<1&&id==='rear'){
+   const dive=smooth(.18,3.62,spoken);
+   const rotation=2.23+(Math.PI-2.23)*dive;
+   [a,b,x,y,z,h,w]=[0,14-5*dive,-Math.sin(rotation)*2.25*dive,-.08-.02*dive,-Math.cos(rotation)*2.25*dive,3.64-1.92*dive,6.25-3.40*dive];
+  }else if(context&&intro<1){
    const tire=id==='park'?smooth(6.86,10.2,spoken)*(1-smooth(11.96,14.66,spoken)):0;
    const side=1;
    [a,b,x,y,z,h,w]=lerpPose([0,14,side*tire*1.21,-.08-.34*tire,.05,3.64-1.4*tire,6.25-3.16*tire],[a,b,x,y,z,h,w],intro)
@@ -825,6 +840,15 @@ function establish(scene,model,car,id){
   }
  }
  return (seconds,study)=>{
+   // Dolly toward the real trunk position, then cut to the hinge view.
+   // Both assets keep their own scale. Neither floats apart or shrinks.
+   if(id==='rear'){
+    const close=study||seconds>=3.7;
+    platform.visible=!close;model.root.visible=close;
+    platform.rotation.y=mix(2.23,Math.PI,smooth(.18,3.62,seconds));
+    platform.rotation.x=0;
+    return close?1:0;
+   }
    const k=study?1:park?smooth(22.6,28.95,seconds):smooth(.38,3.7,seconds);
    platform.visible=k<.999;
    model.root.visible=k>.001;
@@ -832,7 +856,7 @@ function establish(scene,model,car,id){
    const settle=smooth(8.9,10.45,seconds);
    for(const pad of pads.children){pad.position.z=-1.385+pad.userData.end*(.129+.23*(1-settle));pad.scale.setScalar(Math.min(1,.003+settle*4))}
    const sweep=smooth(0,3.7,seconds);
-   platform.rotation.y=park?-.88-.72*smooth(0,10,seconds)+.98*smooth(10,22.6,seconds):id==='rear'?2.23+.66*sweep:id==='front'?.7-.59*sweep:1.02+.45*sweep;
+   platform.rotation.y=park?-.88-.72*smooth(0,10,seconds)+.98*smooth(10,22.6,seconds):id==='front'?.7-.59*sweep:1.02+.45*sweep;
    platform.rotation.x=park?.031:.14;
    platform.position.set(-4.65*k,-.33*k,-k*4.7);
    platform.scale.setScalar(1-.999*k);
@@ -861,6 +885,9 @@ function referencePose(key,p){
  }
  if(key==='plugs')return cabinScenes.plugs.view(1+11.2*smooth(.1,.55,p));
  if(key==='reconnect'||key==='off')return [key==='off'?6+9*u:19-15*u,9,0,0,0,4.85,7.35];
+ if(key==='door')return [10*u,9+2*Math.sin(p*Math.PI),0,.04,0,5.08,8.14];
+ if(key==='rear')return [12*u,8+2*Math.sin(p*Math.PI),0,-.10*(1-u),0,5.16,8.3];
+ if(key==='boot')return [13*u,9+2*Math.sin(p*Math.PI),0,0,0,4.65-.41*u,7.55-.66*u];
  if(detailIds.has(key))return [u*(key==='door'?10:19),9+2*Math.sin(p*Math.PI),0,0,0,4.65,7.55];
  return [4+21*u,11+4*Math.sin(Math.PI*p),0,0,0,4.75,7.65];
 }
@@ -871,12 +898,16 @@ function referenceAnimation(key,model,p){
    // Locate the sensor on an intact battery without a wrench or a moving clamp.
    return model.update('minus',p,key==='off'?11.7*smooth(0,.6,p):10-9*smooth(.59,.98,p));
   case 'plugs':return model.update('plugs',.2+.195*smooth(.19,.48,p));
-  case 'close':case 'restore':return model.update('look',0,0);
+  case 'close':case 'restore':return model.update('look',0,-1);
   case 'door':return model.update(key,.266*smooth(.4,.72,p));
-  case 'boot':return model.update(key,.21*u);
-  case 'front':return model.update(key,.27*u);
-  case 'rear':return model.update(key,.21*smooth(.29,.73,p));
-  case 'mirror':return model.update(key,.15*u);
+  // Keep the sleeve seated and the hinge context visible. The cutaway starts at .185.
+  case 'boot':return model.update(key,.18*u);
+  case 'front':return model.update(key,.27*u*(1-smooth(.74,.95,p)));
+  // Closed for the factory camera, open for the liner, sweep down in profile
+  // during the hinge cue (17.19–23.47 s). Never reach the detached accessory.
+  case 'rear':return model.update(key,.20*smooth(.34,.50,p)-.14*smooth(.58,.79,p));
+  // Show the exterior base, then the inside corner. Stay below the .35 split.
+  case 'mirror':return model.update(key,.18*smooth(.08,.32,p)+.125*smooth(.56,.81,p));
   case 'main':case 'antenna':case 'label':case 'avm':
    return model.update(key,.025*u,0);
  }

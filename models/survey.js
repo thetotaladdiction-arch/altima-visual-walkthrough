@@ -939,7 +939,7 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
     }
     const spot=mesh(g,halo.build(),teal,0,.0045,0);
     const spotTag=tag(g,'SPACE MARKED WHILE THE CAR WAS INTACT',-2.95,0,.1);
-    cue(6.49,9.7,spot,'Marks from step 3',CAR.half+.07,0,CAR.end+.07);
+    cue(6.49,9.7,spot,'Marks from workspace preparation',CAR.half+.07,0,CAR.end+.07);
     // Tire pressure: a pencil gauge on the front valve (illustrative).
     const gauge=group(g,'Tire gauge',.94,CAR.wheel-.17,CAR.front+.1);
     gauge.rotation.set(0,0,-.5);

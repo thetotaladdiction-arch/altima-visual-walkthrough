@@ -87,7 +87,7 @@ const installCopy = {
     "Stop if the clamp can spring back or the wait is unknown. Leave airbag connectors and wiring alone."
   ],
   cover: [
-    "Release the trim panel wrapping the back of the screen.",
+    "The screen comes out with the radio. Start with the trim panel behind the screen. Leave the glass attached.",
     "Keep power isolated. Protect the console and screen. From the passenger seat, look between the windshield and the back of the screen for the trim panel.",
     "Match Metra Figure A. At a confirmed release point, use a plastic trim tool. Support the plastic beside the clip.",
     "Protect the thin front edge. Free one clip at a time. Lift the panel clear and count all four clips.",
@@ -199,7 +199,7 @@ const cameraCopy={
     "Check cable reach and plug size before opening trim.",
     "Use string and the service drawings to trace all four routes. Allow for bends, plug bodies, door and trunk movement, and slack for servicing.",
     "Compare each string with its labeled cable. Verify the firewall and door openings, seals and supports. Keep clear of airbags, seat belts, pedals and sensor wiring.",
-    "Before isolating power, confirm the required window positions. If Nissan specifies fully down, lower both front windows now. Complete steps 10 through 12 before unplugging cameras. Label and protect each end.",
+    "Before isolating power, confirm the required window positions. If Nissan specifies fully down, lower both front windows now. Complete power isolation and both waits before unplugging cameras. Label and protect each end.",
     "Stop if any passage is uncertain. Keep plugs intact and verify actual clearance as each panel opens."
   ],
   front:[
@@ -233,20 +233,20 @@ const cameraCopy={
   mirror:[
     "Finish this mirror before changing sides.",
     "Keep power isolated. Match the mirror, base and wiring to Nissan’s drawing. Keep the blind spot light at the door’s inside front corner visible.",
-    "Check clearance for the glass, motor, heater if fitted, pivot and wiring. Never force the glass. Leave powered movement checks until step 34, after reassembly.",
-    "Photograph the position and slack. Refit wiring, handle cables, seals and trim. Check the latch and handles. Repeat steps 31–33 on the other door before restoring power.",
+    "Check clearance for the glass, motor, heater if fitted, pivot and wiring. Never force the glass. Check powered movement during the temporary camera test after reassembly.",
+    "Photograph the position and slack. Refit wiring, handle cables, seals and trim. Check the latch and handles. Repeat the panel, door boot and mirror checks on the other door before restoring power.",
     "Leave the housing and glass intact if access, clearance or the template is uncertain. Never drill from the sketch."
   ],
   fix:[
     "Check all four views with temporary mounts.",
     "With power isolated, secure the mounts. Connect all four cameras, harness and display. Restore switches, seals and panels. Check latches and cable slack.",
     "With ignition off, match the cloths to the saved app diagram. Follow its reference points and gaps. Compare both sides and smooth out folds.",
-    "Clear the area. Follow step 23. In Park, engine off, check windows, locks, mirrors and both blind-spot lamps at the inside front corners of the doors. Verify the view and markers in each feed. Switch off before adjustments.",
+    "Clear the area. Follow the reconnection procedure. In Park, engine off, check windows, locks, mirrors and both blind-spot lamps at the inside front corners of the doors. Verify the view and markers in each feed. Switch off before adjustments.",
     "Stop for binding, cable tension or missing markers or views. Never drive with temporary wiring or loose mounts."
   ],
   permanent:[
     "Install only mounts that passed the temporary test.",
-    "Repeat steps 10–12. Verify the exact template and mounting method. Inspect both sides of every mounting point again.",
+    "Repeat the power isolation procedure, including both waits. Verify the exact template and mounting method. Inspect both sides of every mounting point again.",
     "Follow the mount instructions for fasteners, torque, cable support, edge and corrosion protection, seals and curing time. Keep drains clear.",
     "With power still isolated, reconnect the labeled leads. Compare all four routes with your photos. Secure them away from heat, moving parts, airbags and sharp edges.",
     "Stop for a blocked route, an undocumented cut, a hidden drilling area or any change to safety equipment."
@@ -260,9 +260,9 @@ const cameraCopy={
   ],
   mounted:[
     "Check the doors and rear view with the trunk closed.",
-    "In Park, follow step 23. Check both airbag lights per step 24 and both blind-spot lamps at ignition on. Test handles, locks, mirrors, windows and trunk release.",
+    "In Park, follow the reconnection procedure. Check the airbag warning light, passenger status light and both blind-spot lamps at ignition on. Test handles, locks, mirrors, windows and trunk release.",
     "Keep openings clear. Watch for binding or cable tension. Check that all four views are live and face the right way. Switch off before placing a soft target.",
-    "Close the trunk, clear the area and repeat the parked reverse test in step 27. Check for a centered live picture. Repeat after restarting. Switch off and remove the target.",
+    "Close the trunk, clear the area and repeat the parked reverse test. Check for a centered live picture. Repeat after restarting. Switch off and remove the target.",
     "Stay parked if a view freezes, a lens is blocked, reverse fails to switch automatically or any fault appears."
   ],
   space:[
@@ -303,7 +303,7 @@ const cameraCopy={
   checkdrive:[
     "Stay parked for the final checks.",
     "Check pedals, vents, hood, trunk, fasteners and latches. Outdoors in Park, compare warning lights, hazards, windows, locks, mirrors, side indicators, radio and USB with your original notes.",
-    "Check shutdown at the driver’s door. Restart and verify settings and the overhead view. Return to Park and switch off. Repeat step 27 from startup, music and a side view.",
+    "Check shutdown at the driver’s door. Restart and verify settings and the overhead view. Return to Park and switch off. Repeat the parked reverse test from startup, music and a side view.",
     "Return to Park and switch off. Remove loose items, tape and tools. Look around the car. Keep the brake set and remove chocks only after all checks pass, just before leaving.",
     "Stay parked for any missing rear view, warning, faulty latch, leak, loose part, blocked control or electrical fault."
   ],
@@ -316,13 +316,13 @@ const cameraCopy={
   ],
   restore:[
     "Restore the factory radio only for a reversible fit or compatibility problem.",
-    "Complete steps 10–12, including both waits. Support the new unit and release only the added parts as instructed.",
+    "Complete power isolation, including both waits. Support the new unit and release only the added parts as instructed.",
     "Match each factory plug and camera connection to your photos. Remove added wiring or secure and isolate it. Restore seals, switches, panels, original fasteners and cover.",
     "Only if wiring is safe and undamaged, follow Nissan’s power and reset procedures. Repeat the original checks, including the parked reverse test.",
     "Stay parked and get qualified help if the rear view, warning lights, doors, seals or mounting don’t work as before."
   ]
 };
- const labels={look:'Identify the factory radio',baseline:'Record the original settings',plan:'Measure the work area',size:'Test the screen outline',layout:'Confirm the parts list',computer:'Check controls and data',tools:'Lay out your tools',records:'Get Nissan’s procedures',kit:'Verify the frame and wiring',park:'Secure the car and shut down',minus:'Identify the negative clamp',off:'Disconnect and secure the clamp',reconnect:'Reconnect for radio and camera checks',cover:'Lift off the radio trim panel',screws:'Remove the four radio screws',plugs:'Slide out and unplug the radio'};
+ const labels={look:'Identify the factory radio',baseline:'Record the original settings',plan:'Measure the work area',size:'Test the screen outline',layout:'Confirm the parts list',computer:'Check controls and data',tools:'Lay out your tools',records:'Get Nissan’s procedures',kit:'Verify the frame and wiring',park:'Secure the car and shut down',minus:'Identify the negative clamp',off:'Disconnect and secure the clamp',reconnect:'Reconnect for radio and camera checks',cover:'Remove the factory screen',screws:'Remove the four radio screws',plugs:'Slide out and unplug the radio'};
  const identify={off:'Verify battery isolation',reconnect:'Check the power-up procedure',plugs:'Find the radio connections',main:'Compare the radio harnesses',antenna:'Match the antenna sockets',avm:'Identify the camera input',label:'Trace each camera lead',front:'Locate the front sensors',rear:'Inspect the trunk and camera',door:'Find the door trim and switches',boot:'Inspect the door wiring boot',mirror:'Identify the mirror assembly',permanent:'Review mounting clearances',close:'Check trim and cable clearance',restore:'Plan a return to factory equipment',space:'Check the calibration space',mats:'Identify the required targets',dimensions:'Find the measuring points',corners:'Compare the target corners',seams:'Inspect the camera seams'};
  const title=s=>identify[s.id]||labels[s.id]||s.title;
  const hasPage=id=>tools.some(s=>s.id===id)||guide.some(g=>g.steps.some(s=>s.id===id));
@@ -342,7 +342,7 @@ const cameraCopy={
   }
   const kit=reference?null:step.use?.trim();
   const reminder=id==='park'||id==='off'?'Use a separate timer for the Nissan wait.':'';
-  const headings={park:'First isolate power. The radio comes out in steps 13–15.',minus:'Leave the clamp connected for now.',off:'Complete the second wait before touching the radio.',cover:'After both waits, leave vents and hazard panel in place.',screws:'Two outer screws, two farther in.',plugs:'Keep slack in the wires.'};
+  const headings={park:'Complete power isolation and both waits before starting radio removal.',minus:'Leave the clamp connected for now.',off:'Complete the second wait before touching the radio.',cover:'Start with the trim behind the screen. Keep the screen attached to the radio. Leave the vents and hazard panel in place.',screws:'Two outer screws, two farther in.',plugs:'Keep slack in the wires.'};
   const intro=text(list,'div','sequenceLead',reference?copy[0]:headings[id]||copy[0]);
   if(kit)text(list,'div','sequenceKit',kit);
   const rows=[intro];
@@ -404,7 +404,7 @@ const cameraCopy={
     frame(i,playing);
    }
    tag.textContent=i===4?'Check':i===0?'Overview':'Action '+i+' of 3';
-   medium.textContent=words.replace(/\bA M\b/g,'AM').replace(/\bF M\b/g,'FM').replace(/\bstep twenty three\b/gi,'step 23');
+   medium.textContent=words.replace(/\bA M\b/g,'AM').replace(/\bF M\b/g,'FM');
    box.dataset.instruction=String(i);
   }
   return follow;

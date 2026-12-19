@@ -1,6 +1,7 @@
 function altimaSymbol(name) {
   const accent = 'stroke="var(--accent,#d24638)"';
   const symbols = {
+    prep: `<path d="M7 6.5h18v21H7zM12 4h8v5h-8zM12 21h8"/><path ${accent} d="m11.5 14.7 3 3 5.9-6"/>`,
     steps: `<path d="M13 8h14M13 16h14M13 24h14"/><path ${accent} d="M5 8h2M5 16h2M5 24h2"/>`,
     drawings: `<path d="M11 9l7-4 7 4v8l-7 4-7-4zM11 9l7 4 7-4M18 13v8"/>
       <path ${accent} d="M6 9v8M4 9h4M4 17h4M11 26h14M11 24v4M25 24v4"/>`,
@@ -49,6 +50,7 @@ for(const page of pages){
   page.check=evidence.copy[4];page.tip=evidence.detail;page.stop=true;
  }
 }
+const prepSteps=steps.slice(0,12),installSteps=steps.slice(12);
 const checkable=steps.filter(s=>!altimaEvidence.get(s.id).hold);
 const byId=new Map(pages.map(s=>[s.id,s])), groups=[...guide,{name:"Tool tray",steps:tools}];
 const key="altimaSolo_2", state={done:[],proof:{},fields:{},voice:"",last:"look"};
@@ -72,7 +74,7 @@ const unmet=n=>gates.findIndex((g,i)=>i<n&&!completed(i));
 const allowed=s=>s.gate<=0||unmet(s.gate)<0;
 const isStep=s=>steps.includes(s);
 const itemHref=(id,title)=>'<a href="#'+id+'">'+esc(title)+'</a>';
-const stepName=s=>isStep(s)?s.tag+" of "+steps.length:s.tag;
+const stepName=s=>isStep(s)?s.tag+" of "+(prepSteps.includes(s)?prepSteps.length:installSteps.length):s.tag;
 function backTo(){return byId.has(returnId)&&returnId!==current?.id?returnId:state.last||"look"}
 const labels=["Warnings & side indicators","Front USB-A wired data","Front USB-C wired data","Steering buttons & calls","AM/FM, speakers & shutoff","Automatic live rear view","Windows, locks & mirrors","Hazards, handles & trunk"];
 function reference(s,url){
@@ -130,7 +132,7 @@ function refresh(){
  const first=steps[0];
  const last=byId.get(state.last)||first;
  const resume=steps.includes(last)&&(state.visited||state.done.length||places.has(last.id));
- $("startBtn").href="#park";
+ $("startBtn").href="#cover";
  $("startBtn").textContent="Start installation";
  $("srResume").href="#"+last.id;
  $("srResume").hidden=!resume;
@@ -219,11 +221,16 @@ function buildStep(s,expanded=false){
  (evidence.hold?'<p class="locked">Location reference only. Confirm on your car before doing any work.</p>':refFrom||ix<0?'':
  locked?'<p class="locked">Preview only. Complete the missing checks to record this step.</p>':
  '<label class="complete-control"><input type="checkbox" id="markComplete" '+(state.done.includes(s.id)?'checked':'')+'>'+(s.id==="kit"?"I reviewed the current fit status":"I completed and checked this step")+'</label>')+'</article>';
- if(locked){
+ if(locked||s.id==='cover'){
   const gate=unmet(s.gate),alert=document.createElement('a');
   alert.className='previewAlert';alert.href='#proof'+gate;
   alert.textContent='Preview only · Review checklist '+(gate+1)+' before work';
   alert.dataset.gate=String(gate+1);
+  if(s.id==='cover'){
+   alert.href='#prep';
+   alert.dataset.prep='true';
+   alert.textContent=locked?'Preview only · Prep for fit & power':'Prep · Isolate power and verify both waits';
+  }
   $("stepHost").querySelector('.studio').prepend(alert);
  }
  const lessonPath=taskPath;
@@ -255,12 +262,12 @@ function buildStep(s,expanded=false){
  if($("markComplete"))$("markComplete").onchange=e=>{
  state.done=e.target.checked?[...new Set([...state.done,s.id])]:state.done.filter(k=>k!==s.id);save();refresh();};
  if($("read")){$("read").onclick=()=>narrate(s);voiceOptions();$("voice").onchange=e=>{stopRead();state.voice=e.target.value;save();}}
-  const list=inTray?tools:isStep(s)?steps:recovery;
+  const list=inTray?tools:prepSteps.includes(s)?prepSteps:isStep(s)?installSteps:recovery;
  const i=list.indexOf(s),prev=list[i-1],next=list[i+1];
- const end=isStep(s)?"finished":backTo();
+ const end=s.id==='off'?'cover':isStep(s)?"finished":backTo();
  if(evidence.hold||s.id==='baseline')$('stepHost').querySelector('.help-copy').prepend(altimaEvidence.card(s.id));
  for(const k of ["previousStep"]){$(k).href="#"+(prev?.id||(isStep(s)?"home":backTo()));$(k).textContent=prev?"Previous":isStep(s)?"Home":"Return";}
- for(const k of ["nextStep"]){$(k).href="#"+(next?.id||end);$(k).textContent=next?"Next":(isStep(s)?"Review":"Return");}
+ for(const k of ["nextStep"]){$(k).href="#"+(next?.id||end);$(k).textContent=next?"Next":s.id==='off'?'Step 1':(isStep(s)?"Review":"Return");}
  $("navPosition").textContent=(i+1)+" / "+list.length;
  if(refFrom){
  const chain={park:"minus",minus:"off"},follow=chain[s.id];
@@ -280,7 +287,7 @@ let visiblePath='',taskPath='',mounted='',entry=null,playOnEntry=false,afterResu
 const places=new Map(),views=new Map(),find=$('stepSearch'),results=$('routeResults');
 let expanded=null;
 const localPages=new Set(['art','gear','prefs','result','test','details','more']);
-const titles={home:'Project overview',steps:'Steps',toolbox:'Tool library',drawings:'Diagrams',animations:'3D animations',ready:'Checks',parts:'Parts & prices',finished:'Final review',compare:'Before & after',more:'More',art:'Step visual',gear:'Tools',prefs:'Playback',result:'Check result',test:'Parked test',details:'Instructions'};
+const titles={home:'Project overview',steps:'Installation',prep:'Prep',toolbox:'Tool library',drawings:'Diagrams',animations:'3D animations',ready:'Checks',parts:'Parts & prices',finished:'Final review',compare:'Before & after',more:'More',art:'Step visual',gear:'Tools',prefs:'Playback',result:'Check result',test:'Parked test',details:'Instructions'};
 function pageStep(path){
  const p=path.split('/');
  if(p.length===1)return byId.get(path);
@@ -320,12 +327,12 @@ function remember(){
   places.set(mounted,place);
   if(mounted===state.last)writeCache('altimaPlace14',{id:state.last,place});
  }
- const row=visiblePath==='steps'?[...document.querySelectorAll('#routeResults .indexRow[href]')].find(x=>x.getClientRects().length&&x.getBoundingClientRect().bottom>125):null;
+ const row=(visiblePath==='steps'||visiblePath==='prep')?[...document.querySelectorAll('#routeResults .indexRow[href]')].find(x=>x.getClientRects().length&&x.getBoundingClientRect().bottom>125):null;
  const snapshot={
   row:row?{hash:row.hash,offset:row.getBoundingClientRect().top,width:window.innerWidth}:null,
   focus:document.activeElement?.closest('a[href^="#"]')?.hash,notes:$('welcome').querySelector('.srNotes').open,
   y:window.scrollY,place:places.get(taskPath),chapter:expanded,
-  query:visiblePath==='steps'?find.value:$('sceneQuery')?.value||'',
+  query:visiblePath==='steps'||visiblePath==='prep'?find.value:$('sceneQuery')?.value||'',
   parts:[...$('shoppingPanel').querySelectorAll('details.partRow[open]')].map(x=>x.dataset.part)
  };
  views.set(entry.id,snapshot);
@@ -338,7 +345,7 @@ function fallback(){
  if(visiblePath.startsWith('drawings/'))return 'drawings';
  if(imageSource(visiblePath))return 'drawings';
  if(visiblePath.startsWith('proof'))return 'ready';
- if(['more','steps','toolbox','animations','drawings','parts','ready','compare'].includes(visiblePath))return 'home';
+ if(['more','steps','prep','toolbox','animations','drawings','parts','ready','compare'].includes(visiblePath))return 'home';
  if(pageStep(visiblePath))return visiblePath.startsWith('ref/')?visiblePath.split('/')[1]:/^(demo|motion)\//.test(visiblePath)?'animations':tools.includes(current)?'toolbox':'home';
  return 'home';
 }
@@ -384,14 +391,15 @@ function visit(path,{replace=false,auto=false,fresh=false,root=false}={}){
  render(next,auto,false,fresh);
 }
 const topics=[
- ['Preparation checks','exterior'],['Power off and remove the radio','factory-radio'],['Fit and wire the screen','dash'],
+ ['Prep','exterior'],['Factory screen removal','factory-radio'],['Fit and wire the screen','dash'],
  ['Test the connections','front-usb'],['Plan the camera cables','driver-door'],['Secure and seal','trunk'],
  ['Calibrate the cameras','factory-reverse'],['Final checks','steering-controls'],['Troubleshooting','climate']
 ];
-const sceneGroups=groups.map((g,i)=>({name:topics[i]?.[0]||g.name,steps:g.steps.map(s=>({...s,title:walkthrough.title(s)}))}));
+const chapterItems=(g,i)=>i===0?prepSteps:i===1?g.steps.filter(s=>installSteps.includes(s)):g.steps;
+const sceneGroups=groups.map((g,i)=>({name:topics[i]?.[0]||g.name,steps:chapterItems(g,i).map(s=>({...s,title:walkthrough.title(s)}))}));
 function stepLink(s,active){
- const selected=s===active&&state.visited,done=state.done.includes(s.id),n=steps.indexOf(s)+1;
- const number=n?String(n).padStart(2,'0'):'!';
+ const selected=s===active&&state.visited,done=state.done.includes(s.id),n=parseInt(s.tag.split(' ')[1],10);
+ const number=n?(prepSteps.includes(s)&&visiblePath!=='prep'?'P':'')+String(n).padStart(2,'0'):'!';
  return '<a class="indexRow" href="#'+s.id+'"'+(selected?' aria-current="step"':'')+'><span class="indexNum">'+number+'</span><span>'+esc(walkthrough.title(s))+'</span>'+(done?'<span class="doneTick" aria-label="Checked">✓</span>':'')+'</a>';
 }
 function showIndex(focus=false){
@@ -407,25 +415,36 @@ function showIndex(focus=false){
  }
  if(q){
   const specials={baseline:'shifter clutch gear lever shift park center console',fault:"fuse window reset troubleshooting",reverse:"rear back up camera reverse",boot:"door jamb grommet connector",minus:"battery terminal clamp",kit:"order shopping fitment",layout:"parts price cost supplies",records:"recall vin nissan techinfo",checkdrive:"finish test"};
-  const num=q.match(/^(?:step\s*)?0*(\d+)$/);
+  const num=q.match(/^(?:(prep|p|step)\s*)?0*(\d+)$/);
   const keys=q.split(/\s+/);
-  const hits=num&&steps[+num[1]-1]?[steps[+num[1]-1]]:all.filter(s=>{
+  const pool=num?.[1]==='step'?installSteps:visiblePath==='prep'||num?.[1]?prepSteps:installSteps;
+  const hits=num?pool.slice(+num[2]-1,+num[2]):(visiblePath==='prep'?prepSteps:[...installSteps,...recovery,...prepSteps]).filter(s=>{
    const body=[s.title,walkthrough.title(s),s.ch,s.id,...s.actions,s.caption,s.check,s.tip,s.use,s.tag,specials[s.id],altimaEvidence.get(s.id).detail].join(' ').toLowerCase();
    return keys.every(k=>body.includes(k))
   }).sort((a,b)=>Number(b.title.toLowerCase().includes(q))-Number(a.title.toLowerCase().includes(q)));
-  results.innerHTML='<div class="hits"><p role="status">'+(hits.length?hits.length+(hits.length===1?' match':' matches'):'No matches. Try a step number or a shorter name.')+'</p>'+hits.map(s=>stepLink(s,anchor)).join('')+'</div>';
+  results.innerHTML='<div class="hits chapterList"><p role="status">'+(hits.length?hits.length+(hits.length===1?' match':' matches'):'No matches. Try a step number or a shorter name.')+'</p>'+hits.map(s=>stepLink(s,anchor)).join('')+'</div>';
   return;
  }
  // One vertical index works by touch, keyboard and search. Preserve the exact
  // open chapter when returning from a lesson, including native browser Back.
- const names=['Preparation','Power & radio removal','Fit the screen','Test the screen','Camera locations','Mounts & reassembly','Calibration','Final checks','Troubleshooting'];
- const ranges=guide.map(g=>g.steps.map(s=>steps.indexOf(s)+1));
+ if(visiblePath==='prep'){
+  const section=(title,items)=>'<section class="prepSet"><h2>'+title+'</h2>'+items.map(s=>stepLink(s,anchor)).join('')+'</section>';
+  results.innerHTML='<div class="chapterList prepList"><div class="prepLead"><b>Before removing the screen</b><p>Keep the radio in place until the kit fits and you have the Nissan service procedure.</p><a href="#proof0">Check fit and wiring</a></div>'+
+   section('Car & workspace',prepSteps.slice(0,4))+section('Parts & tools',prepSteps.slice(4,9))+
+   '<div class="powerNote">Park, set the brake and chock the wheels. Turn the ignition off and move the key away. Confirm both Nissan wait times and the isolation method before touching any trim. If you can’t verify them, stop.</div>'+
+   section('Power isolation',prepSteps.slice(9))+
+   '<a class="sectionJump" href="#cover">Step 1 · Remove the factory screen</a></div>';
+  return;
+ }
+ const names=['Prep','Factory radio','Fit the screen','Test the screen','Camera locations','Mounts & reassembly','Calibration','Final checks','Troubleshooting'];
  results.innerHTML='<div class="chapterList">'+guide.map((g,i)=>{
-  const ns=ranges[i], span=ns[0]?(ns.length>1?String(ns[0]).padStart(2,'0')+'–'+String(ns.at(-1)).padStart(2,'0'):String(ns[0])):'Help';
+  if(!i)return '';
+  const items=chapterItems(g,i),ns=items.map(s=>installSteps.indexOf(s)+1);
+  const span=ns[0]?(ns.length>1?String(ns[0]).padStart(2,'0')+'–'+String(ns.at(-1)).padStart(2,'0'):String(ns[0])):'Help';
   const open=expanded===i;
   return '<section data-section="'+i+'"><h2><button type="button" data-route="'+i+'" aria-expanded="'+open+'" aria-controls="chapter-'+i+'"><span>'+span+'</span><b>'+esc(names[i])+'</b><i aria-hidden="true"></i></button></h2>'+
-   '<div id="chapter-'+i+'"'+(open?'':' hidden')+'>'+g.steps.map(s=>stepLink(s,anchor)).join('')+'</div></section>';
- }).join('')+'</div>';
+   '<div id="chapter-'+i+'"'+(open?'':' hidden')+'>'+items.map(s=>stepLink(s,anchor)).join('')+'</div></section>';
+ }).join('')+'<a class="sectionJump" href="#prep">Prep · Fit, tools and power</a></div>';
 }
 function jumpToGroup(i,current=false){
  const section=results.querySelector('[data-section="'+i+'"]');
@@ -459,7 +478,7 @@ function accordions(root,selector){
  });
 }
 accordions($('shoppingPanel'),'details.partRow');
-find.oninput=()=>{if(!find.value.trim())expanded=null;showIndex();window.scrollTo({top:0,behavior:'instant'})};
+find.oninput=()=>{if(!find.value.trim())expanded=visiblePath==='steps'?1:null;showIndex();window.scrollTo({top:0,behavior:'instant'})};
 find.onkeydown=e=>{if(e.key==='Enter'){
  e.preventDefault();find.blur();
  const links=results.querySelectorAll('a');
@@ -471,7 +490,7 @@ function menu(s){
  const link=([path,label])=>'<a href="#'+path+'">'+altimaSymbol(path)+'<span>'+label+'</span><i aria-hidden="true"></i></a>';
  const group=(title,items)=>'<section><h2>'+esc(title)+'</h2>'+items.map(link).join('')+'</section>';
  const task=[['details','Written instructions'],['gear','Tools & precautions'],['art',s.art==='dash'?'Control drawing':'Step drawing'],['prefs','Playback & text']];
- const library=destinations;
+ const library=[['prep','Prep'],...destinations];
  $('directory').innerHTML='<a class="profileLink" href="#home"><img src="art/sr-flash.svg" alt=""><span><b>Altima <em>SR</em></b><small>Project overview</small></span><i aria-hidden="true"></i></a><div class="menuGroups">'+group('Reference',library)+group(s.tag+' · '+walkthrough.title(s),task)+'</div>';
 }
 function positionHeader(s){
@@ -563,7 +582,9 @@ function showImage(src){
  root._sizeObserver=new ResizeObserver(paint);root._sizeObserver.observe(surface);paint();
 }
 function render(next,auto=false,restore=false,fresh=false){
- const hash=next.path,lesson=pageStep(hash),local=localPages.has(hash),task=lesson?hash:next.task;
+ const hash=next.path,lesson=pageStep(hash),local=localPages.has(hash);
+ const fromHome=next.trail.at(-1)==='home'||!next.trail.length;
+ const task=lesson?hash:fromHome&&!local&&isStep(byId.get(state.last))?state.last:next.task;
  const snap=restore&&(views.get(next.id)||readCache('altima-view-'+next.id));
  const context=local?pageStep(task):lesson;
  const same=context&&mounted===task&&!fresh&&!auto&&studio.session();
@@ -573,11 +594,11 @@ function render(next,auto=false,restore=false,fresh=false){
  refFrom=task.startsWith('ref/')?task.split('/')[1]:'';
  returnId=state.last;
  const id=hash,draw=isDrawing(id),gallery=id==='animations',shop=id==='parts'||draw||gallery;
- const lib=id==='steps'||id==='toolbox',proof=/^(ready|compare|proof[0-4])$/.test(id),finish=id==='finished',image=imageSource(hash);
+ const lib=id==='steps'||id==='prep'||id==='toolbox',proof=/^(ready|compare|proof[0-4])$/.test(id),finish=id==='finished',image=imageSource(hash);
  const targets={welcome:id==='home',directory:id==='more',imageView:image,library:lib,shoppingPanel:shop,recordsPanel:proof,finishPanel:finish,guideArea:lesson||id==='details'};
  for(const k of Object.keys(targets))$(k).hidden=!targets[k];
  document.body.dataset.page=draw?'drawings':image?'image':lesson?'guide':id;
- document.body.classList.toggle('inSteps',id==='steps');
+ document.body.classList.toggle('inSteps',id==='steps'||id==='prep');
  document.body.classList.toggle('inLibrary',lib||id==='parts');
  $('shoppingPanel').classList.toggle('partList',id==='parts');
  if(snap?.place&&!same)places.set(task,snap.place);
@@ -610,8 +631,10 @@ function render(next,auto=false,restore=false,fresh=false){
  positionHeader(context);
  if(proof)readiness();
  if(lib){
-  expanded=snap?.chapter??null;
-  find.value=id==='steps'&&snap?snap.query:'';
+  expanded=snap?.chapter??(id==='steps'&&!snap?1:null);
+  find.value=(id==='steps'||id==='prep')&&snap?snap.query:'';
+  find.placeholder=id==='prep'?'Find a prep check':'Find an installation step';
+  find.setAttribute('aria-label',find.placeholder);
   showIndex(false);
  }
  if(finish){
@@ -625,13 +648,13 @@ function render(next,auto=false,restore=false,fresh=false){
  if(id==='parts'&&snap?.parts)for(const el of $('shoppingPanel').querySelectorAll('.partRow'))el.open=snap.parts.includes(el.dataset.part);
  if(gallery&&snap&&$('sceneQuery')){$('sceneQuery').value=snap.query;$('sceneQuery').oninput()}
  const y=lesson?0:snap?.y||0;
- if(id==='steps'&&!snap&&!find.value&&pageStep(entry.trail.at(-1)||''))requestAnimationFrame(()=>{if(entry===next)jumpToGroup(guide.findIndex(g=>g.steps.includes(pageStep(taskPath))),true)});
+ if(id==='steps'&&!snap&&!find.value&&installSteps.includes(pageStep(entry.trail.at(-1)||'')))requestAnimationFrame(()=>{if(entry===next)jumpToGroup(guide.findIndex(g=>g.steps.includes(pageStep(taskPath))),true)});
   window.scrollTo({top:y,behavior:'instant'});
  if(!lesson&&snap?.focus)requestAnimationFrame(()=>{if(entry===next)[...document.querySelectorAll('main a[href^="#"]')].find(a=>a.hash===snap.focus&&a.getClientRects().length)?.focus({preventScroll:true})});
  if(!lesson&&y)requestAnimationFrame(()=>{
    if(entry!==next)return;
    const restored=snap?.row;
-   const row=id==='steps'&&restored&&restored.width!==window.innerWidth?[...document.querySelectorAll('#routeResults .indexRow[href]')].find(x=>x.hash===restored.hash&&x.getClientRects().length):null;
+   const row=(id==='steps'||id==='prep')&&restored&&restored.width!==window.innerWidth?[...document.querySelectorAll('#routeResults .indexRow[href]')].find(x=>x.hash===restored.hash&&x.getClientRects().length):null;
    window.scrollTo({top:row?window.scrollY+row.getBoundingClientRect().top-Math.min(Math.max(96,restored.offset),window.innerHeight*.65):y,behavior:'instant'});
  });
  if(afterResume){const done=afterResume;afterResume=null;if(lesson&&done.task===task)done.run()}
@@ -660,7 +683,8 @@ document.addEventListener('click',e=>{
  if(href.startsWith('#')){
   e.preventDefault();
   const dest=href.slice(1);
-  if(a.dataset.watch)watch(a.dataset.watch);
+  if(a.id==='startBtn')visit('cover',{fresh:true});
+  else if(a.dataset.watch)watch(a.dataset.watch);
   else if(dest===taskPath&&visiblePath!==taskPath&&entry.trail.includes(taskPath))resumeTask();
   else visit(dest);
  }else if(imageSource('zoom/'+href)){

@@ -9,3 +9,10 @@ This repository is the published site. The owner's private working notes are not
 - Narration timing: `voice/timing.json` and `narration.json` drive the 3D motion. Change them together or not at all.
 - Before publishing, test phone portrait and landscape, the expanded view, zoom, step navigation and the reassembly checks.
 - Commits use a GitHub no-reply email address, never a personal one.
+
+## Standing accuracy review for every release
+
+- Review the entire project even when the owner points out a single example. Verify the dashboard, exterior, tools, illustrated actions, spoken cues, safety notes, printable guides, and offline copy together. Keep earliest steps in Prep and start installation at screen removal. Preserve the verification gate on direct links and Resume.
+- Use the 2025 car evidence before drawing an action. Check the named source for what is visible, the point of view, how parts meet, and any movement. If the source only establishes the component or count, show that limited fact. Never animate a guessed clip, fastening sequence, pry point, connector assignment, target placement, or cable path as established. Use identification-only guidance for unresolved work. Keep private evidence out of public files.
+- Before publishing, independently check changed renders against the evidence. Inspect both sides of each operation and the first, contact, release and last frames. Check tool clearance, front and rear lettering, moving parts, sightlines and callouts. Review narrow and wide phone layouts, zoom, pan, Back, Next, Prep and resume. Check that rendered documents, narration, help and shopping advice preserve the same safety limits. Record the evidence and open questions in the local handoff.
+

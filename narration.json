@@ -8,7 +8,7 @@
  ],
  "baseline": [
   "First, make a record of what works today. This gives you something to compare with the finished install.",
-  "Park outdoors on level ground. Shift to park and set the parking brake. Clear the passenger seat. Check both air bag lights as described in step twenty four. Record when the radio shuts off.",
+  "Park outdoors on level ground. Shift to park and set the parking brake. Clear the passenger seat. Check both air bag lights as described in the radio and controls check. Record when the radio shuts off.",
   "Try the speakers, calls and steering wheel buttons. Disconnect wireless audio. Test charging and wired data at both front ports.",
   "Check the locks, windows, mirrors, hazards and trunk. For the original rear view, use the full parked test printed below. Keep the phone put away during that test.",
   "Write down any faults when you're back in park. Save your notes and photos until the entire job is finished."
@@ -84,8 +84,8 @@
   "Without both waits and the exact clamp instructions, leave everything connected. Keep away from air bag wiring."
  ],
  "cover": [
-  "Now look behind the original screen. This example is for orientation. Use the actual release points in your service drawing.",
-  "With power isolated, protect the console and screen edges. Locate the small cover between the screen and windshield.",
+  "The screen comes out with the radio. Leave the glass attached. Start with the trim behind the screen.",
+  "First, finish prep, including power isolation and both Nissan waits. Protect the screen and console. Find the panel between the screen and the windshield.",
   "Compare its outline to Metra Figure A. Use the panel tool at a confirmed release point. Support the plastic close to the clip.",
   "Protect the fragile front edge. Release one clip at a time. Ease it clear and account for all four clips before setting it aside.",
   "Stop if the trim bends, turns white or differs from the drawing. Leave the vents and hazard panel installed."
@@ -234,7 +234,7 @@
   "Check the view before making any permanent change. Use secure, removable fixtures while the car stays parked.",
   "With power isolated, secure the temporary mounts. Reconnect all four cameras, the harness and display. Restore switches, seals and panels. Check latches and cable slack.",
   "With ignition off, match the target count and pattern to the app. Center each cloth as shown. Use the specified reference edges and gaps, compare both sides and flatten folds.",
-  "Clear the area. Follow step twenty three. In Park, engine off, verify windows, locks, mirrors and both door indicators. Stop for tension or binding. Check orientation, coverage and markers in all feeds. Switch off before adjustments.",
+  "Clear the area. Follow the power restoration checklist. In Park, engine off, verify windows, locks, mirrors and both door indicators. Stop for tension or binding. Check orientation, coverage and markers in all feeds. Switch off before adjustments.",
   "If a view or marker is missing, stay with temporary mounts. Never drive with loose fixtures or temporary wiring."
  ],
  "permanent": [
@@ -253,7 +253,7 @@
  ],
  "mounted": [
   "Now test the actual rear view, with the camera secured and the trunk closed.",
-  "In Park, follow step twenty three, including window resets. Check both air bag lights per step twenty four. Both front door warning lamps should light briefly at ignition on. Check handles, locks, mirrors, windows and trunk release.",
+  "In Park, follow the power restoration checklist, including window resets. Check both air bag lights as in the radio and controls check. Both front door warning lamps should light briefly at ignition on. Check handles, locks, mirrors, windows and trunk release.",
   "Watch for binding or cable tension during window and mirror movement. Verify all four live views, including the direction each camera faces. Turn off before placing a target.",
   "With the area clear, repeat the parked reverse test. Confirm a centered, usable live rear image. Recheck after a fresh startup. Switch off and remove the target.",
   "Stop for any fault, frozen view, blocked lens or loss of the automatic rear picture. Keep the car parked."

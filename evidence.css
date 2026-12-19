@@ -262,3 +262,26 @@ html.sr body .studio.lesson .lessonBar .lessonName span{letter-spacing:-.024em}
 @media(horizontal-viewport-segments:2) and (orientation:landscape) and (min-width:520px){
  html.sr body .studio.lesson:not(.wide-view){--strip:env(viewport-segment-width 1 0,50vw);grid-template-columns:env(viewport-segment-width 0 0,50vw) var(--strip);column-gap:max(0px,calc(env(viewport-segment-left 1 0,50vw) - env(viewport-segment-right 0 0,50vw)))}
 }
+
+/* Installation and Prep each have their own index, with identical hit areas. */
+html.sr body #routeResults .prepList .prepSet h2{
+ font-size:clamp(1.08rem,2.4vw,1.28rem);font-weight:600;line-height:1.3;letter-spacing:-.025em;
+ color:#f5f4ff;margin:0;padding:1.3rem .55rem .55rem
+}
+html.sr body #routeResults .prepList .prepLead, html.sr body #routeResults .powerNote {
+ padding:1.2rem .55rem .75rem;max-width:62ch;font-size:1rem;color:#cfcee1;line-height:1.5
+}
+html.sr body #routeResults .prepList .prepLead b{font-size:1.24rem;letter-spacing:-.025em;line-height:1.3;font-weight:600;color:#f8f6ff}
+html.sr body #routeResults .prepList .prepLead p{margin:.48rem 0 .2rem;font-size:1.01rem;line-height:1.5;color:#cfcee1}
+html.sr body #routeResults .prepList .prepLead a,html.sr body #routeResults a.sectionJump{
+ display:flex;align-items:center;gap:.75rem;justify-content:flex-start;
+ color:#81f6da;text-decoration:none;min-height:46px;font-size:1.03rem;font-weight:600
+}
+html.sr body #routeResults a.sectionJump{margin-top:1rem;padding:1rem .55rem;border-top:1px solid #383846}
+html.sr body #routeResults :is(.prepLead a,a.sectionJump):after{content:"";width:.44rem;height:.44rem;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg)}
+html.sr body #routeResults :is(.prepLead a,a.sectionJump):is(:hover,:focus-visible){color:white}
+html.sr body #routeResults .powerNote{border-left:2px solid #ffb368;color:#ffdfbf;margin:1.2rem 0 0;padding:.1rem 1rem}
+html.sr body main #welcome #home .srReading #srPrep{min-width:4.5rem;padding-inline:1rem!important;color:#a1fbe8!important;border-radius:12px!important;background:#1c2b39!important}
+html.sr body main #welcome #home .srReading #srPrep:is(:focus-visible,:hover){background:#23464a!important;color:white!important}
+html.sr body .studio.lesson:not([hidden]) a.previewAlert[data-prep="true"]{font-size:clamp(.84rem,3.4vw,1rem);line-height:1.28;min-height:32px;padding:7px 6px}
+

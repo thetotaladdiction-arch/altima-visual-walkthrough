@@ -380,7 +380,7 @@ export function makeBench(T, id) {
   // Click-type torque wrench on the same axis: head, tube, a main scale with
   // newton-metre and inch-pound columns, locking grip and end knob. The scale
   // carries no setting: the value always comes from the Nissan specification.
-  function torqueWrench(p,len=2.7,face=0) {
+  function torqueWrench(p,len=2.7,face=0,printUnitMarks=true) {
     const arm=group(p);
     box(arm,satin,.1,.1,.15,0,0,-.165,.012);
     cyl(arm,satin,.18,.19,0,0,0,40,half);
@@ -399,9 +399,11 @@ export function makeBench(T, id) {
         const y=14+k*(H-28)/12, l=k%4?7:14;
         ctx.beginPath(); ctx.moveTo(W/2-l,y); ctx.lineTo(W/2,y); ctx.moveTo(W/2,y); ctx.lineTo(W/2+l*.9,y); ctx.stroke();
       }
-      ctx.font='bold 17px Arial, sans-serif'; ctx.textBaseline='middle';
-      ctx.save(); ctx.translate(W*.3,H/2); ctx.rotate(-half); ctx.textAlign='center'; ctx.fillText('N·m',0,0); ctx.restore();
-      ctx.save(); ctx.translate(W*.71,H/2); ctx.rotate(-half); ctx.textAlign='center'; ctx.fillText('in·lb',0,0); ctx.restore();
+      if(printUnitMarks){
+        ctx.font='bold 17px Arial, sans-serif'; ctx.textBaseline='middle';
+        ctx.save(); ctx.translate(W*.3,H/2); ctx.rotate(-half); ctx.textAlign='center'; ctx.fillText('N·m',0,0); ctx.restore();
+        ctx.save(); ctx.translate(W*.71,H/2); ctx.rotate(-half); ctx.textAlign='center'; ctx.fillText('in·lb',0,0); ctx.restore();
+      }
     },sy+.31,face-.8,1.6,{roughness:.45,metalness:.2},640);
     const gy=sy+.62;
     sleeve(arm,gun,.12,.1,.05,0,gy+.02,0);
@@ -1773,9 +1775,9 @@ export function makeBench(T, id) {
       if(guideRemoval)return guideRemoval(t,inspect);
       const oldPhase=inspect||id==='fault'?t:1-t;
       const phase=!talking()?oldPhase:id==='main'?1-at(27.3,29.9):id==='fault'?at(44.99,48.1):oldPhase;
-      const withdraw=soften(phase,.253,.868);
+      const withdraw=(id==='main'?.66:0)+(id==='main'?.34:1)*soften(phase,.253,.868);
       plug.position.x=-.004-1.11*withdraw;
-      const press=soften(phase,.043,.243)-soften(phase,.637,.903);
+      const press=id==='main'?0:soften(phase,.043,.243)-soften(phase,.637,.903);
       latch.rotation.z=-.154+.154*press;
       stage.position.x=.239*withdraw-.083;
       // A straight pull stays aligned with the socket. Only the whole assembly turns.
@@ -1851,7 +1853,7 @@ export function makeBench(T, id) {
       const lens=cam(camera,.688,0,-.081);
       return {camera,lock,lens};
     });
-    const dock=id==='layout'?null:group(stage);
+    const dock=id==='layout'?null:group(stage,-.14,0,0);
     if(dock){
       // Schematic rear shell and keyed opening, with no electrical contacts.
       stage.scale.setScalar(.752);
@@ -1859,7 +1861,7 @@ export function makeBench(T, id) {
       box(dock,dark,1.119,2.811,.095,-3.717,-.318,.628,.045);
       for(let i=0;i<5;i++) box(dock,ink,.742,.074,.05,-3.718,-1.487+i*.13,.679,.022);
       for(const s of [-1,1])fastener(dock,-3.71+s*.411,.924,.685);
-      text(dock,'360°',1.003,.422,-3.71,-.472,.686,sea);
+      text(dock,'VERIFY',1.003,.422,-3.71,-.472,.686,charcoal,'#ffc077');
       const inlet=group(dock,-2.902,-.468,0,0,0,half);
       socketWalls(inlet,ink,1.123,.428,1.064,.085,.019,true);
       paddedRest(dock,2.696,-.469,-.214,1.704,3.28).rotation.x=half;
@@ -1879,13 +1881,15 @@ export function makeBench(T, id) {
       stage.rotation.set(.084,.189-.328*soften(focus,0,1),0);
       single.position.y=1.301+.119*soften(focus,.038,.38);
       four.position.y=-.138;
-      const dockGap=id==='avm'&&!inspect?(talking()?1-at(27.95,31.96):1-soften(t,.6,.728)):0;
-      four.position.x=.687*dockGap;
+      const compareDock=id==='avm'&&!inspect?(talking()?at(27.95,31.96):soften(t,.6,.728)):0;
+      // Keep a visible gap at the unverified receiver and all four branches.
+      four.position.x=dock ? .49-.11*compareDock : 0;
       leads.forEach(({camera,lock,lens},i)=>{
         const moving=inspect?t:id==='layout'?t:1-t;
         const phase=inspect?moving:id==='avm'?1:id==='label'?
           (talking()?1-at(14.22+i*1.285,16.16+i*1.285):1-soften(t,.4+i*.028,.445+i*.028)):moving;
-        const out=soften(phase,.159,.941);
+        const travel=soften(phase,.159,.941);
+        const out=dock ? .91+.09*travel : travel;
         camera.position.x=2.129+.868*out-four.position.x;
         lock.position.x=.113+.055*soften(phase,.017,.156);
         lens.rotation.y=-.068-.133*out;
@@ -2166,12 +2170,11 @@ export function makeBench(T, id) {
       return g;
     };
     if(torque) {
-      // Click-type torque wrench with newton-metre and inch-pound columns.
-      // The barrel shows no setting: the value comes from the Nissan page.
+      // Neutral scale ticks show the tool without suggesting a setting or units.
       const holder=group(stage,0,.42,0,0,0,.14);
       const wrench=lay(holder,-2.55,0,0,[1,0,0],[0,-1,0]);
       wrench.scale.setScalar(1.72);
-      torqueWrench(wrench,2.75,half);
+      torqueWrench(wrench,2.75,half,false);
       const socket=group(holder,-2.55,0,0,pi);
       socket.scale.setScalar(.8);
       driveSocket(socket,true);
@@ -2215,7 +2218,8 @@ export function makeBench(T, id) {
       for(let i=0;i<=96;i++){const a=i*pi/8; helix.push([.152*Math.cos(a),.33+.7*i/96,.152*Math.sin(a)]);}
       wire(bolt,satin,.014,helix,96);
       const legend=group(stage);
-      text(legend,'10 mm',1.168,.441,0,0,.53,sea);
+      const socketLesson=id==='tool-socket';
+      text(legend,socketLesson?'10 mm SOCKET':'10 mm',socketLesson?2.056:1.168,.441,0,0,.53,sea);
       legend.legendMaterial=legend.children[0]?.material;
       target(1,socket,'10 mm socket',.41,.62,0);
       if(id==='tool-socket'){
@@ -2252,10 +2256,12 @@ export function makeBench(T, id) {
         const fade=inspect?1:soften(t,.16,.24)*(1-soften(t,.56,.64))+soften(t,.84,.9);
         legend.visible=fade>0;
         if(legend.legendMaterial) legend.legendMaterial.opacity=fade;
-        // Before the joints seat, the legend stands right of the socket, clear
-        // of the bolt; later it sits under the seated socket.
+        // In the tool lesson the legend follows the socket, away from the bolt.
         const early=!inspect&&t<.72;
-        const lx=early?2.2:set.position.x+socket.position.x+.46, ly=early?.68:Math.min(socket.position.y,0)-.74, c=Math.cos(.24), sn=Math.sin(.24);
+        const socketCenter=set.position.x+socket.position.x+.46;
+        const lx=early&&!socketLesson?2.2:socketCenter;
+        const ly=early?(socketLesson?socket.position.y+.88:.68):Math.min(socket.position.y,0)-.74;
+        const c=Math.cos(.24), sn=Math.sin(.24);
         legend.position.set(-.3+lx*c-ly*sn,1.0+lx*sn+ly*c,.5);
       };
     }
@@ -2457,14 +2463,14 @@ export function makeBench(T, id) {
       sleeve(seal,rubber,.561,.537,.021,0,y,0);
     }
     text(stage,'NO CUT YET',2.287,.495,.604,-1.29,.854,'#9e4024');
-    // The kit's paper template behind the example bracket: compare first.
+    // Illustrate the kind of paper template required without implying a kit pattern.
     decal(stage,2.5,1.9,(ctx,W,H)=>{
       ctx.fillStyle='#f3f1ea'; ctx.fillRect(0,0,W,H);
       ctx.strokeStyle='#2b3036'; ctx.lineWidth=2.5; ctx.setLineDash([9,7]);
       rounded(ctx,W*.2,H*.18,W*.6,H*.64,14); ctx.stroke(); ctx.setLineDash([]);
       ctx.beginPath(); ctx.moveTo(W/2-16,H/2); ctx.lineTo(W/2+16,H/2); ctx.moveTo(W/2,H/2-16); ctx.lineTo(W/2,H/2+16); ctx.stroke();
       ctx.beginPath(); ctx.arc(W/2,H/2,10,0,2*pi); ctx.stroke();
-      ctx.fillStyle='#2b3036'; ctx.font='bold 13px Arial, sans-serif'; ctx.textAlign='center'; ctx.fillText('TEMPLATE',W/2,H*.12);
+      ctx.fillStyle='#2b3036'; ctx.font='bold 13px Arial, sans-serif'; ctx.textAlign='center'; ctx.fillText('EXAMPLE TEMPLATE',W/2,H*.12,W*.9);
     },-1.235,-.05,-.95,0,0,0,{roughness:.85,metalness:0});
     target(1,mount,'Example bracket',-.245,-.643,.591);
     target(2,seal,'Rubber grommet',.589,.309,0);

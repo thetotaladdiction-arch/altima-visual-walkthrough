@@ -32,7 +32,8 @@ let count=0;
 function phase(id,name,summary){guide.push({id,name,summary,steps:[]})}
 function step(id,gate,title,art,caption,use,actions,check,tip,refs=[],kind='step'){
  const ch=guide[guide.length-1],tool=kind==='tool';
- const tag=tool?'Tool '+(tools.length+1):gate<0?'Recovery':'Step '+(++count);
+ const ordinal=tool||gate<0?0:++count;
+ const tag=tool?'Tool '+(tools.length+1):gate<0?'Recovery':ordinal<=12?'Prep '+ordinal:'Step '+(ordinal-12);
  (tool?tools:ch.steps).push({id,gate,title,art,caption,use,actions,check,tip,refs,tag,stop:gate!==0||id==='kit',ch:tool?'Tool tray':ch.name});
 }
 
@@ -44,7 +45,7 @@ step("look",0,"Match your dashboard","dash","Compare the center stack drawing wi
 "Stop if you have the 12.3-inch screen, Bose audio or a different layout. Metra’s removal steps and this wiring plan cover only the 8-inch standard radio.",
 "The goal is a 13.3-inch Joying screen with four cameras. Keep the Nissan speakers, controls and original parts for a return to stock.",[metra,rec]);
 step("baseline",0,"Make a before-and-after record","baseline","Use the same phone and cables before and after.","Wheel chocks, phone, USB-C and USB-A data cables, notebook",[
-"Park outdoors on level ground in P with the parking brake on. Empty the passenger seat. At ON, check both air bag lights as in step 24. Write down your presets. Switch off and note when the radio stops, including when the driver’s door opens.",
+"Park outdoors on level ground in P with the parking brake on. Empty the passenger seat. At ON, check the airbag warning light and the passenger airbag status light against Nissan’s instructions. Write down your presets. Switch off and note when the radio stops, including when the driver’s door opens.",
 "Check sound at each corner, AM, FM, SiriusXM, the wheel audio, phone and voice buttons, calls, the microphone and phone projection. With Bluetooth audio and wireless projection off, test charging and data at USB-C 1 and USB-A 2, and AUX if used.",
 "Check each window (one-touch where marked A), locks, handles, both mirrors, hazards and trunk release. Note if the blind-spot lamps by the mirrors light at ON. Do the factory reverse check below. Write results only back in P."],
 "Record existing faults. Put the phone away before shifting. Stay seated and stop for any abnormal warning light.",
@@ -110,8 +111,8 @@ step("off",1,"Isolate the battery and wait again","battery","The disconnected cl
 "Keep the ignition OFF and the key away. Time the full post-disconnection wait specified for this car before touching any connector. The animation does not time the wait."],
 "Stop if the clamp can spring back or the wait is unknown. Leave air bag connectors and harnesses completely alone.",
 "‘Isolate power’ means Park, shutdown wait, clamp off and secured, then the second wait. Repeat it before changing installation wiring, including camera or display harnesses.",[off,service,om("Airbag precautions",82)]);
-step("cover",1,"Lift off the trim panel behind the screen","cap","Metra Figure A shows the four-clip panel behind the 8-inch screen. Protect the fragile front edge.","Plastic panel removal tool and two soft towels",[
-"Keep power isolated after steps 10–12. Protect the screen and console. From the passenger seat, look between the windshield and the back of the factory screen for the trim panel.",
+step("cover",1,"Remove the factory screen","cap","The factory screen comes out with the radio. Start with the four-clip trim panel behind it. Leave the glass attached.","Plastic panel removal tool and two soft towels",[
+"Keep power isolated after both Nissan waits. Protect the screen and console. From the passenger seat, look between the windshield and the back of the factory screen for the trim panel.",
 "Compare the panel with Metra Figure A. Confirm the release points and direction on your car. Use the plastic panel tool only at a confirmed point and support the plastic beside the clip.",
 "Release the clips one at a time. Lift the panel clear and lay it on a towel. Account for all four clips. Check Nissan’s instructions if a clip stays in the dash."],
 "All four clips are released and the panel is off in one piece. Stop if the plastic bends, cracks or turns white, or if it differs from Figure A. Leave the vents and hazard panel in place.",
@@ -206,7 +207,7 @@ phase("route","Plan all four cable paths","Inspect the entire route before commi
 step("length",1,"Check cable reach before opening trim","route","Measure around bends and moving joints. A cable can reach even when its plug will not fit.","String, tape, marker, service drawings and connector measurements",[
 "While everything is intact, trace four candidate routes with string against the service diagrams. Include the connector bodies, bends, trunk and door movement, slack and access for service.",
 "Confirm the documented firewall and door passages, protected attachment points and keep-out areas, including the curtain air bags in the roof rails. Compare each string with its labeled cable. Stop for any unknown passage.",
-"Before isolating power, confirm the required window positions for both front doors. If Nissan specifies fully down, lower both now. Complete steps 10–12, then unplug and label the cameras. Keep the ends clean and dry."],
+"Before isolating power, confirm the required window positions for both front doors. If Nissan specifies fully down, lower both now. Complete the full power isolation procedure, including both waits, before unplugging and labeling the cameras. Keep the ends clean and dry."],
 "Do not enter trim or route cables until every path has a documented plan. Recheck actual clearances as panels open. Never disturb airbag paths, restraints, pedals or factory sensor wiring.",
 "If a cable falls short, confirm a compatible extension. Keep molded ends intact. No holes, crushed seals or exposed metal edges.",[off,service,om("Power windows",176),om("Nissan • restraint systems",80)]);
 step("front",2,"Inspect the front route and sensors","front","The sketch cannot define a safe sensor clearance or mounting site.","Service drawings, inspection light and mirror",[
@@ -236,14 +237,14 @@ step("boot",2,"Check both ends of each door boot","boot","A flexible rubber slee
 "Keep connections dry and supported. Confirm cable length and how to restore the barrier before continuing.",[service,om("Airbag precautions",82)]);
 step("mirror",2,"Check clearance under both mirrors","mirror","The mirror drawing illustrates clearance only. Confirm the housing and equipment on your car.","Actual mount, supplied template and mirror procedure",[
 "Stay on this door with power isolated. Match its mirror, base and wiring to Nissan’s drawing. The blind-spot lamp is inside, on the door’s upper front corner by the mirror.",
-"Check clearance for glass, motor, heater if fitted, pivot and wiring. Never force the glass or restore power while the panel is off. Check powered movement after reassembly at step 34.",
-"Photograph the position and slack. Restore wiring, handle cables, seals and trim. Check the latch and handles. Repeat steps 31 through 33 on the other door before testing power."],
+"Check clearance for glass, motor, heater if fitted, pivot and wiring. Never force the glass or restore power while the panel is off. Check powered movement during the temporary camera test after reassembly.",
+"Photograph the position and slack. Restore wiring, handle cables, seals and trim. Check the latch and handles. Repeat the panel, door boot and mirror checks on the other door before testing power."],
 "Leave the glass and housing intact if access, clearances or a valid template are missing. Never drill from this sketch.",
-"Check the actual view at step 34. A surround-view mirror drawing cannot prove clearance. Keep the inside blind-spot lamp visible.",[["Mirror variants",catalog+"body--outside-mirrors"],om("Mirror operation",219),om("Blind-spot lamp location",311),service]);
+"Check the actual view during the temporary camera test. A surround-view mirror drawing cannot prove clearance. Keep the inside blind-spot lamp visible.",[["Mirror variants",catalog+"body--outside-mirrors"],om("Mirror operation",219),om("Blind-spot lamp location",311),service]);
 step("fix",2,"Test the temporary positions","four","Check all four views and target visibility while the mounts are reversible.","Secure temporary fixtures, approved targets and the kit layout",[
 "With power isolated, secure the temporary mounts. Reconnect all four cameras, the harness and display. Restore switches, seals and panels. Check latches and cable slack.",
 "With ignition off, match the target count and pattern to the saved app diagram. Use its specified axes, reference edges and gaps. Compare both sides and flatten folds.",
-"Clear the area. Follow step 23. In P, engine off, verify windows, locks, mirrors and both blind-spot lamps. Stop for tension or binding. Check orientation, coverage and markers in all feeds. Switch off before adjustments."],
+"Clear the area. Follow the reconnection procedure. In P, engine off, verify windows, locks, mirrors and both blind-spot lamps. Stop for tension or binding. Check orientation, coverage and markers in all feeds. Switch off before adjustments."],
 "If a view or marker is missing, stay with temporary mounts. Never drive with loose fixtures or temporary wiring.",
 "Mark the angles on tape. Repeat full isolation before touching plugs or trim. If a window’s one-touch close then fails, use the window reset under Troubleshoot. Never test auto-reverse with a hand.",[on,off,cams]);
 phase("secure","Secure and reseal","Use the actual mounting specifications after temporary checks pass.");
@@ -260,7 +261,7 @@ step("close",3,"Reassemble the doors, trunk and dash","frame","Close each area o
 "No part moves or pinches. The controls, sight lines, passenger airbag area and footwells remain clear.",
 "Never pull the assembly into place with screws. Isolate power before reopening any panel or changing any connection.",[off,service,["Trunk trim",catalog+"body--interior-trim-trunk"]]);
 step("mounted",3,"Check the installed rear view and doors","reverse","The screen must show the actual area behind the closed trunk.","Baseline notes, wheel chocks and a soft stationary target",[
-"In P, follow step 23, including the window check. Check both air bag lights per step 24. Both blind-spot lamps by the mirrors should light briefly at ON. Check handles, locks, mirrors, windows and trunk release.",
+"In P, follow the reconnection procedure, including the window check. Repeat the airbag warning and passenger status light checks. Both blind-spot lamps by the mirrors should light briefly at ON. Check handles, locks, mirrors, windows and trunk release.",
 "Watch for binding or cable tension during window and mirror movement. Verify all four live views, including the direction each camera faces. Turn off before placing a target.",
 "With the area clear, repeat the parked reverse test. Confirm a centered, usable live rear image. Recheck after a fresh startup. Switch off and remove the target."],
 "Stop for any fault, frozen view, blocked lens or loss of the automatic rear picture. Keep the car parked.",

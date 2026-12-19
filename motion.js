@@ -175,7 +175,7 @@ function motionIndex(groups,back,tag,escape){
     '<div class="motionLinks"><a href="#motion/'+s.id+'">'+out+'</a><a href="#motion/'+s.id+'/in">'+inside+'</a></div></article>';
  }).join('')+'</div></section>';
  return '<div class="sceneTop"><label class="motionSearch"><input type="search" id="sceneQuery" aria-label="Find an animation" placeholder="Search animations"></label><a href="#drawings">Diagrams</a></div>'+
-  '<div class="scopeHint"><b>Preview only until your checks pass.</b> Keep the car intact through step 9. Use the matching service procedure for work order, fastener locations and torque.</div>'+
+  '<div class="scopeHint"><b>Preview only until your checks pass.</b> Finish the fit and power checks in Prep before touching the radio. Use the matching service procedure for work order, fastener locations and torque.</div>'+
   '<p id="sceneCount" role="status">51 lessons and references</p>'+
   groups.map(chapter).join('');
 }
