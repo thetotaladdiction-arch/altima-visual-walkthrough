@@ -88,11 +88,14 @@ function radioScope(){
  const relevant=held.filter(s=>radio.includes(s.id));
  const added=held.length-relevant.length;
  return `<aside class="radioReview" aria-label="Radio installation requirements">
- <p><strong>Radio first?</strong> Verify automatic factory rear view without the 360° kit. Joying says its vehicle adapter replaces Connects2. Keep the factory radio installed until all four checks pass.</p>
+ <p><strong>Radio first?</strong> Leave the 360° kit for later. Joying says its Altima adapter replaces Connects2. Automatic factory rear view in Reverse is still unconfirmed. Keep the factory radio installed until all four checks pass.</p>
  <details><summary>Open items · ${relevant.length} radio &amp; shared · ${added} camera</summary>
  <p>These counts refer to lessons awaiting evidence. One document can settle several.</p>
- <dl><dt>Joying · before payment</dt><dd>Get the completed frame test, mounting instructions and cable clearances. Match the adapter ID and diagram to the 2025 8-inch standard system. Verify the factory camera supply, video and Reverse signal without the added cameras. Confirm controls, USB data and the antenna adapter.</dd>
- <dt>Nissan · before removal</dt><dd>Use the 2025 Altima service manual <b>SM25EA0L34</b> or have Nissan confirm the procedures. Check both waits, the negative clamp pinch nut, radio fasteners, connector locks, refit, resets and recovery. Use the 8-inch audio wiring diagrams in eWD. Leave any unknown connection alone.</dd></dl>
+ <dl><dt>What Joying confirmed</dt><dd>Joying expects the steering buttons and parking alerts to work and offers a USB adapter. The bench demo shows the screen in the frame. The metal receiver is separate. It does not show where the receiver mounts in the Altima.</dd>
+ <dt>Before paying</dt><dd>Match the frame, receiver support, cable clearance, adapter ID and wiring diagram to the 8-inch standard system. Confirm the factory camera supply, video and Reverse signal with the 360° kit unplugged. Check phone and voice controls, data on both USB ports, antenna power and return terms.</dd>
+ <dt>Free Nissan references</dt><dd>Six accessory guides describe a delay after shutdown with doors closed and another after battery isolation. The seven guides disagree on clamp torque. Do not use them as the radio service procedure.
+ <br><a href="https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/W/X/1WX32.PDF#page=6" rel="noreferrer">Recorder · p. 6, 20</a> · <a href="https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/X/K/1XK39.PDF#page=5" rel="noreferrer">USB · p. 5, 8</a> · <a href="https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/W/Z/1WZ6.PDF#page=24" rel="noreferrer">Virtual key · p. 24</a></dd>
+ <dt>Before removal</dt><dd>Use Nissan’s 2025 Altima <b>SM25EA0L34</b> or an equivalent vehicle-specific procedure. Verify shutdown and disconnect waits, clamp nut torque, radio fasteners, connector locks, refit and resets. Match the 8-inch audio wiring diagrams to the actual adapter. Leave unknown plugs connected.</dd></dl>
  <p>${relevant.map(s=>itemHref(s.id,({off:'Isolation',plugs:'Factory plugs',main:'Adapter',antenna:'Antenna',reconnect:'Reconnect',close:'Refit',restore:'Recovery'})[s.id])).join(' · ')}</p>
  <p>The added cameras have separate checks for inputs, routing, mounts and calibration. Those checks still apply if you install the kit.</p>
  <p><a href="https://www.nissan-techinfo.com/?tab=publications" rel="noreferrer">Nissan publications</a> · <a href="https://static.nhtsa.gov/odi/tsbs/2023/MC-10237564-0001.pdf#page=6" rel="noreferrer">Find the wiring diagrams</a></p>
@@ -103,7 +106,7 @@ function radioScope(){
 function radioChecks(){
  return `<aside class="radioReview">
  <h3>Radio only · final parked checks</h3>
- <p>Record the original behavior first. Repeat only after documented refit, power restoration and resets. Leave the 360° work for the separate camera checklists.</p>
+ <p>First, record whether the factory screen switches to the rear camera automatically in Reverse. That gives you a baseline. It does not establish what the new receiver will do. Repeat only after documented refit, power restoration and resets. Leave the 360° work for the separate camera checklists.</p>
  <details><summary>How to check the radio safely</summary>
  <p>Check secure mounting, clear vents, hazard access and unobstructed sight lines. Compare startup warnings, key detection, USB data, wheel buttons, calls, speakers and shutdown with the original radio.</p>
  <p>Use the <a href="#reverse">parked Reverse procedure</a> in a clear, level outdoor area with the trunk shut and brakes secured. Do not move the car. The live rear image should appear automatically within two seconds of R, stay visible and return on the next selection. Compare the direction and coverage with the factory display. Check parking alerts separately. Never stage a hazard.</p>

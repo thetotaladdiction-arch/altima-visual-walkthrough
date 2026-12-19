@@ -30,7 +30,7 @@ function shoppingMarkup(back,tag){
  [[ "Receiver and 360° option",rec[1]],["Paper preview",paper],["Fit checklist","#kit"]]],
  ["One set","Four Joying cameras","The selected option includes four cameras, the camera harness and the activation fee. Cloth is separate. Match the mounts and extensions to the packing list. The exact camera sensor and how the factory rear camera can be retained with this kit are unresolved.",
  [["Camera reference only",cams[1]],["Package checklist",bundle[1]],["Camera check","#avm"]]],
- ["Request from Joying","Frame and vehicle wiring","Joying agreed to test the frame before payment. Get the installed photos, support and fastener details, cable clearance, adapter ID, any decoder profile and the matching connection diagram. Confirm steering audio, phone and voice controls, both front data ports, automatic reverse, AM/FM power and normal shutdown. Keep the original speakers and factory camera wiring.",
+ ["Request from Joying","Frame and vehicle wiring","The bench test shows the display lead passing through the frame. That lead connects the screen to the receiver. The vehicle harness is a separate part. Get the receiver mounting instructions, fasteners, clearance, adapter ID, decoder details and connection diagram. Joying expects steering buttons and parking alerts to work. Check phone and voice controls, both front USB data ports, AM/FM power, shutdown and automatic factory rear view without 360°.",
  [["Trial position","#trial"],["Controls","#computer"]]],
  ["Sold separately","Calibration targets","Joying's four-camera listing excludes the cloth. SMARTY Trend shows 4.4 × 1.2 m and 1.6 × 1.2 m sizes for L-023. Get Joying’s required pattern, target count and layout for the supplied kit and firmware before choosing a print. Ask the mat vendor which pieces the listing includes.",
  [["SMARTY Trend L-023",mats[1]],["Long target drawing","https://smarty-trend.com/12627-large_default/calibration-cloth-for-installing-the-360-surround-view-system.jpg"],["Calibration checklist","#mats"]]],
@@ -48,7 +48,7 @@ function shoppingMarkup(back,tag){
  function catalogUrl(x){return "https://parts.nissanusa.com/v-2025-nissan-altima--sr--2-5l-l4-gas/"+x}
  const pictures=['trial','avm','main','mats','antenna','plugs','tools','records','kit'];
  const tags=['JY-UTS23N12','360° option · one set','Fit check pending','Sold separately','Verify connectors','On hold','Workshop','Vehicle records','Order terms'];
- return '<div class="paymentNote"><strong>Wait for fit confirmation before paying.</strong> The proposed Joying adapter replaces Connects2. You still need the frame test and exact harness diagram.</div>'+
+ return '<div class="paymentNote"><strong>Wait for fit confirmation before paying.</strong> Joying says its Altima adapter replaces Connects2. The frame was shown on a bench. In-car mounting and the exact harness still need confirmation.</div>'+
  '<div class="shelf">'+rows.map(([a,b,c,refs],i)=>'<details class="partRow" data-part="'+pictures[i]+'">'+
  '<summary>'+(altimaEvidence.get(pictures[i]).hold?'':'<img src="posters/'+pictures[i]+'.jpg" loading="lazy" alt="">')+'<span>'+b+'<small>'+tags[i]+'</small></span></summary>'+
  '<div class="partBody"><p>'+c+'</p>'+
