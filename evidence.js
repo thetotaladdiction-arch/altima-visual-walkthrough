@@ -8,6 +8,9 @@ const altimaEvidence=(()=>{
  const service=['Nissan factory service information','https://www.nissan-techinfo.com/'];
  const dash=['Nissan 2025 SR instrument-panel diagram','https://parts.nissanusa.com/v-2025-nissan-altima--sr--2-5l-l4-gas/body--instrument-panel'];
  const door=['Nissan 2025 SR front-door parts diagram','https://parts.nissanusa.com/v-2025-nissan-altima--sr--2-5l-l4-gas/body--interior-trim-front-door'];
+ const bumper=['Nissan 2025 SR front bumper parts','https://parts.nissanusa.com/v-2025-nissan-altima--sr--2-5l-l4-gas/body--bumper-and-components-front'];
+ const deckTrim=['Nissan trunk-lid trim 84966-9HB1A','https://parts.nissanusa.com/parts/nissan-trunk-trim-panel-849669hb1a'];
+ const deckClips=['Nissan 2025 SR trunk-lid hardware diagram','https://parts.nissanusa.com/v-2025-nissan-altima--sr--2-5l-l4-gas/body--hardware-fasteners-and-fittings?assembly=15'];
  const mirror=['Nissan 2025 SR outside-mirror variants','https://parts.nissanusa.com/v-2025-nissan-altima--sr--2-5l-l4-gas/body--outside-mirrors'];
  const radio=['Joying JY-UTS23N12 product reference','https://www.joyingauto.com/13-3-inch-qualcomm-android-car-radio-with-coaxial-output-and-96khz-24bit-audio.html'];
  const camera=['Joying four-camera kit and connection reference','https://www.joyingauto.com/a-complete-set-of-360-camera-with-4pcs-monitors-1080p-sony-imx307-sensor.html'];
@@ -34,12 +37,13 @@ const altimaEvidence=(()=>{
  put('avm label','Exact camera harness needed','The vendor lists a 12-pin input on supported radios and a four-camera kit. Do not identify sockets, connector orientation or cable labels from a generic picture.',[camera,radio],true);
  put('function activation lens reverse mounted checkdrive','Simulated screen or test view','Use the actual screen while parked. The illustration does not prove menu labels, automatic reverse, rear alerts, sound or a successful camera test.',[nissan,radio,camera]);
  put('length','Measurement example','Measure the protected route and connector clearance on your car. The illustrated lines are not usable cable routes.',[service,camera]);
- put('front rear','Verified camera route needed','Use the exact service diagrams and supplied mounts. The bumper or trunk geometry shown in a generic model cannot determine a safe mounting or cable path.',[service,camera],true);
+ put('front','Front camera mounting and wire route not verified','Nissan identifies the front bumper parts. Neither the diagram nor the camera listing shows an approved Joying mounting point or cable path on this car.',[bumper,service,camera],true);
+ put('rear','Trunk-lid trim identified; rear camera route not verified','Nissan lists the factory deck-lid liner and trunk hardware. Those drawings do not show the clip-release order or a safe route for the new camera cable.',[deckTrim,deckClips,service,camera],true);
  put('door boot','Exact door procedure needed','Use a matching 2025 service procedure and approved wire passage. The parts diagram identifies assemblies; it does not establish release points or a path through the connector.',[door,service],true);
  put('mirror permanent','Exact mount and template needed','The stock non-camera mirrors and factory camera variants are different. Do not drill, cut or copy a hole position without the actual mount, template and confirmed clearance.',[mirror,service,camera],true);
  put('fix','Temporary-position example','Camera positions are only examples. Use approved temporary fixtures and check the actual views before committing to a mount.',[camera,service]);
  put('close restore','Exact reassembly procedure needed','Use the matching service procedure, your own baseline records and verified fasteners. The model cannot identify what to reconnect or how to set torque.',[service,dash],true);
- put('space mats dimensions corners seams','Calibration example only','Use the exact app profile, targets and measurement points supplied for your kit. Never copy the drawn distances, target corners or camera offsets.',[camera,mat]);
+ put('space mats dimensions corners seams','Exact calibration instructions needed','The mat listing shows the available sizes. It does not establish where to place them, which corners to select, or which measurements to enter in the Joying app. Use the instructions for the exact firmware and camera kit, not the illustrated measurements.',[camera,mat],true);
  put('fault','Troubleshooting concept','Use the last known working state. A schematic picture is not a diagnosis or wiring map.',[service]);
  put('tool-socket tool-bits tool-torque tool-safegear tool-measurekit tool-holdtools','Tool demonstration','Confirm the actual tool and the manufacturer instruction before using it on your car.');
  function get(id){return rules[id]||{label:'Unverified reference',detail:'Compare with the manufacturer procedure before working.',links:[],hold:true}}
