@@ -306,9 +306,9 @@ function destroy(scene){
  materials.forEach(m=>{Object.values(m).forEach(v=>{if(v?.isTexture)textures.add(v)});m.dispose()});
  geometries.forEach(g=>g.dispose());textures.forEach(t=>t.dispose());
 }
-const sedanModule=()=>import('./models/sedan.js?v=47');
-const dashModule=()=>import('./models/dash.js?v=47');
-const pickerModule=()=>import('./models/pick.js?v=47');
+const sedanModule=()=>import('./models/sedan.js?v=48');
+const dashModule=()=>import('./models/dash.js?v=48');
+const pickerModule=()=>import('./models/pick.js?v=48');
 export async function buildModel(host,lessonId,valid=()=>true){
  const locationOnly=locationSubjects.has(lessonId),ground=!!groundViews[lessonId];
  const id=({off:'minus',reconnect:'minus',restore:'look'})[lessonId]||lessonId;
@@ -316,14 +316,15 @@ export async function buildModel(host,lessonId,valid=()=>true){
  const car=ground||carIds.has(id)&&!detailIds.has(id)&&!testIds.has(id),dash=dashIds.has(id)||id==='plugs';
  const cabin=locationOnly?null:cabinScenes[id];
  const cabinModule=cabin?await dashModule():null;
- const benchModule=()=>import('./models/bench.js?v=47');
+ const benchModule=()=>import('./models/bench.js?v=48');
  const importContextCar=async()=> (await sedanModule()).makeSedan(T);
- const detailsModule=()=>import('./models/detail.js?v=47');
+ const detailsModule=()=>import('./models/detail.js?v=48');
  const [lib,{createPicker}]=await Promise.all([
-  ground?sedanModule():detailIds.has(id)?detailsModule():testIds.has(id)?import('./models/cameras.js?v=47'):car?sedanModule():dash?dashModule():benchModule(),
+  ground?sedanModule():detailIds.has(id)?detailsModule():testIds.has(id)?import('./models/cameras.js?v=48'):car?sedanModule():dash?dashModule():benchModule(),
   pickerModule()
  ]);
  const trimDetails=id==='close'?await detailsModule():null;
+ const switchLib=lessonId==='reconnect'?await dashModule():null;
  if(!active())return;
  init();
  const contextCar=(id==='park'||detailIds.has(id)&&id!=='length')?(await importContextCar()):null;
@@ -333,7 +334,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
  studioLights(scene,car);renderer.toneMappingExposure=1.05;
  // The camera jig and brushed case are lit by the same softboxes as the cabin.
  if(id==='avm'){scene.environmentIntensity=.94;renderer.toneMappingExposure=1.01}
- const survey=car && !ground && id!=="home"?await import('./models/survey.js?v=47'):null;
+ const survey=car && !ground && id!=="home"?await import('./models/survey.js?v=48'):null;
  if(!active()){destroy(scene);return}
  const rail=rails[id]||survey?.surveyRail?.(id);
  const receiverMaker=dash&&['kit','mount','trial','checkdrive'].includes(id)?(await benchModule()).makeBench:null;
@@ -354,6 +355,11 @@ export async function buildModel(host,lessonId,valid=()=>true){
  // A topic may span several real areas. Keep the alternate objects hidden
  // outside their cue, with no moving car parts during an evidence hold.
  const inserts=Object.create(null);
+ if(id==='fix'){
+  inserts.inventory={root:new T.Group()};
+  createGroundStudy(T,inserts.inventory.root,'permanent');
+ }
+ if(switchLib)inserts.window=switchLib.makeDash(T,'look');
  if(trimDetails)for(const zone of ['door','rear']){
   inserts[zone]=trimDetails.makeDetail(T,zone,true,zone==='rear'?(await sedanModule()).makeTrunkBadges:null);
  }
@@ -364,7 +370,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
  let lastZone='';
  function focusZone(){
   const beat=Math.min(4,Math.floor(p*5));
-  const zone=trimDetails?(beat===2?'door':beat===3?'rear':''):
+  const zone=inserts.inventory&&!inspecting&&beat===1?'inventory':switchLib&&beat===3?'window':trimDetails?(beat===2?'door':beat===3?'rear':''):
    inserts.avm&&(beat===0||id==='antenna'&&beat===4)?'avm':'';
   if(zone!==lastZone){
    if(lastZone)inserts[lastZone].root.visible=false;
@@ -411,6 +417,84 @@ export async function buildModel(host,lessonId,valid=()=>true){
  // v26: one drag turns, pinch or wheel zooms, two fingers or right-drag move,
  // all at once. pan3 is the turning pivot in world space.
  const pan3=new T.Vector3();
+ let activeFocus=null;
+ const caption=host.closest('.studio')?.querySelector('.cueSubject');
+ function describeFocus(name){
+  if(!caption)return;
+  if(!activeFocus){caption.hidden=true;caption.textContent='';return}
+  const i=activeFocus.index;
+  const description={
+   'screws-0':'Four radio fasteners','screws-1':'Upper and lower fasteners',
+   'plugs-3':'Harness and antenna examples','main-1':'Example adapter parts',
+   'trial-2':'Vents and hazard switch','reconnect-3':'Driver’s window switch',
+   'function-3':'Park and shutdown checks','front-4':'Grille · keep intact',
+   'door-2':'Sensor hidden in door','door-3':'Behind the door trim',
+   'boot-2':'Connector hidden in sleeve','close-2':'Behind the door trim',
+   'permanent-0':'Four loose cameras','permanent-3':'Mounting points unverified','permanent-4':'No drill points verified',
+   'fix-1':'Four loose cameras','dimensions-0':'Body measurements','dimensions-2':'Reference dimensions',
+   'dimensions-3':'Reference dimensions','dimensions-4':'Reference dimensions',
+   'space-3':'Profile required','space-4':'Clearance example',
+   'corners-2':'Example corners only','seams-2':'Check line continuity',
+   'seams-3':'Check all four views','seams-4':'Example seam check'
+  }[lessonId+'-'+i];
+  const label=description||({label:'Camera lead labels',mats:'Sample target prints',corners:'Example target corners',
+   seams:'Reference line',length:'Cable length check'})[lessonId]||name.split(' / ')[0];
+  if(caption.textContent!==label)caption.textContent=label;
+  caption.hidden=!label;
+ }
+ // Focus is transient. Transfer the exact lens and offset to the manual
+ // view on touch or wheel so a user can keep exploring without a snap.
+ function releaseGuide(keep=false){
+  if(!activeFocus)return;
+  if(keep){
+   zoom=goal=activeFocus.z;tx=activeFocus.x;ty=activeFocus.y;
+  }
+  activeFocus=null;picker.releaseFocus();describeFocus('');
+  delete canvas.dataset.focusPart;delete canvas.dataset.focusZoom;
+  dirty=true;
+ }
+ function focusCue(i){
+  releaseGuide();
+  if(Number.isInteger(i)){
+   const names=picker.names(lessonId,i);
+   if(names){
+    control('reset');
+    const all=['label','permanent','dimensions','fix'].includes(lessonId)||lessonId==='screws'&&i<2||
+       lessonId==='main'&&i===1||lessonId==='function'&&i===3||
+       lessonId==='trial'&&i===2||lessonId==='plugs'&&i===3;
+    activeFocus={index:i,names,all,z:1,x:0,y:0,stamp:performance.now(),start:performance.now()};
+   }
+  }
+  redraw()
+ }
+ function followPart(reserved,frameStart){
+  const f=activeFocus;
+  if(!f)return;
+  for(const root of [model.root,removal?.root,contextCar,...Object.values(inserts).map(i=>i.root)]){
+   if(root?.visible)root.updateWorldMatrix(true,true);
+  }
+  const part=picker.focus(f.names,f.all);
+  const dt=Math.max(0,frameStart-f.stamp);
+  const k=reduceMotion?1:1-Math.exp(-Math.min(90,dt)/105);
+  const now=frameStart-f.start;
+  const limit=({lens:1.24,main:1.48,plugs:1.5,antenna:1.62,usb:1.54,activation:1.43,reverse:1.36,
+    checkdrive:1.46,fix:1.44,space:1.29,dimensions:1.24,mats:1.35,permanent:1.59,seams:1.32,corners:1.4,
+    screws:1.48,cover:1.45,trial:1.34,mounted:1.42,function:1.51})[lessonId]||2.08;
+  const z=part?Math.min(limit,part.z):1.06;
+  const x=part?part.x*z/part.z:0,y=part?part.y*z/part.z:0;
+  f.stamp=frameStart;
+  const prev=f.z;
+  f.z=mix(f.z,z,k);f.x=mix(f.x,x,k);f.y=mix(f.y,y,k);
+  if(now<620&&!reduceMotion)redraw();
+  if(prev<1.35&&f.z>=1.35)highRes();
+  camera.zoom*=f.z;
+  camera.setViewOffset(wpx,hpx,-f.x*wpx,-f.y*hpx+reserved*.28*f.z,wpx,hpx);
+  const name=part?.label||'';
+  if(name&&name!==canvas.dataset.focusPart){canvas.dataset.focusPart=name;describeFocus(name)}
+  if(!name&&canvas.dataset.focusPart){delete canvas.dataset.focusPart;describeFocus('')}
+  const ratio=f.z.toFixed(2);
+  if(canvas.dataset.focusZoom!==ratio)canvas.dataset.focusZoom=ratio;
+ }
  let lastD=1,lastSpan=1,twisting=false,twistSum=0;
  const showingRemoval=()=>!!removal&&!inspecting&&cabin.show(spoken);
  function viewPose(){
@@ -431,7 +515,8 @@ export async function buildModel(host,lessonId,valid=()=>true){
   groundStudy?.(p);
   const zone=focusZone();
   const partProgress=Math.min(1,5*p-Math.min(4,Math.floor(5*p)));
-  if(zone)referenceAnimation(zone,inserts[zone],zone==='rear'?.52-.09*smooth(.16,.92,partProgress):zone==='avm'?.02:partProgress,spoken);
+  if(zone==='window')inserts.window.update('look',0,-1);
+  else if(zone)referenceAnimation(zone,inserts[zone],zone==='rear'?.52-.09*smooth(.16,.92,partProgress):zone==='avm'?.02:partProgress,spoken);
   else if(locationOnly)referenceAnimation(lessonId,moving,p,spoken);
   else if(inspecting)moving.study(id,p);else moving.update?.(id,p,spoken);
   const pull=showingRemoval();
@@ -446,7 +531,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
   const neg=!locationOnly&&id==='minus'&&!inspecting;
   const timed=(!!rail&&moving.walkFocus)||neg;
   const terminalCue=spoken<3.75?0:spoken<7.7?2:spoken<16.58?0:spoken<18.58?2:spoken<20.3?7:spoken<22.17?3:spoken<23.92?6:spoken<26.63?3:spoken<29.12?0:spoken<31.35?8:0;
-  const follow=!locationOnly&&!pull&&intro>.98&&!inspecting&&moving.focus&&(timed||beat>=1&&beat<=3)&&host.closest('.studio')?.classList.contains('lesson');
+  const follow=!zone&&!locationOnly&&!pull&&intro>.98&&!inspecting&&moving.focus&&(timed||beat>=1&&beat<=3)&&host.closest('.studio')?.classList.contains('lesson');
   if(follow)model.root.updateMatrixWorld(true);
   if(pull)removal.root.updateMatrixWorld(true);
   const mark=pull?cabin.mark(removal,spoken):follow?(neg?moving.focus(id,terminalCue):timed?moving.walkFocus(id,spoken):moving.focus(id,beat)):null;
@@ -454,7 +539,11 @@ export async function buildModel(host,lessonId,valid=()=>true){
   let [a,b,x,y,z,h,w]=locationOnly?referencePose(lessonId,p):viewPose();
   if(zone){
    [a,b,x,y,z,h,w]=referencePose(zone,zone==='avm'?.04:partProgress);
-   if(zone==='avm'&&id==='antenna'){
+   if(zone==='inventory'){
+    [a,b,x,y,z,h,w]=[78+19*smooth(.03,.9,partProgress),37,1.98,.43,.05,2.08,3.67];
+   }else if(zone==='window'){
+    [a,b,x,y,z,h,w]=[12,37,-12.08,-2.38,2.87,3.42,5.76];
+   }else if(zone==='avm'&&id==='antenna'){
     [a,b,x,y,z,h,w]=lerpPose([-19,17,0,0,-.42,5.4,9.2],[-12,12,-1.55,-.18,.48,3.32,5.28],smooth(.06,.87,partProgress));
    }
   }else if(lessonId==='plugs'&&moving.plugView)[a,b,x,y,z,h,w]=moving.plugView(p);
@@ -505,7 +594,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
   // Depth precision stays stable on phones even in a very tall viewport.
   const near=Math.max(.055,d*.14),far=d+66;
   if(near!==camera.near||far!==camera.far){camera.near=near;camera.far=far;camera.updateProjectionMatrix()}
-  grip.hidden=!(Math.abs(tx)+Math.abs(ty)+Math.abs(az)+Math.abs(el)+pan3.length()>.001||Math.abs(zoom-1)>.001);
+  grip.hidden=!activeFocus&&!(Math.abs(tx)+Math.abs(ty)+Math.abs(az)+Math.abs(el)+pan3.length()>.001||Math.abs(zoom-1)>.001);
   if(tx||ty||reserved)camera.setViewOffset(wpx,hpx,-tx*wpx,-ty*hpx+reserved*.28,wpx,hpx);
   else if(camera.view?.enabled)camera.clearViewOffset();
   camera.position.set(x+d*Math.sin(phi)*Math.cos(alpha),y+d*Math.sin(alpha),z+d*Math.cos(phi)*Math.cos(alpha));
@@ -513,6 +602,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
   extras?.(inspecting?1-p:p,camera);
   if(picker.setRoots([zone?inserts[zone].root:pull?removal.root:model.root,zone||pull?null:contextCar])){tap=null;pickContext++;}
   picker.refresh();
+  followPart(reserved,frameStart);
   // A camera move alone does not invalidate a shadow cast from the fixed key.
   const castPose=!stationary||inspecting?p:0;
   const castTime=!inspecting&&(moving.narrated||context&&intro<1)?spoken:0;
@@ -523,7 +613,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
   }
   renderer.render(scene,camera);
   sampleBudget(frameStart,performance.now()-frameStart);
-  const at=push>.025?mark.point.clone().project(camera):null;
+  const at=!activeFocus&&push>.025?mark.point.clone().project(camera):null;
   marker.hidden=!at||(id==='reverse'&&['Rear camera view','Side camera view','Music screen'].includes(mark.label))||Math.abs(at.x)>.97||Math.abs(at.y)>.97||Math.abs(at.z)>1;
   if(!marker.hidden){
    const W=host.clientWidth,H=host.clientHeight;
@@ -581,6 +671,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
  }
  const observer=new ResizeObserver(resize);observer.observe(host);
  function control(a){
+  if(!['bright','studio','recover'].includes(a))releaseGuide(a!=='reset');
   if(a==='bright'||a==='studio'){
    scene.environmentIntensity=(id==='avm'?.94:car?.91:.86)*(a==='bright'?1.4:1);
    renderer.toneMappingExposure=a==='bright'?1.17:id==='avm'?1.01:1.05;
@@ -598,7 +689,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
   if(!model.detail&&!removal?.detail)return;
   clearTimeout(detailTimer);
   detailTimer=setTimeout(()=>{
-   if(!dead&&!lost&&host.isConnected&&(showingRemoval()?removal:model).detail?.(zoom,renderer.capabilities.maxTextureSize))redraw()
+   if(!dead&&!lost&&host.isConnected&&(showingRemoval()?removal:model).detail?.(activeFocus?.z||zoom,renderer.capabilities.maxTextureSize))redraw()
   },145);
  }
  function zoomAt(value,x=0,y=0,dx=0,dy=0){
@@ -651,6 +742,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
  }
  canvas.onpointerdown=e=>{
   if(e.button>2||fingers.size>1)return;
+  releaseGuide(true);
   labelPointer=null;labelReleased=false;
   tap=!fingers.size&&e.button===0&&!e.shiftKey?{id:e.pointerId,x:e.clientX,y:e.clientY,time:performance.now(),limit:e.pointerType==='touch'?5:3,context:pickContext}:null;
   stopEase();canvas.setPointerCapture(e.pointerId);
@@ -703,6 +795,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
  canvas.ondblclick=e=>{e.preventDefault();control('reset')};
   canvas.onwheel=e=>{
   if(!e.deltaY)return;
+  releaseGuide(true);
   tap=null;
   e.preventDefault();
   const dy=e.deltaY*(e.deltaMode===1?14:e.deltaMode===2?host.clientHeight:1);
@@ -712,6 +805,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
   else{stopEase();zoomAt(zoom*factor,...pointer)}
  };
  canvas.onkeydown=e=>{
+  if(/^(Arrow|Enter| )/.test(e.key))releaseGuide(true);
   if(e.key==='Escape'&&picker.clear()){e.preventDefault();e.stopPropagation();return;}
   if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();if(!e.repeat){draw();picker.hit(0,0);}return;}
   const move={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
@@ -798,7 +892,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
   hand.prepend(animate);run(!reduceMotion)
  }
  resize();draw();
- return {control,snapshot,view:()=>({zoom,az,el,tx,ty,px:pan3.x,py:pan3.y,pz:pan3.z,lesson:lessonId,revision:35}),restoreView(v){
+ return {control,snapshot,focusCue,view:()=>({zoom,az,el,tx,ty,px:pan3.x,py:pan3.y,pz:pan3.z,lesson:lessonId,revision:35}),restoreView(v){
   if(!v||(v.lesson&&v.lesson!==lessonId)||((locationOnly||id==='cover')&&v.revision!==35)||![v.zoom,v.az,v.el,v.tx,v.ty].every(Number.isFinite))return;
   stopEase();zoom=goal=clamp(v.zoom,.52,10);az=v.az;el=v.el;tx=v.tx;ty=v.ty;
   pan3.set(+v.px||0,+v.py||0,+v.pz||0);

@@ -2300,7 +2300,8 @@ export function makeBench(T, id) {
       const tiles=checks.map(([kind,cap],k)=>tile(list,kind,cap,k<4?(k-1.5)*1.25:(k-5)*1.25,k<4?.72:-.74,0,.95));
       const times=[12.8,18.7,20.7,21.6,22.4,23.8,24.5];
       const offs=[tile(list,'mobile-off','PROJECTION OFF',-1.75,.05,0,1.05),tile(list,'bt-off','BLUETOOTH AUDIO OFF',-.45,.05,0,1.05)];
-      const joy=group(list,1.2,.05,0);
+      pick(offs[0],'Projection off');pick(offs[1],'Bluetooth audio off');
+      const joy=group(list,1.2,.05,0);pick(joy,'Joying USB direct test');
       box(joy,ink,.62,.5,.42,0,-.1,0,.06);
       box(joy,rubber,.5,.2,.3,0,.08,0,.02);
       wire(joy,rubber,.07,[[0,-.35,0],[0,-.8,0],[.2,-1.2,.05]],12);
@@ -2312,6 +2313,7 @@ export function makeBench(T, id) {
       const finals=ends.map(([kind,cap],k)=>tile(last,kind,cap,(k-1.5)*1.3,.05,0,1));
       // v25: IN PARK arrives with line 4 (39.8 s) so the bench is never empty.
       const finalTimes=[40.2,41.9,42.9,44.4];
+      finals.forEach((tile,i)=>pick(tile,['Park','Switch off','Driver door open','Shutdown comparison'][i]));
       batchRigid(alt);
       target(1,tiles[0],'Warning lights',0,.1,.1);
       target(3,finals[2],'Driver door open',0,.1,.1);

@@ -707,3 +707,25 @@ html.sr body .studio.lesson .model-render button.studio-part-label[data-picked]{
  html.sr body .studio .stepClarity:hover{background:#1c303c!important}
  html.sr body .studio .model-render button.studio-part-label:hover{border-color:#c4fff4;background:#143137}
 }
+
+/* The instruction itself plays its interval. Reserve the heading for the
+   part name to keep labels out of the demonstration and camera controls. */
+html.sr body .studio.lesson .lessonTag:has(.cueSubject:not([hidden])) strong{display:none!important}
+html.sr body .studio.lesson .lessonTag .cueSubject:not([hidden]){
+ display:block;color:#82f1da;font-weight:620;font-size:clamp(.83rem,1.15vw,1rem);
+ letter-spacing:0;line-height:1.23;white-space:normal;text-transform:none;overflow-wrap:anywhere
+}
+html.sr body .studio.lesson .guideMoment[data-demo] .momentStamp::after{
+ content:"";width:10px;height:11px;display:block;background:#83e6d5;margin:3px 0 1px 2px;
+ clip-path:polygon(5% 1%,99% 50%,5% 99%);opacity:.84
+}
+html.sr body .studio.lesson.following[data-demo-cue] .guideMoment[aria-current] .momentStamp::after{
+ clip-path:none;width:13px;background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 5px);
+ color:#78f6de;opacity:1
+}
+html.sr body .studio.lesson .guideMoment[data-demo]:focus-visible{outline:2px solid #7be6d0;outline-offset:-2px}
+@media (hover:hover){
+ html.sr body .studio.lesson .lessonText.timedInstructions button.guideMoment[data-demo]:hover{
+   color:#effefa;background-color:#152730;box-shadow:inset 3px 0 #60d6bf
+ }
+}

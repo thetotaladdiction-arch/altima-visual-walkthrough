@@ -1669,8 +1669,13 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
     // fixed during the clearance reference and move only its viewing camera.
     if(cabin&&!inspection) {
       const opening=1-move(.01,.89);
-      const degrees=id==='restore'?29:id==='trial'?21:0;
-      model.rotation.y=-degrees*PI/180*opening;
+      if(id==='restore')model.rotation.y=-29*PI/180*opening;
+      if(id==='trial'){
+        // Show the free edge from the side, then compare sight lines from
+        // near straight ahead. Vary the view, never the display's depth.
+        const side=1-move(.08,.40)+move(.70,.96);
+        model.rotation.y=-(21*opening+32*side)*PI/180;
+      }
     }
     model.position.set(.15*turn,0,0);
     model.scale.setScalar(.01*(1-.235*turn));
@@ -1703,7 +1708,7 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
     // only the base over the pocket remains.
     capArm.visible=!fitted;
     sample.visible=shop||fitted||id==='kit';
-    exampleDisplayBacking.visible=id!=='close';
+    exampleDisplayBacking.visible=id!=='close'&&id!=='trial';
     concept.visible=['kit','checkdrive','function'].includes(id);
     receiver.visible=shop||fitted||kit;
     collar.visible=!kit;
@@ -1928,20 +1933,25 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
         if(id!=='plugs'&&id!=='restore')level.support=0;
       }
     }
-    if(id==='close') {
+    if(id==='close'||id==='trial') {
       // A bare display for comparing the edge with the fixed controls. Keep it
       // visibly forward of the trim so it cannot imply a seating position.
       // Bracket geometry, cable routing and mounting depth are unverified.
-      sample.position.set(0,210,118);
+      // The viewing angle changes. The receiver never travels into the dash.
+      if(id==='trial'){
+        sample.position.set(0,230,118);
+        model.position.y=-.49;
+        // In the standalone study, turn the whole comparison through a
+        // shallow arc to show the clearance. The gap stays constant.
+        if(inspection)model.rotation.y=(13-22*move(0,1))*PI/180;
+        pulse(tabs,.33,.66);pulse(hazard,.49,.83,.65);
+      }else sample.position.set(0,210,118);
       receiver.visible=collar.visible=false;
       bay.visible=true;
     } else if(fitted) {
-      const out=inspection?move(.10,.56):id==='trial'?1-window(.05,.36,.71,.96):0;
+      const out=inspection?move(.10,.56):0;
       const spread=inspection?move(.52,.95):0;
       inCabin(out,1,spread);
-      if(id==='trial'){
-        pulse(link,.01,.47,.62);pulse(tabs,.33,.66);pulse(hazard,.49,.83,.65);
-      }
     }
     // A comparative exploded view of the user-facing controls, never an
     // instruction to remove the vents or the hazard panel while replacing a radio.

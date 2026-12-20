@@ -194,14 +194,27 @@ const studio=(()=>{
   const evidence=step?altimaEvidence.get(id):null;
   const hold=!!evidence?.hold;
   const voicePath='voice/'+id+'.m4a';
-  const badge=id==='reverse'?'Simulation':id==='door'?'Driver door · 2019–24 example':hold?(['main','antenna','avm','label'].includes(id)?'Example only · Confirm plugs':(['off','reconnect'].includes(id)?'Location only':'Location only · Verify first')):id==='fix'?'Loose cameras · Verify mounts':(evidence?.label||'3D illustration');
+  const badge=id==='trial'?'Display preview · Fit unverified':id==='screws'?'Example order · Verify first':id==='reverse'?'Simulation':id==='door'?'Driver door · 2019–24 example':hold?(['main','antenna','avm','label'].includes(id)?'Example only · Confirm plugs':(['off','reconnect'].includes(id)?'Location only':'Location only · Verify first')):id==='fix'?'Loose cameras · Verify mounts':(evidence?.label||'3D illustration');
   if(step){stage.dataset.evidence=hold?'hold':'reference';stage.dataset.subject=id}
   stage.querySelector('.model-flag').textContent=badge;
   let alive=true, model, study=null, frame=0, tick=0,progress=0, current=-1, lineData=null, times=null, length=0,manualTime=0,manual=false,playing=false, last=0,expanded=false;
   let queuedTime=Number.isFinite(place?.time)?place.time:0;
   let trackUrl=null;const trackLoad=new AbortController();
   const audio=home?null:voice, reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  let syncTime=0;
+  let syncTime=0,demo=null,sceneReady=false,mediaIntent=0;
+  function clearDemo(){
+   if(!demo)return;
+   demo=null;
+   delete stage.dataset.demoCue;
+   model?.focusCue?.(null);
+  }
+  function readyForCue(){
+   sceneReady=true;
+   if(!alive||!demo||!demo.pending)return;
+   demo.pending=false;
+   model?.focusCue?.(demo.index);
+   if(!document.hidden&&!study?.active()&&!track.dragging())play()
+  }
   const one=k=>stage.querySelector(k), many=k=>stage.querySelectorAll(k);
   const detachMute=home?null:narrationMute.attach(one('.narrationMute'),audio);
   const lens=home||id==='reverse'?null:actionLens.attach(stage,id);
@@ -217,21 +230,21 @@ const studio=(()=>{
   document.addEventListener('keydown',onKey);
   function unavailable(){
    if(!alive)return;
-   study?.unavailable();host.classList.remove("live");
+   readyForCue();study?.unavailable();host.classList.remove("live");
    if(hold){host.replaceChildren(altimaEvidence.card(id,true));stage.classList.add("static-view");return}
    const still=new Image();still.className='poster';still.src='posters/'+id+'.jpg';still.alt='Rendered illustration. Live 3D is unavailable.';host.replaceChildren(still);
    stage.classList.add('static-view');one('.model-flag').textContent=evidence?badge+' - still':'Model still';
    one(".rotate-hint").textContent=home?"Exterior study":"Drag the timeline for narration";
   }
   if(hold&&!evidence.copy){host.replaceChildren(altimaEvidence.card(id,true));stage.classList.add('static-view');}
-  else import('./studio.js?v=47').then(async lib=>{
+  else import('./studio.js?v=48').then(async lib=>{
    if(!alive||serial!==version)return;
    const result=await lib.buildModel(host,id,()=>alive&&serial===version);
    if(!alive){result?.dispose();return;}
    if(hold&&!result?.locationOnly){result?.dispose();host.replaceChildren(altimaEvidence.card(id,true));stage.classList.add('static-view');return}
    model=result;displayLight();host.classList.add('live');model?.render(progress,false,syncTime);
    if(!hold&&model?.hasStudy)study?.enable(place?.inspection);else if(study)study.unavailable();
-   model?.restoreView(place?.view);
+   model?.restoreView(place?.view);readyForCue();
    canvasRef=host.querySelector('canvas');
    canvasRef?.addEventListener('webglcontextlost',lostDisplay);
    canvasRef?.addEventListener('webglcontextrestored',restoreDisplay);
@@ -302,15 +315,15 @@ const studio=(()=>{
    });
    offset=parts.find(s=>s.id===id).start;totalLength=clock;
    track.setup([...parts.flatMap(s=>s.times.slice(0,5).map(t=>t+s.start)),clock],parts.map(s=>s.start));
-   book?.follow?.setTimeline?.(times,lineData,parts,(key,local)=>flow.cue(key,local,playing||waiting));
+   book?.follow?.setTimeline?.(times,lineData,parts,(key,local,demonstrate)=>flow.cue(key,local,false,demonstrate));
   }
   function finishScene(){
-   if(held||!alive||!book?.active()||document.hidden||document.querySelector('dialog[open]'))return;
+   if(demo||held||!alive||!book?.active()||document.hidden||document.querySelector('dialog[open]'))return;
    if(flow.continueScene)flow.continueScene();
    else if(!hold)flow.advance?.();
   }
   const track=srTimeline(slider,{
-   begin(){model?.clearPick?.();const was=playing||waiting;held=false;pauseGuide();return was},
+   begin(){clearDemo();model?.clearPick?.();const was=playing||waiting;held=false;pauseGuide();return was},
    move(t){
     if(segmentAt(t)?.id===id)update(t-offset);
     else track.show(t,Number(speed.value));
@@ -373,6 +386,14 @@ const studio=(()=>{
    if(flag){current=-1;last=performance.now();cancelAnimationFrame(frame);frame=requestAnimationFrame(loop)}
    else cancelAnimationFrame(frame);
   }
+  // One tap plays exactly the selected interval. Keep its final frame and
+  // never hand a tapped Check to the next scene, even on a delayed RAF.
+  function landCue(){
+   if(!demo)return false;
+   const end=times[demo.index+1]-.015;
+   held=true;pauseGuide();seek(end);
+   return true;
+  }
   function loop(ts){
    if(!alive||!playing)return;
    if(ts>tick){
@@ -380,6 +401,7 @@ const studio=(()=>{
     if(manual)manualTime+=Math.min(.2,(ts-last)/1000)*Number(speed.value);
     const t=manual?manualTime:audio.currentTime;last=ts;
     if(!manual&&!audio.seeking&&t<length-.025)natural=true;
+    if(demo&&t>=times[demo.index+1]-.012){landCue();return;}
     if(book?.byAction()&&current>=0&&current<4&&t>=times[current+1]){
      const at=times[current+1]-.001;
      held=true;pauseGuide();seek(at);
@@ -390,9 +412,9 @@ const studio=(()=>{
    }
    frame=requestAnimationFrame(loop);
   }
-  const pauseGuide=()=>{waiting=false;natural=false;audio.pause();setPlaying(false)};
+  const pauseGuide=()=>{mediaIntent++;if(demo)demo.pending=false;waiting=false;natural=false;audio.pause();setPlaying(false)};
   study=inspections.attach(stage,id,{
-    pauseGuide,caption:step.caption,stopDevice:()=>legacy?.(),render:(t,drag)=>model?.render(t,true,undefined,drag),
+    pauseGuide,caption:step.caption,stopDevice:()=>legacy?.(),render:(t,drag)=>{clearDemo();model?.render(t,true,undefined,drag)},
     resumeGuide:()=>{current=-1;update(syncTime);refreshButton()}
   });
   if(hold)study.unavailable();
@@ -409,7 +431,7 @@ const studio=(()=>{
    if(!length||document.hidden||study?.active()||!alive)return;
    if(!manual&&!audio.readyState){waiting=true;refreshButton();return}
    waiting=false;
-   if(held){held=false;seek(times[Math.max(0,current)]+.01)}
+   if(held){held=false;seek(times[demo?.index??Math.max(0,current)]+.01);if(demo)model?.focusCue?.(demo.index)}
    else if((manual?manualTime:audio.currentTime)>=length-.05){
     const next=parts[parts.findIndex(s=>s.id===id)+1];
     if(next)return flow.cue(next.id,0,true);
@@ -418,9 +440,10 @@ const studio=(()=>{
    }
    legacy?.();audio.playbackRate=Number(speed.value);
    if(manual){setPlaying(true);return}
+   const intent=++mediaIntent;
    audio.play().catch(e=>{
-    if(!alive||e.name==="AbortError")return;
-    if(audio.error)fallback();else{guided('.speaker').textContent="Playback paused";subtitle.textContent="Press Play to resume.";}
+    if(!alive||intent!==mediaIntent||e.name==="AbortError")return;
+    if(audio.error||demo&&e.name==='NotAllowedError'){waiting=true;fallback()}else{guided('.speaker').textContent="Playback paused";subtitle.textContent="Press Play to resume.";}
    });
   }
   function fallback(){
@@ -433,13 +456,14 @@ const studio=(()=>{
   audio.onpause=()=>{if(audio.paused&&!manual)setPlaying(false)};
   audio.onended=()=>{
    if(!alive||!audio.ended||study.active()||!natural||track.dragging())return;
+   if(landCue())return;
    natural=false;held=!!book?.byAction();setPlaying(false);update(length);
    finishScene();
   };
   // A timeupdate from the old media position must never undo a gesture or a cue hold.
   audio.ontimeupdate=()=>{if(playing&&!manual&&document.hidden)pauseGuide()};
   audio.onerror=()=>{if(!alive||manual)return;
-   if(trackUrl){waiting=playing||waiting;queuedTime=syncTime;URL.revokeObjectURL(trackUrl);trackUrl=null;audio.src=voicePath+(location.protocol==="file:"?"":"?v=47")}
+   if(trackUrl){waiting=playing||waiting;queuedTime=syncTime;URL.revokeObjectURL(trackUrl);trackUrl=null;audio.src=voicePath+(location.protocol==="file:"?"":"?v=48")}
    else fallback()
   };
   run.onclick=()=>playing||waiting?pause():play();
@@ -448,7 +472,7 @@ const studio=(()=>{
   speed.addEventListener('change',()=>track.show(offset+syncTime,Number(speed.value)));
   guided('.replay').onclick=()=>{if(times){held=false;seek(times[Math.max(0,current)]+.01);play()}};
   function jump(i,playIt=false){
-   model?.clearPick?.();
+   clearDemo();model?.clearPick?.();
    if(!times)return;
    playIt=playIt||(playing&&book?.active()&&!book?.byAction());
    held=false;
@@ -456,15 +480,24 @@ const studio=(()=>{
    study.guide();seek(times[i]+.01);
    if(playIt)play()
   }
+  function demonstrate(i){
+   if(!flow.job&&!step.job)return jump(i);
+   if(!alive||!times||!Number.isInteger(i)||i<0||i>4)return;
+   pauseGuide();clearDemo();held=false;study.guide();model?.clearPick?.();
+   demo={index:i,pending:true};
+   stage.dataset.demoCue=String(i);
+   seek(times[i]+.01);
+   if(sceneReady||stage.classList.contains('static-view'))readyForCue();
+  }
   book=lessons.setup(stage,step,{
-   navigate:flow.to,resume:flow.resume,pause:()=>pause(),goto:i=>jump(i),stopVoice:()=>legacy?.(),resize:()=>model?.resize(),
+   navigate:flow.to,resume:flow.resume,pause:()=>pause(),goto:demonstrate,stopVoice:()=>legacy?.(),resize:()=>model?.resize(),
    collapse:()=>{if(expanded){expanded=false;detailed()}}
   });
   if(flow.expanded&&(!hold||evidence.copy)){expanded=true;detailed()}
-  many('[data-cue]').forEach(b=>b.onclick=()=>jump(Number(b.dataset.cue)));
+  many('[data-cue]').forEach(b=>b.onclick=()=>demonstrate(Number(b.dataset.cue)));
   actions.forEach((li,i)=>{
     const button=li.querySelector('button');
-    if(button)button.onclick=()=>flow.resume(()=>jump(i+1,true));
+    if(button)button.onclick=()=>flow.resume(()=>step.job?demonstrate(i+1):jump(i+1,true));
   });
   session={book,expand:()=>{if(!expanded&&(!hold||evidence.copy)){expanded=true;detailed()}},remember:()=>({
     // Restore the check without firing a second audio-ended event.
@@ -485,6 +518,7 @@ const studio=(()=>{
    held=!!place?.held&&!!book.byAction();
    manualTime=queuedTime=Math.max(0,Math.min(length,queuedTime));
    update(queuedTime);refreshButton();book.restoreReading(place?.reading);
+   if(Number.isInteger(flow.demoCue))demonstrate(flow.demoCue);
    if(!d?.[1]?.[id])return fallback();
    if(flow.auto&&book.active()&&!study.active()&&!document.hidden)play();
    if(flow.auto&&(id==='look'||location.protocol==='file:')){
@@ -501,7 +535,7 @@ const studio=(()=>{
      audio.src=trackUrl;
    }).catch(()=>{
      if(!alive)return;
-     audio.src=path+(location.protocol==="file:"?"":"?v=47");
+     audio.src=path+(location.protocol==="file:"?"":"?v=48");
    });
   });
  }

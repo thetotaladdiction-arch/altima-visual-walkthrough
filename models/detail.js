@@ -791,7 +791,8 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
         const e=2*u-1;
         o.set(e*w/2,(v-.5)*h,crown*(1-e*e)-rollL*soften(-e,.82,1)-rollR*soften(e,.82,1));
       });
-      const P=faceFrame(pillar), D=faceFrame(shut);
+      const P=identifyPart(faceFrame(pillar),'Door hinge pillar');
+      const D=identifyPart(faceFrame(shut),'Front edge of door');
       pressed(P,1.3,4.3,.035,.1,.12);
       pressed(D,1.0,4.3,.03,.12,.05);
       // Fender's rear edge at the far left, the door's outer skin with its rolled front hem.
@@ -812,38 +813,42 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
       };
       // Hinges: each leaf is a bolted plate on its face, an arm to the pin and a
       // knuckle; the two knuckles stack on a steel pin with a domed head.
-      const arm=(a,b,y,h,w)=>{
+      const arm=(part,a,b,y,h,w)=>{
         const d=b.clone().sub(a), L=Math.hypot(d.x,d.z);
-        box(where,paint,L,h,w,(a.x+b.x)/2,y,(a.z+b.z)/2,.03,0,Math.atan2(-d.z,d.x),0);
+        box(part,paint,L,h,w,(a.x+b.x)/2,y,(a.z+b.z)/2,.03,0,Math.atan2(-d.z,d.x),0);
       };
       for(const y of [1.4,-1.45]){
+        const label=y>0?'Upper front door hinge illustration':'Lower front door hinge illustration';
+        const hinge=identifyPart(group(where),label);
         const pin=new T.Vector3(-.12,y,.12);
-        box(P,paint,.42,.56,.06,-.3,y,.03,.026);
-        box(D,paint,.38,.5,.06,.05,y,.03,.026);
+        identifyPart(box(P,paint,.42,.56,.06,-.3,y,.03,.026),label);
+        identifyPart(box(D,paint,.38,.5,.06,.05,y,.03,.026),label);
         bolts(P,[[-.3,y+.16],[-.3,y-.16]]);
         bolts(D,[[.05,y+.14],[.05,y-.14]]);
-        arm(onFace(pillar,-.16,y,.07),pin,y-.08,.26,.075);
-        arm(onFace(shut,.0,y,.07),pin,y+.1,.24,.07);
-        cyl(where,paint,.1,.22,pin.x,y-.11,pin.z,32);
-        cyl(where,paint,.095,.2,pin.x,y+.105,pin.z,32);
-        cyl(where,darkChrome,.045,.58,pin.x,y,pin.z,20);
-        mesh(where,new T.SphereGeometry(.065,20,8,0,2*pi,0,half),darkChrome,pin.x,y+.29,pin.z).scale.y=.55;
+        arm(hinge,onFace(pillar,-.16,y,.07),pin,y-.08,.26,.075);
+        arm(hinge,onFace(shut,.0,y,.07),pin,y+.1,.24,.07);
+        cyl(hinge,paint,.1,.22,pin.x,y-.11,pin.z,32);
+        cyl(hinge,paint,.095,.2,pin.x,y+.105,pin.z,32);
+        cyl(hinge,darkChrome,.045,.58,pin.x,y,pin.z,20);
+        mesh(hinge,new T.SphereGeometry(.065,20,8,0,2*pi,0,half),darkChrome,pin.x,y+.29,pin.z).scale.y=.55;
       }
       // Door check link between the hinges: a strap from a pillar bracket into a
       // rubber-sleeved slot in the door face.
       const c0=onFace(pillar,.05,-.25,.07), c1=onFace(shut,-.15,-.25,-.08);
-      arm(c0,c1,-.25,.16,.05);
+      const doorCheck=identifyPart(group(where),'Door check arm illustration');
+      arm(doorCheck,c0,c1,-.25,.16,.05);
       box(P,paint,.28,.38,.06,.05,-.25,.03,.024);
       bolts(P,[[.05,-.12],[.05,-.38]]);
       box(D,rubberBlack,.24,.28,.06,-.15,-.25,.025,.035);
       // The boot: corrugated rubber sleeve, molded oval flange on each face.
       const A=onFace(pillar,.3,.35,.07), B=onFace(shut,-.2,.35,.06);
       const path=new T.QuadraticBezierCurve3(A,new T.Vector3(.02,.14,-.28),B);
-      mesh(where,new T.TubeGeometry(path,40,.13,16,false),bootRubber);
+      const sleeveOverview=identifyPart(group(where),'Door wiring boot sleeve');
+      mesh(sleeveOverview,new T.TubeGeometry(path,40,.13,16,false),bootRubber);
       const fold=new T.TorusGeometry(.148,.034,8,28);
       for(let i=1;i<10;i++){
         const u=.07+.86*i/10, o=path.getPoint(u);
-        mesh(where,fold,bootRubber,o.x,o.y,o.z).quaternion.setFromUnitVectors(Zw,path.getTangent(u));
+        mesh(sleeveOverview,fold,bootRubber,o.x,o.y,o.z).quaternion.setFromUnitVectors(Zw,path.getTangent(u));
       }
       const oblong=(w,h,r)=>{
         const pts=[];
@@ -851,8 +856,8 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
           for(let i=0;i<=6;i++){const b=a+half*i/6;pts.push([cx+r*Math.cos(b),cy+r*Math.sin(b)]);}
         return pts;
       };
-      cut(P,flangeRubber,oblong(.62,.44,.16),.05,.018,.3,.35,.04);
-      cut(D,flangeRubber,oblong(.56,.42,.15),.05,.018,-.2,.35,.04);
+      identifyPart(cut(P,flangeRubber,oblong(.62,.44,.16),.05,.018,.3,.35,.04),'Body-side wiring boot seal');
+      identifyPart(cut(D,flangeRubber,oblong(.56,.42,.15),.05,.018,-.2,.35,.04),'Door-side wiring boot seal');
     }
     const wherePt=new T.Vector3(.02,.28,-.42), aimPt=new T.Vector3(), restPos=new T.Vector3(.246,.09,0);
     // Root-space centre of the section's sleeve, where the overview hands over.
@@ -1343,10 +1348,12 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
     wire(pane,glassEdgeTone,.006,glassEdge,70);
     const arch=trace(new T.Shape(),window,false);
     const rail=arch.getPoints(32).map(v=>[v.x,v.y,-.2]);
-    wire(door,paint,.05,rail,64);
-    wire(door,rubberBlack,.032,rail.map(([x,y])=>[x*.985,y*.985,-.15]),64);
-    wire(door,charcoal2,.016,rail.map(([x,y])=>[x*1.02,y*1.022,-.12]),56);
-    box(door,rubberBlack,.07,corner[1]-.72,.1,channel+.012,(corner[1]+.72)/2,-.18,.022);
+    const windowFrame=identifyPart(group(door),'Door window frame');
+    wire(windowFrame,paint,.05,rail,64);
+    const windowRun=identifyPart(group(windowFrame),'Door window run channel');
+    wire(windowRun,rubberBlack,.032,rail.map(([x,y])=>[x*.985,y*.985,-.15]),64);
+    wire(windowRun,charcoal2,.016,rail.map(([x,y])=>[x*1.02,y*1.022,-.12]),56);
+    box(windowRun,rubberBlack,.07,corner[1]-.72,.1,channel+.012,(corner[1]+.72)/2,-.18,.022);
     // Cabin-side corner finisher with the Side BSW/RCTA indicator light (manual p.311).
     const finisher=group(door,0,0,-.06);
     cut(finisher,trimBlack,[[channel-.03,.75],[a3[0]-.02,.775],[...b23,...b123,channel+.005,corner[1]-.02],
@@ -1418,10 +1425,11 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
       [1.195,.576,1.175,.598,1.14,.598],[.565,.593],[.53,.593,.51,.58,.497,.556],[.381,.34]];
     const recessLine=[[.418,.347],[1.03,.344],[1.052,.344,1.064,.352,1.071,.366],[1.148,.54],
       [1.156,.562,1.142,.574,1.12,.574],[.575,.57],[.552,.57,.538,.562,.53,.548],[.418,.358]];
-    ring(card,piano,bezel,[recessLine],.03,.01,0,0,.312);
-    cut(card,chrome,[[.405,.336],[.985,.336],[1.025,.336,1.056,.352,1.076,.388],[1.082,.404],
+    const releaseHandle=identifyPart(group(card),'Interior door release handle');
+    ring(releaseHandle,piano,bezel,[recessLine],.03,.01,0,0,.312);
+    cut(releaseHandle,chrome,[[.405,.336],[.985,.336],[1.025,.336,1.056,.352,1.076,.388],[1.082,.404],
       [.98,.388,.86,.378,.76,.378],[.66,.378,.58,.4,.5,.41],[.405,.412]],.022,.012,0,0,.323);
-    box(card,piano,.09,.13,.19,.535,.49,.245,.035);
+    identifyPart(box(releaseHandle,piano,.09,.13,.19,.535,.49,.245,.035),'Door lock tab');
     // Soft insert, slightly proud of the band.
     cut(card,softBlack,[[-1.54,.135],[1.09,.135],[1.21,.135,1.3,.07,1.3,-.04],[1.3,-.3],[-1.6,-.3],
       [-1.63,.06],[-1.635,.12,-1.6,.135,-1.54,.135]],.02,.016,0,0,.2);
@@ -1450,7 +1458,7 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
     // Gloss switch pod sloping up toward the front: window switches, window lock,
     // lock and unlock, round mirror control and the L/R mirror selector.
     const podY=x=>-.229+(x-.29)*.141;
-    const pod=group(card,.7,podY(.7),.371);
+    const pod=identifyPart(group(card,.7,podY(.7),.371),'Door window switch panel');
     pod.rotation.set(-1.12,0,.14,'ZXY');
     const chinX0=.05, chinX1=1.56;
     spanUV(surface(card,trimBlack,64,26,(u,v,out)=>{
@@ -1536,7 +1544,7 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
     // ---- The two covers and the two fasteners (10 mm hex head with a Phillips recess). ----
     const coverA=group(panel,1.012,.48,Z(.16)+.006);
     cut(coverA,coverMat,roundPoly([[-.392,-.075],[-.027,-.075],[.033,.072],[-.387,.08]],.022),.008,.004,0,0,0);
-    const coverB=group(panel,-.032,-.36,Z(.13)+.006);
+    const coverB=identifyPart(group(panel,-.032,-.36,Z(.13)+.006),'Door pull cup insert illustration');
     cut(coverB,coverMat,roundPoly([[-.338,-.09],[-.003,-.09],[.002,.065],[-.373,.065]],.016),.008,.004,0,0,0);
     function fastener(p,x,y,z){
       const f=group(p,x,y,z);
@@ -2346,7 +2354,7 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
     const armPts=[[0,.10,-.62],[0,.055,-.56],[0,-.017,-.47],[0,-.028,-.385],[0,.053,-.32],[0,.158,-.309],[0,.25,-.297]];
     const arms=[];
     for(const sx of [-1,1]){
-      const arm=group(lidFix,sx*.48,0,0);arms.push(arm);
+      const arm=identifyPart(group(lidFix,sx*.48,0,0),'Trunk hinge arm');arms.push(arm);
       wire(arm,armCoat,.013,armPts,40).scale.x=.32;
       box(arm,armCoat,.05,.01,.075,0,.25,-.30,.003);
     }
@@ -2655,7 +2663,7 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
     // Keep the openings 1 cm inside the outline (an opening that touches it breaks the triangulation).
     const upperField=[[-.412,-.016],[-.346,-.37],[.346,-.37],[.412,-.016]];
     const lowerField=[[-.343,-.392],[-.338,-.428],[.338,-.428],[.343,-.392]];
-    skin(shell,piano,grilleHole,[upperField,lowerField],.035,.003,.004,.03);
+    identifyPart(skin(shell,piano,grilleHole,[upperField,lowerField],.035,.003,.004,.03),'Front grille');
     // Lower band: two gloss slats over a grained black backing.
     skin(shell,trimBlack,[[-.35,-.385],[.35,-.385],[.345,-.435],[-.345,-.435]],[],.004,0,-.03,.04);
     for(const y of [-.402,-.418])skin(shell,piano,[[-.336,y+.004],[.336,y+.004],[.336,y-.004],[-.336,y-.004]],[],.02,.002,-.004,.04);
@@ -2717,11 +2725,11 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
     // crisp highlights along the blade tops.
     const ribGloss=lacquer('Grille blades, dark chrome',0x0c1015,.36,.62,.23,.22);
     ribGloss.envMapIntensity=.28;
-    mesh(shell,sweep(bladePaths,[[.003,-.04],[.003,-.0018],[.0012,0],[-.003,0],[-.003,-.04]]),ribGloss);
+    identifyPart(mesh(shell,sweep(bladePaths,[[.003,-.04],[.003,-.0018],[.0012,0],[-.003,0],[-.003,-.04]]),ribGloss),'Front grille');
     // Matte black air guide well behind the blades: the grille reads black until it turns see-through.
     skin(shell,tone('Grille backing',0x050506,.94),upperField,[],.004,0,-.09,.05);
     // NISSAN emblem: chrome split ring, gloss black disc and the lettered bar (owner's photos).
-    const badge=group(shell);face(0,-.098,.006,badge.position);badge.rotation.set(-.07,0,0,'YXZ');
+    const badge=identifyPart(group(shell),'Front Nissan emblem');face(0,-.098,.006,badge.position);badge.rotation.set(-.07,0,0,'YXZ');
     cyl(badge,piano,.061,.008,0,0,-.002,48,half);
     const rO=.075,rI=.062,gapY=.019;
     for(const sg of [1,-1]){

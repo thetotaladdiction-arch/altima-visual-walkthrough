@@ -221,6 +221,11 @@ const cameraCopy={
   let previous=-1,lastState='',scrollFrame;
   const full=document.createElement('button');full.type='button';full.className='stepClarity';
   tag.after(full);
+  if(step.job){
+   const name=document.createElement('span');
+   name.className='cueSubject';name.hidden=true;
+   tag.after(name);
+  }
   box.classList.add('oneCue','timedInstructions');
   function setFull(on){
    if(on)pause();
@@ -271,7 +276,17 @@ const cameraCopy={
       const el=document.createElement('small');el.className='verify47';el.textContent='Confirm on your car';
       row.querySelector('.momentWords').append(el);
      }
-     if(!here)row.onclick=()=>go(part.id,part.times[i]+.01);
+     if(step.job){
+      const referenceOnly=altimaEvidence.get(part.id).hold;
+      row.title=referenceOnly?'Play this reference only':'Play this instruction';
+      row.setAttribute('aria-label',row.title+' · '+stamp+' · '+row.querySelector('.momentWords').textContent);
+      row.dataset.demo=referenceOnly?'reference':'action';
+      row.onclick=()=>{
+       if(box.classList.contains('fullText'))setFull(false);
+       if(here){seek(i);frame(i,false)}
+       else go(part.id,part.times[i]+.01,i);
+      };
+     }else if(!here)row.onclick=()=>go(part.id,part.times[i]+.01);
      row.disabled=false;
      contents.append(row);
     }

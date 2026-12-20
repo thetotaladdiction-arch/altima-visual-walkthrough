@@ -336,7 +336,7 @@ function imagePanel(s){
  '<div class="graphicLinks">'+(dash?'<a rel="noopener" href="art/dash.svg">Control drawing</a>':'<a rel="noopener" href="art/'+s.art+'.svg">Scalable drawing</a><a download href="art/'+s.art+'-4k.png">4K PNG</a>')+'<a href="#drawings">Diagram index</a><a href="#animations">All animations</a></div>'+
  (synth&&window.SpeechSynthesisUtterance?'<div class="listen"><button class="watch-button" id="read">Use device voice</button><label>Voice<select id="voice"></select></label><small id="voiceInfo">Uses voices available on this device.</small></div>':'')+'</div>';
 }
-function buildStep(s,expanded=false){
+function buildStep(s,expanded=false,demoCue=null){
  const ix=steps.indexOf(s),inTray=tools.includes(s),locked=!allowed(s);
  const evidence=altimaEvidence.get(s.id);
  const extra=["baseline","function","mounted","checkdrive"].includes(s.id)?itemHref("compare","Fill in the before and after record"):s.id==="kit"?itemHref("proof0","Review the four checks before disassembly"):"";
@@ -369,14 +369,14 @@ function buildStep(s,expanded=false){
  const segment=job?.ids.indexOf(s.id);
  const after=job&&job.ids[segment+1];
  // New scene mounts always go through render/buildStep, including the safety banner.
- function cue(id,time=0,auto=false){
+ function cue(id,time=0,auto=false,demonstrate=null){
   if(!job?.ids.includes(id)||visiblePath!==lessonPath)return;
-  visit(id,{fresh:true,replace:true,auto,cueTime:time});
+  visit(id,{fresh:true,replace:true,auto,cueTime:time,demoCue:demonstrate});
  }
  const keepGoing=sequence&&s.gate===0&&!s.stop&&nextLesson?.gate===0;
  studio.launch(s,stopRead,places.get(lessonPath),{
   to:move,resume:resumeTask,
-  auto:playOnEntry,expanded,job,cue,
+  auto:playOnEntry,expanded,job,cue,demoCue,
   // A demonstration can run across views in this job. Stop at every new safety gate.
   continueScene:after&&s.gate===nextLesson?.gate?()=>cue(after,0,true):null,
   advance:keepGoing?()=>{if(visiblePath===lessonPath&&!document.hidden)watch(nextLesson.id,true)}:null
@@ -499,7 +499,7 @@ function resumeTask(action){
 }
 function watch(id,replace=false){visit(id,{auto:true,replace,fresh:true})}
 function move(path){visit(path)}
-function visit(path,{replace=false,auto=false,fresh=false,root=false,cueTime=null}={}){
+function visit(path,{replace=false,auto=false,fresh=false,root=false,cueTime=null,demoCue=null}={}){
  if(path==='watch'){path='look';fresh=true}
  // The final link of an isolation reference returns to the exact entry that opened the chain.
  if(visiblePath.startsWith('ref/')&&path===refFrom){
@@ -531,7 +531,7 @@ function visit(path,{replace=false,auto=false,fresh=false,root=false,cueTime=nul
  if(Number.isFinite(cueTime))places.set(path,{time:cueTime,enlarged:places.get(taskPath)?.enlarged});
  const next={altima18:true,path,trail,task,id:keyFor(),preview:dest?preview:entry.preview};
  history[replace?'replaceState':'pushState'](next,'','#'+path);
- render(next,auto,false,fresh);
+ render(next,auto,false,fresh,demoCue);
 }
 const topics=[
  ['Prep','exterior'],['Factory screen removal','factory-radio'],['Fit and wire the screen','dash'],
@@ -737,7 +737,7 @@ function showImage(src){
  if(root._sizeObserver)root._sizeObserver.disconnect();
  root._sizeObserver=new ResizeObserver(paint);root._sizeObserver.observe(surface);paint();
 }
-function render(next,auto=false,restore=false,fresh=false){
+function render(next,auto=false,restore=false,fresh=false,demoCue=null){
  const hash=next.path,lesson=pageStep(hash),local=localPages.has(hash);
  const fromHome=next.trail.at(-1)==='home'||!next.trail.length;
  const task=lesson?hash:fromHome&&!local&&isStep(byId.get(state.last))?state.last:next.task;
@@ -762,7 +762,7 @@ function render(next,auto=false,restore=false,fresh=false){
   if(lesson&&isStep(lesson)&&!refFrom&&!next.preview){state.last=lesson.id;state.visited=true;save()}
   if(!same){
    mounted=task;playOnEntry=auto;
-   buildStep(context,!!places.get(task)?.enlarged&&!local);
+   buildStep(context,!!places.get(task)?.enlarged&&!local,demoCue);
   }
   const book=studio.session().book;
   book.closeSheet();
