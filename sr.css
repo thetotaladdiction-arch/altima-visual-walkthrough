@@ -751,10 +751,8 @@ html.sr body .studio .cameraGesture button[hidden]{display:none!important}
 html.sr body .model-render.live canvas{cursor:grab!important;touch-action:none}
 html.sr body .model-render.live canvas.orbitDrag{cursor:move!important}
 html.sr body .model-render.live canvas:active{cursor:grabbing!important}
-html.sr body .studio.lesson:not(.light-rig) .model-shell:has(.live),html.sr body .studio.hero-studio .model-shell{
- background:linear-gradient(121deg,transparent 10%,#ab92ff12 10.1%,transparent 22%,transparent 79%,#8efff80c 79.1%,transparent 93%),
- radial-gradient(ellipse 58% 68% at 51% 36%,#726e9e,#4d527d 45%,#252947 79%,#1a1832 100%)}
-html.sr body .studio.lesson .model-render::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(#9793ff4a .76px,transparent .98px) 0 0/5px 5px;mask-image:linear-gradient(115deg,#000,transparent 21%,transparent 74%,#000)}
+html.sr body .studio.lesson:not(.light-rig) .model-shell:has(.live){
+ background:radial-gradient(ellipse 58% 68% at 51% 36%,#726e9e,#4d527d 45%,#252947 79%,#1a1832 100%)}
 html.sr body .studio.lesson .model-render canvas{position:relative}
 @media(max-height:550px) and (orientation:landscape){
  html.sr body .studio.lesson .srTimeline{display:flex;align-items:center;gap:12px;margin:0!important}
@@ -1332,7 +1330,9 @@ html.sr body .studio.lesson .lessonBar .lessonName button.v22-choice-trigger:not
 
 /* Live overview */
 html.sr body[data-page="home"] .site-header{display:none!important}
-html.sr body[data-page="home"] main{margin:0 auto!important;padding:0!important;max-width:none;background:radial-gradient(ellipse at 66% 18%,#222042 0,transparent 54%),#0c0c17;min-height:100dvh}
+/* The sky spans the viewport. Only the content has a reading width. */
+html.sr body[data-page="home"]{background:radial-gradient(ellipse 62% 590px at 65% 145px,#222042,transparent 90%),#0c0c17!important}
+html.sr body[data-page="home"] main{margin:0 auto!important;padding:0!important;max-width:none;background:transparent;min-height:100dvh}
 html.sr body main #welcome{margin:auto!important;max-width:1192px;width:auto!important;padding:clamp(16px,3vh,42px) clamp(18px,4.5vw,54px) max(32px,env(safe-area-inset-bottom))!important;background:none!important}
 html.sr .srHome{--glow:#71f7df;--edge:#36354b;--accent:var(--glow);color:#f7f6ff}
 .srLead{display:grid;grid-template-columns:minmax(315px,39%) 1fr;grid-template-rows:1fr 1fr;grid-template-areas:"intro car" "go car";align-items:center;position:relative;isolation:isolate}
@@ -1352,8 +1352,10 @@ html.sr body main #welcome #home #srPrep[hidden]{display:none}
 html.sr body main #welcome #home #srPrep:hover{color:var(--glow)!important}
 html.sr body #home #srContinue{color:#bebbd3;font-size:.935rem;margin:0;line-height:1.43;max-width:39ch}
 #heroStudio{position:relative;grid-area:car;isolation:isolate;min-width:0;min-height:0;height:clamp(305px,41vh,448px)}
-#heroStudio:before{pointer-events:none;position:absolute;inset:0;content:"";background:radial-gradient(#9582fc66 .7px,transparent 1.1px) 0 0/6px 6px;mask-image:radial-gradient(ellipse at 53% 55%,#0008,transparent 72%)}
-#heroStudio:after{content:"";position:absolute;inset:12% 3% 17%;background:linear-gradient(144deg,transparent 25%,#766edd2e 25% 26%,transparent 26% 28%,#9891ff2e 28% 38%,transparent 38% 64%,#5affda1c 64% 66%,transparent 66%);mask-image:linear-gradient(0deg,transparent 1%,#000,transparent 100%);pointer-events:none;z-index:-1}
+/* All light pools reach zero opacity inside their own bounds. */
+#heroStudio:before{pointer-events:none;position:absolute;inset:0;content:"";z-index:-1;
+ background:radial-gradient(ellipse 45% 42% at 46% 46%,#7372e04d,transparent 100%),
+ radial-gradient(ellipse 36% 29% at 61% 61%,#4af8de1c,transparent 100%)}
 html.sr body main #heroStudio :is(.hero-studio,.model-shell,.model-render){display:block!important;position:absolute!important;inset:0!important;height:100%!important;min-height:0!important;max-height:none!important;min-width:0!important;width:100%!important;background:transparent!important;border:0!important;box-shadow:none!important;overflow:hidden!important;border-radius:0!important;margin:0!important;padding:0!important;aspect-ratio:auto!important}
 html.sr body #heroStudio :is(.model-flag,.rigTools,.view-tools,.rotate-hint,.model-shell:after,.model-shell:before){display:none!important}
 html.sr body #heroStudio .cameraGesture{position:absolute;right:3%;bottom:3%;top:auto;left:auto;display:flex!important;gap:6px;align-items:center;z-index:8}

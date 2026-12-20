@@ -282,11 +282,26 @@ function tireGrounding(scene){
  const tex=new T.CanvasTexture(tile);tex.anisotropy=4;
  const base=new T.Mesh(new T.PlaneGeometry(4,8),new T.MeshBasicMaterial({map:tex,depthWrite:false,transparent:true,toneMapped:false}));
  base.rotation.x=-Math.PI/2;base.position.y=.0001;base.renderOrder=-1;scene.add(base);
+ return base;
 }
-function softShadow(scene,car){
+// The overview floats freely on the page. Fade only its two ground layers
+// before the viewport edge, keeping the car and controls sharp at every zoom.
+function featherGround(mesh){
+ const size=new T.Vector2();
+ mesh.onBeforeRender=r=>{r.getDrawingBufferSize(size)};
+ mesh.material.onBeforeCompile=shader=>{
+  shader.uniforms.groundSize={value:size};
+  shader.fragmentShader='uniform vec2 groundSize;\n'+shader.fragmentShader.replace(/}\s*$/, `
+   vec2 edge=abs(gl_FragCoord.xy / groundSize * 2.0 - 1.0);
+   gl_FragColor.a *= 1.0-smoothstep(0.73,0.994,max(edge.x,edge.y));
+  }`);
+ };
+}
+function softShadow(scene,car,overview){
  if(car){
-  tireGrounding(scene);
+  const base=tireGrounding(scene);
   const plane=new T.Mesh(new T.PlaneGeometry(18,18),new T.ShadowMaterial({color:0x020711,opacity:.206,transparent:true,depthWrite:false}));
+  if(overview){featherGround(base);featherGround(plane)}
   plane.position.y=-.004;plane.rotation.x=-Math.PI/2;plane.receiveShadow=true;plane.renderOrder=-2;scene.add(plane);
   return;
  }
@@ -306,9 +321,9 @@ function destroy(scene){
  materials.forEach(m=>{Object.values(m).forEach(v=>{if(v?.isTexture)textures.add(v)});m.dispose()});
  geometries.forEach(g=>g.dispose());textures.forEach(t=>t.dispose());
 }
-const sedanModule=()=>import('./models/sedan.js?v=51');
-const dashModule=()=>import('./models/dash.js?v=51');
-const pickerModule=()=>import('./models/pick.js?v=51');
+const sedanModule=()=>import('./models/sedan.js?v=52');
+const dashModule=()=>import('./models/dash.js?v=52');
+const pickerModule=()=>import('./models/pick.js?v=52');
 export async function buildModel(host,lessonId,valid=()=>true){
  const locationOnly=locationSubjects.has(lessonId),ground=!!groundViews[lessonId];
  const id=({off:'minus',reconnect:'minus',restore:'look'})[lessonId]||lessonId;
@@ -316,11 +331,11 @@ export async function buildModel(host,lessonId,valid=()=>true){
  const car=ground||carIds.has(id)&&!detailIds.has(id)&&!testIds.has(id),dash=dashIds.has(id)||id==='plugs';
  const cabin=locationOnly?null:cabinScenes[id];
  const cabinModule=cabin?await dashModule():null;
- const benchModule=()=>import('./models/bench.js?v=51');
+ const benchModule=()=>import('./models/bench.js?v=52');
  const importContextCar=async()=> (await sedanModule()).makeSedan(T);
- const detailsModule=()=>import('./models/detail.js?v=51');
+ const detailsModule=()=>import('./models/detail.js?v=52');
  const [lib,{createPicker}]=await Promise.all([
-  ground?sedanModule():detailIds.has(id)?detailsModule():testIds.has(id)?import('./models/cameras.js?v=51'):car?sedanModule():dash?dashModule():benchModule(),
+  ground?sedanModule():detailIds.has(id)?detailsModule():testIds.has(id)?import('./models/cameras.js?v=52'):car?sedanModule():dash?dashModule():benchModule(),
   pickerModule()
  ]);
  const dashRefit=id==='close'&&host.closest('.studio')?.dataset.refit==='dash';
@@ -336,7 +351,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
  studioLights(scene,car);renderer.toneMappingExposure=1.05;
  // The camera jig and brushed case are lit by the same softboxes as the cabin.
  if(id==='avm'){scene.environmentIntensity=.94;renderer.toneMappingExposure=1.01}
- const survey=car && !ground && id!=="home"?await import('./models/survey.js?v=51'):null;
+ const survey=car && !ground && id!=="home"?await import('./models/survey.js?v=52'):null;
  if(!active()){destroy(scene);return}
  const rail=rails[id]||survey?.surveyRail?.(id);
  const receiverMaker=dash&&['kit','mount','trial','checkdrive'].includes(id)?(await benchModule()).makeBench:null;
@@ -344,7 +359,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
  const model=ground?{root:lib.makeSedan(T)}:detailIds.has(id)?lib.makeDetail(T,id,locationOnly,id==='rear'?(await sedanModule()).makeTrunkBadges:null):testIds.has(id)?lib.makeCameras(T,id):car?{root:lib.makeSedan(T)}:dash?lib.makeDash(T,id,receiverMaker):lib.makeBench(T,id);
  const removal=cabinModule?.makeDash(T,id);
  if(removal){dress(removal.root,false);scene.add(removal.root)}
- scene.add(model.root);const glow=dash?null:softShadow(scene,car);
+ scene.add(model.root);const glow=dash?null:softShadow(scene,car,id==='home');
  if(id==='avm'){
   const floor=new T.Mesh(new T.PlaneGeometry(30,28),new T.ShadowMaterial({color:0x020407,opacity:.32,transparent:true,depthWrite:false}));
   floor.rotation.x=-Math.PI/2;floor.position.y=-.891;floor.receiveShadow=true;floor.renderOrder=-2;scene.add(floor);
@@ -508,7 +523,8 @@ export async function buildModel(host,lessonId,valid=()=>true){
  const mirrorGlass=['Outside mirror glass'],mirrorBody=['Outside mirror housing','Outside mirror fold joint'];
  function viewPose(){
   if(showingRemoval())return cabin.view(spoken);
-  if(id==='home')return [47+18*Math.sin(phase),13+2.7*Math.sin(phase*.87),0,.72,0,2.88,5.91];
+  // Leave room for the nearer bumper at the high-pitch end of the idle orbit.
+  if(id==='home')return [47+18*Math.sin(phase),13+2.7*Math.sin(phase*.87),0,.54,0,3.08,5.91];
   if(id==='kit')return moving.kitView(inspecting?moving.kitStudy(p):p,camera.aspect);
   if(rail&&!inspecting)return railPose(rail,spoken);
   return inspecting?studyPose(id,p):pose(id,p);
