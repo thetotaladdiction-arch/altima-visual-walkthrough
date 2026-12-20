@@ -186,7 +186,7 @@ const cameraCopy={
  const hasPage=id=>tools.some(s=>s.id===id)||guide.some(g=>g.steps.some(s=>s.id===id));
  function attach({stage,box,medium,tag,step,seek,pause,collapseAnswer}){
   const id=step.id;
-  const reference=altimaEvidence.get(id).copy;
+  const reference=step.proof?.copy||altimaEvidence.get(id).copy;
   const source=reference||installCopy[id]||cameraCopy[id]||[step.caption,...step.actions,step.check];
   const copy=source;
   box.classList.add('readThrough');

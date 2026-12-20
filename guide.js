@@ -107,6 +107,106 @@ state.done=state.done.filter(id=>byId.has(id)&&!altimaEvidence.get(id).hold&&all
 const isStep=s=>steps.includes(s);
 const itemHref=(id,title)=>'<a href="#'+id+'">'+esc(title)+'</a>';
 const stepName=s=>isStep(s)?s.tag+" of "+(prepSteps.includes(s)?prepSteps.length:jobs.length):s.tag;
+// A phase changes navigation only. Preserve canonical IDs, positions and all safety holds.
+const phases={
+ screen:{label:'Screen first',jobs:[0,1,2,'refit',4],checks:'screen-checks'},
+ cameras:{label:'Four cameras',jobs:[3,5,6,7,8,9,10],checks:'camera-checks'}
+};
+const refitAudio={"lines":["Keep power isolated. Check the screen and the dashboard before restoring power.","Use the approved supports for the separate receiver and the screen. Stop if either can move.","Check the display cable and harness for trapped wires, sharp bends or blocked cooling space.","Match the original dash screws and clips to your record. Check that the hazard switch, passenger indicator and vents stay clear.","Stop for a missing clip or loose panel. Follow the exact tightening values and refit order. Never force the trim."],"times":[0.0,5.1765,10.5571,16.4859,24.257,31.7056]};
+const refitProof={...altimaEvidence.get('close'),label:'Dashboard fit · confirm mounting',
+ detail:'Use the exact support drawing for the screen and the separate receiver. Keep power isolated. Check the passenger airbag status light just above the hazard triangle between the vents on your car. The illustrated gap is for checking visibility. It gives no seating depth, bolt sequence, torque or cable route.',
+ copy:refitAudio.lines,links:[['Nissan · dashboard parts','https://parts.nissanusa.com/v-2025-nissan-altima--sr--2-5l-l4-gas/body--dashboard?assembly=1'],['Metra · original 8-inch mounting points','https://metra-static.s3.amazonaws.com/documents/INST95-7637.pdf#page=2'],['Nissan service publications','https://www.nissan-techinfo.com/?tab=publications']]};
+for(const [name,phase] of Object.entries(phases)){
+ phase.jobs=phase.jobs.map((item,index)=>({
+   ...(item==='refit'?{ids:['close'],title:'Check the dashboard fit',summary:'Supports, cable space, trim and controls'}:jobs[item]),
+   number:index+1,phase:name,count:phase.jobs.length
+ }));
+ phase.map=new Map(phase.jobs.flatMap(job=>job.ids.map(id=>[id,job])));
+}
+function jobAt(path){
+ const a=path.split('/');
+ return a.length===2&&Object.hasOwn(phases,a[0])?phases[a[0]].map.get(a[1]):null;
+}
+function savedRoute(){
+ const id=state.last,branch=state.phase+'/'+id;
+ return jobAt(branch)?branch:id;
+}
+function scopedLesson(s,job){
+ const page={...s,job,tag:'Step '+job.number};
+ if(job.phase==='screen'&&s.id==='close')Object.assign(page,{
+   refit:true,proof:refitProof,title:job.title,caption:refitAudio.lines[0],actions:refitAudio.lines.slice(1,4),check:refitAudio.lines[4],
+   tip:refitProof.detail,use:'Your fastener record and the confirmed kit and Nissan instructions.',refs:refitProof.links,
+   voice:refitAudio
+ });
+ return page;
+}
+const techLink='https://www.nissan-techinfo.com/?tab=publications';
+const nissanPage=p=>manual+p;
+const radioSheet='https://metra-static.s3.amazonaws.com/documents/INST95-7637.pdf';
+const catalog='https://parts.nissanusa.com/v-2025-nissan-altima--sr--2-5l-l4-gas/';
+const oemRadio='https://lemon-manuals.la/Nissan-Datsun/2025/Altima%20SR%2C%20AWD/Repair%20and%20Diagnosis/Electrical/Wiring%20Diagrams/System%20Wiring%20Diagrams/Radio/';
+const headUnit='https://www.joyingauto.com/13-3-inch-qualcomm-android-car-radio-with-coaxial-output-and-96khz-24bit-audio.html';
+const avKit='https://www.joyingauto.com/a-complete-set-of-360-camera-with-4pcs-monitors-1080p-sony-imx307-sensor.html';
+function source51(url,name){return '<a rel="noreferrer" href="'+esc(url)+'">'+esc(name)+'</a>'}
+function sheet51(title,body,links=[]){
+ return '<details class="sheet51"><summary>'+esc(title)+'</summary><div>'+body+(links.length?'<nav aria-label="Sources">'+links.map(pair=>source51(...pair)).join('')+'</nav>':'')+'</div></details>';
+}
+function screenChecks(){
+ return `<p class="intro51">Joying showed the 13.3″ display in its frame on a bench. The seller offered a plug-in harness in place of Connects2. The separate receiver still needs a secure mount in your Altima.</p>
+ <p class="pause51"><b>Keep the factory radio connected.</b> Wait for matching instructions from Nissan and Joying before touching the battery or trim.</p>
+ `+sheet51('What to get from Joying',`<p>Request one itemized package for the US 2025 SR AWD, 8″ non-Bose. Verify the screen frame, metal receiver support, hardware, display cable clearance, harness, decoder and profile if needed, AM/FM adapter and USB adapter.</p><p>Get photos of both ends, mounting and wiring drawings, confirmation of any modification and written powered-test return terms. Steering buttons and parking alerts were promised. Check both USB-A and USB-C for wired data. Skip extra Connects2 parts and generic harnesses.</p>`,[[headUnit,'Receiver specifications']])+
+ sheet51('Power and tools before removal',`<p>Record settings and warnings while parked, then switch off. Have a plastic panel tool, 10 mm socket and ratchet, padded support, light, eye protection, labels and screw tray. No drill or cutter is specified for stock removal. Never cut to make an unverified kit fit.</p>
+ <p>Get the 2025 power and restraint precautions first. Confirm the shutdown wait, negative clamp procedure, wait after isolation, reconnection torque and reset sequence. Accessory sheets differ on torque. Never use an accessory value for this job.</p><p>Never connect or disconnect with ignition ON. Preserve the negative cable current sensor. Keep tools away from airbag wiring.</p>`,[[nissanPage(456),'Ignition precautions'],[nissanPage(469),'Current sensor'],['https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/V/Z/1VZ40.PDF#page=5','Accessory example only']])+
+ sheet51('1 · Remove the original unit',`<p>After verified isolation and both waits, locate the cover between the screen and windshield. Metra documents four clips. Protect the thin edge next to the screen. The lower two of the four 10 mm-head screws sit behind angled brackets.</p><p>Support the unit before the last screw. Stop at cable tension. Record each plug and lock while supported. Get the matching lock release before unplugging. Never pull a wire or pry against the screen.</p>`,[[radioSheet+'#page=2','Metra figures A and B'],[catalog+'body--dashboard?assembly=1','Nissan center trim']])+
+ sheet51('2 · Check the two supports',`<p>Match the screen frame and the separate radio chassis to the approved hardware. Compare the driver’s view, gauges, passenger airbag area, hazard button, vents, shifter and climate controls. A paper outline checks visibility only.</p><p>Nissan lists original brackets 28039-6CA0A on the left and 28038-6CA0A on the right. These identify the factory location. Do not order them as Joying supports.</p>`,[[catalog+'entertainment-and-telematics--brackets-flanges-and-hangers','Nissan brackets'],[headUnit,'Joying mounting notes']])+
+ sheet51('3 · Match the harness and antenna',`<p>On the unpowered bench, compare keys and pin diagrams at each end. Check power, ground, speakers, steering controls, parking alerts, Reverse and the parking brake input against the exact decoder instructions.</p>
+ <p>Factory diagrams 14–16 identify M131 and M132 at the radio, M133 for the front input module and separate antenna connections. These labels identify Nissan circuits only. They cannot tell you how to release a latch or which Joying wire to connect.</p>
+ <p>Metra’s 8″ sheet lists 40-NI12. Its 2025 picker lists 40-NI13. Hold both until the vehicle plug, radio input and amplifier turn-on match. Use Joying GPS and a compatible or built-in microphone. Keep wires clear of airbags, pedals and moving trim.</p>`,[[oemRadio,'2025 SR AWD diagrams 14–16'],[radioSheet+'#page=1','8″ adapter list'],['https://www.metraonline.com/vehicle-fit-guide/2025/Nissan/Altima','2025 fit guide'],[catalog+'electrical--antenna-and-radio','Nissan antenna variants']])+
+ sheet51('4 · Secure the dash before power',`<p>While isolated, match the retained clips and screws to your records and the kit hardware to its drawing. Check plug locks, switch connections, cooling space and the display lead. Stop for a gap, trapped wire or unsupported receiver. Use the confirmed refit order and torque. Leave the doors and trunk intact.</p>`,[[radioSheet+'#page=2','Original screw locations'],[techLink,'Nissan service procedures']])+
+ sheet51('5 · Restore power and check in Park',`<p>Restore power only by the matching Nissan procedure. Check the cluster airbag lamp at ignition ON. It should light and go out after about seven seconds. If absent, flashing or still on, stop and arrange service. Check the passenger indicator separately.</p><p>Check the required window safety functions, then audio, AM/FM, phone, steering controls, alerts and wired USB on each port. Compare shutdown with the factory baseline. Keep parked until the new rear view and all safety functions pass.</p>`,[[nissanPage(85),'Restraint warning'],[nissanPage(75),'Passenger indicator'],[nissanPage(179),'AUTO window recovery'],[nissanPage(167),'USB ports']])+
+ sheet51('Where to look for free service pages',`<p>Ask a library for 2025 Altima SR AWD repair data. Check the 8″ non-Bose AV control unit, Cluster Lid C, connector views, battery and restraint precautions, fastener values and resets. ALLDATA lists 2025 Altima coverage. A local library may use another database with different coverage.</p>`,[['https://www.alldata.com/us/en/support/repair-collision/article/vehicle-data-publishing','ALLDATA coverage'],['https://www.everettpubliclibraries.org/books-and-more/online-resources/','Everett library databases'],[techLink,'Nissan manual index']]);
+}
+function cameraChecks(){
+ return `<p class="intro51">One native 360° kit includes front, rear, left and right cameras. Joying quoted its harness and activation fee. Calibration targets are separate. Skip the extra AR cameras.</p>
+ <p class="pause51"><b>Wait on mounting and wiring.</b> Get the exact kit diagram, approved mounting and sealing instructions, actual lead lengths and app profile before altering the car.</p>`+
+ sheet51('1 · Identify the four leads',`<p>With power isolated, compare the delivered receiver to Joying’s drawing. Look for the white 12-pin AVM360 socket beside AR. Match the keys and labels on the supplied harness before connecting anything. Never assume a pin voltage or use the AR socket.</p><p>Label both ends by the car’s side as seated facing forward. Use front, new rear, left (driver) and right (passenger). Keep the original wiring intact for recovery. Measure protected paths before choosing extensions.</p>`,[[headUnit,'Receiver and 360° option'],[avKit,'12-pin kit requirements']])+
+ sheet51('2 · Prove all four views while parked',`<p>Get the kit revision, app and activation from Joying. Confirm how the Altima harness signals Reverse. Never apply voltage to a guessed wire. Have all four channels available. Rear-only operation is unconfirmed.</p><p>Once the installation and power checks pass, use secure temporary fixtures. With the vehicle stationary, verify each channel using a distinct stationary marker. Check the direct views and orientation before trusting a stitched image. Keep everyone clear during gear checks.</p>`,[[avKit,'Kit activation'],[nissanPage(227),'Original Reverse behavior']])+
+ sheet51('3 · Front grille and trunk lid',`<p><b>Front.</b> Keep the distance sensor and its entire sensing area clear. Nissan warns against accessories near the radar. Get Nissan guidance before bumper changes. An open grille slot is not an approved mount.</p><p><b>Rear.</b> Plan for the new kit camera. Check clearance around the plate lamps, latch and release. Verify a sealed passage and slack through full hinge travel. Protect corner radar and sonar. No drilling location or wire passage is verified.</p>`,[[nissanPage(387),'Front radar'],[catalog+'body--grille-and-components','SR grille'],[catalog+'body--hardware-fasteners-and-fittings?assembly=15','Trunk liner and clips'],[nissanPage(331),'Rear radar']])+
+ sheet51('4 · Left and right mirrors',`<p>The SR catalog shows housings without surround cameras. SL camera brackets do not establish a mounting point here. Check both glass travel and housing fold clearance. Keep the blind-spot indicators functional.</p><p>Both front doors have side-impact protection. Never probe or disturb restraint wiring. A rubber boot may contain a connector. Get the exact passage, sensor precautions and shield reseal procedure. No puncturing or drilling.</p>`,[[catalog+'body--outside-mirrors','SR mirrors'],[nissanPage(219),'Glass adjustment and folding'],[nissanPage(82),'Restraint precautions'],[catalog+'body--doors?assembly=6','Door shields']])+
+ sheet51('5 · Secure, seal and retest',`<p>Get the exact brackets, templates, weather seals and fastening specifications. Isolate power again using Nissan’s procedure before work. Verify cable strain relief, latch travel, window clearance, drains and the water shields. Stop for leaks, wire tension or damaged seals. Choose cutting tools only if an approved template calls for them.</p>`,[[nissanPage(447),'Drain openings'],[techLink,'Nissan service information']])+
+ sheet51('6 · Calibrate the overhead view',`<p>Joying accepted L-023 in principle. Confirm the print, number of cloths, orientation, offsets, measurement endpoints, lens profile and firmware instructions first. Cloth dimensions alone cannot locate targets. Do not copy dimensions from the illustration.</p><p>Use the matched procedure on flat ground. Compare stationary markers across each seam and the direct views. Stop for missing, bent, mirrored or duplicated objects. This cannot calibrate Nissan safety sensors.</p>`,[['https://smarty-trend.com/en/calibration-cloth-for-installing-the-360-surround-view-system','Cloth options'],[avKit,'Kit scope']])+
+ sheet51('7 · Check automatic Reverse',`<p>With the new rear camera securely installed, trunk closed, brakes secured and everyone clear, verify while stationary that selecting Reverse opens its live rear image without tapping an app. Repeat after a cold start and wake. Check orientation, coverage, delays, warnings and parking alerts separately.</p><p>Keep parked for a blank, delayed, frozen or manual-only feed, unsafe coverage or any safety fault. Correct it or arrange verified factory restoration.</p>`,[[nissanPage(227),'Nissan rear view baseline'],[nissanPage(425),'Rear sonar']]);
+}
+function phasePage(path){
+ const isScreen=path.startsWith('screen'),key=isScreen?'screen':'cameras',phase=phases[key];
+ const label=isScreen?'Screen first':'Four new cameras';
+ const checks=path===phase.checks,end=path.endsWith('-end');
+ const top='<div class="over51">Altima SR &nbsp; / &nbsp; '+(isScreen?'01 &nbsp; Receiver':'02 &nbsp; Surround view')+'</div>';
+ const startLink=(link,text)=>'<a class="next51" href="#'+link+'">'+text+'<span aria-hidden="true">→</span></a>';
+ const rows=phase.jobs.map((job,i)=>'<a href="#'+key+'/'+job.ids[0]+'" class="line51"><span>0'+(i+1)+'</span><div><b>'+esc(job.title)+'</b><small>'+esc(job.summary)+'</small></div><i aria-hidden="true"></i></a>').join('');
+ const title=checks?'Before you start':end?isScreen?'Stop here in Park':'Final safety review':label;
+ let content;
+ if(checks){
+  content=(isScreen?screenChecks():cameraChecks())+
+   '<p class="also51">'+itemHref(isScreen?'prep':'ready',isScreen?'Preparation and baseline':'Full safety checklists')+(isScreen?' '+itemHref('proof0','Full build requirements'):'')+'</p>'+startLink(key,'View '+label.toLowerCase()+' steps');
+ }else if(end){
+  content='<p class="pause51"><b>Keep the car parked.</b> A completed preview cannot confirm safe operation. The new rear camera must show a clear, live view automatically in Reverse. Resolve any warning, loose mount or missing safety function before driving.</p>'+
+   (isScreen?'<p>Leave the original setup intact until the documentation is ready. If the screen is installed first, complete the new camera system before driving or arrange verified factory restoration.</p>'+startLink('cameras','Plan the four cameras'):startLink('ready','Review all safety checks'))+
+   '<p class="also51">'+itemHref('compare','Compare with baseline')+' '+itemHref('restore','Factory recovery')+'</p>';
+ }else{
+  content='<p class="intro51">'+(isScreen?'Follow the 13.3″ screen and receiver through a parked test. Door and trunk work comes later.':'Plan the front, new rear and both mirror cameras as one Joying kit. Verify all four direct views before calibration.')+'</p>'+
+   '<a class="pause51" href="#'+phase.checks+'"><b>Before you start</b><span>'+(isScreen?'Check fit, wiring and power first. Keep the original unit connected.':'Check the kit, mounting and cable paths. Leave the car unmodified.')+'</span><i aria-hidden="true"></i></a>'+
+   '<nav aria-label="'+label+' steps">'+rows+'</nav><div class="also51">'+itemHref(isScreen?'cameras':'screen',isScreen?'Four cameras':'Screen first')+itemHref('steps','All 11 steps')+'</div>';
+ }
+ return '<div class="screen51">'+top+'<h1>'+title+'</h1>'+content+'</div>';
+}
+function chargePanel(){
+ return '<section class="screen51 charge51">'+sheet51('Optional · Wireless phone charging',`<p><b>Keep the console.</b> Measure the flat recess below the climate controls. Allow room for your phone in its case, the cable plug and an approximately 82 × 82 × 17 mm pad. Check shifter clearance. Do not block the USB ports or controls.</p>
+ <p>For a compatible magnetic phone, consider the Belkin WIA009 Qi2 pad (up to 15 W) and CCA004 USB-C PD car adapter. Use the car’s 12 V outlet beside the front ports. Leave the Joying data USB free. Check Nissan’s outlet precautions first.</p>
+ <p>Secure the phone, pad and lead away from the shifter, pedals and airbag areas. If they can slide, use only while parked. Keep keys, coins and cards off the pad. This is a size and power match to check, not a tested tray fit.</p>
+ <p><b>Factory alternative.</b> Nissan lists different upper consoles for SR AWD with and without Premium. The factory charger needs matching trim, wiring and configuration. No plug-in conversion is confirmed for the 8″ car.</p>`,[['https://www.belkin.com/p/magnetic-wireless-charging-pad-with-qi2-15w/P-WIA009.html','Qi2 charging pad'],['https://www.belkin.com/p/30w-usb-c-car-charger/CCA004btBK.html','30 W car adapter'],[nissanPage(171),'Nissan outlet precautions'],[catalog+'body--console?assembly=1','Nissan console parts']])+'</section>';
+}
+
 function backTo(){return byId.has(returnId)&&returnId!==current?.id?returnId:state.last||"look"}
 const labels=["Warnings & side indicators","Front USB-A wired data","Front USB-C wired data","Steering buttons & calls","AM/FM, speakers & shutoff","Automatic live rear view","Windows, locks & mirrors","Hazards, handles & trunk","AUX input, if fitted","Rear sonar tone and displays","Camera guide lines, if fitted","Factory settings and SiriusXM","NissanConnect status, if fitted"];
 function reference(s,url){
@@ -255,12 +355,13 @@ $("recordsPanel").addEventListener("input",e=>{
 function refresh(){
  const first=steps[0];
  const last=byId.get(state.last)||first;
- const resume=steps.includes(last)&&(state.visited||state.done.length||places.has(last.id));
+ const lastPath=savedRoute(),lastJob=jobAt(lastPath);
+ const resume=steps.includes(last)&&(state.visited||state.done.length||places.has(lastPath));
  $("startBtn").href="#cover";
- $("startBtn").textContent="Start installation";
- $("srResume").href="#"+last.id;
+ $("startBtn").textContent="Full install";
+ $("srResume").href="#"+lastPath;
  $("srResume").hidden=!resume;
- $("srResume").textContent="Resume "+last.tag.toLowerCase()+" · "+walkthrough.title(last);
+ $("srResume").textContent=lastJob?'Resume '+(lastJob.phase==='screen'?'screen':'cameras')+' · '+lastJob.title:"Resume "+last.tag.toLowerCase()+" · "+walkthrough.title(last);
  $("srCount").textContent=state.done.length?checkable.filter(s=>state.done.includes(s.id)).length+' / '+checkable.length+' checks':jobs.length+' steps · Tap a part in 3D';
  $("srFit").textContent=completed(0)?'Review fit checks':'Check fit before buying';
 
@@ -338,11 +439,14 @@ function imagePanel(s){
  (synth&&window.SpeechSynthesisUtterance?'<div class="listen"><button class="watch-button" id="read">Use device voice</button><label>Voice<select id="voice"></select></label><small id="voiceInfo">Uses voices available on this device.</small></div>':'')+'</div>';
 }
 function buildStep(s,expanded=false,demoCue=null){
- const ix=steps.indexOf(s),inTray=tools.includes(s),locked=!allowed(s);
- const evidence=altimaEvidence.get(s.id);
+ const scoped=jobAt(taskPath);
+ const ix=steps.indexOf(s),inTray=tools.includes(s),locked=!!scoped||!allowed(s);
+ const canonical=s;
+ if(scoped)s=scopedLesson(s,scoped);
+ const evidence=s.proof||altimaEvidence.get(s.id);
  const extra=["baseline","function","mounted","checkdrive"].includes(s.id)?itemHref("compare","Fill in the before and after record"):s.id==="kit"?itemHref("proof0","Review the four checks before disassembly"):"";
  $("stepHost").innerHTML='<article class="step-article"><h2 id="title" data-read tabindex="-1">'+esc(walkthrough.title(s))+'</h2>'+
- '<div '+(s.gate>0?'data-read':'')+'>'+headerNotice(s)+'</div>'+
+ '<div '+(s.gate>0?'data-read':'')+'>'+(scoped?'<div class="caution">'+itemHref(phases[scoped.phase].checks,'Stop before work · Review '+scoped.phase+' requirements')+'</div>':headerNotice(s))+'</div>'+
  '<div class="prepLine">'+(!evidence.hold&&s.use?'<p class="supply" data-read><strong>Have ready</strong> '+esc(s.use)+'</p>':'')+'<button type="button" id="seeKit" class="readLink">'+(evidence.hold?'What to verify':'See tools &amp; uses')+'</button></div>'+
  '<div class="step-main">'+studio.markup(s)+'<div class="task-list"><p class="eyebrow actions-heading">THREE ACTIONS IN ORDER</p><ol class="action-list">'+
  s.actions.map((a,i)=>'<li><button type="button" aria-label="Listen from action '+(i+1)+'" title="Listen from here">'+(i+1)+'</button><p data-read>'+esc(a)+'</p></li>').join('')+
@@ -361,10 +465,14 @@ function buildStep(s,expanded=false,demoCue=null){
    alert.dataset.prep='true';
    alert.textContent=locked?'Preview only · Prep for fit & power':'Prep · Isolate power and verify both waits';
   }
-  $("stepHost").querySelector('.studio').prepend(alert);
+  if(scoped){
+    alert.href='#'+phases[scoped.phase].checks;alert.dataset.phase=scoped.phase;
+    alert.textContent=scoped.phase==='screen'?'Stop before work · Screen checks':'Stop before work · Camera checks';
+   }
+   $("stepHost").querySelector('.studio').prepend(alert);
  }
  const lessonPath=taskPath;
- const sequence=!refFrom&&isStep(s)&&!taskPath.startsWith('demo/')&&!entry.preview;
+ const sequence=!refFrom&&isStep(canonical)&&!taskPath.startsWith('demo/')&&!entry.preview;
  const nextLesson=steps[ix+1];
  const job=s.job&&!refFrom?s.job:null;
  const segment=job?.ids.indexOf(s.id);
@@ -372,7 +480,7 @@ function buildStep(s,expanded=false,demoCue=null){
  // New scene mounts always go through render/buildStep, including the safety banner.
  function cue(id,time=0,auto=false,demonstrate=null){
   if(!job?.ids.includes(id)||visiblePath!==lessonPath)return;
-  visit(id,{fresh:true,replace:true,auto,cueTime:time,demoCue:demonstrate});
+  visit(scoped?scoped.phase+'/'+id:id,{fresh:true,replace:true,auto,cueTime:time,demoCue:demonstrate});
  }
  const keepGoing=sequence&&s.gate===0&&!s.stop&&nextLesson?.gate===0;
  studio.launch(s,stopRead,places.get(lessonPath),{
@@ -402,10 +510,10 @@ function buildStep(s,expanded=false,demoCue=null){
  if($("markComplete"))$("markComplete").onchange=e=>{
  state.done=e.target.checked?[...new Set([...state.done,s.id])]:state.done.filter(k=>k!==s.id);save();refresh();};
  if($("read")){$("read").onclick=()=>narrate(s);voiceOptions();$("voice").onchange=e=>{stopRead();state.voice=e.target.value;save();}}
-  const list=inTray?tools:prepSteps.includes(s)?prepSteps:isStep(s)?jobStarts:recovery;
+  const list=scoped?phases[scoped.phase].jobs.map(j=>({id:scoped.phase+'/'+j.ids[0]})):inTray?tools:prepSteps.includes(s)?prepSteps:isStep(s)?jobStarts:recovery;
  const i=s.job?s.job.number-1:list.indexOf(s),prev=list[i-1],next=list[i+1];
- const end=s.id==='off'?'cover':isStep(s)?"finished":backTo();
- if(evidence.hold||s.id==='baseline')$('stepHost').querySelector('.help-copy').prepend(altimaEvidence.card(s.id));
+ const end=scoped?scoped.phase+'-end':s.id==='off'?'cover':isStep(s)?"finished":backTo();
+ if(evidence.hold||s.id==='baseline')$('stepHost').querySelector('.help-copy').prepend(altimaEvidence.card(s.id,false,s.proof));
  for(const k of ["previousStep"]){$(k).href="#"+(prev?.id||(isStep(s)?"home":backTo()));$(k).textContent=prev?"Previous":isStep(s)?"Home":"Return";}
  for(const k of ["nextStep"]){$(k).href="#"+(next?.id||end);$(k).textContent=next?"Next":s.id==='off'?'Step 1':(isStep(s)?"Review":"Return");}
  $("navPosition").textContent=(i+1)+" / "+list.length;
@@ -415,7 +523,11 @@ function buildStep(s,expanded=false,demoCue=null){
  for(const id of ["nextStep"]){$(id).href=follow&&refFrom!==follow?"#ref/"+refFrom+"/"+follow:"#"+refFrom;$(id).textContent=follow&&refFrom!==follow?"Continue":"Return";}
  $("navPosition").textContent="Reference";
  }
- $("stepCount").textContent=stepName(s).toUpperCase();
+ if(scoped){
+  if(!prev){$('previousStep').href='#home';$('previousStep').textContent='Overview'}
+  if(!next)$('nextStep').textContent='Review';
+ }
+ $("stepCount").textContent=scoped?'STEP '+scoped.number+' OF '+scoped.count:stepName(s).toUpperCase();
  $("phaseLabel").textContent=s.ch.toUpperCase();
  $("headerPosition").textContent=stepName(s);
  $("readingBar").style.width=(i+1)*100/list.length+"%";
@@ -427,10 +539,11 @@ let visiblePath='',taskPath='',mounted='',entry=null,playOnEntry=false,afterResu
 const places=new Map(),views=new Map(),find=$('stepSearch'),results=$('routeResults');
 let expanded=null;
 const localPages=new Set(['art','gear','prefs','result','test','details','more']);
-const titles={home:'Project overview',steps:'Installation',prep:'Prep',toolbox:'Tool library',drawings:'Diagrams',animations:'3D animations',ready:'Checks',parts:'Buying guide',radioFit:'Screen and cameras',finished:'Final review',compare:'Before & after',more:'More',art:'Step visual',gear:'Tools',prefs:'Playback',result:'Check result',test:'Parked test',details:'Instructions'};
+const titles={screen:'Screen first',cameras:'Four cameras','screen-checks':'Screen checks','camera-checks':'Camera checks','screen-end':'Parked test','cameras-end':'Safety review',home:'Project overview',steps:'Installation',prep:'Prep',toolbox:'Tool library',drawings:'Diagrams',animations:'3D animations',ready:'Checks',parts:'Buying guide',radioFit:'Screen and cameras',finished:'Final review',compare:'Before & after',more:'More',art:'Step visual',gear:'Tools',prefs:'Playback',result:'Check result',test:'Parked test',details:'Instructions'};
 function pageStep(path){
  const p=path.split('/');
  if(p.length===1)return byId.get(path);
+ if(jobAt(path))return byId.get(p[1]);
  if(p[0]==='ref'&&p.length===3&&byId.has(p[1]))return byId.get(p[2]);
  if((p[0]==='demo'||p[0]==='motion')&&(p.length===2||p.length===3&&p[2]==='in'))return byId.get(p[1]);
 }
@@ -443,8 +556,9 @@ function imageSource(path){
 }
 const isDrawing=p=>/^drawings(?:\/(?:[1-9]|1[0-2]|car|pdf))?$/.test(p);
 const valid=p=>pageStep(p)||Object.hasOwn(titles,p)||/^proof[0-4]$/.test(p)||isDrawing(p)||imageSource(p);
-const start=()=>isStep(byId.get(state.last))?state.last:'look';
+const start=()=>isStep(byId.get(state.last))?savedRoute():'look';
 function describe(path){
+ if(jobAt(path))return 'Step '+jobAt(path).number;
  if(pageStep(path))return pageStep(path).tag;
  if(path.startsWith('drawings/'))return path.endsWith('/pdf')?'Downloads':path.endsWith('/car')?'Vehicle':'Altima SR';
  if(path.startsWith('zoom/'))return 'Diagram';
@@ -455,7 +569,7 @@ const keyFor=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,
 const readCache=key=>{try{return JSON.parse(sessionStorage.getItem(key))}catch{return null}};
 const writeCache=(key,value)=>{try{sessionStorage.setItem(key,JSON.stringify(value))}catch{}};
 const oldPlace=readCache('altimaPlace14');
-if(oldPlace?.id===state.last&&oldPlace.place)places.set(state.last,oldPlace.place);
+if(oldPlace?.id===savedRoute()&&oldPlace.place)places.set(savedRoute(),oldPlace.place);
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 function remember(){
  if(!entry)return;
@@ -465,7 +579,7 @@ function remember(){
   if(visiblePath===mounted)place.enlarged=wide;
   else place.enlarged=places.get(mounted)?.enlarged;
   places.set(mounted,place);
-  if(mounted===state.last)writeCache('altimaPlace14',{id:state.last,place});
+  if(mounted===savedRoute())writeCache('altimaPlace14',{id:mounted,place});
  }
  const row=(visiblePath==='steps'||visiblePath==='prep')?[...document.querySelectorAll('#routeResults .indexRow[href]')].find(x=>x.getClientRects().length&&x.getBoundingClientRect().bottom>125):null;
  const snapshot={
@@ -482,6 +596,9 @@ function pauseAndSave(){studio.pause();stopRead();remember()}
 window.addEventListener('pagehide',pauseAndSave);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseAndSave()});
 function fallback(){
+ if(jobAt(visiblePath))return jobAt(visiblePath).phase;
+ if(['screen-end','screen-checks'].includes(visiblePath))return 'screen';
+ if(['cameras-end','camera-checks'].includes(visiblePath))return 'cameras';
  if(visiblePath.startsWith('drawings/'))return 'drawings';
  if(imageSource(visiblePath))return 'drawings';
  if(visiblePath==='radioFit')return 'usb';
@@ -656,11 +773,11 @@ function positionHeader(s){
  backLink.hidden=visiblePath==='home';backLink.classList.toggle('noTrail',!hasParent);
  backLink.href='#'+target;backLink.textContent=target==='home'?'Overview':hasParent?'Back':describe(target);
  backLink.onclick=e=>{e.preventDefault();back()};
- direct.hidden=visiblePath==='parts'||visiblePath==='home'||target===taskPath||visiblePath===taskPath||(!state.visited&&!state.done.length&&taskPath==='look');
- direct.href='#'+taskPath;direct.textContent=pageStep(taskPath).tag;
+ direct.hidden=['screen','cameras','screen-end','cameras-end','charge'].includes(visiblePath)||visiblePath==='parts'||visiblePath==='home'||target===taskPath||visiblePath===taskPath||(!state.visited&&!state.done.length&&taskPath==='look');
+ direct.href='#'+taskPath;direct.textContent=jobAt(taskPath)?'Step '+jobAt(taskPath).number:pageStep(taskPath).tag;
  direct.setAttribute('aria-label',direct.textContent+' · Resume guide');
  direct.onclick=e=>{e.preventDefault();if(entry.trail.includes(taskPath))resumeTask();else visit(taskPath)};
- $('pageName').textContent=describe(visiblePath);
+ $('pageName').textContent=({screen:'Installation',cameras:'Installation','screen-checks':'Screen first','camera-checks':'Four cameras','screen-end':'Screen first','cameras-end':'Four cameras'})[visiblePath]||describe(visiblePath);
  if(!s)return;
  const prevLink=$('previousStep'),nextLink=$('nextStep');
  prevLink.hidden=prevLink.textContent==='Return'||['#home','#parts','#toolbox','#ready','#steps'].includes(prevLink.hash)||prevLink.hash===nextLink.hash;
@@ -741,7 +858,7 @@ function showImage(src){
 function render(next,auto=false,restore=false,fresh=false,demoCue=null){
  const hash=next.path,lesson=pageStep(hash),local=localPages.has(hash);
  const fromHome=next.trail.at(-1)==='home'||!next.trail.length;
- const task=lesson?hash:fromHome&&!local&&isStep(byId.get(state.last))?state.last:next.task;
+ const task=lesson?hash:fromHome&&!local&&isStep(byId.get(state.last))?savedRoute():next.task;
  const snap=restore&&(views.get(next.id)||readCache('altima-view-'+next.id));
  const context=local?pageStep(task):lesson;
  const same=context&&mounted===task&&!fresh&&!auto&&studio.session();
@@ -752,7 +869,8 @@ function render(next,auto=false,restore=false,fresh=false,demoCue=null){
  returnId=state.last;
  const id=hash,draw=isDrawing(id),gallery=id==='animations',shop=id==='parts'||draw||gallery;
  const lib=id==='steps'||id==='prep'||id==='toolbox',proof=/^(ready|compare|radioFit|proof[0-4])$/.test(id),finish=id==='finished',image=imageSource(hash);
- const targets={welcome:id==='home',directory:id==='more',imageView:image,library:lib,shoppingPanel:shop,recordsPanel:proof,finishPanel:finish,guideArea:lesson||id==='details'};
+ const branch=['screen','cameras','screen-checks','camera-checks','screen-end','cameras-end'].includes(id);
+ const targets={welcome:id==='home',directory:id==='more',imageView:image,library:lib,shoppingPanel:shop,recordsPanel:proof||branch,finishPanel:finish,guideArea:lesson||id==='details'};
  for(const k of Object.keys(targets))$(k).hidden=!targets[k];
  document.body.dataset.page=draw?'drawings':image?'image':lesson?'guide':id;
  document.body.classList.toggle('inSteps',id==='steps'||id==='prep');
@@ -760,7 +878,7 @@ function render(next,auto=false,restore=false,fresh=false,demoCue=null){
  $('shoppingPanel').classList.toggle('partList',id==='parts');
  if(snap?.place&&!same)places.set(task,snap.place);
  if(context){
-  if(lesson&&isStep(lesson)&&!refFrom&&!next.preview){state.last=lesson.id;state.visited=true;save()}
+  if(lesson&&isStep(lesson)&&!refFrom&&!next.preview){state.last=lesson.id;state.phase=jobAt(hash)?.phase||'';state.visited=true;save()}
   if(!same){
    mounted=task;playOnEntry=auto;
    buildStep(context,!!places.get(task)?.enlarged&&!local,demoCue);
@@ -789,6 +907,8 @@ function render(next,auto=false,restore=false,fresh=false,demoCue=null){
  }
  positionHeader(context);
  if(proof)readiness();
+ if(branch)$('recordsPanel').innerHTML=phasePage(id);
+ if(id==='parts')$('shoppingPanel').insertAdjacentHTML('beforeend',chargePanel());
  if(lib){
   expanded=snap?.chapter??(id==='steps'&&!snap?1:null);
   find.value=(id==='steps'||id==='prep')&&snap?snap.query:'';
@@ -848,7 +968,7 @@ document.addEventListener('click',e=>{
   const dest=href.slice(1);
   if(a.id==='startBtn')visit('cover',{fresh:true});
   else if(a.dataset.watch)watch(a.dataset.watch);
-  else if(a.matches('.job47,#nextStep,#previousStep')&&pageStep(dest)?.job)visit(dest,{fresh:true});
+  else if(a.matches('.job47,.line51,#nextStep,#previousStep')&&pageStep(dest)?.job)visit(dest,{fresh:true});
   else if(dest===taskPath&&visiblePath!==taskPath&&entry.trail.includes(taskPath))resumeTask();
   else visit(dest);
  }else if(imageSource('zoom/'+href)){

@@ -306,9 +306,9 @@ function destroy(scene){
  materials.forEach(m=>{Object.values(m).forEach(v=>{if(v?.isTexture)textures.add(v)});m.dispose()});
  geometries.forEach(g=>g.dispose());textures.forEach(t=>t.dispose());
 }
-const sedanModule=()=>import('./models/sedan.js?v=50');
-const dashModule=()=>import('./models/dash.js?v=50');
-const pickerModule=()=>import('./models/pick.js?v=50');
+const sedanModule=()=>import('./models/sedan.js?v=51');
+const dashModule=()=>import('./models/dash.js?v=51');
+const pickerModule=()=>import('./models/pick.js?v=51');
 export async function buildModel(host,lessonId,valid=()=>true){
  const locationOnly=locationSubjects.has(lessonId),ground=!!groundViews[lessonId];
  const id=({off:'minus',reconnect:'minus',restore:'look'})[lessonId]||lessonId;
@@ -316,14 +316,15 @@ export async function buildModel(host,lessonId,valid=()=>true){
  const car=ground||carIds.has(id)&&!detailIds.has(id)&&!testIds.has(id),dash=dashIds.has(id)||id==='plugs';
  const cabin=locationOnly?null:cabinScenes[id];
  const cabinModule=cabin?await dashModule():null;
- const benchModule=()=>import('./models/bench.js?v=50');
+ const benchModule=()=>import('./models/bench.js?v=51');
  const importContextCar=async()=> (await sedanModule()).makeSedan(T);
- const detailsModule=()=>import('./models/detail.js?v=50');
+ const detailsModule=()=>import('./models/detail.js?v=51');
  const [lib,{createPicker}]=await Promise.all([
-  ground?sedanModule():detailIds.has(id)?detailsModule():testIds.has(id)?import('./models/cameras.js?v=50'):car?sedanModule():dash?dashModule():benchModule(),
+  ground?sedanModule():detailIds.has(id)?detailsModule():testIds.has(id)?import('./models/cameras.js?v=51'):car?sedanModule():dash?dashModule():benchModule(),
   pickerModule()
  ]);
- const trimDetails=id==='close'?await detailsModule():null;
+ const dashRefit=id==='close'&&host.closest('.studio')?.dataset.refit==='dash';
+ const trimDetails=id==='close'&&!dashRefit?await detailsModule():null;
  const mirrors=id==='mirror'?lib:id==='permanent'?await detailsModule():null;
  const switchLib=lessonId==='reconnect'?await dashModule():null;
  if(!active())return;
@@ -335,7 +336,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
  studioLights(scene,car);renderer.toneMappingExposure=1.05;
  // The camera jig and brushed case are lit by the same softboxes as the cabin.
  if(id==='avm'){scene.environmentIntensity=.94;renderer.toneMappingExposure=1.01}
- const survey=car && !ground && id!=="home"?await import('./models/survey.js?v=50'):null;
+ const survey=car && !ground && id!=="home"?await import('./models/survey.js?v=51'):null;
  if(!active()){destroy(scene);return}
  const rail=rails[id]||survey?.surveyRail?.(id);
  const receiverMaker=dash&&['kit','mount','trial','checkdrive'].includes(id)?(await benchModule()).makeBench:null;
@@ -425,7 +426,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
   if(!caption)return;
   if(!activeFocus){caption.hidden=true;caption.textContent='';return}
   const i=activeFocus.index;
-  const description={
+  const description=dashRefit?['Center dash trim','Screen · verify support','Screen edge · cable hidden','Indicator above hazard button','Trim fit'][i]:{
    'screws-0':'Four radio fasteners','screws-1':'Upper and lower fasteners',
    'plugs-3':'Harness and antenna examples','main-1':'Example adapter parts',
    'trial-2':'Vents and hazard switch','reconnect-3':'Driver’s window switch',
@@ -458,10 +459,10 @@ export async function buildModel(host,lessonId,valid=()=>true){
  function focusCue(i){
   releaseGuide();
   if(Number.isInteger(i)){
-   const names=picker.names(lessonId,i);
+   const names=dashRefit?[['Center dash trim'],['13.3-inch replacement display'],['13.3-inch replacement display'],picker.names('close',1),['Center dash trim']][i]:picker.names(lessonId,i);
    if(names){
     control('reset');
-    const all=['label','permanent','dimensions','fix'].includes(lessonId)||lessonId==='screws'&&i<2||
+    const all=dashRefit&&i===3||['label','permanent','dimensions','fix'].includes(lessonId)||lessonId==='screws'&&i<2||
        lessonId==='main'&&i===1||lessonId==='function'&&i===3||
        lessonId==='trial'&&i===2||lessonId==='plugs'&&i===3;
     activeFocus={index:i,names,all,z:1,x:0,y:0,stamp:performance.now(),start:performance.now()};

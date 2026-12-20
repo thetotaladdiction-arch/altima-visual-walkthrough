@@ -312,8 +312,8 @@ const altimaEvidence=(()=>{
  };
  function demo(id,i){return demos[id+'-'+i]}
  function get(id){return rules[id]||{label:'Unverified reference',detail:'Compare with the manufacturer procedure before working.',links:[],hold:true}}
- function card(id,replaceModel=false){
-  const data=get(id),wrap=document.createElement('aside');
+ function card(id,replaceModel=false,override){
+  const data=override||get(id),wrap=document.createElement('aside');
   wrap.className=replaceModel?'evidenceHold':'evidenceNote';
   wrap.setAttribute('aria-label','What this demonstration verifies');
   const title=document.createElement('strong');title.textContent=data.label;

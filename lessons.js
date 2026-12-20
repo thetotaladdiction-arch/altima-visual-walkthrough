@@ -165,7 +165,7 @@ const lessons=(()=>{
   head.querySelector('b').textContent=step.tag;
   const num=Number(step.tag.match(/\d+/)?.[0]);
   const preparation=step.tag.startsWith('Prep');
-  head.style.setProperty('--chapterPos',preparation||step.tag.startsWith('Step')?num*100/(preparation?12:11)+'%':'0%');
+  head.style.setProperty('--chapterPos',preparation||step.tag.startsWith('Step')?num*100/(preparation?12:step.job?.count||11)+'%':'0%');
   head.querySelector('.lessonName span').textContent=step.job?.title||walkthrough.title(step);
   stage.prepend(head);
   let previous='',returnAtEnd=false;
@@ -174,15 +174,16 @@ const lessons=(()=>{
    const b=one('.overviewLink');
    b.hidden=false;
    b.onclick=goBack;
-   const backLabel=target==='home'?'Overview':target==='steps'?'Steps':target==='prep'?'Prep':target==='toolbox'?'Tools':'Back';
+   const phase=step.job?.phase;
+   const backLabel=target===phase&&phase?'Steps':target==='home'?'Overview':target==='steps'?'Steps':target==='prep'?'Prep':target==='toolbox'?'Tools':'Back';
    b.querySelector('span').textContent=backLabel;
    b.setAttribute('aria-label',backLabel);
    const headTag=inside('#stepCount').textContent;
    const fromPrep=headTag.startsWith('PREP ')&&target!=='prep';
    const jump=one('.openPrefs');
-   jump.textContent=target==='steps'?'Overview':fromPrep?'Prep':'Steps';
+   jump.textContent=phase?(phase===target?'Overview':'Steps'):target==='steps'?'Overview':fromPrep?'Prep':'Steps';
    jump.setAttribute('aria-label',jump.textContent);
-   jump.onclick=()=>api.navigate(target==='steps'?'home':fromPrep?'prep':'steps');
+   jump.onclick=()=>api.navigate(phase?(phase===target?'home':phase):target==='steps'?'home':fromPrep?'prep':'steps');
    one('.openSteps').hidden=true;
 
    one('.lessonName b').textContent=headTag.replace(/(PREP|STEP) (\d+) OF (\d+)/,(_,kind,x,y)=>kind+' '+x.padStart(2,'0')+' / '+y);
@@ -197,15 +198,15 @@ const lessons=(()=>{
    update(last);
   }
   const guide=one('.guideTools'),locked=one('.previewAlert'),shell=one('.model-shell');
-  if(locked&&!locked.dataset.prep)locked.textContent=locked.dataset.gate==='1'?'Stop before work · Verify fit':'Stop before work · Checklist '+locked.dataset.gate;
+  if(locked&&!locked.dataset.prep&&!locked.dataset.phase)locked.textContent=locked.dataset.gate==='1'?'Stop before work · Verify fit':'Stop before work · Checklist '+locked.dataset.gate;
   const box=document.createElement('section');box.className='lessonText lessonOnly';
   box.innerHTML='<div class="lessonTag"><strong></strong><span class="autoFlag"><label><input type="checkbox"> Pause after each action</label></span></div><p class="spokenNow"></p><button class="reverseRead" type="button">Read the parked test</button><button type="button" class="viewResult reverseRead" hidden>What if something looks wrong?</button>';
-  const evidence=altimaEvidence.get(id);
-  const locationBar=carLocation(id),details=document.createElement('details');
+  const evidence=step.proof||altimaEvidence.get(id);
+  const locationBar=carLocation(step.refit?'trial':id),details=document.createElement('details');
   details.className='proofSource';
   const summary=document.createElement('summary');
   summary.textContent=evidence.hold?'Confirm on your car':'Sources & limits';
-  details.append(summary,altimaEvidence.card(id));
+  details.append(summary,altimaEvidence.card(id,false,step.proof));
   locationBar.lastElementChild.append(details);
   box.querySelector('.spokenNow').before(locationBar);
   const actions=document.createElement('div');actions.className='checkActions';actions.hidden=true;
@@ -341,7 +342,7 @@ const lessons=(()=>{
     }
    }else if(result){
     const card=companionPage(id);
-    if(card&&!card.unavailable){
+    if(step.refit){append('h3','Check fit before power');append('p',step.check)}else if(card&&!card.unavailable){
      append('h3',evidence.hold?'Verification required':'Ready to continue');
      append('p',card.pass);
      append('h3',card.issue);
@@ -357,7 +358,7 @@ const lessons=(()=>{
     append('p',step.check);
    }else if(detail){
     const card=companionPage(id);
-    if(card?.tray){
+    if(step.refit){append('p',step.use)}else if(card?.tray){
      const copy=card.tray.cloneNode(true);
      copy.querySelectorAll('img').forEach(i=>i.loading='eager');
      wrap.append(copy);
@@ -370,7 +371,7 @@ const lessons=(()=>{
     const trayLink=append('a','Browse the tool library');trayLink.href='#toolbox';
 
    }else if(evidence.hold){
-    const message=altimaEvidence.card(id);wrap.append(message);
+    const message=altimaEvidence.card(id,false,step.proof);wrap.append(message);
    }else{
     const img=append('img','');img.src='art/'+step.art+'.svg';img.alt=step.caption;
     append('p',step.caption);

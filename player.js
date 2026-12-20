@@ -193,8 +193,9 @@ const studio=(()=>{
   let book=null,held=false,canvasRef=null,waiting=false,natural=false;
   const evidence=step?altimaEvidence.get(id):null;
   const hold=!!evidence?.hold;
-  const voicePath='voice/'+id+'.m4a';
+  const voicePath='voice/'+(step?.refit?'refit':id)+'.m4a';
   const badge=id==='trial'?'Display preview · Fit unverified':id==='screws'?'Example order · Verify first':id==='reverse'?'Simulation':id==='door'?'Driver door · 2019–24 example':hold?(['main','antenna','avm','label'].includes(id)?'Example only · Confirm plugs':(['off','reconnect'].includes(id)?'Location only':'Location only · Verify first')):id==='fix'?'Loose cameras · Verify mounts':(evidence?.label||'3D illustration');
+  if(step?.refit)stage.dataset.refit='dash';
   if(step){stage.dataset.evidence=hold?'hold':'reference';stage.dataset.subject=id}
   stage.querySelector('.model-flag').textContent=badge;
   let alive=true, model, study=null, frame=0, tick=0,progress=0, current=-1, lineData=null, times=null, length=0,manualTime=0,manual=false,playing=false, last=0,expanded=false;
@@ -237,7 +238,7 @@ const studio=(()=>{
    one(".rotate-hint").textContent=home?"Exterior study":"Drag the timeline for narration";
   }
   if(hold&&!evidence.copy){host.replaceChildren(altimaEvidence.card(id,true));stage.classList.add('static-view');}
-  else import('./studio.js?v=50').then(async lib=>{
+  else import('./studio.js?v=51').then(async lib=>{
    if(!alive||serial!==version)return;
    const result=await lib.buildModel(host,id,()=>alive&&serial===version);
    if(!alive){result?.dispose();return;}
@@ -309,8 +310,8 @@ const studio=(()=>{
    let clock=0;
    const ids=flow.job&&flow.job.ids.every(k=>d?.[1]?.[k]?.length===6)?flow.job.ids:[id];
    parts=ids.map(k=>{
-    const at=d?.[1]?.[k]||times;
-    const seg={id:k,start:clock,times:at,lines:altimaEvidence.get(k).copy||d?.[0]?.[k]||lineData};
+    const at=step.voice?.times||d?.[1]?.[k]||times;
+    const seg={id:k,start:clock,times:at,lines:step.voice?.lines||altimaEvidence.get(k).copy||d?.[0]?.[k]||lineData};
     clock+=at[5];return seg;
    });
    offset=parts.find(s=>s.id===id).start;totalLength=clock;
@@ -360,7 +361,7 @@ const studio=(()=>{
     progress=(i+within)/5;
     if(current!==Number(stage.dataset.focusCue??-1)){
       stage.dataset.focusCue=String(current);
-      const zone={
+      const zone=step.refit?['Illustrative fit','Support unverified','Cable path unverified','Verify on car','Illustrative fit']:{
        plugs:['Radio stays seated','Radio stays seated','Padded support','Rear plug examples','Rear plug examples'],
        close:['New screen · fit unverified','Check vent clearance','Door · verify seals','Trunk cutaway','New screen · fit unverified'],
        main:['Receiver · power off','One adapter system','Compare the keys','Diagram required','Power off'],
@@ -464,7 +465,7 @@ const studio=(()=>{
   // A timeupdate from the old media position must never undo a gesture or a cue hold.
   audio.ontimeupdate=()=>{if(playing&&!manual&&document.hidden)pauseGuide()};
   audio.onerror=()=>{if(!alive||manual)return;
-   if(trackUrl){waiting=playing||waiting;queuedTime=syncTime;URL.revokeObjectURL(trackUrl);trackUrl=null;audio.src=voicePath+(location.protocol==="file:"?"":"?v=50")}
+   if(trackUrl){waiting=playing||waiting;queuedTime=syncTime;URL.revokeObjectURL(trackUrl);trackUrl=null;audio.src=voicePath+(location.protocol==="file:"?"":"?v=51")}
    else fallback()
   };
   run.onclick=()=>playing||waiting?pause():play();
@@ -507,8 +508,8 @@ const studio=(()=>{
    })};
   data.then(d=>{
    if(!alive)return;
-   lineData=evidence?.copy||d?.[0]?.[id]||[step.title,...step.actions,step.check];
-   times=d?.[1]?.[id]||[0,5,13,21,29,36];length=times[5];
+   lineData=step.voice?.lines||evidence?.copy||d?.[0]?.[id]||[step.title,...step.actions,step.check];
+   times=step.voice?.times||d?.[1]?.[id]||[0,5,13,21,29,36];length=times[5];
    jobTimeline(d);lockControls(false);
    audio.onloadedmetadata=()=>{if(alive&&!manual){
     if(queuedTime>0&&!track.dragging())seek(queuedTime);
@@ -536,7 +537,7 @@ const studio=(()=>{
      audio.src=trackUrl;
    }).catch(()=>{
      if(!alive)return;
-     audio.src=path+(location.protocol==="file:"?"":"?v=50");
+     audio.src=path+(location.protocol==="file:"?"":"?v=51");
    });
   });
  }
