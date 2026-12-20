@@ -220,7 +220,8 @@ html.sr body .studio.lesson .timedInstructions .showDrawing{
  min-height:46px;padding:9px 12px;margin:6px 0 10px;border:1px solid #53647c;
  color:#8cf5e4;background:#181e33;font:inherit;border-radius:10px;text-align:left
 }
-html.sr body .studio.lesson .timedInstructions .showDrawing[hidden]{display:none!important}
+html.sr body .studio.lesson .timedInstructions .showDrawing[hidden],
+html.sr body .studio.static-view[data-evidence="hold"] .showDrawing{display:none!important}
 html.sr body .studio.lesson .timedInstructions .showDrawing:is(:hover,:focus-visible){color:white;background:#23454a;border-color:#73deca}
 @media(max-width:519px) and (orientation:portrait){
  html.sr body .studio.lesson.wide-view .lessonBar .lessonName{max-width:none;flex:1;min-width:0;gap:2px}

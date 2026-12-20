@@ -1214,22 +1214,24 @@ export function makeBench(T, id) {
     const callouts=[];
     const measure=typeof document!=='undefined'?document.createElement('canvas').getContext('2d'):null;
     const screen=new T.Vector2(),ndc=new T.Vector3(),span3=new T.Vector3(),size3=new T.Vector3(),
-          turn3=new T.Quaternion(),grow3=new T.Matrix4();
+          turn3=new T.Quaternion();
     // A tiled render (the 4K picture) draws one part of the full frame at a
     // time: positions are worked out in the full frame.
     function toFull(v,camera){
       const o=camera.view;
-      if(o&&o.enabled){
-        const px=o.offsetX+(v.x+1)/2*o.width,py=o.offsetY+(1-v.y)/2*o.height;
+      const tile=camera.userData.exportTile;
+      if(o?.enabled&&tile){
+        const px=tile.x+(v.x+1)/2*o.width,py=tile.y+(1-v.y)/2*o.height;
         v.x=px/o.fullWidth*2-1;v.y=1-py/o.fullHeight*2;
       }
       return v;
     }
     function fromFull(v,camera){
       const o=camera.view;
-      if(o&&o.enabled){
+      const tile=camera.userData.exportTile;
+      if(o?.enabled&&tile){
         const px=(v.x+1)/2*o.fullWidth,py=(1-v.y)/2*o.fullHeight;
-        v.x=(px-o.offsetX)/o.width*2-1;v.y=1-(py-o.offsetY)/o.height*2;
+        v.x=(px-tile.x)/o.width*2-1;v.y=1-(py-tile.y)/o.height*2;
       }
       return v;
     }
@@ -1240,33 +1242,58 @@ export function makeBench(T, id) {
       laid=frame;
       const el=renderer.domElement;
       renderer.getSize(screen);
-      const cw=el.clientWidth||screen.x,ch=el.clientHeight||screen.y;
+      const ch=el.clientHeight||screen.y,cw=ch*camera.aspect;
       const target=Math.min(64,Math.max(42,.07*Math.min(ch,1.4*cw)));
       const span=Math.tan(camera.fov*pi/360)/camera.zoom,placed=[];
+      // Reserve the leader endpoints first so a clamped card cannot cover
+      // its own landmark or the end of a neighbouring leader.
       for(const c of callouts){
-        c.hide=true;
+        c.hide=true;c.inView=false;
         if(!c.on)continue;
         c.dot.getWorldPosition(c.a);
         toFull(ndc.copy(c.a).project(camera),camera);
-        if(Math.abs(ndc.x)>1.02||Math.abs(ndc.y)>1.02||Math.abs(ndc.z)>1)continue;
-        c.hide=false;
+        if(Math.abs(ndc.x)>.98||Math.abs(ndc.y)>.98||Math.abs(ndc.z)>1)continue;
+        c.inView=true;
+        placed.push({x:ndc.x,y:ndc.y,hw:18/cw,hh:18/ch});
+      }
+      for(const c of callouts){
+        if(!c.inView)continue;
         c.card.getWorldPosition(c.b);
-        const tall=2*camera.position.distanceTo(c.b)*span;
-        c.k=Math.min(2.6,Math.max(.25,target*tall/(.31*ch)));
+        // Use optical depth, not radial distance. Keep each billboard and
+        // its leader inside the actual panned view, even at high zoom.
+        const tall=-2*ndc.copy(c.b).applyMatrix4(camera.matrixWorldInverse).z*span;
+        if(tall<=0)continue;
+        c.k=Math.min(2.6,Math.min(target,.94*cw/c.ratio)*tall/(.31*ch));
         c.shift.set(0,0,0);
         toFull(ndc.copy(c.b).project(camera),camera);
         if(Math.abs(ndc.z)>=1)continue;
         const hw=c.ratio*.155*c.k*2/(tall*camera.aspect),hh=.155*c.k*2/tall;
-        const lx=Math.max(0,.96-hw), ly=Math.max(0,1-hh-2*Math.min(46,ch*.18)/ch);
-        const low=Math.min(0,-1+hh+2*Math.min(66,ch*.24)/ch);
-        let x=Math.max(-lx,Math.min(lx,ndc.x)),y=Math.max(low,Math.min(ly,ndc.y));
-        for(const p of placed){
-          if(Math.abs(x-p.x)>=hw+p.hw+.01||Math.abs(y-p.y)>=hh+p.hh+.01)continue;
-          const above=p.y+p.hh+hh+.02,below=p.y-p.hh-hh-.02;
-          if(above>ly&&below<low){c.hide=true;break}
-          y=(y>=p.y?above<=ly:below<low)?above:below;
+        const lx=Math.max(0,.96-hw);
+        const ly=1-hh-2*Math.max((camera.userData.noteTop||0)+6,Math.min(46,ch*.18))/ch;
+        const low=-1+hh+2*Math.max((camera.userData.noteBottom||0)+6,Math.min(66,ch*.24))/ch;
+        if(low>ly)continue;
+        const aim=Math.max(-lx,Math.min(lx,ndc.x)),want=Math.max(low,Math.min(ly,ndc.y));
+        // Test every available row against *all* the earlier cards. Shifting
+        // one pair at a time can push a third card back under the first.
+        let x,y,nearest=Infinity;
+        const consider=(col,row)=>{
+          if(col < -lx||col>lx||row<low||row>ly)return;
+          const distance=(cw*(col-aim))**2+(ch*(row-want))**2;
+          if(distance>=nearest)return;
+          for(const p of placed)if(Math.abs(col-p.x)<hw+p.hw+.01&&Math.abs(row-p.y)<hh+p.hh+.01)return;
+          nearest=distance;x=col;y=row;
+        };
+        consider(aim,want);
+        if(y===undefined){
+          const cols=[aim],rows=[want];
+          for(const p of placed){
+            cols.push(p.x+p.hw+hw+.012,p.x-p.hw-hw-.012);
+            rows.push(p.y+p.hh+hh+.012,p.y-p.hh-hh-.012);
+          }
+          for(const col of cols)for(const row of rows)consider(col,row);
         }
-        if(c.hide)continue;
+        if(y===undefined)continue;
+        c.hide=false;
         placed.push({x,y,hw,hh});
         if(x!==ndc.x||y!==ndc.y){
           ndc.x=x;ndc.y=y;
@@ -1315,9 +1342,8 @@ export function makeBench(T, id) {
         tag.material.depthTest=false;tag.renderOrder=9;tag.name=title;tag.frustumCulled=false;
         tag.onBeforeRender=(r,s,camera)=>{
           layout(r,camera);
-          const q=c.hide?0:c.k;
-          const m=tag.matrixWorld.multiply(grow3.makeScale(q,q,q)).elements;
-          m[12]+=c.shift.x;m[13]+=c.shift.y;m[14]+=c.shift.z;
+          tag.matrixWorld.compose(span3.copy(c.b).add(c.shift),camera.quaternion,
+            size3.setScalar(c.hide?0:.31*c.k));
         };
       }
       callouts.push(c);

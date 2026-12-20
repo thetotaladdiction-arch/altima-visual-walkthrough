@@ -321,9 +321,9 @@ function destroy(scene){
  materials.forEach(m=>{Object.values(m).forEach(v=>{if(v?.isTexture)textures.add(v)});m.dispose()});
  geometries.forEach(g=>g.dispose());textures.forEach(t=>t.dispose());
 }
-const sedanModule=()=>import('./models/sedan.js?v=55');
-const dashModule=()=>import('./models/dash.js?v=55');
-const pickerModule=()=>import('./models/pick.js?v=55');
+const sedanModule=()=>import('./models/sedan.js?v=56');
+const dashModule=()=>import('./models/dash.js?v=56');
+const pickerModule=()=>import('./models/pick.js?v=56');
 export async function buildModel(host,lessonId,valid=()=>true){
  const locationOnly=locationSubjects.has(lessonId),ground=!!groundViews[lessonId];
  const id=({off:'minus',reconnect:'minus',restore:'look'})[lessonId]||lessonId;
@@ -331,11 +331,11 @@ export async function buildModel(host,lessonId,valid=()=>true){
  const car=ground||carIds.has(id)&&!detailIds.has(id)&&!testIds.has(id),dash=dashIds.has(id)||id==='plugs';
  const cabin=locationOnly?null:cabinScenes[id];
  const cabinModule=cabin?await dashModule():null;
- const benchModule=()=>import('./models/bench.js?v=55');
+ const benchModule=()=>import('./models/bench.js?v=56');
  const importContextCar=async()=> (await sedanModule()).makeSedan(T);
- const detailsModule=()=>import('./models/detail.js?v=55');
+ const detailsModule=()=>import('./models/detail.js?v=56');
  const [lib,{createPicker}]=await Promise.all([
-  ground?sedanModule():detailIds.has(id)?detailsModule():testIds.has(id)?import('./models/cameras.js?v=55'):car?sedanModule():dash?dashModule():benchModule(),
+  ground?sedanModule():detailIds.has(id)?detailsModule():testIds.has(id)?import('./models/cameras.js?v=56'):car?sedanModule():dash?dashModule():benchModule(),
   pickerModule()
  ]);
  const dashRefit=id==='close'&&host.closest('.studio')?.dataset.refit==='dash';
@@ -351,7 +351,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
  studioLights(scene,car);renderer.toneMappingExposure=1.05;
  // The camera jig and brushed case are lit by the same softboxes as the cabin.
  if(id==='avm'){scene.environmentIntensity=.94;renderer.toneMappingExposure=1.01}
- const survey=car && !ground && id!=="home"?await import('./models/survey.js?v=55'):null;
+ const survey=car && !ground && id!=="home"?await import('./models/survey.js?v=56'):null;
  if(!active()){destroy(scene);return}
  const rail=rails[id]||survey?.surveyRail?.(id);
  const receiverMaker=dash&&['kit','mount','trial','checkdrive'].includes(id)?(await benchModule()).makeBench:null;
@@ -668,6 +668,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
   if(canvas.dataset.focusZoom!==ratio)canvas.dataset.focusZoom=ratio;
  }
  let lastD=1,lastSpan=1,twisting=false,twistSum=0;
+ let shotRoot=null,shotPitch=0;
  const showingRemoval=()=>!!removal&&!inspecting&&cabin.show(spoken);
  const mirrorGlass=['Outside mirror glass'],mirrorBody=['Outside mirror housing','Outside mirror fold joint'];
  function viewPose(){
@@ -751,6 +752,20 @@ export async function buildModel(host,lessonId,valid=()=>true){
     h=mix(h,1.53,f);w=mix(w,2.24,f)
    }
   }
+  // An inset or a cut to a different model has its own world origin.
+  // Keep the user's optical zoom, but don't orbit the new shot around a
+  // point in the old one. Rebase any drag still in progress at the cut.
+  const nextRoot=zone?inserts[zone].root:pull?removal.root:intro<1?contextCar:
+   lessonId==='plugs'&&p>=.60?'rear-connector':model.root;
+  if(shotRoot!==null&&shotRoot!==nextRoot){
+   pan3.set(0,0,0);tx=ty=0;
+   tap=null;picker.clear();
+   if(down&&fingers.has(down[4])){
+    const [px,py]=fingers.get(down[4]);
+    down[0]=px;down[1]=py;down[2]=az;down[3]=el;
+   }
+  }
+  shotRoot=nextRoot;shotPitch=b;
   const phi=(az+a)*rad,alpha=clamp(el+b,-55,89)*rad;
   if((pull?removal:model).sightline?.(phi,alpha))shadowReady=false;
   if(push&&!pull&&!timed&&id!=='kit'){
@@ -765,6 +780,9 @@ export async function buildModel(host,lessonId,valid=()=>true){
   const cameraScale=punch;
   if(camera.zoom!==cameraScale||camera.fov!==fov){camera.zoom=cameraScale;camera.fov=fov;camera.updateProjectionMatrix()}
   const safe=usableFrame();
+  if(id==='minus'||id==='park'){
+   camera.userData.noteTop=safe.top;camera.userData.noteBottom=safe.bottom;
+  }
   const d=Math.max(h,w/camera.aspect)*.5/Math.tan(camera.fov*rad/2);
   lastD=d;lastSpan=Math.max(h,w);
   // Depth precision stays stable on phones even in a very tall viewport.
@@ -805,7 +823,10 @@ export async function buildModel(host,lessonId,valid=()=>true){
   }
   renderer.render(scene,camera);
   sampleBudget(frameStart,performance.now()-frameStart);
-  const at=!activeFocus&&push>.025?mark.point.clone().project(camera):null;
+  // The walkthrough's reticle assumes the authored line of sight.
+  // After a manual turn it could otherwise point through an opaque panel.
+  const authoredAngle=Math.abs(az%360)<.01&&Math.abs(el)<.01;
+  const at=authoredAngle&&!activeFocus&&push>.025?mark.point.clone().project(camera):null;
   marker.hidden=!at||(id==='reverse'&&['Rear camera view','Side camera view','Music screen'].includes(mark.label))||Math.abs(at.x)>.97||Math.abs(at.y)>.97||Math.abs(at.z)>1;
   if(!marker.hidden){
    const W=host.clientWidth,H=host.clientHeight;
@@ -872,7 +893,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
   if(a==='reset'){stopEase();picker.clear();fingers.clear();pinch=down=tap=null;zoom=goal=1;az=el=tx=ty=0;pan3.set(0,0,0);twisting=false;twistSum=0;highRes()}
   if(a==='near'||a==='far'){glide((easing?goal:zoom)*(a==='near'?1.32:1/1.32));return}
   if(a==='left'||a==='right'){centrePivot();az+=a==='left'?22:-22}
-  if(a==='above'){centrePivot();el=82-viewPose()[1]}
+  if(a==='above'){centrePivot();el=82-shotPitch}
   redraw();
  }
  const fingers=new Map();
@@ -916,7 +937,8 @@ export async function buildModel(host,lessonId,valid=()=>true){
  // turns about the part being looked at instead of swinging out of view.
  function centrePivot(){
   if(!tx&&!ty)return;
-  const span=2*lastD*Math.tan(camera.fov*rad/2)/(camera.zoom||1);
+  // A simultaneous pinch changes zoom before the next rendered frame.
+  const span=2*lastD*Math.tan(camera.fov*rad/2)/(framingScale*zoom||1);
   camera.updateMatrixWorld();
   const right=new T.Vector3().setFromMatrixColumn(camera.matrixWorld,0);
   const up=new T.Vector3().setFromMatrixColumn(camera.matrixWorld,1);
@@ -974,7 +996,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
    down[7]=true;centrePivot();down[0]=e.clientX;down[1]=e.clientY;down[2]=az;down[3]=el;
   }
   az=down[2]-(e.clientX-down[0])*.39;
-  el=clamp(down[3]+(e.clientY-down[1])*.32,-53-viewPose()[1],88-viewPose()[1]);redraw()
+  el=clamp(down[3]+(e.clientY-down[1])*.32,-53-shotPitch,88-shotPitch);redraw()
  };
  canvas.onpointerup=canvas.onlostpointercapture=canvas.onpointercancel=e=>{
   if(!fingers.delete(e.pointerId))return;
@@ -1005,7 +1027,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
   if(move){
    e.preventDefault();stopEase();
    if(e.shiftKey)zoomAt(zoom,0,0,move[0]*.065,move[1]*.065);
-   else{centrePivot();az-=move[0]*6;el=clamp(el+move[1]*6,-53-viewPose()[1],88-viewPose()[1]);redraw()}
+   else{centrePivot();az-=move[0]*6;el=clamp(el+move[1]*6,-53-shotPitch,88-shotPitch);redraw()}
    return;
   }
   const op={Home:'reset','0':'reset','+':'near','=':'near','-':'far'}[e.key];
@@ -1041,6 +1063,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
    // The lamps and casters are identical for all tile cameras.
    renderer.setDrawingBufferSize(w,h,1);
    for(let row=0;row<n;row++)for(let col=0;col<n;col++){
+    lens.userData.exportTile={x:col*w,y:row*h};
     lens.setViewOffset(W,H,col*w+offsetX,row*h+offsetY,w,h);
     renderer.render(scene,lens);
     c.drawImage(canvas,col*w,row*h,w,h);
@@ -1091,7 +1114,22 @@ export async function buildModel(host,lessonId,valid=()=>true){
   animate.onclick=()=>run(!motionFrame);
   hand.prepend(animate);run(!reduceMotion)
  }
- resize();draw();
+ resize();
+ const benchIntro=id==='kit',detailIntro=context&&detailIds.has(id);
+ if((benchIntro||detailIntro)&&wpx&&hpx&&renderer.getViewport&&renderer.setViewport){
+  // Warm the transparent and solid bench, or the detail following the
+  // exterior approach, in the same color pipeline as the visible canvas.
+  const prior=renderer.getViewport(new T.Vector4());
+  try{
+   renderer.setViewport(0,0,4,4);
+   if(detailIntro)spoken=3.71;
+   for(const pose of benchIntro?[.072,.175]:[.11]){p=pose;dirty=true;draw()}
+  }finally{
+   renderer.setViewport(prior);p=spoken=0;dirty=true;
+   tier=slowFrames=fastFrames=prevDraw=0;
+  }
+ }
+ draw();
  return {control,snapshot,focusCue,view:()=>({zoom,az,el,tx,ty,px:pan3.x,py:pan3.y,pz:pan3.z,lesson:lessonId,revision:35}),restoreView(v){
   if(!v||(v.lesson&&v.lesson!==lessonId)||((locationOnly||id==='cover')&&v.revision!==35)||![v.zoom,v.az,v.el,v.tx,v.ty].every(Number.isFinite))return;
   stopEase();zoom=goal=clamp(v.zoom,.52,10);az=v.az;el=v.el;tx=v.tx;ty=v.ty;
@@ -1102,7 +1140,9 @@ export async function buildModel(host,lessonId,valid=()=>true){
    if(!study&&seconds!==spoken){spoken=seconds;if(rail||context||moving.narrated||id==='minus')dirty=true}
    if(study&&(locationOnly||!moving.study))return;
    if(study!==inspecting){picker.clear();tap=null;inspecting=study;dirty=true}
-   else if(Math.abs(p-t)<.00003&&!dirty)return;
+   // A short last frame can fall inside the redraw tolerance. Always land on
+   // the exact assembled or separated pose, including reverse playback.
+   else if(!dirty&&(p===t||(t>0&&t<1&&Math.abs(p-t)<.00003)))return;
    p=t;dirty=true;if(scrub)redraw();else draw()
   },resize,
  dispose(){dead=true;cancelAnimationFrame(motionFrame);clearTimeout(restoreTimer);observer.disconnect();cancelAnimationFrame(tick);stopEase();clearTimeout(detailTimer);fingers.clear();picker.dispose();delete canvas.dataset.picked;partLabel.remove();partStatus.remove();hand.remove();canvas.oncontextmenu=canvas.ondblclick=canvas.onwheel=canvas.onpointerdown=canvas.onpointermove=canvas.onpointerup=canvas.onkeydown=canvas.onlostpointercapture=canvas.onpointercancel=null;marker.remove();canvas.remove();destroy(scene);renderer.renderLists.dispose();}};
