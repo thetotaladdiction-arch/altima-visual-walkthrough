@@ -138,6 +138,8 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
     const mat=new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,toneMapped:false});
     const tag=mesh(p,new T.PlaneGeometry(w,h),mat,x,y,z,rx,ry,rz);
     tag.name=str;
+    tag.userData.size=[w,h];
+    notes.push({plate:tag,parts:[tag]});
     return tag;
   }
   function boot(p,x,y,z,size=1) {
@@ -255,6 +257,45 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
     measureInk.font=font;
     return Math.ceil(Math.max(...lines.map(s=>measureInk.measureText(s.replace(/^!/,'')).width))+2*pad);
   }
+  // Notes live in the scene. A camera close-up can leave only a sliver of
+  // text or a disconnected leader behind. Keep the complete annotation
+  // together, without changing the pose, selection or the spoken instruction.
+  const notes=[], corner=new T.Vector3(), origin=new T.Vector3(), scale=new T.Vector3();
+  function fitNotes(camera,width,height){
+    if(!notes.length||!root.visible)return;
+    const xBound=1-12/width, yTop=1-106/height, yBottom=-1+108/height;
+    for(const {plate,parts,anchors} of notes){
+      if(!plate?.visible)continue;
+      const [w,h]=plate.userData.size;
+      plate.updateWorldMatrix(true,false);
+      if(plate.isSprite){
+        origin.setFromMatrixPosition(plate.matrixWorld).applyMatrix4(camera.matrixWorldInverse);
+        scale.setFromMatrixScale(plate.matrixWorld);
+      }
+      let fits=true;
+      for(let i=0;i<4;i++){
+        const x=(i&1 ? .5 : -.5)*w,y=(i&2 ? .5 : -.5)*h;
+        if(plate.isSprite){
+          corner.set(origin.x+x*scale.x/w,origin.y+y*scale.y/h,origin.z).applyMatrix4(camera.projectionMatrix);
+        }else corner.set(x,y,0).applyMatrix4(plate.matrixWorld).project(camera);
+        if(Math.abs(corner.x)>xBound||corner.y<yBottom||corner.y>yTop||Math.abs(corner.z)>1){
+          fits=false;break;
+        }
+      }
+      if(fits&&anchors)for(const dot of anchors){
+        dot.getWorldPosition(corner).project(camera);
+        if(Math.abs(corner.x)>xBound||corner.y<yBottom||corner.y>yTop||Math.abs(corner.z)>1){
+          fits=false;break;
+        }
+      }
+      // Pose owns visibility. The camera layer is recalculated on every
+      // redraw, including zoom-out and reset while the lesson is paused.
+      for(const node of parts){
+        if(fits)node.layers.enable(0);
+        else node.layers.disable(0);
+      }
+    }
+  }
   function chip(lines){
     const fs=46,pad=22,lh=58,font='bold '+fs+'px Arial, sans-serif';
     const W=labelWidth(lines,font,pad),H=lines.length*lh+2*pad-(lh-fs);
@@ -273,6 +314,7 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
     const m=new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true,depthWrite:false,depthTest:false,toneMapped:false}));
     m.scale.set(h*W/H,h,1);root.add(m);
     m.renderOrder=30;m.visible=false;m.userData.size=[h*W/H,h];
+    notes.push({plate:m,parts:[m]});
     return m;
   }
   function plaque(lines,bg=charcoal,h=.2){
@@ -2436,6 +2478,7 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
         return {obj,local:new T.Vector3(...local),rod,dot};
       });
       const t={card,legs,at:new T.Vector3(x,y,0)};
+      if(card)notes.push({plate:card,parts:[card,...legs.flatMap(g=>[g.rod,g.dot])],anchors:legs.map(g=>g.dot)});
       if(card)card.position.copy(t.at);
       return t;
     }
@@ -2902,6 +2945,7 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
       const rod=mesh(root,rodGeo,leadMat),dot=mesh(root,dotGeo,leadMat);
       rod.renderOrder=dot.renderOrder=30;
       const t={plate,rod,dot,anchor,local:new T.Vector3(...local),at:new T.Vector3(x,y,0)};
+      if(plate)notes.push({plate,parts:[plate,rod,dot],anchors:[dot]});
       if(plate)plate.position.copy(t.at);
       tags.push(t);
       return t;
@@ -2999,5 +3043,5 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
   // Fill the focus-mark cache for the guided and the inspection poses now, so playback never allocates one.
   for(const s of [false,true]){animate(0,s);for(let b=1;b<4;b++)focus(id,b);animate(1,s);for(let b=1;b<4;b++)focus(id,b);}
   update(id,0);
-  return {root,update,study,focus,detail};
+  return {root,update,study,focus,detail,fitNotes};
 }

@@ -306,9 +306,9 @@ function destroy(scene){
  materials.forEach(m=>{Object.values(m).forEach(v=>{if(v?.isTexture)textures.add(v)});m.dispose()});
  geometries.forEach(g=>g.dispose());textures.forEach(t=>t.dispose());
 }
-const sedanModule=()=>import('./models/sedan.js?v=48');
-const dashModule=()=>import('./models/dash.js?v=48');
-const pickerModule=()=>import('./models/pick.js?v=48');
+const sedanModule=()=>import('./models/sedan.js?v=49');
+const dashModule=()=>import('./models/dash.js?v=49');
+const pickerModule=()=>import('./models/pick.js?v=49');
 export async function buildModel(host,lessonId,valid=()=>true){
  const locationOnly=locationSubjects.has(lessonId),ground=!!groundViews[lessonId];
  const id=({off:'minus',reconnect:'minus',restore:'look'})[lessonId]||lessonId;
@@ -316,11 +316,11 @@ export async function buildModel(host,lessonId,valid=()=>true){
  const car=ground||carIds.has(id)&&!detailIds.has(id)&&!testIds.has(id),dash=dashIds.has(id)||id==='plugs';
  const cabin=locationOnly?null:cabinScenes[id];
  const cabinModule=cabin?await dashModule():null;
- const benchModule=()=>import('./models/bench.js?v=48');
+ const benchModule=()=>import('./models/bench.js?v=49');
  const importContextCar=async()=> (await sedanModule()).makeSedan(T);
- const detailsModule=()=>import('./models/detail.js?v=48');
+ const detailsModule=()=>import('./models/detail.js?v=49');
  const [lib,{createPicker}]=await Promise.all([
-  ground?sedanModule():detailIds.has(id)?detailsModule():testIds.has(id)?import('./models/cameras.js?v=48'):car?sedanModule():dash?dashModule():benchModule(),
+  ground?sedanModule():detailIds.has(id)?detailsModule():testIds.has(id)?import('./models/cameras.js?v=49'):car?sedanModule():dash?dashModule():benchModule(),
   pickerModule()
  ]);
  const trimDetails=id==='close'?await detailsModule():null;
@@ -334,7 +334,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
  studioLights(scene,car);renderer.toneMappingExposure=1.05;
  // The camera jig and brushed case are lit by the same softboxes as the cabin.
  if(id==='avm'){scene.environmentIntensity=.94;renderer.toneMappingExposure=1.01}
- const survey=car && !ground && id!=="home"?await import('./models/survey.js?v=48'):null;
+ const survey=car && !ground && id!=="home"?await import('./models/survey.js?v=49'):null;
  if(!active()){destroy(scene);return}
  const rail=rails[id]||survey?.surveyRail?.(id);
  const receiverMaker=dash&&['kit','mount','trial','checkdrive'].includes(id)?(await benchModule()).makeBench:null;
@@ -603,6 +603,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
   if(picker.setRoots([zone?inserts[zone].root:pull?removal.root:model.root,zone||pull?null:contextCar])){tap=null;pickContext++;}
   picker.refresh();
   followPart(reserved,frameStart);
+  (zone?inserts[zone]:model).fitNotes?.(camera,wpx,hpx);
   // A camera move alone does not invalidate a shadow cast from the fixed key.
   const castPose=!stationary||inspecting?p:0;
   const castTime=!inspecting&&(moving.narrated||context&&intro<1)?spoken:0;
@@ -837,11 +838,18 @@ export async function buildModel(host,lessonId,valid=()=>true){
   c.fillStyle=backdrop;c.fillRect(0,0,1,1);c.restore();
   const lens=camera.clone();
   if(camera.aspect>W/H)lens.zoom*=W/H/camera.aspect;
+  const offsetX=-(activeFocus?.x??tx)*W*Math.min(1,camera.aspect/(W/H));
+  const offsetY=-(activeFocus?.y??ty)*H*Math.min(1,(W/H)/camera.aspect);
   try{
+   // Decide once against the full export frame. A label crossing two tiles
+   // must be drawn consistently on both sides of their shared edge.
+   lens.setViewOffset(W,H,offsetX,offsetY,W,H);
+   lens.updateMatrixWorld();
+   (inserts[focusZone()]||model).fitNotes?.(lens,W,H);
    // The lamps and casters are identical for all tile cameras.
    renderer.setDrawingBufferSize(w,h,1);
    for(let row=0;row<n;row++)for(let col=0;col<n;col++){
-    lens.setViewOffset(W,H,col*w-tx*W*Math.min(1,camera.aspect/(W/H)),row*h-ty*H*Math.min(1,(W/H)/camera.aspect),w,h);
+    lens.setViewOffset(W,H,col*w+offsetX,row*h+offsetY,w,h);
     renderer.render(scene,lens);
     c.drawImage(canvas,col*w,row*h,w,h);
    }
