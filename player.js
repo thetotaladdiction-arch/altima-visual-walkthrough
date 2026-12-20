@@ -223,7 +223,7 @@ const studio=(()=>{
    one(".rotate-hint").textContent=home?"Exterior study":"Drag the timeline for narration";
   }
   if(hold&&!evidence.copy){host.replaceChildren(altimaEvidence.card(id,true));stage.classList.add('static-view');}
-  else import('./studio.js?v=44').then(async lib=>{
+  else import('./studio.js?v=46').then(async lib=>{
    if(!alive||serial!==version)return;
    const result=await lib.buildModel(host,id,()=>alive&&serial===version);
    if(!alive){result?.dispose();return;}
@@ -316,7 +316,16 @@ const studio=(()=>{
     track.show(t,Number(speed.value));
     const within=Math.min(1,Math.max(0,(t-times[i])/(times[i+1]-times[i])));
     progress=(i+within)/5;
-    if(id==='kit')one('.model-flag').textContent=badge;
+    if(current!==Number(stage.dataset.focusCue??-1)){
+      stage.dataset.focusCue=String(current);
+      const zone={
+       plugs:['Radio stays seated','Radio stays seated','Padded support','Rear plug examples','Rear plug examples'],
+       close:['New screen · fit unverified','Check vent clearance','Door · verify seals','Trunk cutaway','New screen · fit unverified'],
+       main:['Receiver · power off','One adapter system','Compare the keys','Diagram required','Power off'],
+       antenna:['Radio ANT','Compare the key','Verify amplifier power','GPS and mic','Radio ANT']
+      }[id];
+      if(zone||id==='kit')one('.model-flag').textContent=zone?.[current]||badge;
+    }
     syncTime=t;
     book?.follow(t,i,lineData[i],playing,length);
     lens?.update(i,within);
@@ -395,7 +404,7 @@ const studio=(()=>{
   // A timeupdate from the old media position must never undo a gesture or a cue hold.
   audio.ontimeupdate=()=>{if(playing&&!manual&&document.hidden)pauseGuide()};
   audio.onerror=()=>{if(!alive||manual)return;
-   if(trackUrl){waiting=playing||waiting;queuedTime=syncTime;URL.revokeObjectURL(trackUrl);trackUrl=null;audio.src=voicePath+(location.protocol==="file:"?"":"?v=44")}
+   if(trackUrl){waiting=playing||waiting;queuedTime=syncTime;URL.revokeObjectURL(trackUrl);trackUrl=null;audio.src=voicePath+(location.protocol==="file:"?"":"?v=46")}
    else fallback()
   };
   run.onclick=()=>playing||waiting?pause():play();
@@ -426,13 +435,11 @@ const studio=(()=>{
     time:length?syncTime:queuedTime,held,reading:book?.readPosition(),
     view:model?.view()||place?.view,inspection:study.position()
    })};
-  const navButtons=stage.querySelectorAll('.lessonNav button');
-  navButtons.forEach(b=>b.disabled=true);
   data.then(d=>{
    if(!alive)return;
    lineData=evidence?.copy||d?.[0]?.[id]||[step.title,...step.actions,step.check];
    times=d?.[1]?.[id]||[0,5,13,21,29,36];length=times[5];
-   track.setup(times);lockControls(false);
+   track.setup(times);book?.follow?.setTimeline?.(times,lineData);lockControls(false);
    audio.onloadedmetadata=()=>{if(alive&&!manual){
     if(queuedTime>0&&!track.dragging())seek(queuedTime);
     if(waiting&&!document.hidden&&!study?.active()&&!track.dragging())play();
@@ -442,7 +449,6 @@ const studio=(()=>{
    held=!!place?.held&&!!book.byAction();
    manualTime=queuedTime=Math.max(0,Math.min(length,queuedTime));
    update(queuedTime);refreshButton();book.restoreReading(place?.reading);
-   navButtons.forEach(b=>b.disabled=false);
    if(!d?.[1]?.[id])return fallback();
    if(flow.auto&&book.active()&&!study.active()&&!document.hidden)play();
    if(flow.auto&&(id==='look'||location.protocol==='file:')){
@@ -459,7 +465,7 @@ const studio=(()=>{
      audio.src=trackUrl;
    }).catch(()=>{
      if(!alive)return;
-     audio.src=path+(location.protocol==="file:"?"":"?v=44");
+     audio.src=path+(location.protocol==="file:"?"":"?v=46");
    });
   });
  }
@@ -551,7 +557,7 @@ function bodyDetail(id,beat){
   if(beat===3)q=T(80,67,bracket,1.2)+R(164,22,136,116,6,k,w)+L('M177 39H269M177 48H250',d,3)+T(233,88,bracket,1.06)+M(151,0,mark(82,72,1.48))+F(C(233,108,19,n,g,3));
   break;
  case 'close':
-  if(beat===1)q=R(69,13,182,77,10,p,w)+R(99,20,122,60,4,v)+C(84,62,9,s,k)+C(236,62,9,s,k)+R(22,94,276,50,9,k,w)+N(4,i=>L('M37 '+(102+i*11)+'h95m56 0h95',d,4))+P('M160 102L146 128H174Z',n,'#ff9276',4)+M(201,0,mark(60,118,1.08))+F(C(160,118,22,n,a));
+  if(beat===1)q=R(65,4,190,86,6,k,w)+R(71,9,178,76,3,'url(#glass)')+P('M72 10H170L120 84H72Z','#ffffff0f',n)+R(22,94,276,50,9,k,w)+N(4,i=>L('M37 '+(102+i*11)+'h95m56 0h95',d,4))+P('M160 102L146 128H174Z',n,'#ff9276',4)+M(201,0,mark(60,118,1.08))+F(C(160,118,22,n,a));
   if(beat===2)q=door+F(L('M30 69V134H273L288 68',g,3))+M(-65,24,mark(229,78,.81,a));
   if(beat===3)q=T(6,29,lid,.68)+T(190,47,hinge,.4)+M(131,49,mark(105,46,.92))+F(C(73,69,15,n,g,3));
   break;
@@ -1182,9 +1188,9 @@ const actionLens=(()=>{
  ];
  const draw=new Map(artists.flatMap(([keys,fn])=>keys.split(' ').map(k=>[k,fn])));
  const defs='<defs>'+
-  '<linearGradient id="steel" x2="0" y2="1"><stop stop-color="#f5fbff"/><stop offset=".22" stop-color="#95a8c4"/><stop offset=".47" stop-color="#6c809d"/><stop offset=".58" stop-color="#e9f6ff"/><stop offset="1" stop-color="#59677c"/></linearGradient>'+
-  '<linearGradient id="poly" x2=".18" y2="1"><stop stop-color="#52647a"/><stop offset=".38" stop-color="#233346"/><stop offset="1" stop-color="#0b1220"/></linearGradient>'+
-  '<linearGradient id="glass" x2=".95" y2=".7"><stop stop-color="#325a68"/><stop offset=".45" stop-color="#123742"/><stop offset=".47" stop-color="#0e2432"/><stop offset="1" stop-color="#11202c"/></linearGradient></defs>';
+  '<linearGradient id="steel" x2="0" y2="1"><stop stop-color="#f5fbff"/><stop offset=".22" stop-color="#a8b0bd"/><stop offset=".47" stop-color="#575f6c"/><stop offset=".58" stop-color="#e9f6ff"/><stop offset="1" stop-color="#656d77"/></linearGradient>'+
+  '<linearGradient id="poly" x2=".18" y2="1"><stop stop-color="#4d5663"/><stop offset=".38" stop-color="#262d36"/><stop offset="1" stop-color="#0b1220"/></linearGradient>'+
+  '<linearGradient id="glass" x2=".95" y2=".7"><stop stop-color="#414f65"/><stop offset=".45" stop-color="#19293c"/><stop offset=".47" stop-color="#07101b"/><stop offset="1" stop-color="#070c17"/></linearGradient></defs>';
  function art(id,beat){
   const render=draw.get(id);
   if(!render||beat<1||beat>3)throw Error('Action outside guide');
@@ -1285,8 +1291,8 @@ const actionLens=(()=>{
     beat=index;
     expand(false);button.replaceChildren();shapes=[];svg=null;
     openDrawing.hidden=beat<1||beat>3;
-    const sequence=stage.querySelector('.sequence');
-    if(sequence&&!openDrawing.isConnected)sequence.append(openDrawing);
+    const location=stage.querySelector('.lessonText .carLocation');
+    if(location&&!openDrawing.isConnected)location.before(openDrawing);
    }
    const t=reduced.matches?1:clamp((within-.045)/.79,0,1),f=t*t*(3-2*t);
    phase=f;

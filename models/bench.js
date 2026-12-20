@@ -1546,7 +1546,60 @@ export function makeBench(T, id) {
         if(c.tag)c.tag.material.opacity=w;
       }
     };
-  } else if (['main','computer','plugs','fault'].includes(id)) {
+  } else if (id==='main') {
+    // External housing examples only. No terminals, wire colours or mating motion.
+    const loom=group(stage), checks=group(stage);
+    const nylon=plastic(0x9cabae,.52), overmold=plastic(0x303b44,.55);
+    const ends=[];
+    for (const [i,name] of ['VEHICLE END','RECEIVER END'].entries()) {
+      const side=i*2-1, x=side*1.48;
+      const shell=group(loom,x,.2,.02,.05,-.27*side,.022*side);
+      wire(shell,rubber,.08,[[0,-.13,-.27],[0,-.21,-.53],[.05*side,-.44,-.74],[.47*side,-.82,-.99]],30);
+      const relief=group(shell,0,-.115,-.36,half);
+      sleeve(relief,overmold,.143,.083,.324,0,0,0);
+      for(let j=0;j<4;j++)sleeve(relief,dark,.157,.126,.028,0,-.125+j*.067,0);
+      box(shell,overmold,1.13,.572,.648,0,0,0,.075);
+      box(shell,nylon,1.084,.474,.126,0,-.018,.309,.045);
+      box(shell,ink,.854,.323,.036,0,-.02,.381,.025);
+      box(shell,slate,i?.61:.44,.10,.334,-side*.09,.312,.002,.029);
+      box(shell,nylon,.35,.054,.295,.09*side,.366,.028,.02);
+      card(loom,[name,'EXAMPLE SHELL'],1.59,.5,x,-.62,.41);
+      ends.push({shell,side,ring:halo(shell,1.27,.74,0,.065,.418)});
+      target(i+1,shell,name==='VEHICLE END'?'Vehicle-side example':'Receiver-side example',0,.06,.412);
+    }
+    const dec=group(loom,0,-1.06,-.01,.16,-.14);
+    box(dec,ink,1.15,.53,.52,0,0,0,.055);
+    for(let k=0;k<5;k++) box(dec,overmold,.95,.026,.04,0,.27,-.183+k*.088,.009);
+    card(loom,['DECODER IF REQUIRED'],1.73,.32,0,-1.49,.3);
+    card(loom,['COMPARE BOTH ENDS','USE THE EXACT DIAGRAM'],2.49,.46,0,1.31,.18);
+    const req=group(checks,0,0,.16,0,-.10);
+    box(req,ivory,3.48,2.73,.057,0,0,-.019,.055);
+    decal(req,3.35,2.58,(ctx,W,H)=>{
+      ctx.fillStyle='#faf9f4';ctx.fillRect(0,0,W,H);
+      ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle='#173e47';ctx.font='bold 12px Arial';
+      ctx.fillText('VERIFY WITH JOYING',7,11,W-14);
+      ctx.fillStyle='#695034';ctx.font='bold 6px Arial';ctx.fillText('FUNCTIONS ONLY · NO TERMINAL ASSIGNMENTS',7,23,W-14);
+      ['POWER & GROUND','SPEAKERS','STEERING CONTROLS','REVERSE SIGNAL','PARKING BRAKE INTERLOCK'].forEach((row,k)=>{
+        const y=38+k*18;
+        ctx.strokeStyle='#698580';ctx.lineWidth=1.2;ctx.strokeRect(9,y-4,7,7);
+        ctx.fillStyle='#203943';ctx.font='bold 7.5px Arial';ctx.fillText(row,23,y,W-29);
+      });
+    },0,0,.012,0,0,0,{roughness:.83,metalness:0},1024);
+    const rowMark=halo(req,3.16,.34,0,.5,.027);
+    const stop=card(checks,['MISSING DIAGRAM OR SETTING?','LEAVE POWER DISCONNECTED'],3.23,.52,0,-1.65,.28);
+    target(3,req,'Functions to confirm',0,.83,.04);
+    pose=(t,inspect)=>{
+      const slip=inspect?0:at(20.9,22.0), key=inspect?soften(t,0,1):at(13.9,14.9);
+      changeSubject(loom,1-slip,-1);changeSubject(checks,slip,1);
+      ends.forEach(({shell,side,ring},i)=>{
+        shell.rotation.y=-side*(.27+.29*key);
+        ring.set(inspect?0:i===0?at(7.2,8.1)*(1-at(14.1,14.7)):at(14.1,14.7)*(1-at(20.2,21)));
+      });
+      const row=seconds<23.1?0:seconds<24?1:seconds<25.3?2:seconds<26.3?3:4;
+      rowMark.position.y=.54-.361*row;rowMark.set(inspect?0:at(22.1,22.5)*(1-at(28.5,29.1)));
+      grow(stop,inspect?0:at(28.8,29.45));
+    };
+  } else if (['computer','plugs','fault'].includes(id)) {
     // Key and latch are schematic. There are deliberately no contacts or wire assignments.
     const dec=id==='computer'||id==='fault';
     const plugGrey=plastic(0xb4b8bb,.5), latchGrey=plastic(0xd9dcde,.45);
@@ -1586,8 +1639,8 @@ export function makeBench(T, id) {
     decal(b,1.5,.46,(ctx,W,H)=>{
       ctx.fillStyle='#eceeea'; rounded(ctx,0,0,W,H,8); ctx.fill();
       ctx.fillStyle='#1c1f23'; ctx.textAlign='left'; ctx.textBaseline='middle';
-      ctx.font='bold 46px Arial, sans-serif'; ctx.fillText(dec?'DECODER':id==='main'?'NEW RADIO':'FACTORY RADIO',14,40,W-28);
-      ctx.font='bold 26px Arial, sans-serif'; ctx.fillText(dec?'IF REQUIRED · EXAMPLE':id==='main'?'REAR VIEW · EXAMPLE':'REAR VIEW',14,92,W-28);
+      ctx.font='bold 46px Arial, sans-serif'; ctx.fillText(dec?'DECODER':'FACTORY RADIO',14,40,W-28);
+      ctx.font='bold 26px Arial, sans-serif'; ctx.fillText(dec?'IF REQUIRED · EXAMPLE':'REAR VIEW',14,92,W-28);
       if(id==='plugs') for(let k=0;k<26;k++) ctx.fillRect(W*.62+k*7,76,k%3?2:4,36);
     },dec?0:-.25,.36,.878,0,0,0,{roughness:.6,metalness:0});
     const extraTags=[];
@@ -1707,102 +1760,9 @@ export function makeBench(T, id) {
         stage.position.x=-.236+.31*withdraw;
       };
     }
-    // Main and fault change subject by spoken line: the bench stays in
-    // `core`, paperwork and symbols live in `alt`.
-    const core=id==='main'||id==='fault'?group(root):null, alt=group(root);
+    const core=id==='fault'?group(root):null, alt=group(root);
     core?.add(stage);
     let extra=null;
-    if(id==='main'){
-      target(3,port,'Radio socket',-.385,.223,.609);
-      // Vehicle end of the new harness: left unplugged on the table.
-      wire(plug,rubber,.1,[[-1.9,0,0],[-2.12,-.08,.06],[-2.3,-.42,.2],[-2.32,-.66,.3]],16);
-      box(plug,plugGrey,.52,.4,.38,-2.32,-.84,.3,.05);
-      box(plug,latchGrey,.22,.05,.28,-2.32,-.62,.3,.015);
-      const endTag=card(plug,['VEHICLE END','KEEP DISCONNECTED'],1.15,.42,-2.32,-1.3,.5);
-      card(plug,['JOYING HARNESS','EXAMPLE'],1.2,.4,-1.75,.62,.12);
-      // Remaining Nissan plugs, lettered by the owner, each tagged with a
-      // destination or documented unused status (blank, to fill in).
-      const nissan=group(stage,-.55,-.8,1.4,0,.2), nissanTags=[];
-      ['B','C'].forEach((l,k)=>{
-        const g=group(nissan,k*1.05-.5,0,0);
-        box(g,plugGrey,.5,.34,.4,0,0,0,.05);
-        box(g,latchGrey,.2,.05,.28,0,.19,0,.015);
-        wire(g,rubber,.06,[[0,0,-.2],[0,.03,-.5],[.06,.12,-.82]],10);
-        tape(g,l,.26,.22,0,.03,.205);
-        nissanTags.push(card(g,[l+' → ________','☐ UNUSED (DOCUMENTED)'],.98,.38,0,-.44,.22));
-      });
-      // Lines 2 and 3 on paper: Joying's vehicle diagram (categories only,
-      // no pins, colours or fit), the lettered plug photos, then the decoder
-      // with its lead and the parking brake lead, each labelled.
-      const desk=group(alt), sheet=group(desk,-1.5,.05,0,0,.1);
-      box(sheet,ivory,2.5,3.1,.04,0,0,-.03,.02);
-      const rows=['POWER','GROUND','SPEAKERS','CONTROLS','REVERSE','PARKING BRAKE'];
-      decal(sheet,2.4,3.0,(ctx,W)=>{
-        ctx.fillStyle='#fbfaf6'; ctx.fillRect(0,0,W,128);
-        ctx.fillStyle='#16191c'; ctx.textAlign='left'; ctx.textBaseline='middle';
-        ctx.font='bold 7.5px Arial, sans-serif'; ctx.fillText('VEHICLE DIAGRAM',6,9,W-12);
-        ctx.fillStyle='#b8322b'; ctx.font='bold 4.2px Arial, sans-serif'; ctx.fillText('EXAMPLE · CATEGORIES ONLY · NOT A PINOUT',6,16.5,W-12);
-        ctx.fillStyle=ctx.strokeStyle='#16191c'; ctx.lineWidth=.8;
-        rounded(ctx,6,25,18,92,3); ctx.stroke();
-        ctx.save(); ctx.translate(15,71); ctx.rotate(-half); ctx.textAlign='center'; ctx.font='bold 4px Arial, sans-serif'; ctx.fillText('HARNESS PLUG',0,0); ctx.restore();
-        rows.forEach((r,k)=>{
-          const y=32+k*15.5;
-          ctx.beginPath(); ctx.moveTo(24,y); ctx.lineTo(46,y); ctx.stroke();
-          rounded(ctx,46,y-6,50,12,2); ctx.stroke();
-          ctx.font='bold 5.4px Arial, sans-serif'; ctx.fillText(r,49,y+.3,44);
-        });
-      },0,0,0,0,0,0,{roughness:.85,metalness:0},1536);
-      const rowCue=halo(sheet,1.24,.34,.464,0,.03);
-      const rowY=k=>.75-.3633*k;
-      const photos=group(desk,1.5,.35,0,0,-.12);
-      box(photos,white,2.1,1.62,.04,0,0,-.03,.03);
-      decal(photos,2.0,1.52,(ctx,W)=>{
-        ctx.fillStyle='#f6f6f2'; ctx.fillRect(0,0,W,128);
-        ctx.fillStyle='#16191c'; ctx.font='bold 10px Arial, sans-serif'; ctx.textAlign='left'; ctx.textBaseline='middle';
-        ctx.fillText('YOUR PLUG PHOTOS',8,12,W-16);
-        ['A','B','C'].forEach((l,k)=>{
-          const w=(W-16)/3-4, x=10+k*(w+4);
-          ctx.fillStyle='#2b2f33'; ctx.fillRect(x,24,w,80);
-          ctx.fillStyle='#b4b8bb'; rounded(ctx,x+8,46,w-16,40,4); ctx.fill();
-          ctx.fillStyle='#eadfb8'; ctx.fillRect(x+4,28,18,14);
-          ctx.fillStyle='#1d2126'; ctx.font='bold 11px Arial, sans-serif'; ctx.fillText(l,x+9,35.5);
-        });
-        ctx.fillStyle='#16191c'; ctx.font='bold 7px Arial, sans-serif'; ctx.fillText('COMPARE EACH ONE WITH THE DIAGRAM',8,116,W-16);
-      },0,0,0,0,0,0,{roughness:.8,metalness:0},768);
-      const decoder=group(desk,1.5,.62,0,0,-.18);
-      box(decoder,ink,1.35,.82,.5,0,0,0,.08);
-      box(decoder,slate,1.37,.1,.52,0,-.3,0,.03);
-      card(decoder,['DECODER','IF REQUIRED · EXAMPLE'],1.15,.5,0,.06,.256,512);
-      wire(decoder,rubber,.05,[[-.6,-.2,0],[-.85,-.35,.08],[-.95,-.75,.15],[-.95,-1.02,.2]],20);
-      box(decoder,plugGrey,.3,.34,.26,-.95,-1.18,.2,.04);
-      card(decoder,['DECODER LEAD'],1.0,.3,-.95,-1.52,.34);
-      const decCue=halo(decoder,1.25,.6,0,.06,.27);
-      const brake=group(desk,2.25,-.55,.1);
-      wire(brake,white,.035,[[.35,.55,0],[.25,.1,.08],[0,-.3,.18],[-.25,-.5,.24]],20);
-      cyl(brake,satin,.05,.22,-.33,-.56,.25,16,0,0,half);
-      card(brake,['PARKING BRAKE','CHECK THE DIAGRAM'],1.25,.42,-.1,-.95,.32);
-      target(1,sheet,'Vehicle diagram',.46,.4,.05);
-      target(2,decoder,'Decoder label',0,.06,.27);
-      extra=(t,inspect)=>{
-        if(inspect){
-          changeSubject(core,1,1); alt.visible=false;
-          grow(nissan,1); for(const g of [...nissanTags,endTag]) grow(g,1);
-          return;
-        }
-        alt.visible=true;
-        const away=at(6.0,6.7)*(1-at(26.9,27.5));
-        changeSubject(core,1-away,-1); changeSubject(desk,away,1);
-        grow(photos,1-at(17.75,18.3)); grow(decoder,at(17.9,18.6)); grow(brake,at(21.3,22));
-        // Categories light in spoken order, then the parking brake row.
-        const k=seconds<13.9?0:seconds<14.4?1:seconds<15.4?2:seconds<16.5?3:4;
-        const pb=at(21.9,22.3)*(1-at(25.2,25.7));
-        rowCue.set(Math.max(at(13.3,13.6)*(1-at(17.3,17.7)),pb));
-        rowCue.position.y=rowY(pb>0?5:k);
-        decCue.set(at(18.4,18.8)*(1-at(21.1,21.5)));
-        grow(nissan,at(29.3,30)); for(const g of nissanTags) grow(g,at(29.8,30.6));
-        grow(endTag,at(35.6,36.3));
-      };
-    }
     if(id==='fault'){
       // Line 2: conditions that mean stop, instead of the decoder.
       const board=group(alt), stops=group(board,0,-.12,0);
@@ -1843,10 +1803,10 @@ export function makeBench(T, id) {
       stage.rotation.set(.224+.15*Math.sin(pi*focus),.21+.24*soften(focus,.04,.98),-.031);
       if(guideRemoval)return guideRemoval(t,inspect);
       const oldPhase=inspect||id==='fault'?t:1-t;
-      const phase=!talking()?oldPhase:id==='main'?1-at(27.3,29.9):id==='fault'?at(44.99,48.1):oldPhase;
-      const withdraw=(id==='main'?.66:0)+(id==='main'?.34:1)*soften(phase,.253,.868);
+      const phase=!talking()?oldPhase:id==='fault'?at(44.99,48.1):oldPhase;
+      const withdraw=soften(phase,.253,.868);
       plug.position.x=-.004-1.11*withdraw;
-      const press=id==='main'?0:soften(phase,.043,.243)-soften(phase,.637,.903);
+      const press=soften(phase,.043,.243)-soften(phase,.637,.903);
       latch.rotation.z=-.154+.154*press;
       stage.position.x=.239*withdraw-.083;
       // A straight pull stays aligned with the socket. Only the whole assembly turns.
@@ -2013,6 +1973,7 @@ export function makeBench(T, id) {
       [.123,-.13],[.18,-.012],[.204,.033],[.21,.072],[.21,.194],[.206,.21],[.19,.219],[0,.219]],48)),boot);
     for(let i=0;i<4;i++)sleeve(split,jacket,.121+i*.002,.104,.022,0,-.279+i*.036,0);
     const delta=i=>(1.5-i)*.714-.075;
+    const branchFlags=[], matchingFlags=[];
     ['FRONT','REAR','LEFT','RIGHT'].forEach((name,i)=>{
       const y=delta(i),bend=(1.5-i)*.073,z=i%2?.055:-.055;
       wire(four,jacket,.053,[[-.79,bend-.028,z],[-.62,bend*1.5-.028,z*.92],[-.41,y*.65,.024],
@@ -2032,6 +1993,11 @@ export function makeBench(T, id) {
         ctx.fillStyle='#21252a';ctx.font='bold 87px Arial, sans-serif';
         ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(name,W/2,H*.525,W*.91);
       },0,0,s*.0138,0,s===1?0:pi,0,{roughness:.78,metalness:0},192);
+      if(!showKit){
+        branchFlags.push(halo(four,1.16,.36,tag.position.x,tag.position.y,.045));
+        const end=card(four,[name],.79,.26,1.53,y-.17,.082,384);
+        matchingFlags.push(end);
+      }
     });
     const inventory=group(stage,1.76,0,0);
     if(showKit){
@@ -2076,11 +2042,20 @@ export function makeBench(T, id) {
       target(1,four,'Rear lead',.55,delta(1)+.198,.02);
       target(2,four,'Driver side',.55,delta(2)+.198,.02);
     }
+    const direction=showKit?null:card(four,['LEFT · DRIVER SIDE   |   RIGHT · PASSENGER SIDE'],3.15,.30,.08,-1.55,.16,768);
+    const mismatch=showKit?null:card(four,['STOP IF A VIEW DOES NOT MATCH'],2.92,.34,.04,-1.55,.16,512);
     pose=(t,inspect)=>{
       const u=soften(t,.06,.96);
       stage.rotation.set(.041,.103-.196*u,0);
       inventory.rotation.y=.144-.237*u;
       inventory.position.x=1.76+(inspect?.19:0)*(u-.5);
+      if(showKit)return;
+      const names=at(3.45,4.1)*(1-at(10.1,10.9)), sides=at(10.4,11.1)*(1-at(16.7,17.4));
+      const ends=inspect?1:at(17.0,17.75)*(1-at(24.2,25));
+      branchFlags.forEach((flag,i)=>flag.set(inspect?0:Math.max(i<2?names:sides,ends*.72)));
+      matchingFlags.forEach(flag=>grow(flag,ends));
+      grow(direction,inspect?1:sides);
+      grow(mismatch,inspect?0:at(24.65,25.35));
     };
   } else if (id==='antenna') {
     // Compare fastening mechanisms without assigning either connector to a vehicle service.
@@ -2131,42 +2106,48 @@ export function makeBench(T, id) {
       cyl(g,rubber,.238,.292,0,y+.116,0);
       for(let i=0;i<3;i++) cyl(g,slate,.248,.043,0,y+.047+i*.081,0);
     }
-    text(stage,'PUSH-IN',1.494,.436,-1.398,-1.196,.597);
-    text(stage,'THREADED',1.829,.436,1.398,-1.196,.597,sea);
+    card(stage,['PUSH-IN','EXAMPLE'],1.54,.49,-1.398,-1.196,.597);
+    card(stage,['THREADED','EXAMPLE'],1.66,.49,1.398,-1.196,.597);
     target(1,a,'Push-in example',0,.195,.345);
     target(2,push,'Mating sleeve',0,.498,.359);
-    // Line 4: each supplied GPS, Wi-Fi, Bluetooth or cellular lead with its
-    // own printed label. Shapes are illustrative, not Joying's actual leads.
+    // Keep the examples physically separate throughout narration and inspection.
     const pair=group(root), leadSet=group(root), leadRow=group(leadSet,0,-.12,0);
     pair.add(stage);
-    const coax=plastic(0x17191c,.55);
-    ['GPS','WiFi','BLUETOOTH','CELLULAR'].forEach((name,k)=>{
-      const g=group(leadRow,(k-1.5)*1.42,0,0);
-      cyl(g,ink,.12,.36,0,-1.12,0,24);
-      sleeve(g,satin,.125,.085,.18,0,-1.38,0,0,0,24);
-      wire(g,coax,.04,[[0,-.94,0],[0,-.5,.02],[.08,.1,.05],[0,.52,0]],24);
-      if(k===0){ box(g,dark,.62,.62,.18,0,.82,0,.08); box(g,ink,.5,.5,.03,0,.82,.1,.04); }
-      else if(k===3) box(g,dark,.46,.86,.07,0,.94,0,.03);
-      else { cyl(g,ink,.06,.66,0,.86,0,16); sleeve(g,satin,.075,.055,.08,0,.56,0,0,0,16); }
-      card(g,[name],.98,.32,0,-.42,.07,512);
-    });
+    const keyMark=halo(a,.89,.68,0,.96,.32);
+    const sleeveMark=halo(threaded,.99,.80,0,.49,.49);
+    const labelRow=card(stage,['EXAMPLE FASTENERS','VERIFY KEY AND AMPLIFIER POWER'],3.2,.47,0,-1.88,.58,768);
+    const gps=group(leadRow,-1.21,.05,0,.04,-.24), mic=group(leadRow,1.26,.05,0,.04,-.28);
+    const coax=plastic(0x22272a,.61);
+    box(gps,ink,1.19,.993,.285,0,.65,0,.147);
+    box(gps,dark,1.07,.875,.098,0,.65,.151,.13);
+    wire(gps,coax,.046,[[0,.17,-.04],[0,-.16,-.04],[-.15,-.55,.07],[-.63,-.72,.1]],32);
+    cyl(gps,satin,.13,.26,-.73,-.72,.1,32,0,0,half);
+    cyl(mic,dark,.246,.418,0,.59,0,40,0,0,half);
+    sleeve(mic,slate,.247,.197,.123,.168,.59,0,0,half,48);
+    cyl(mic,seam,.198,.022,.235,.59,0,40,0,half);
+    for(let i=0;i<5;i++)box(mic,gun,.018,.022,.235,.25,.49+i*.048,.01,.006);
+    box(mic,ink,.43,.12,.355,0,.345,-.02,.053);
+    wire(mic,coax,.044,[[-.22,.59,0],[-.56,.55,-.018],[-.61,.06,.067],[-.39,-.51,.128],[-.67,-.69,.14]],40);
+    cyl(mic,satin,.085,.24,-.78,-.68,.14,32,0,0,half);
+    card(gps,['GPS ANTENNA','EXAMPLE'],1.67,.49,-.01,-1.05,.12,512);
+    card(mic,['COMPATIBLE MIC','EXAMPLE'],1.67,.49,-.01,-1.05,.12,512);
+    const safeLead=card(leadRow,['KEEP LEADS CLEAR OF AIRBAG PATHS'],3.4,.34,0,-1.59,.22,768);
     batchRigid(leadSet);
-    target(3,leadRow,'Lead labels',-2.13,-.42,.09);
+    target(3,gps,'GPS antenna example',0,.65,.22);
     pose=(t,inspect)=>{
-      const swap=inspect?0:talking()?at(25.95,26.7)*(1-at(37.95,38.7)):soften(t,.6,.64)*(1-soften(t,.8,.84));
+      const swap=inspect?soften(t,.48,.75):Number(t>=.60);
       changeSubject(pair,1-swap,-1);
       changeSubject(leadSet,swap,1);
-      const pushGap=inspect?sweep(t):talking()?1-at(16.24,19.63):1-soften(t,.4,.47);
-      const p=inspect?t:talking()?1-at(20.3,25.4):1-soften(t,.47,.59);
-      const twist=soften(p,.025,.712);
-      const screwGap=.552*twist+.448*soften(p,.712,.965);
-      a.position.y=-.244-.706*pushGap;
-      b.position.y=-.218-.724*screwGap;
-      push.position.y=a.position.y+.661+1.388*pushGap;
-      threaded.position.y=b.position.y+.766+1.073*screwGap;
-      collar.rotation.y=-pi*2*.592/.084*twist;
-      stage.rotation.set(.117,inspect?.091:.204-.153*t,0);
-      stage.position.y=-.082;
+      a.position.y=-.67;b.position.y=-.67;
+      push.position.y=1.01;threaded.position.y=1.06;
+      const compare=inspect?t:at(10.9,11.8);
+      collar.rotation.y=-.27*compare;
+      stage.rotation.set(.09,.12-.31*compare,0);
+      stage.position.y=-.07;
+      keyMark.set(inspect?0:at(3.5,4.04)*(1-at(10.8,11.5)));
+      sleeveMark.set(inspect?0:at(10.87,11.6)*(1-at(17,17.6)));
+      grow(labelRow,inspect?1:at(10.9,11.7));
+      grow(safeLead,inspect?1:at(22.4,23));
     };
   } else if (id==='usb'||id==='function') {
     const tips=[],ports=[];
@@ -2960,11 +2941,11 @@ export function makeBench(T, id) {
         off:[0,7.9655,19.5804,28.1681,35.5066,43],
         reconnect:[0,6.4618,18.614,32.0629,46.8784,57],
         plugs:[0,6.2864,15.7401,24.1199,33.2433,42],
-        main:[0,6.0156,17.7518,26.9647,38.544,48],
-        label:[0,5.6653,14.2006,26.3725,37.8659,46],
+        main:[0,6.5645,14.565,22.0164,29.1507,36.1792],
+        label:[0,3.3779,10.8874,17.407,25.0821,31.2224],
         function:[0,12.6009,25.3935,39.7984,48.9374,62.7829],
         fault:[0,7.1385,21.4554,35.4055,49.0803,59.743],
-        antenna:[0,5.5474,16.2381,25.9505,37.9448,48.4106]
+        antenna:[0,3.4241,11.5345,17.6881,25.3101,31.1355]
       }[id];
       if(cues){
         const step=Math.max(0,Math.min(5,t*5)),i=Math.min(4,Math.floor(step));

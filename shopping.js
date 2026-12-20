@@ -28,7 +28,7 @@ function shoppingMarkup(back,tag){
  'Please confirm the delivered total, warranty and return terms for a dry fit or powered trial, including the return address and any fees.'
  ].join('\n\n');
 
- const screen='<svg viewBox="0 0 96 70"><defs><linearGradient id="glass41" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#446580"/><stop offset=".4" stop-color="#1a2b49"/><stop offset="1" stop-color="#0d1322"/></linearGradient></defs><rect x="5" y="9" width="86" height="54" rx="4" fill="#080d19" stroke="#8ca3ba" stroke-width="1.7"/><rect x="8" y="12" width="80" height="48" rx="2" fill="url(#glass41)"/><path d="M12 56 84 16m-72 0h6m-6 0v6m72 28v6h-6" stroke="#86e7dc" stroke-width="1.25" fill="none"/><rect x="25" y="26" width="46" height="20" fill="#142335" rx="5"/><text x="48" y="41" text-anchor="middle" fill="#f7fbff" font-size="16" font-family="system-ui" font-weight="700">13.3″</text></svg>';
+ const screen='<img src="posters/mount.jpg" alt="" width="96" height="64">';
  return `<div class="shop41">
  <section class="order41">
  <h2>One screen. Four cameras.</h2>

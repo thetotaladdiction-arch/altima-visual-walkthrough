@@ -4,27 +4,28 @@
 <metadata>US 2025 Altima Owner’s Manual, pp. 518–519. https://www.nissanusa.com/content/dam/Nissan/us/manuals-and-guides/altima/2025/2025-nissan-altima-owner-manual.pdf#page=528. Orthographic contours derived from model SHA-256 39d2d0e409d3fb5caf9084a626ab06a9922af15afef77740fc123c73d133c4c3.</metadata>
 <defs>
 <style>
-text{font-family:Arial,sans-serif;fill:#102e3f}
-.num{font-size:26px;font-weight:700;fill:#00786c;font-variant-numeric:tabular-nums}
+text{font-family:Arial,sans-serif;fill:#142a39}
+.num{font-size:29px;font-weight:700;fill:#087068;font-variant-numeric:tabular-nums}
 .measure{font-size:18px;font-weight:600}
-.head{font-size:22px;font-weight:700}
-.small{font-size:15px;font-weight:700;letter-spacing:1.5px;fill:#00786c}
-.note{font-size:18px;fill:#355664}
+.head{font-size:32px;font-weight:700}
+.small{font-size:15px;font-weight:700;letter-spacing:1.5px;fill:#087068}
+.note{font-size:20px;fill:#3e5360}
 .ext{fill:none;stroke:#79979e;stroke-width:1.3}
-.dim{color:#00786c;fill:#00786c}
-.car{fill:none;stroke:#102e3f;stroke-width:11;stroke-linecap:round;stroke-linejoin:round}
+.dim{color:#087068;fill:#087068}
+.car{fill:none;stroke:#142a39;stroke-width:11;stroke-linecap:round;stroke-linejoin:round}
 .fine{fill:none;stroke:#486676;stroke-width:8}
 </style>
-<linearGradient id="paint" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffffff"/><stop offset=".55" stop-color="#eef5f6"/><stop offset="1" stop-color="#d9e6e9"/></linearGradient>
-<linearGradient id="tint" x1="0" y1="0" x2=".2" y2="1"><stop stop-color="#a0bbc4"/><stop offset="1" stop-color="#deedf0"/></linearGradient>
+<linearGradient id="paint" x1="0" y1="0" x2="0%" y2="100%"><stop stop-color="#f5f8fa"/><stop offset=".41" stop-color="#e1e9ed"/><stop offset=".68" stop-color="#b8c9d1"/><stop offset="1" stop-color="#8ba4af"/></linearGradient>
+<linearGradient id="tint" x1="0" y1="0" x2="0%" y2="100%"><stop stop-color="#385661"/><stop offset=".55" stop-color="#688995"/><stop offset="1" stop-color="#a8c1c8"/></linearGradient>
 <clipPath id="sideClip"><path d="M4035 340.2L3981.7 327L3928.4 310.2L3875.1 292.3L3821.8 276.4L3768.5 257.6L3715.2 237L3661.9 217.2L3608.6 199.1L3555.3 183.3L3502 168.9L3448.7 155.1L3395.4 142.2L3342.1 131L3288.8 121.7L3235.5 113.9L3182.2 106.1L3128.9 98.8L3075.6 92.1L3022.3 86.5L2969 82.1L2915.7 79.3L2862.4 78.4L2809.1 78.5L2755.9 79.3L2702.6 80.7L2649.3 82.7L2596 85.2L2542.7 88.4L2489.4 94.6L2436.1 103.8L2382.8 114.9L2329.5 127L2276.2 142.6L2222.9 161.9L2169.6 183.8L2116.3 206.9L2063 231.6L2009.7 258.4L1956.4 286.7L1903.1 316.1L1849.8 347.9L1796.5 378L1743.2 402.5L1689.9 425.2L1636.6 445.1L1583.3 461.9L1530 475.8L1530 475.8L1530 475.8L1530 475.8L1530 475.8L1530 475.8L1530 475.8L1530 475.8L1530 475.8L1530 475.8L1583.3 478.7L1636.6 477.6L1689.9 472.8L1743.2 468.1L1796.5 463.4L1849.8 457.7L1903.1 451.5L1956.4 445.5L2009.7 439.6L2063 434L2116.3 429L2169.6 424.3L2222.9 419.9L2276.2 415.9L2329.5 412.5L2382.8 409.7L2436.1 407.1L2489.4 404.6L2542.7 402.5L2596 400.8L2649.3 399L2702.6 397.1L2755.9 395.1L2809.1 393L2862.4 390.8L2915.7 388.6L2969 386.4L3022.3 384.3L3075.6 382.2L3128.9 380.1L3182.2 377.9L3235.5 375.8L3288.8 373.6L3342.1 371.5L3395.4 369.9L3448.7 368.5L3502 367.3L3555.3 366.4L3608.6 365.7L3661.9 364.7L3715.2 361.1L3768.5 356.4L3821.8 351.6L3875.1 346.3L3928.4 342.5L3981.7 340.5L4035 340.2L4035 340.2L4035 340.2L4035 340.2L4035 340.2L4035 340.2L4035 340.2L4035 340.2L4035 340.2Z"/></clipPath>
 </defs>
 <rect width="1000" height="780" fill="white"/>
-<path d="M36 35H62" stroke="#00786c" stroke-width="5"/>
-<text class="head" x="76" y="42">2025 Nissan Altima SR AWD</text>
-<text class="small" text-anchor="end" x="962" y="41">US MODEL  /  MILLIMETERS</text>
+<path d="M36 33H62" stroke="#087068" stroke-width="5"/>
+<text class="head" x="76" y="44">2025 Nissan Altima SR AWD</text>
+<text class="small" text-anchor="end" x="962" y="41">U.S. MODEL · MILLIMETERS</text>
+<path d="M36 58H964" stroke="#cad8db" stroke-width="1.5"/>
 <path class="ext" d="M62 72L62 278"/><path class="ext" d="M846 72L846 280"/>
-<g class="dim"><path d="M62 85H846" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M62 85l12 -4v8zM846 85l-12 -4v8z"/><rect x="376" y="68" width="156" height="33" fill="white"/><text x="454" y="92" text-anchor="middle"><tspan class="num">4,900</tspan><tspan dx="8" class="measure">length</tspan></text></g>
+<g class="dim"><path d="M62 85H846" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M62 85l12 -4v8zM846 85l-12 -4v8z"/><rect x="370" y="68" width="168" height="33" fill="white"/><text x="454" y="92" text-anchor="middle"><tspan class="num">4,900</tspan><tspan dx="8" class="measure">length</tspan></text></g>
 <path class="ext" d="M537 123L932 123"/><path class="ext" d="M36 356.28L932 356.28"/>
 <g class="dim"><path d="M919 123V356.28" stroke="currentColor" stroke-width="1.9"/><path d="M919 123l-4 12h8zM919 356.28l-4 -12h8z"/>
 <rect fill="white" x="866" y="209" width="107" height="59"/>
@@ -47,9 +48,9 @@ text{font-family:Arial,sans-serif;fill:#102e3f}
 <path d="M4410 460L4842 484L4860 660L4606 595Z" fill="#456776"/>
 <path d="M4644 517L4835 551M45 803L348 730" stroke="#f3fafb" stroke-width="14"/>
 <path d="M4458 1038L4802 1022L4763 1050L4521 1059ZM350 865Q424 869 584 838" class="fine"/>
-<g transform="translate(1010 1122.7)"><circle r="335.3" fill="#2e4958" stroke-width="13"/><circle r="302" fill="none" stroke="#79909a" stroke-width="6"/><circle r="245" fill="#dae7e9" stroke="#f8fbfc" stroke-width="10"/><circle r="214" fill="#435f6a" stroke-width="10"/><path transform="rotate(0)" d="M-24 -42L-72 -212L-30 -224L-5 -133L42 -221L86 -207L23 -39Z" fill="#ecf5f6" stroke-width="7"/><path transform="rotate(72)" d="M-24 -42L-72 -212L-30 -224L-5 -133L42 -221L86 -207L23 -39Z" fill="#ecf5f6" stroke-width="7"/><path transform="rotate(144)" d="M-24 -42L-72 -212L-30 -224L-5 -133L42 -221L86 -207L23 -39Z" fill="#ecf5f6" stroke-width="7"/><path transform="rotate(216)" d="M-24 -42L-72 -212L-30 -224L-5 -133L42 -221L86 -207L23 -39Z" fill="#ecf5f6" stroke-width="7"/><path transform="rotate(288)" d="M-24 -42L-72 -212L-30 -224L-5 -133L42 -221L86 -207L23 -39Z" fill="#ecf5f6" stroke-width="7"/><circle r="62" fill="#eaf1f4" stroke-width="10"/><circle r="28" fill="#00786c" stroke="#fff" stroke-width="8"/></g><g transform="translate(3835 1122.7)"><circle r="335.3" fill="#2e4958" stroke-width="13"/><circle r="302" fill="none" stroke="#79909a" stroke-width="6"/><circle r="245" fill="#dae7e9" stroke="#f8fbfc" stroke-width="10"/><circle r="214" fill="#435f6a" stroke-width="10"/><path transform="rotate(0)" d="M-24 -42L-72 -212L-30 -224L-5 -133L42 -221L86 -207L23 -39Z" fill="#ecf5f6" stroke-width="7"/><path transform="rotate(72)" d="M-24 -42L-72 -212L-30 -224L-5 -133L42 -221L86 -207L23 -39Z" fill="#ecf5f6" stroke-width="7"/><path transform="rotate(144)" d="M-24 -42L-72 -212L-30 -224L-5 -133L42 -221L86 -207L23 -39Z" fill="#ecf5f6" stroke-width="7"/><path transform="rotate(216)" d="M-24 -42L-72 -212L-30 -224L-5 -133L42 -221L86 -207L23 -39Z" fill="#ecf5f6" stroke-width="7"/><path transform="rotate(288)" d="M-24 -42L-72 -212L-30 -224L-5 -133L42 -221L86 -207L23 -39Z" fill="#ecf5f6" stroke-width="7"/><circle r="62" fill="#eaf1f4" stroke-width="10"/><circle r="28" fill="#00786c" stroke="#fff" stroke-width="8"/></g>
+<g transform="translate(1010 1122.7)"><circle r="335.3" fill="#2e4958" stroke-width="13"/><circle r="302" fill="none" stroke="#79909a" stroke-width="6"/><circle r="245" fill="#dae7e9" stroke="#f8fbfc" stroke-width="10"/><circle r="214" fill="#435f6a" stroke-width="10"/><path transform="rotate(0)" d="M-24 -42L-72 -212L-30 -224L-5 -133L42 -221L86 -207L23 -39Z" fill="#ecf5f6" stroke-width="7"/><path transform="rotate(72)" d="M-24 -42L-72 -212L-30 -224L-5 -133L42 -221L86 -207L23 -39Z" fill="#ecf5f6" stroke-width="7"/><path transform="rotate(144)" d="M-24 -42L-72 -212L-30 -224L-5 -133L42 -221L86 -207L23 -39Z" fill="#ecf5f6" stroke-width="7"/><path transform="rotate(216)" d="M-24 -42L-72 -212L-30 -224L-5 -133L42 -221L86 -207L23 -39Z" fill="#ecf5f6" stroke-width="7"/><path transform="rotate(288)" d="M-24 -42L-72 -212L-30 -224L-5 -133L42 -221L86 -207L23 -39Z" fill="#ecf5f6" stroke-width="7"/><circle r="62" fill="#eaf1f4" stroke-width="10"/><circle r="28" fill="#087068" stroke="#fff" stroke-width="8"/></g><g transform="translate(3835 1122.7)"><circle r="335.3" fill="#2e4958" stroke-width="13"/><circle r="302" fill="none" stroke="#79909a" stroke-width="6"/><circle r="245" fill="#dae7e9" stroke="#f8fbfc" stroke-width="10"/><circle r="214" fill="#435f6a" stroke-width="10"/><path transform="rotate(0)" d="M-24 -42L-72 -212L-30 -224L-5 -133L42 -221L86 -207L23 -39Z" fill="#ecf5f6" stroke-width="7"/><path transform="rotate(72)" d="M-24 -42L-72 -212L-30 -224L-5 -133L42 -221L86 -207L23 -39Z" fill="#ecf5f6" stroke-width="7"/><path transform="rotate(144)" d="M-24 -42L-72 -212L-30 -224L-5 -133L42 -221L86 -207L23 -39Z" fill="#ecf5f6" stroke-width="7"/><path transform="rotate(216)" d="M-24 -42L-72 -212L-30 -224L-5 -133L42 -221L86 -207L23 -39Z" fill="#ecf5f6" stroke-width="7"/><path transform="rotate(288)" d="M-24 -42L-72 -212L-30 -224L-5 -133L42 -221L86 -207L23 -39Z" fill="#ecf5f6" stroke-width="7"/><circle r="62" fill="#eaf1f4" stroke-width="10"/><circle r="28" fill="#087068" stroke="#fff" stroke-width="8"/></g>
 </g>
-<g stroke="#00786c" stroke-width="1.6" stroke-dasharray="6 4"><path d="M223.6 302.63V406M675.6 302.63V406"/></g>
+<g stroke="#087068" stroke-width="1.6" stroke-dasharray="6 4"><path d="M223.6 302.63V406M675.6 302.63V406"/></g>
 <g class="dim"><path d="M223.6 393H675.6" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M223.6 393l12 -4v8zM675.6 393l-12 -4v8z"/><rect x="356.6" y="376" width="186" height="33" fill="white"/><text x="449.6" y="400" text-anchor="middle"><tspan class="num">2,825</tspan><tspan dx="8" class="measure">wheelbase</tspan></text></g>
 <path d="M36 431H964" stroke="#d2dfe2" stroke-width="1.5"/>
 <g transform="translate(113 502) scale(.15)" class="car">
@@ -66,18 +67,20 @@ text{font-family:Arial,sans-serif;fill:#102e3f}
 </g>
 <path class="ext" d="M113 456L113 588"/><path class="ext" d="M390.8 456L390.8 588"/>
 <g class="dim"><path d="M113 469H390.8" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M113 469l12 -4v8zM390.8 469l-12 -4v8z"/><rect x="178.9" y="452" width="146" height="33" fill="white"/><text x="251.9" y="476" text-anchor="middle"><tspan class="num">1,852</tspan><tspan dx="8" class="measure">width</tspan></text></g>
-<path d="M132.28 698V753M371.53 698V753" stroke="#00786c" stroke-width="1.6" stroke-dasharray="6 4"/>
+<path d="M132.28 698V753M371.53 698V753" stroke="#087068" stroke-width="1.6" stroke-dasharray="6 4"/>
 <path class="ext" d="M93 720.7L410 720.7"/>
 <g class="dim"><path d="M132.28 745H371.53" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M132.28 745l12 -4v8zM371.53 745l-12 -4v8z"/><rect x="179.40499999999997" y="728" width="145" height="33" fill="white"/><text x="251.90499999999997" y="752" text-anchor="middle"><tspan class="num">1,595</tspan><tspan dx="8" class="measure">track</tspan></text></g>
+<rect x="482" y="452" width="482" height="310" rx="5" fill="#eef5f4"/>
+<path d="M482 452V762" stroke="#087068" stroke-width="4"/>
 <g transform="translate(505 0)">
-<text class="small" x="0" y="478">STANDARD TIRE</text>
+<text class="small" x="0" y="483">STANDARD TIRE</text>
 <text x="0" y="520" font-size="33" font-weight="700">235/40R19</text>
-<path d="M0 545H450" stroke="#d2dfe2" stroke-width="1.5"/>
-<text x="0" y="580" class="note">Length excludes the license plate bracket.</text>
+<path d="M0 545H435" stroke="#d2dfe2" stroke-width="1.5"/>
+<text x="0" y="580" class="note">Length excludes the plate bracket.</text>
 <text x="0" y="609" class="note">Width excludes the mirrors.</text>
-<text x="0" y="638" class="note">Height is measured to the roof metal at</text>
-<text x="0" y="662" class="note">base curb weight.</text>
-<text x="0" y="697" class="note">Front and rear tracks are the same.</text>
-<text x="0" y="745" fill="#56717d" font-size="15">Nissan US Owner’s Manual, pp. 518–519</text>
+<text x="0" y="638" class="note">Height to roof metal at base curb weight.</text>
+<text x="0" y="667" class="note">Front and rear tracks are the same.</text>
+<text x="0" y="695" class="note">Side and front views use different scales.</text>
+<text x="0" y="728" fill="#56717d" font-size="17">Nissan US Owner’s Manual, pp. 518–519</text>
 </g>
 </svg>

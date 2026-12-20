@@ -6,7 +6,7 @@
     <stop stop-color="#19252b"/><stop offset=".5" stop-color="#10191e"/><stop offset="1" stop-color="#151f24"/>
   </linearGradient>
   <linearGradient id="rim" x1="0" y1="0" x2=".65" y2="1">
-    <stop stop-color="#cedbd8"/><stop offset=".19" stop-color="#fbf9ec"/><stop offset=".5" stop-color="#68767d"/><stop offset=".77" stop-color="#d9dfd9"/><stop offset="1" stop-color="#879397"/>
+    <stop stop-color="#a7aeac"/><stop offset=".19" stop-color="#e4e6df"/><stop offset=".5" stop-color="#68767d"/><stop offset=".77" stop-color="#d9dfd9"/><stop offset="1" stop-color="#879397"/>
   </linearGradient>
   <linearGradient id="facade" x2="0" y2="1">
     <stop stop-color="#263339"/><stop offset=".14" stop-color="#151c20"/><stop offset="1" stop-color="#070c10"/>
@@ -44,9 +44,29 @@
   <path id="arrow" d="M0 0H16M11-5l5 5-5 5" fill="none"/>
   <path id="fan" d="M0-4C-4-18-4-21 5-21S15-13 5-4L1-1Z"/>
   <g id="dot"><circle r="9" fill="#10191e" stroke="#66e7d8" stroke-width="3"/><circle r="3.8" fill="#9bfdef"/></g>
+<radialGradient id="dashLamp" cx=".42" cy=".03" r=".94">
+  <stop stop-color="#404748"/><stop offset=".47" stop-color="#252d30"/><stop offset="1" stop-color="#11181d"/>
+</radialGradient>
+
+<linearGradient id="moldedTrim" x2=".12" y2="1">
+  <stop stop-color="#41494c"/><stop offset=".22" stop-color="#31383a"/><stop offset=".58" stop-color="#262b2e"/><stop offset="1" stop-color="#15191b"/>
+</linearGradient>
+<pattern id="moldGrain" width="7" height="7" patternUnits="userSpaceOnUse">
+  <path d="M1 1l1 .2m3 1.5 1 .3m-4 2.5 1 .4M6 6h.6" stroke="#d4dcd8" stroke-width=".55" opacity=".2" fill="none"/>
+  <path d="M1 3h1m2 1h.9m.4-3h1" stroke="#03070a" stroke-width=".65" opacity=".36" fill="none"/>
+</pattern>
+
+<linearGradient id="lcdGlare" x2=".94" y2="1">
+  <stop stop-color="#cddce4" stop-opacity=".23"/><stop offset=".49" stop-color="#cddce4" stop-opacity=".07"/>
+  <stop offset="1" stop-color="#9db4c4" stop-opacity="0"/>
+</linearGradient>
 </defs>
-<rect width="1100" height="1220" fill="url(#bg)"/>
+<rect width="1100" height="1220" fill="url(#dashLamp)"/>
+<rect width="1100" height="1220" fill="url(#moldGrain)" opacity=".4"/>
 <!-- Low-contrast section lines indicate the surrounding dash. -->
+<path d="M0 7H1100V236C871 184 728 148 583 153C324 151 213 204 0 221Z" fill="#0b1418" opacity=".31"/>
+<path d="M0 455C148 413 170 425 211 420M889 420c50 9 117-8 211 35" stroke="#657473" stroke-width="2" opacity=".31" fill="none"/>
+<path d="M-6 556H105L171 506H929L995 556H1106" stroke="#080e12" stroke-width="8" opacity=".66" fill="none"/>
 <path d="M0 480H1100V579H0Z" fill="url(#fade)"/>
 <path d="M0 485H159L181 464M1100 485H941L919 464M0 752H115L211 803M1100 752H985L889 803" stroke="#314047" stroke-width="3" fill="none"/>
 <g fill="none">
@@ -61,6 +81,7 @@
 <rect x="289" y="153" width="522" height="349" rx="8" fill="#07090f" stroke="#444f55" stroke-width="2"/>
 <rect x="296" y="160" width="508" height="335" rx="5" fill="url(#display)"/>
 <g text-anchor="middle" fill="#fbf9ee" font-size="24" font-weight="600">
+  <path d="M321 170H725L490 354H319Z" fill="url(#lcdGlare)" opacity=".54"/>
   <text x="550" y="195">FM</text><text x="752" y="195">2:41</text>
   <path d="M297 207H803" stroke="#84ecf2" stroke-width="3"/>
   <rect x="314" y="224" width="105" height="36" rx="18" fill="#0e2335" stroke="#9feff3" stroke-width="2"/>

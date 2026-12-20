@@ -99,7 +99,7 @@ function radioScope(){
  const added=held.length-relevant.length;
  return `<aside class="radioReview" aria-label="Radio installation requirements">
  <p><strong>One screen and four new cameras</strong><br>Joying says its harness replaces Connects2. Verify the frame, wiring and new rear camera before paying. Leave the radio installed until all four checks below pass.</p>
- ${altimaRadioMap()}
+
  <details><summary>Open items · ${relevant.length} radio &amp; shared · ${added} camera</summary>
  <p>These lessons show locations until the missing instructions are verified. The rear view must come from the new four-camera kit.</p>
  <dl><dt>What Joying confirmed</dt><dd>Joying expects the steering buttons and parking alerts to work and offers a USB adapter. The bench demo shows the screen in the frame. The metal receiver is separate. It does not show where the receiver mounts in the Altima.</dd>
@@ -113,13 +113,14 @@ function radioScope(){
  <p><a href="https://www.nissan-techinfo.com/?tab=publications" rel="noreferrer">Nissan publications</a> · <a href="https://rts.i-car.com/crn-1934.html" rel="noreferrer">Find Nissan’s eWD</a></p>
  </details>
  <a class="radioJump" href="#compare">Radio checks before and after →</a>
+ ${altimaRadioMap()}
  </aside>`;
 }
 function altimaRadioMap(){
  const base='https://lemon-manuals.la/Nissan-Datsun/2025/Altima%20SR%2C%20AWD/Repair%20and%20Diagnosis/Electrical/Wiring%20Diagrams/System%20Wiring%20Diagrams/Radio/';
  const ref=(url,label)=>'<a rel="noreferrer" href="'+url+'">'+label+'</a>';
  return `<details class="srCircuit">
- <summary>Factory wiring · 8-inch, non-Bose</summary>
+ <summary>Restoration only · original 8-inch system</summary>
  <p>On the factory radio, <b>M131</b> tells the screen when to switch. <b>M132</b> handles camera power and video. This drawing documents the original system for comparison and restoration. Obtain the separate Joying diagram for the new rear camera.</p>
  <figure class="jyRear srSignal">
  <div class="jyMapPan" tabindex="0" aria-label="Scrollable diagram of the original rear camera circuits">
@@ -511,6 +512,15 @@ function stepLink(s,active){
  const number=n?(prepSteps.includes(s)&&visiblePath!=='prep'?'P':'')+String(n).padStart(2,'0'):'!';
  return '<a class="indexRow" href="#'+s.id+'"'+(selected?' aria-current="step"':'')+'><span class="indexNum">'+number+'</span><span>'+esc(walkthrough.title(s))+'</span>'+(done?'<span class="doneTick" aria-label="Checked">✓</span>':'')+'</a>';
 }
+const indexTitles=[null,'Remove the factory radio','Fit the screen and cameras','Test the system','Plan the camera routes','Mount and reassemble','Calibrate the cameras','Run the final checks','Troubleshooting'];
+const indexNotes=[null,'Trim, screws and original plugs','Frame, vehicle harness and camera input','Power, controls and camera feeds','Front, rear and both mirrors','Secure the hardware and close panels','Targets, measurements and stitched views','Inspect the finished installation while parked','Diagnose a fault or restore original equipment'];
+const indexTerms=text=>text.toLowerCase().normalize('NFKD').replace(/\p{M}/gu,'').replace(/[^a-z0-9]+/g,' ').trim();
+function installationLinks(active){
+ const prep=prepSteps.includes(active);
+ const current=state.visited&&(installSteps.includes(active)||recovery.includes(active)||prep);
+ const other=current?'<a class="steps45Resume" href="#'+active.id+'"><small>Continue · '+esc(active.tag)+'</small><strong>'+esc(walkthrough.title(active))+'</strong><span aria-hidden="true">›</span></a>':'';
+ return '<div class="steps45Links"><a class="steps45Prep" href="#prep"><small>Before installation</small><strong>Prep checks</strong><span aria-hidden="true">›</span></a>'+other+'</div>';
+}
 function showIndex(focus=false){
  const toolPage=visiblePath==='toolbox',target=pageStep(taskPath),anchor=all.includes(target)?target:byId.get(state.last)||steps[0];
  const q=find.value.trim().toLowerCase();
@@ -525,13 +535,18 @@ function showIndex(focus=false){
  if(q){
   const specials={baseline:'shifter clutch gear lever shift park center console',fault:"fuse window reset troubleshooting",reverse:"rear back up camera reverse",boot:"door jamb grommet connector",minus:"battery terminal clamp",kit:"order shopping fitment",layout:"parts price cost supplies",records:"recall vin nissan techinfo",checkdrive:"finish test"};
   const num=q.match(/^(?:(prep|p|step)\s*)?0*(\d+)$/);
-  const keys=q.split(/\s+/);
+  const keys=indexTerms(q).split(/\s+/).filter(Boolean);
   const pool=num?.[1]==='step'?installSteps:visiblePath==='prep'||num?.[1]?prepSteps:installSteps;
   const hits=num?pool.slice(+num[2]-1,+num[2]):(visiblePath==='prep'?prepSteps:[...installSteps,...recovery,...prepSteps]).filter(s=>{
-   const body=[s.title,walkthrough.title(s),s.ch,s.id,...s.actions,s.caption,s.check,s.tip,s.use,s.tag,specials[s.id],altimaEvidence.get(s.id).detail].join(' ').toLowerCase();
-   return keys.every(k=>body.includes(k))
-  }).sort((a,b)=>Number(b.title.toLowerCase().includes(q))-Number(a.title.toLowerCase().includes(q)));
-  results.innerHTML='<div class="hits chapterList"><p role="status">'+(hits.length?hits.length+(hits.length===1?' match':' matches'):'No matches. Try a step number or a shorter name.')+'</p>'+hits.map(s=>stepLink(s,anchor)).join('')+'</div>';
+   const body=indexTerms([s.title,walkthrough.title(s),s.ch,s.id,...s.actions,s.caption,s.check,s.tip,s.use,s.tag,specials[s.id],altimaEvidence.get(s.id).detail].join(' '));
+   return keys.length>0&&keys.every(k=>body.includes(k));
+  }).sort((a,b)=>Number(indexTerms(walkthrough.title(b)).includes(indexTerms(q)))-Number(indexTerms(walkthrough.title(a)).includes(indexTerms(q))));
+  const status='<p role="status">'+(hits.length?hits.length+(hits.length===1?' match':' matches'):'No matches. Try a step number or a shorter name.')+'</p>';
+  if(visiblePath==='prep')results.innerHTML='<div class="hits chapterList">'+status+hits.map(s=>stepLink(s,anchor)).join('')+'</div>';
+  else{
+   const sets=[['Installation',hits.filter(s=>installSteps.includes(s))],['Prep',hits.filter(s=>prepSteps.includes(s))],['Troubleshooting',hits.filter(s=>recovery.includes(s))]];
+   results.innerHTML='<div class="hits chapterList steps45Hits">'+status+sets.filter(([,items])=>items.length).map(([name,items])=>'<section><h2>'+name+'</h2>'+items.map(s=>stepLink(s,anchor)).join('')+'</section>').join('')+'</div>';
+  }
   return;
  }
  // One vertical index works by touch, keyboard and search. Preserve the exact
@@ -545,15 +560,15 @@ function showIndex(focus=false){
    '<a class="sectionJump" href="#cover">Step 1 · Remove the factory screen</a></div>';
   return;
  }
- const names=['Prep','Remove the factory radio','Fit the screen and cameras','Test the system','Camera locations','Mounts & reassembly','Calibration','Final checks','Troubleshooting'];
- results.innerHTML='<div class="chapterList">'+guide.map((g,i)=>{
+ results.innerHTML=installationLinks(anchor)+'<div class="chapterList steps45Chapters">'+guide.map((g,i)=>{
   if(!i)return '';
   const items=chapterItems(g,i),ns=items.map(s=>installSteps.indexOf(s)+1);
   const span=ns[0]?(ns.length>1?String(ns[0]).padStart(2,'0')+'–'+String(ns.at(-1)).padStart(2,'0'):String(ns[0])):'Help';
   const open=expanded===i;
-  return '<section data-section="'+i+'"><h2><button type="button" data-route="'+i+'" aria-expanded="'+open+'" aria-controls="chapter-'+i+'"><span>'+span+'</span><b>'+esc(names[i])+'</b><i aria-hidden="true"></i></button></h2>'+
+  const hasCurrent=state.visited&&items.includes(anchor);
+  return '<section data-section="'+i+'"'+(hasCurrent?' class="steps45Here"':'')+'><h2><button type="button" data-route="'+i+'" aria-expanded="'+open+'" aria-controls="chapter-'+i+'"><span>'+span+'</span><span class="steps45Name"><b>'+esc(indexTitles[i])+'</b><small>'+esc(indexNotes[i])+'</small></span><i aria-hidden="true"></i></button></h2>'+
    '<div id="chapter-'+i+'"'+(open?'':' hidden')+'>'+items.map(s=>stepLink(s,anchor)).join('')+'</div></section>';
- }).join('')+'<a class="sectionJump" href="#prep">Prep · Fit, tools and power</a></div>';
+ }).join('')+'</div>';
 }
 function jumpToGroup(i,current=false){
  const section=results.querySelector('[data-section="'+i+'"]');
@@ -766,7 +781,7 @@ function render(next,auto=false,restore=false,fresh=false){
  if(lib){
   expanded=snap?.chapter??(id==='steps'&&!snap?1:null);
   find.value=(id==='steps'||id==='prep')&&snap?snap.query:'';
-  find.placeholder=id==='prep'?'Find a prep check':'Find an installation step';
+  find.placeholder=id==='prep'?'Find a prep check':'Find a step or part';
   find.setAttribute('aria-label',find.placeholder);
   showIndex(false);
  }
@@ -826,142 +841,6 @@ document.addEventListener('click',e=>{
 });
 loadPage();
 })();
-
-function srChapterArt(index) {
-  // Flat planes of light keep small illustrations crisp in the chapter rail.
-  const ink='#0a0a21',night='#262243',blue='#454573',shadow='#8278c7',
-        lilac='#c3b5ff',ice='#b2ebff',white='#fbfeff',jade='#1cb699',
-        mint='#62ffd0',pink='#ff537b',none='none';
-  const p=(d,f=none,s=ink,w=2.6)=>`<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}"/>`;
-  const oval=(x,y,r,h,f,s=ink,w=2.4)=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${h}" fill="${f}" stroke="${s}" stroke-width="${w}"/>`;
-  const line=(d,s=white,w=2)=>p(d,none,s,w);
-  const cut=(d,f)=>p(d,f,none);
-  const body=(d,f)=>p(d,f,ice,4.8)+p(d,f,ink,2.8);
-  const spark=(x,y)=>cut(`M${x} ${y-8}l2 6 5 2-5 2-2 6-2-6-5-2 5-2z`,white);
-  const check=(x,y)=>`<g transform="translate(${x} ${y}) rotate(-8)">`+
-      oval(0,0,17,17,white,ink,3)+oval(0,1,14,14,mint,none)+
-      cut('M-11 0l4-4 5 5 9-10 5 4L-2 10z',ink)+'</g>';
-  const lens=(x,y,r)=>`<g transform="translate(${x} ${y}) scale(${r/16})">`+
-      oval(0,0,16,16,blue)+oval(0,0,12,12,ink,ice,1.6)+
-      cut('M-9 2Q0 9 9-2C8 9-3 13-9 2',jade)+oval(-4,-4,4,3,white,none)+
-      oval(6,4,2,2,mint,none)+'</g>';
-  let a='';
-  switch(index) {
-    case 1: // Two-knob factory receiver, removed from its opening.
-      a=body('M24 22L61 7 109 14 111 51 81 77 19 60Z',lilac)+
-        p('M79 33L109 14 111 51 81 77Z',shadow)+
-        cut('M33 22L62 9 91 13 63 27Z',white)+
-        line('M52 20l17-8m-9 10 17-9m-9 11 16-10',blue,2.5)+
-        p('M13 15Q13 11 18 12L82 23Q86 24 86 28L83 72Q83 79 77 77L17 61Q12 60 12 55Z',blue)+
-        p('M16 15L82 26 79 72 16 57Z',night)+
-        p('M23 21L76 30 74 55 23 44Z',ice)+
-        cut('M32 44L58 28 68 30 42 47ZM49 48L75 33 73 50 68 52Z',white)+
-        line('M35 53l25 6M35 58l20 5',lilac,2.5)+
-        [ [24,51],[70,61] ].map(([x,y])=>oval(x,y,6.7,7,white)+oval(x-1,y+1,3.6,4,mint,ink,1.5)).join('')+
-        line('M93 36l10-8M93 42l10-8M93 48l10-8',ink)+
-        p('M91 56l11-8 8 2-1 11-16 11Z',ice)+oval(102,57,3,4,night,ink,1.5)+spark(116,17);
-      break;
-    case 2: // Floating glass and keyed harness.
-      a=line('M84 38C122 27 121 58 103 61Q95 62 88 68',ink,11)+
-        line('M84 38C122 27 121 58 103 61Q95 62 88 68',mint,5)+
-        body('M14 24Q14 21 19 20L88 6Q94 5 98 10L101 53Q101 58 96 60L24 76Q18 77 16 72Z',shadow)+
-        p('M14 23L92 7 96 55 17 73Z',night)+
-        p('M20 27L87 13 90 50 23 66Z',ice)+
-        cut('M23 59L65 19 74 17 27 63ZM39 61L84 17 85 22 47 59Z',white)+
-        cut('M51 58L86 24 88 49Z',lilac)+
-        line('M24 34l12-2M24 39l6-1',blue,2.5)+
-        p('M81 57l15-3 8 8-11 12-13 1-6-7Z',jade)+
-        p('M65 62l14-5 9 9-8 11-14-2Z',mint)+
-        p('M65 62l13 5 2 10-14-2Z',white)+
-        line('M69 68v3m5-2v3',ink,2)+spark(105,16);
-      break;
-    case 3: // Data plug and live signal.
-      a=line('M7 71Q23 72 36 60',ink,15)+line('M7 71Q23 72 36 60',lilac,8)+
-        body('M21 53L69 13 85 12 103 32 55 73 39 73Z',blue)+
-        p('M49 32L76 9 96 29 69 53Z',ice)+
-        p('M96 29l7 4-26 23-8-3Z',shadow)+
-        cut('M57 28l18-15 6 6-18 15Z',white)+
-        p('M21 50L49 27 75 55 46 78 32 72Z',shadow)+
-        p('M16 49Q14 46 18 43L44 24Q48 21 52 26L71 48Q74 51 70 55L43 76Z',lilac)+
-        cut('M18 46L47 25 52 30 22 51Z',white)+
-        line('M69 25l4-3m3 11 4-3',ink,4)+
-        line('M30 54l8-6 5 2-1-13 8 14 1-7 6-5',ink,4)+
-        line('M30 54l8-6 5 2-1-13 8 14 1-7 6-5',mint,2)+
-        line('M30 21l-7-9m-1 16-12-4m30-10-2-9',mint,3)+check(99,59);
-      break;
-    case 4: // Mirror pod, loose lead and camera.
-      a=line('M46 48C2 58 25 83 53 73Q71 68 76 51',ink,10)+
-        line('M46 48C2 58 25 83 53 73Q71 68 76 51',mint,4.5)+
-        body('M8 46L13 20 26 36Q34 17 54 12Q91 2 113 20Q121 26 112 39L100 51Q90 60 53 54L25 48 15 54Z',blue)+
-        p('M28 39Q35 17 60 12Q93 5 112 20L102 39 52 44Z',lilac)+
-        cut('M40 30Q54 7 99 15L71 20 55 30Z',white)+
-        cut('M61 41L100 16 109 22 99 37Z',shadow)+
-        p('M33 37Q80 46 114 25L109 37Q81 54 33 43Z',ice)+
-        line('M64 45Q88 44 103 36',mint,3)+
-        p('M67 53l28-1-5 16-21-2Z',shadow)+lens(78,63,13)+spark(111,56);
-      break;
-    case 5: // Secured camera and flanged rubber seal.
-      a=line('M63 29Q99 0 103 48',ink,10)+line('M63 29Q99 0 103 48',mint,4)+
-        body('M14 19L54 8 84 19 84 29 76 31 76 57 56 72 17 64Z',shadow)+
-        p('M13 19L54 8 84 19 47 32Z',ice)+
-        cut('M21 19L53 10 65 15 37 24Z',white)+
-        oval(53,18,7,3,blue)+
-        p('M15 24L53 33 55 72 16 65Z',lilac)+
-        p('M55 32L80 23 80 55 55 72Z',blue)+
-        p('M20 29L50 37 50 68 20 61Z',night)+
-        lens(34,49,19)+
-        p('M61 39l8-6 7 4 1 11-9 6-6-4Z',white)+line('M65 46l7-6',blue,3)+
-        oval(99,49,17,12,shadow)+p('M82 49v12c1 17 34 16 34-1V49Z',night)+
-        oval(99,49,17,11,blue,ice,2)+oval(99,49,10,6,ink)+
-        line('M84 57Q99 67 114 57',mint,3)+spark(91,13);
-      break;
-    case 6: // Top-down vehicle framed by schematic registration targets.
-      a=p('M46 8H82L102 77H26Z',night,shadow,1.8)+
-        line('M64 5v76M7 42h114',blue,1.8);
-      for(const side of [1,-1]){
-        a+=`<g transform="translate(${side===1?0:128} 0) scale(${side} 1)">`+
-           body('M26 16h15L27 69H6Z',white)+
-           cut('M26 17h7L29 30h-8ZM29 30h8L33 43h-9ZM16 43h8L20 56H11ZM20 56h10L26 68H16Z',ink)+
-           line('M22 10h-8v9M5 70v7h10',mint,3)+'</g>';
-      }
-      a+=body('M49 18Q51 10 64 10Q77 10 79 18L80 66Q80 75 64 75Q48 75 48 66Z',lilac)+
-        cut('M54 16Q64 11 74 16L74 25H53Z',white)+
-        p('M51 27Q64 23 77 27L73 39H55Z',blue)+
-        cut('M54 28L66 26 57 35Z',ice)+
-        p('M55 55H73L77 64H51Z',blue)+
-        line('M50 36h-7m35 0h7M52 44v10m24-10v10',ink,3)+
-        line('M52 68h5m14 0h5',pink,3)+
-        line('M57 44v7h14v-7',white,2.5);
-      break;
-    case 7: // Steering controls checked while parked.
-      a=oval(60,43,39,36,night,ice,2.4)+oval(60,43,32,29,ink,shadow,3)+
-        p('M26 34L59 39 92 32V45L75 50 66 73 53 73 45 51 27 46Z',lilac)+
-        p('M28 36L48 40 45 48 28 44ZM73 39L89 36V44L73 48Z',blue)+
-        line('M33 40l7 2m39 0 6-1',white,2.4)+
-        p('M45 38Q60 29 75 37L73 50Q60 64 47 51Z',blue)+
-        cut('M51 38L68 36 56 42 49 42Z',shadow)+
-        line('M55 46h10',ice,3)+
-        oval(60,43,38,34,none,ink,12)+oval(60,43,38,34,none,lilac,7)+
-        line('M24 34Q35 7 66 10',white,3.5)+
-        line('M24 56Q30 70 47 74',shadow,4)+
-        line('M54 9h11',mint,6)+check(95,60)+spark(106,23);
-      break;
-    case 8: // Inspect a wrench under a magnifying lens.
-      a=body('M20 14L34 28 44 25 47 15 36 5Q57 6 60 24L59 34 96 62Q105 73 91 79L82 76 48 46Q30 47 22 36Q16 27 20 14Z',lilac)+
-        cut('M52 14L56 24 54 35 90 65 86 68 42 34 49 31Z',white)+
-        oval(90,70,4,4,night)+
-        line('M32 72L76 38',ink,16)+line('M32 72L76 38',blue,10)+
-        p('M18 69L43 49 55 62 31 81Q20 82 18 69Z',jade)+
-        cut('M21 70L43 52 47 57 24 75Z',mint)+
-        oval(81,33,27,26,ice,ink,3)+oval(81,33,21,20,night)+
-        cut('M63 31Q65 18 81 16L71 29 65 39Z',blue)+
-        p('M76 21H86L84 36H78Z',pink,none)+oval(81,43,3.5,3.5,pink,none)+
-        line('M58 29Q64 9 85 10',white,3)+spark(111,16);
-      break;
-    default:return '';
-  }
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 86" width="128" height="86" aria-hidden="true" focusable="false" fill="none" stroke-linecap="round" stroke-linejoin="round">${a}</svg>`;
-}
 
 ;(() => {
   'use strict';

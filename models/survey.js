@@ -81,10 +81,33 @@ export function makeSurvey(T,root,id) {
   // True-colour ground set. Cloth, tape and blade take the studio light; the
   // print, chalk and lettering keep their exact colours at every exposure.
   const cloth=material(0xf3f4f1,.94,0),hem=material(0xc9ccc8,.9,0),maskTape=material(0xe8dcc1,.82,0);
+  const printedCloth=material(0x171919,.89,0),microfibre=material(0x4a86c6,.95,0);
   const blade=material(0xf6c41c,.4,.22),blueTape=material(0x3a83dc,.55,.04);
   const black=flat(0x0a0b0c),paper=flat(0xf4f6f6),slate=flat(0x15191c),caution=flat(0xf3a43b);
   const teal=flat(0x13b6a2),chalk=flat(0x86bfe9),chalkWhite=flat(0xe1e7ea),redInk=flat(0xd63a2f);
   const cube=new T.BoxGeometry(),disk=new T.CylinderGeometry(1,1,1,32),dome=new T.SphereGeometry(1,24,12);
+  // Materials follow each piece through motion. Suppress subpixel texture
+  // before it aliases on mobile and keep the printed markings separate.
+  function surfaceGrain(mat,frequency,amount,crossGrain){
+    mat.onBeforeCompile=shader=>{
+      shader.vertexShader='varying vec3 vSurveyFinish;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+        `#include <begin_vertex>
+ vSurveyFinish=transformed*vec3(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz),length(modelMatrix[2].xyz));`);
+      shader.fragmentShader='varying vec3 vSurveyFinish;\n'+shader.fragmentShader.replace('#include <color_fragment>',
+        `#include <color_fragment>
+ vec2 surveyUV=vec2(vSurveyFinish.x+.317*vSurveyFinish.y,vSurveyFinish.z+.641*vSurveyFinish.y);
+ surveyUV*=vec2(${frequency.toFixed(1)},${(frequency*crossGrain).toFixed(1)});
+ vec2 surveyFilter=fwidth(surveyUV);
+ float surveyDetail=(sin(surveyUV.x)*sin(surveyUV.y)+.45*sin(dot(surveyUV,vec2(1.83,2.17))))
+   *(1.-smoothstep(.55,2.8,max(surveyFilter.x,surveyFilter.y)));
+ diffuseColor.rgb*=1.+${amount.toFixed(3)}*surveyDetail;`);
+    };
+    mat.customProgramCacheKey=()=>`survey-finish-${frequency}-${amount}-${crossGrain}`;
+  }
+  for(const m of [cloth,hem,printedCloth,microfibre])surfaceGrain(m,1940,.105,1.16);
+  for(const m of [rubber,navy,amber,jade])surfaceGrain(m,3120,.045,.91);
+  for(const m of [silver,steel,blade])surfaceGrain(m,1820,.056,.11);
+  for(const m of [ivory,maskTape,blueTape])surfaceGrain(m,1570,.069,1.65);
   const put=(p,o,x=0,y=0,z=0)=>{o.position.set(x,y,z);p.add(o);return o;};
   const group=(p,name,...xyz)=>{const g=put(p,new T.Group(),...xyz);g.name=name;return g;};
   const mesh=(p,g,m,...xyz)=>put(p,new T.Mesh(g,m),...xyz);
@@ -155,6 +178,18 @@ export function makeSurvey(T,root,id) {
   });
   for(const o of stale){root.remove(o);o.traverse(m=>{m.geometry?.dispose();m.material?.dispose?.();});}
   const g=group(root,'Inspection tools · '+id);
+  const contactPlane=new T.PlaneGeometry(1,1);
+  const contactMaterial=new T.ShaderMaterial({transparent:true,depthWrite:false,
+    vertexShader:`varying vec2 vContact;
+ void main(){vContact=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader:`varying vec2 vContact;
+ void main(){vec2 q=(vContact-.5)*2.;float d=dot(q,q);
+ gl_FragColor=vec4(.019,.023,.027,.4*exp(-3.8*d)*(1.-smoothstep(.52,1.,d)));}`});
+  function contact(p,x,z,w,d,yaw=0,y=.0002){
+    const o=mesh(p,contactPlane,contactMaterial,x,y,z);
+    o.name='Close contact shadow';o.rotation.set(-half,0,yaw,'YXZ');o.scale.set(w,d,1);o.renderOrder=-1;
+    return o;
+  }
   const steps=[],cues=[];
   let seconds=0;
   // Associate each narration interval with an actual feature of the model.
@@ -330,16 +365,17 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
  float gfw=max(fwidth(gq.x),fwidth(gq.y));
  float broad=gNoise(gq*.27)*.5+gNoise(gq*.83+11.3)*.3+gNoise(gq*2.3+4.1)*.2;
  float fine=gNoise(gq*7.5+2.7)*.6+gNoise(gq*19.+8.2)*.4;
+ float sweep=gNoise(vec2(gq.x+gq.y*.17,gq.y)*vec2(5.7,.81));
  vec2 gc=gq*85.,gi=floor(gc),gf=fract(gc);
  vec2 gd=vec2(gHash(gi),gHash(gi+17.31))*.56+.22;
  float grad=.1+.16*gHash(gi+5.71),gaa=max(fwidth(gc.x),fwidth(gc.y))*.75;
  float pebble=(1.-smoothstep(grad-gaa,grad+gaa,length(gf-gd)))*step(.6,gHash(gi+2.93));
  pebble*=(gHash(gi+9.17)>.55?1.:-.75)*(1.-smoothstep(.12,.45,gaa));
  float gr=length(gq/vec2(8.6,10.8));
- diffuseColor.rgb*=.93+.12*(broad-.5)+.05*(fine-.5)*(1.-smoothstep(.006,.03,gfw))+.045*pebble+.1*(1.-smoothstep(.05,.85,gr));
+ diffuseColor.rgb*=.93+.12*(broad-.5)+.042*(sweep-.5)+.05*(fine-.5)*(1.-smoothstep(.006,.03,gfw))+.045*pebble+.1*(1.-smoothstep(.05,.85,gr));
  diffuseColor.a*=1.-smoothstep(.56,1.,gr);`);
     };
-    ground.customProgramCacheKey=()=>'survey-ground-v25';
+    ground.customProgramCacheKey=()=>'survey-ground-v45';
     const floor=mesh(root.parent,new T.PlaneGeometry(28,32),ground,0,-.009,0);
     floor.name='Workshop floor';floor.rotation.x=-half;floor.renderOrder=-3;
   }
@@ -372,6 +408,12 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
     for(const side of [-1,1])for(const end of [-1,1]){
       const pad=mesh(g,geo,amber,side*.7975+end*.087,.009,-1.385+end*.129);
       pad.rotation.y=-end*half;chocks.push(pad);
+      contact(g,side*.7975,pad.position.z+end*.113,.25,.32);
+      casework(pad,rubber,.115,-.003,.087,.222,.006,.166,.003);
+      for(const x of [.063,.094,.125,.156]){
+        const ridge=box(pad,navy,x,x*.12/.17+.0018,.087,.006,.003,.142);
+        ridge.rotation.z=Math.atan2(.12,.17);
+      }
       if(side===1&&end===-1){
         if(id==='seams')cue(35.26,36.93,pad,'Keep chocks in place',.195,.12,.087);
         if(id==='space')cue(14.74,15.86,pad,'Wheel chock',.195,.12,.087);
@@ -403,9 +445,14 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
     const reel=group(frame,'Reel');
     casework(reel,rubber,.046,.044,0,.092,.088,.044,.012);
     casework(reel,amber,.046,.044,0,.082,.078,.048,.011);
+    for(const s of [-1,1]){
+      casework(reel,navy,.06,.057,s*.0225,.037,.049,.004,.002);
+      for(const y of [.044,.05,.056,.062,.068])box(reel,rubber,.068,y,s*.0248,.012,.0016,.001);
+    }
     for(const s of [-1,1]){cyl(reel,steel,.046,.044,s*.025,.018,.003,'z');cyl(reel,silver,.046,.044,s*.0268,.006,.002,'z');}
     casework(reel,silver,.014,.086,0,.024,.01,.02,.003);
     box(reel,rubber,.002,bladeY+.004,0,.006,.009,bladeW+.006);
+    contact(reel,.046,0,.136,.083);
     let shown=-1;
     const set=u=>{
       const d=clamp(u)*length;
@@ -440,7 +487,8 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
       for(const s of [-1,1])print.rect(-.005,s*.545,.005,s*.6);
     }
     for(let i=0;i<7;i++)for(let j=0;j<5;j++)if((i+j)%2===0)print.rect(-.7+i*.2,-.5+j*.2,-.5+i*.2,-.3+j*.2);
-    const printed=mesh(holder,print.build(),black,0,.0024,0);
+    const printed=mesh(holder,print.build(true),printedCloth,0,.0024,0);
+    const binding=mesh(holder,sketch().outline(-len/2+.003,-wid/2+.003,len/2-.003,wid/2-.003,.006).build(true),hem,0,.0018,0);
     const guide=sketch(),hw=.0075;
     guide.outline(-len/2-.035,-wid/2-.035,len/2+.035,wid/2+.035,hw).outline(-.718,-.518,.718,.518,hw);
     if(spec.long)for(const s of [-1,1])guide.outline(Math.min(s*1.082,s*2.118),-.518,Math.max(s*1.082,s*2.118),.518,hw);
@@ -448,7 +496,7 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
     const roll=group(holder,'Cloth roll');
     cyl(roll,cloth,0,0,0,1,wid+.008,'z');
     for(const s of [-1,1])cyl(roll,hem,0,0,s*(wid/2+.006),1,.004,'z');
-    const clip=[base,printed].map(m=>{const a=m.geometry.attributes.position;return {a,x0:Float32Array.from({length:a.count},(_,i)=>a.getX(i))};});
+    const clip=[base,printed,binding].map(m=>{const a=m.geometry.attributes.position;return {a,x0:Float32Array.from({length:a.count},(_,i)=>a.getX(i))};});
     const R0=spec.long?.05:.034,core=.015,out=new T.Vector2(spec.x,spec.z).normalize();
     let shown=-1;
     return {spec,holder,outline,len,wid,
@@ -460,7 +508,7 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
           shown=u;const edge=-len/2+len*u;
           for(const {a,x0} of clip){for(let i=0;i<a.count;i++)a.array[3*i]=Math.min(x0[i],edge);a.needsUpdate=true;}
         }
-        base.visible=printed.visible=u>.0005;
+        base.visible=printed.visible=binding.visible=u>.0005;
         const r=Math.sqrt(core*core+(R0*R0-core*core)*(1-u))*Math.max(.001,ready);
         roll.visible=u<.9995&&ready>.002;roll.scale.set(r,r,Math.max(.001,ready));
         roll.position.set(-len/2+len*u,r+.0012,0);roll.rotation.z=-len*u/R0*1.6;
@@ -529,6 +577,7 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
       const head=group(pod,'Lens',0,0,0);head.rotation.x=tilt;
       casework(head,rubber,0,0,-.012,.046,.034,.03,.008);
       cyl(head,steel,0,0,.004,.0135,.008,'z');
+      ring(head,navy,0,0,.0082,.0118,.0013,'z');
       mesh(head,dome,lens,0,0,.008).scale.set(.0105,.0105,.004);
     }
   }
@@ -606,6 +655,7 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
       });
       // 4. A separate padded surface: arrange support before disturbing the radio.
       const rest=group(g,'Padded work surface',2.15,0,1.75);
+      contact(rest,0,0,.86,1.07);
       casework(rest,navy,0,.746,0,.694,.082,.996,.031);
       casework(rest,jade,0,.819,0,.687,.071,.991,.028);
       casework(rest,rubber,0,.858,0,.594,.011,.911,.004);
@@ -723,6 +773,7 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
     // pencil. Scribbles stand in for values: none are simulated.
     const cart=group(g,'Reference stand',1.57,0,.67);
     cart.rotation.y=1.19;
+    contact(cart,0,0,1.69,.69);
     casework(cart,navy,0,.595,0,1.801,.074,.54,.027);
     casework(cart,rubber,0,.633,0,1.55,.01,.485,.004);
     casework(cart,steel,0,.581,.269,1.529,.025,.009,.004);
@@ -735,6 +786,7 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
       box(cart,silver,s*.63,.30,0,.047,.59,.047);
       casework(cart,navy,s*.63,.047,0,.094,.094,.53,.019);
       for(const z of [-.18,.18]){
+        contact(cart,s*.63,z,.21,.23);
         cyl(cart,rubber,s*.63,.049,z,.049,.12,'x');
         cyl(cart,steel,s*.691,.049,z,.034,.009,'x');
         cyl(cart,silver,s*.698,.049,z,.013,.009,'x');
@@ -745,6 +797,7 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
     const cover=group(book,'Hinged cover',0,0,.063);
     casework(book,navy,.386,.461,0,.772,.93,.043,.016);
     casework(book,ivory,.377,.464,.036,.715,.869,.042,.008);
+    for(let i=0;i<7;i++)box(book,hem,.7346,.463,.022+i*.0048,.0008,.846,.00045);
     casework(cover,jade,.384,.461,.029,.768,.934,.048,.016);
     casework(cover,ivory,.382,.461,-.001,.716,.871,.022,.006);
     for(const y of [.155,.461,.767])ring(book,silver,.003,y,.068,.049,.012,'y');
@@ -910,7 +963,7 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
     }
     casework(level,rubber,0,.08,0,.214,.021,.57,.01);
     const vial=material(0x91d944,.19,.1);
-    vial.emissive.setHex(0x396019);
+    vial.emissive.setHex(0x172808);
     const tube=cyl(level,vial,0,.091,0,.069,.487,'z');
     tube.scale.z=.028;
     for(const s of [-1,1]){
@@ -945,11 +998,12 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
     gauge.rotation.set(0,0,-.5);
     cyl(gauge,silver,.07,0,0,.0075,.13,'x');
     cyl(gauge,rubber,.004,0,0,.009,.02,'x');
+    for(const x of [.038,.041,.044,.047,.05])ring(gauge,steel,x,0,0,.0076,.0005,'x');
     const scale=cyl(gauge,paper,.17,0,0,.0045,.07,'x');
     cue(9.7,13.4,gauge,'Tire pressure',.06,0,0);
     // Lens cleaning on the loose left kit camera with a microfibre pad.
     const pad=group(g,'Microfibre pad',0,0,0);
-    casework(pad,material(0x4a86c6,.95,0),0,0,0,.11,.012,.09,.005);
+    casework(pad,microfibre,0,0,0,.11,.012,.09,.005);
     cue(17.6,20.6,pad,'Clean every lens');
     const loc=examples.left;
     const tagA=tag(g,'CHECK: PROFILE · LAYOUT · SPACING · UNITS',-2.95,0,.1,{plate:caution,ink:slate});
@@ -1080,8 +1134,6 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
       cyl(head,coating,0,0,.162,.088,.024,'z');
       ring(head,navy,0,0,.17,.083,.009,'z');
       mesh(head,dome,glass,0,0,.17).scale.set(.072,.072,.022);
-      mesh(head,dome,white,-.024,.028,.189).scale.set(.019,.009,.004);
-      mesh(head,dome,coating,.037,-.035,.186).scale.set(.011,.008,.003);
       const halo=ring(head,mint,0,0,.021,.222,.018,'z');
       const side=j<2;
       head.scale.setScalar(side?.197:.234);
@@ -1166,15 +1218,15 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
   if(id==='seams'){
     // Short straight tape lines across each join, laid from a roll.
     const R=CAR.half,E=CAR.end;
+    const lathe=points=>new T.LatheGeometry(points.map(([r,y])=>new T.Vector2(r,y)),32);
+    const winding=lathe([[.032,-.025],[.053,-.025],[.055,-.023],[.055,.023],[.053,.025],[.032,.025],[.032,-.025]]);
+    const spool=lathe([[.029,-.0255],[.034,-.0255],[.034,.0255],[.029,.0255],[.029,-.0255]]);
     for(const [j,[sx,sz]] of [[1,1],[-1,1],[-1,-1],[1,-1]].entries()){
       const lane=group(g,'Tape check',sx*(R+.67),0,sz*(E+.67));lane.rotation.y=Math.atan2(sx,sz);
       const w=1.3,strip=box(lane,blueTape,0,.0012,0,w,.0009,.048);
       const roll=group(lane,'Ground tape');
-      cyl(roll,blueTape,0,0,0,.055,.05,'z');
-      for(const s of [-1,1]){
-        cyl(roll,ivory,0,0,s*.0255,.036,.003,'z');
-        ring(roll,brass,0,0,s*.0255,.03,.002,'z');
-      }
+      mesh(roll,winding,blueTape).rotation.x=half;
+      mesh(roll,spool,ivory).rotation.x=half;
       const check=group(lane,'Compare across join',0,.012,0);
       ring(check,ink,0,.006,0,.2,.024);
       ring(check,gold,0,.019,0,.2,.016);
@@ -1204,9 +1256,12 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
     }
     // A soft stationary target in the front-left overlap, then removed.
     const cone=group(g,'Soft target',1.95,0,3.35);
-    mesh(cone,new T.CylinderGeometry(.03,.13,.36,28),amber,0,.18,0);
-    cyl(cone,white,0,.2,0,.088,.05);
+    const softCone=lathe([[.13,.01],[.126,.033],[.104,.103],[.087,.162],[.073,.216],[.054,.281],[.033,.345],[.025,.36],[0,.36]]);
+    mesh(cone,softCone,amber);
+    const reflect=lathe([[.0875,.161],[.0835,.178],[.076,.205]]);
+    mesh(cone,reflect,ivory);
     casework(cone,rubber,0,.012,0,.3,.024,.3,.01);
+    contact(cone,0,0,.42,.41);
     cue(24.9,29.4,cone,'Real stationary object',0,.36,0);
     const joinTag=tag(g,'VIEWS MEET HERE · A STRAIGHT LINE MUST STAY STRAIGHT',-2.98,0,.085);
     steps.push((p,study)=>{

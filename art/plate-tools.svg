@@ -1,126 +1,125 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 900" width="1200" height="900" font-family="Arial,Helvetica,sans-serif" text-anchor="middle" font-weight="bold" font-size="40" fill="#fff" stroke-linejoin="round" stroke-linecap="round">
 <defs>
-<linearGradient id="metal" x2="0" y2="1">
- <stop stop-color="#455073"/><stop offset=".16" stop-color="#dce7fd"/><stop offset=".32" stop-color="#fff"/><stop offset=".33" stop-color="#a5b5db"/><stop offset=".59" stop-color="#607199"/><stop offset=".6" stop-color="#262e4d"/><stop offset=".88" stop-color="#495676"/><stop offset="1" stop-color="#b5a2ff"/>
-</linearGradient>
-<linearGradient id="shell" x2=".2" y2="1">
- <stop stop-color="#39405a"/><stop offset=".5" stop-color="#181e35"/><stop offset=".52" stop-color="#0e1021"/><stop offset="1" stop-color="#222942"/>
-</linearGradient>
+<radialGradient id="studio" cx=".44" cy=".26" r=".77"><stop offset="0" stop-color="#44556a"/><stop offset="0.25" stop-color="#283646"/><stop offset="0.5" stop-color="#182431"/><stop offset="0.75" stop-color="#0d1621"/><stop offset="1" stop-color="#09121d"/></radialGradient>
+<linearGradient id="abs" x2=".68" y2=".9"><stop offset="0" stop-color="#52606c"/><stop offset="0.2" stop-color="#323c45"/><stop offset="0.4" stop-color="#242b31"/><stop offset="0.6" stop-color="#15191e"/><stop offset="0.8" stop-color="#0a0e12"/><stop offset="1" stop-color="#1c242c"/></linearGradient>
+<linearGradient id="edge" x2=".68" y2=".9"><stop offset="0" stop-color="#bdcbd3"/><stop offset="0.25" stop-color="#687985"/><stop offset="0.5" stop-color="#424d57"/><stop offset="0.75" stop-color="#2a333b"/><stop offset="1" stop-color="#5a6874"/></linearGradient>
+<radialGradient id="ribbed" cx=".44" cy=".26" r=".77"><stop offset="0" stop-color="#88969f"/><stop offset="0.2" stop-color="#4c5a62"/><stop offset="0.4" stop-color="#273139"/><stop offset="0.6" stop-color="#141a20"/><stop offset="0.8" stop-color="#070b10"/><stop offset="1" stop-color="#121820"/></radialGradient>
+<linearGradient id="polish" x2="0" y2="1"><stop offset="0" stop-color="#647480"/><stop offset="0.111" stop-color="#b6c2cb"/><stop offset="0.222" stop-color="#f8fcfe"/><stop offset="0.333" stop-color="#c9d4da"/><stop offset="0.444" stop-color="#788896"/><stop offset="0.556" stop-color="#465764"/><stop offset="0.667" stop-color="#2b353e"/><stop offset="0.778" stop-color="#465866"/><stop offset="0.889" stop-color="#9ba9b0"/><stop offset="1" stop-color="#56656e"/></linearGradient>
+<linearGradient id="alloy" x2=".68" y2=".9"><stop offset="0" stop-color="#636e75"/><stop offset="0.2" stop-color="#b4c0c4"/><stop offset="0.4" stop-color="#e5e9e7"/><stop offset="0.6" stop-color="#9faab0"/><stop offset="0.8" stop-color="#74818a"/><stop offset="1" stop-color="#a8b5be"/></linearGradient>
+<linearGradient id="brushed" x2="1" y2="0"><stop offset="0" stop-color="#29343e"/><stop offset="0.0909" stop-color="#7c8b96"/><stop offset="0.182" stop-color="#f1f6f8"/><stop offset="0.273" stop-color="#c7d2d6"/><stop offset="0.364" stop-color="#98a6ae"/><stop offset="0.455" stop-color="#495a66"/><stop offset="0.545" stop-color="#2a3742"/><stop offset="0.636" stop-color="#647683"/><stop offset="0.727" stop-color="#aab8be"/><stop offset="0.818" stop-color="#f1f5f6"/><stop offset="0.909" stop-color="#6c7982"/><stop offset="1" stop-color="#2d3841"/></linearGradient>
+<linearGradient id="ivory" x2=".68" y2=".9"><stop offset="0" stop-color="#ffffff"/><stop offset="0.333" stop-color="#e6e5dc"/><stop offset="0.667" stop-color="#c7c6bf"/><stop offset="1" stop-color="#898c8e"/></linearGradient>
+<linearGradient id="turq" x2="0" y2="1"><stop offset="0" stop-color="#0d4b4c"/><stop offset="0.167" stop-color="#319796"/><stop offset="0.333" stop-color="#65dbcd"/><stop offset="0.5" stop-color="#1e9790"/><stop offset="0.667" stop-color="#156865"/><stop offset="0.833" stop-color="#094242"/><stop offset="1" stop-color="#0e3435"/></linearGradient>
+<linearGradient id="glass" x2=".68" y2=".9"><stop offset="0" stop-color="#8faac0"/><stop offset="0.2" stop-color="#49657c"/><stop offset="0.4" stop-color="#2c4459"/><stop offset="0.6" stop-color="#111f2b"/><stop offset="0.8" stop-color="#070f18"/><stop offset="1" stop-color="#142637"/></linearGradient>
+<linearGradient id="tape" x2="1" y2="0"><stop offset="0" stop-color="#aa7841"/><stop offset="0.2" stop-color="#e7be80"/><stop offset="0.4" stop-color="#f7d598"/><stop offset="0.6" stop-color="#e9c78d"/><stop offset="0.8" stop-color="#d6ad73"/><stop offset="1" stop-color="#ae844f"/></linearGradient>
+<filter id="ground" x="-30%" y="-40%" width="160%" height="190%" color-interpolation-filters="sRGB"><feDropShadow dx="2" dy="12" stdDeviation="10" flood-color="#020608" flood-opacity=".86"/></filter>
+</defs>
+<defs>
 <pattern id="ink" patternUnits="userSpaceOnUse" width="10" height="10" patternTransform="rotate(32)">
  <path d="M1 0V10" stroke="#090a1d" stroke-width="3"/>
 </pattern>
-<g id="shine"><path d="M0-44L4-5L36 0L4 4L0 35L-4 4L-39 0L-4-5Z"/></g>
-
-<linearGradient id="tube">
- <stop stop-color="#474962"/><stop offset=".14" stop-color="#8987c6"/><stop offset=".25" stop-color="#f8fbff"/><stop offset=".4" stop-color="#c8d6f0"/><stop offset=".41" stop-color="#6b7da4"/><stop offset=".67" stop-color="#303552"/><stop offset=".85" stop-color="#616e91"/><stop offset=".9" stop-color="#b5a2ff"/><stop offset="1" stop-color="#2b3754"/>
-</linearGradient>
 <g id="bolt" stroke="#0b0b1a" stroke-width="4">
- <path d="M-11-40H11V26L0 37L-11 26Z" fill="url(#tube)"/>
+ <path d="M-11-40H11V26L0 37L-11 26Z" fill="url(#brushed)"/>
  <path d="M-11-17L11-10M-11-6L11 1M-11 5L11 12M-11 16L10 23" stroke="#161a35"/>
- <path d="M-20-26V-39L-10-49H10L20-39V-26Z" fill="url(#metal)"/>
+ <path d="M-20-26V-39L-10-49H10L20-39V-26Z" fill="url(#polish)"/>
 </g>
 </defs>
-<path fill="#111326" d="M0 0H1200V900H0Z"/>
-<path fill="#171a32" d="M0 194L630 0H816L0 367ZM0 730L1200 244V380L0 862ZM530 900L1200 609V671Z"/>
-<path d="M0 311L601 92M9 328L318 215M643 780L1200 561M778 753L1200 586" stroke="#292943" stroke-width="3"/>
-
+<rect width="1200" height="900" fill="url(#studio)"/>
 <!-- Round ratchet head, square drive and knurled grip. -->
-<g transform="translate(146 197) rotate(-8)" stroke="#060817" stroke-width="7">
-  <rect x="58" y="-26" width="313" height="52" rx="7" fill="url(#metal)"/>
-  <rect x="39" y="-39" width="120" height="78" rx="24" fill="url(#metal)"/>
-  <path d="M113-35V35M127-35V35M141-35V35" stroke="#393854"/>
-  <rect x="304" y="-55" width="316" height="111" rx="32" fill="url(#shell)"/>
-  <rect x="594" y="-53" width="26" height="108" rx="9" fill="#646582"/>
+<g filter="url(#ground)" transform="translate(146 197) rotate(-8)" stroke="#08090a" stroke-width="3.36">
+  <rect x="58" y="-26" width="313" height="52" rx="7" fill="url(#polish)"/>
+  <rect x="39" y="-39" width="120" height="78" rx="24" fill="url(#polish)"/>
+  <path d="M113-35V35M127-35V35M141-35V35" stroke="#353b40"/>
+  <rect x="304" y="-55" width="316" height="111" rx="32" fill="url(#abs)"/>
+  <rect x="594" y="-53" width="26" height="108" rx="9" fill="#5d686f"/>
   <rect x="335" y="-48" width="229" height="96" rx="8" fill="url(#ink)" stroke="none"/>
-  <path d="M338-31H567M338 33H567" stroke="#494e68" stroke-width="9"/>
-  <rect x="340" y="-8" width="222" height="14" rx="6" fill="#6ff5df" stroke="none"/>
-  <rect x="291" y="-58" width="32" height="116" rx="8" fill="#23b7ae"/>
-  <rect x="572" y="-58" width="32" height="116" rx="8" fill="#23b7ae"/>
-  <path d="M298-41H314M579-41H597" stroke="#9affea" stroke-width="12"/>
-  <circle cy="15" r="93" fill="url(#tube)"/>
-  <circle cy="-5" r="93" fill="url(#metal)"/>
-  <circle cy="-5" r="78" fill="#12162b"/>
-  <circle cy="-5" r="60" fill="url(#tube)"/>
-  <circle cy="-5" r="48" fill="#1e2640"/>
-  <path d="M-29 20V-35L-12-49H40V3L26 20Z" fill="url(#tube)"/>
-  <path d="M-29-34L25-34L40-49H-12Z" fill="#d3e9ff" stroke-width="4"/>
-  <rect x="-29" y="-35" width="54" height="55" rx="4" fill="url(#metal)" stroke-width="4"/>
-  <circle cx="2" cy="-10" r="7" fill="#151d32" stroke-width="3"/>
-  <path d="M-83-34Q-59-94 0-93" stroke="#f4feff" fill="none" stroke-width="5"/>
+  <path d="M338-31H567M338 33H567" stroke="#474f55" stroke-width="4.32" opacity="0.44"/>
+  <rect x="340" y="-8" width="222" height="14" rx="6" fill="url(#turq)" stroke="none"/>
+  <rect x="291" y="-58" width="32" height="116" rx="8" fill="url(#turq)"/>
+  <rect x="572" y="-58" width="32" height="116" rx="8" fill="url(#turq)"/>
+  <path d="M298-41H314M579-41H597" stroke="#9affea" stroke-width="5.76" opacity="0.44"/>
+  <circle cy="15" r="93" fill="url(#brushed)"/>
+  <circle cy="-5" r="93" fill="url(#polish)"/>
+  <circle cy="-5" r="78" fill="url(#ribbed)"/>
+  <circle cy="-5" r="60" fill="url(#brushed)"/>
+  <circle cy="-5" r="48" fill="url(#ribbed)"/>
+  <path d="M-29 20V-35L-12-49H40V3L26 20Z" fill="url(#brushed)"/>
+  <path d="M-29-34L25-34L40-49H-12Z" fill="#cee4f4" stroke-width="1.92"/>
+  <rect x="-29" y="-35" width="54" height="55" rx="4" fill="url(#polish)" stroke-width="1.92"/>
+  <circle cx="2" cy="-10" r="7" fill="#1a1d1f" stroke-width="3"/>
+  <path d="M-83-34Q-59-94 0-93" stroke="#e2fbff" fill="none" stroke-width="2.4"/>
 </g>
-<use xlink:href="#shine" x="80" y="140"/>
 <text x="319" y="70" font-size="43">Ratchet</text>
-<path d="M319 89V134" stroke="#6ff5df" stroke-width="5"/>
+<path d="M319 89V134" stroke="#6ff5df" stroke-width="2.4"/>
 <circle cx="319" cy="134" r="7" fill="#6ff5df"/>
 <!-- Extension with its stepped coupling. -->
-<g transform="translate(105 393) rotate(-7)" stroke="#07091a" stroke-width="7">
-  <path d="M20-33H134L167-22H501V22H167L134 33H20Z" fill="url(#metal)"/>
-  <path d="M467-31H519V30H467Z" fill="url(#metal)"/>
-  <path d="M520-22L581-22L596-10V21H520Z" fill="#919bc1"/>
-  <path d="M524-17H579L589-8H524Z" fill="#f3f8ff" stroke="none"/>
-  <circle cx="566" cy="6" r="8" fill="#fff" stroke-width="4"/>
-  <path d="M15-50H99L135-31V31L99 50H15Z" fill="url(#metal)"/>
-  <path d="M71-47V47M85-47V47" stroke="#414962" stroke-width="6"/>
-  <ellipse rx="24" ry="49" fill="#9da9c9"/>
-  <path d="M-11-22H11V22H-11Z" fill="#15172d" stroke-width="4"/>
+<g filter="url(#ground)" transform="translate(105 393) rotate(-7)" stroke="#090a0b" stroke-width="3.36">
+  <path d="M20-33H134L167-22H501V22H167L134 33H20Z" fill="url(#polish)"/>
+  <path d="M467-31H519V30H467Z" fill="url(#polish)"/>
+  <path d="M520-22L581-22L596-10V21H520Z" fill="url(#alloy)"/>
+  <path d="M524-17H579L589-8H524Z" fill="#def7ff" stroke="none"/>
+  <circle cx="566" cy="6" r="8" fill="#fff" stroke-width="1.92"/>
+  <path d="M15-50H99L135-31V31L99 50H15Z" fill="url(#polish)"/>
+  <path d="M71-47V47M85-47V47" stroke="#42494e" stroke-width="2.88"/>
+  <ellipse rx="24" ry="49" fill="url(#alloy)"/>
+  <path d="M-11-22H11V22H-11Z" fill="#16191b" stroke-width="1.92"/>
 </g>
 <text x="398" y="465" font-size="42">Extension</text>
-<path d="M399 400V415" stroke="#b5a2ff" stroke-width="6"/>
+<path d="M399 400V415" stroke="#a0b2bf" stroke-width="2.88"/>
 <!-- Six-point socket. -->
-<g transform="translate(966 123) rotate(9)" stroke="#08091b" stroke-width="7">
-  <path d="M-95 0V177C-95 238 95 238 95 177V0Z" fill="url(#tube)"/>
-  <path d="M-94 111C-94 169 94 169 94 111M-94 127C-94 185 94 185 94 127M-94 153C-94 211 94 211 94 153" fill="none" stroke="#151930"/>
-  <path d="M-90 155C-90 207 90 207 90 155" fill="none" stroke="#b5a2ff" stroke-width="5"/>
-  <ellipse rx="95" ry="48" fill="url(#metal)"/>
-  <path d="M-64-2L-33-31H31L64-2L31 28H-33Z" fill="#070c20"/>
-  <path d="M-59-1L-31-26H29L57-1L34 16L18-2H-25L-37 17Z" fill="#373859" stroke="none"/>
-  <path d="M-63 37V106" stroke="#e0ffff" stroke-width="7"/>
+<g filter="url(#ground)" transform="translate(966 123) rotate(9)" stroke="#0a0b0b" stroke-width="3.36">
+  <path d="M-95 0V177C-95 238 95 238 95 177V0Z" fill="url(#brushed)"/>
+  <path d="M-94 111C-94 169 94 169 94 111M-94 127C-94 185 94 185 94 127M-94 153C-94 211 94 211 94 153" fill="none" stroke="#181a1c"/>
+  <path d="M-90 155C-90 207 90 207 90 155" fill="none" stroke="#a0b2bf" stroke-width="2.4"/>
+  <ellipse rx="95" ry="48" fill="url(#alloy)"/>
+  <path d="M-64-2L-33-31H31L64-2L31 28H-33Z" fill="#0b0d0d"/>
+  <path d="M-59-1L-31-26H29L57-1L34 16L18-2H-25L-37 17Z" fill="url(#ribbed)" stroke="none"/><path d="M-62 0L-32-29H31L62 0 31 27H-31Z" stroke="#64707c" fill="none" stroke-width="1.5"/>
+   <path d="M-88 74Q-3 118 88 74M-88 81Q-3 125 88 81" fill="none" stroke="#eff8ff" opacity=".28" stroke-width="1.5"/>
+  <path d="M-63 37V106" stroke="#ddf5ff" stroke-width="3.36" opacity="0.44"/>
 </g>
-<use xlink:href="#shine" x="1030" y="105"/>
 <text x="945" y="412" font-size="42">10 mm socket</text>
-<path d="M56 500H1144" stroke="#383852" stroke-width="3"/>
+<path d="M56 500H1144" stroke="#353b3f" stroke-width="3"/>
 <!-- Forked polymer panel paddle. -->
-<g transform="translate(53 724) rotate(-23)" stroke="#050919" stroke-width="7">
-  <path d="M0-26L43-31L99-17H278L330-30H379V42H330L265 31H91L43 45L0 41L30 6Z" fill="#17505e"/>
-  <path d="M0-36L43-40L99-25H278L330-38H379V36H330L265 22H91L43 33L0 29L33-4Z" fill="#36bfae"/>
-  <path d="M0-36L43-40L99-25H278L330-38H379L335-17L95-8L41-24Z" stroke="none" fill="#a5ffef"/>
-  <path d="M327-32V31L379 34V-35Z" stroke="none" fill="#68e6d7"/>
+<g filter="url(#ground)" transform="translate(53 724) rotate(-23)" stroke="#09090a" stroke-width="3.36">
+  <path d="M0-26L43-31L99-17H278L330-30H379V42H330L265 31H91L43 45L0 41L30 6Z" fill="#393f44"/>
+  <path d="M0-36L43-40L99-25H278L330-38H379V36H330L265 22H91L43 33L0 29L33-4Z" fill="url(#turq)"/>
+  <path d="M0-36L43-40L99-25H278L330-38H379L335-17L95-8L41-24Z" stroke="none" fill="#cae0f0" opacity="0.44"/>
+  <path d="M327-32V31L379 34V-35Z" stroke="none" fill="#68e6d7" opacity="0.44"/>
   <path d="M329 25L377 1V32Z" fill="#2b938d" stroke="none"/>
-  <rect x="99" y="-16" width="163" height="29" rx="8" fill="#6ff5df" stroke="none"/>
-  <path d="M111 7l5-17" stroke="#267973" stroke-width="6"/>
-  <path d="M128 7l5-17" stroke="#267973" stroke-width="6"/>
-  <path d="M145 7l5-17" stroke="#267973" stroke-width="6"/>
-  <path d="M162 7l5-17" stroke="#267973" stroke-width="6"/>
-  <path d="M179 7l5-17" stroke="#267973" stroke-width="6"/>
-  <path d="M196 7l5-17" stroke="#267973" stroke-width="6"/>
-  <path d="M213 7l5-17" stroke="#267973" stroke-width="6"/>
-  <path d="M230 7l5-17" stroke="#267973" stroke-width="6"/>
-  <path d="M247 7l5-17" stroke="#267973" stroke-width="6"/>
+  <rect x="99" y="-16" width="163" height="29" rx="8" fill="url(#turq)" stroke="none"/>
+  <path d="M111 7l5-17" stroke="#545e64" stroke-width="2.88"/>
+  <path d="M128 7l5-17" stroke="#545e64" stroke-width="2.88"/>
+  <path d="M145 7l5-17" stroke="#545e64" stroke-width="2.88"/>
+  <path d="M162 7l5-17" stroke="#545e64" stroke-width="2.88"/>
+  <path d="M179 7l5-17" stroke="#545e64" stroke-width="2.88"/>
+  <path d="M196 7l5-17" stroke="#545e64" stroke-width="2.88"/>
+  <path d="M213 7l5-17" stroke="#545e64" stroke-width="2.88"/>
+  <path d="M230 7l5-17" stroke="#545e64" stroke-width="2.88"/>
+  <path d="M247 7l5-17" stroke="#545e64" stroke-width="2.88"/>
 </g>
 <text x="228" y="834">Plastic lever</text>
 <!-- Low-tack roll and curling tape tail. -->
-<g transform="translate(590 618) rotate(-10)" stroke="#080919" stroke-width="7">
-  <path d="M-107-3V74Q-107 123 0 137Q107 130 107 74V-3Z" fill="#d58545"/>
+<g filter="url(#ground)" transform="translate(590 618) rotate(-10)" stroke="#090a0b" stroke-width="3.36">
+  <path d="M-107-3V74Q-107 123 0 137Q107 130 107 74V-3Z" fill="url(#tape)"/>
   <path d="M-88 33V99L-31 125V47Z" fill="#ffcb78" stroke="none"/>
-  <ellipse rx="107" ry="63" fill="#ffdb96"/>
-  <ellipse rx="64" ry="36" fill="#643f43" stroke="#fef3ce" stroke-width="12"/>
-  <path d="M-55 9Q0-24 54 9Q3 62-55 9" fill="#141429" stroke="none"/>
-  <path d="M76 49Q127 28 167 78L158 94L170 109L146 150Q119 99 67 123Z" fill="#ffcb78"/>
-  <path d="M79 57Q134 43 149 84L120 65L83 70Z" fill="#ffefc0" stroke="none"/>
+  <ellipse rx="107" ry="63" fill="url(#ivory)"/><ellipse rx="88" ry="53" stroke="#896a3e" opacity=".24" fill="none" stroke-width="1"/><ellipse rx="91" ry="55" stroke="#896a3e" opacity=".24" fill="none" stroke-width="1"/><ellipse rx="94" ry="56" stroke="#896a3e" opacity=".24" fill="none" stroke-width="1"/><ellipse rx="97" ry="58" stroke="#896a3e" opacity=".24" fill="none" stroke-width="1"/>
+  <ellipse rx="64" ry="36" fill="#643f43" stroke="#fef3ce" stroke-width="5.76"/>
+  <path d="M-55 9Q0-24 54 9Q3 62-55 9" fill="url(#abs)" stroke="none"/>
+  <path d="M76 49Q127 28 167 78L158 94L170 109L146 150Q119 99 67 123Z" fill="url(#tape)"/>
+  <path d="M79 57Q134 43 149 84L120 65L83 70Z" fill="#ffefc0" stroke="none" opacity="0.44"/>
   <path d="M-95-8Q-82-46-24-52" stroke="#fff6c6" fill="none"/>
 </g>
 <text x="610" y="834">Masking tape</text>
 <!-- Sealable bag, kept separate for the original radio hardware. -->
-<g transform="translate(967 663) rotate(7)">
-  <path d="M-133-121H133L125-76L138 100L118 117H-135L-124 22L-131-73Z" fill="#38395e" stroke="#b5a2ff" stroke-width="6"/>
-  <path d="M-117-108H114L124-89H-116ZM-121-71L-92-39L-108 99L-118 70ZM28 109L112 68L125 108Z" fill="#63608e"/>
-  <path d="M-131-86H131" stroke="#b5a2ff" stroke-width="13"/>
-  <path d="M-132-87H132" stroke="#efeaff" stroke-width="3"/>
+<g filter="url(#ground)" transform="translate(967 663) rotate(7)">
+  <path d="M-133-121H133L125-76L138 100L118 117H-135L-124 22L-131-73Z" fill="url(#glass)" stroke="#a0b2bf" stroke-width="2.88"/>
+  <path d="M-117-108H114L124-89H-116ZM-121-71L-92-39L-108 99L-118 70ZM28 109L112 68L125 108Z" fill="url(#edge)" opacity="0.44"/>
+  <path d="M-131-86H131" stroke="#a0b2bf" stroke-width="6.24"/><path d="M-120-78H121L124 96M-122 83L-112-58L-119-66M-114 102H88L109 85" fill="none" stroke="#d3e9f5" opacity=".48" stroke-width="2"/>
+  <path d="M-132-87H132" stroke="#d6eeff" stroke-width="3"/>
   <use xlink:href="#bolt" transform="translate(-80 62) rotate(-17)"/>
   <use xlink:href="#bolt" transform="translate(-27 53) rotate(32)"/>
   <use xlink:href="#bolt" transform="translate(27 65) rotate(-30)"/>
   <use xlink:href="#bolt" transform="translate(82 47) rotate(22)"/>
-  <rect x="-105" y="-61" width="210" height="64" rx="6" fill="#1b1d36" stroke="#ffcb78" stroke-width="4"/>
+  <rect x="-105" y="-61" width="210" height="64" rx="6" fill="url(#abs)" stroke="#ffcb78" stroke-width="1.92"/>
   <text y="-15" font-size="38">RADIO</text>
 </g>
 <text x="967" y="834">Labeled bag</text>

@@ -201,53 +201,62 @@ const cameraCopy={
   }
   const kit=reference?null:step.use?.trim();
   const reminder=id==='park'||id==='off'?'Use a separate timer for the Nissan wait.':'';
-  const headings={park:'Complete power isolation and both waits before starting radio removal.',minus:'Leave the clamp connected for now.',cover:'Start with the trim behind the screen. Keep the screen attached to the radio. Leave the vents and hazard panel in place.',screws:'Two outer screws, two farther in.'};
-  const intro=text(list,'div','sequenceLead',reference?copy[0]:headings[id]||copy[0]);
-  if(kit)text(list,'div','sequenceKit',kit);
-  const rows=[intro];
-  for(let i=1;i<=3;i++){
+  // Timed, continuous transcript. The clock and model use the same five boundaries.
+  list.className='guideSequence';
+  list.setAttribute('aria-label','Jump to a moment in this lesson');
+  const rows=[], clocks=[];
+  for(let i=0;i<5;i++){
    const row=document.createElement('button');
-   row.className='sequenceLine';row.type='button';
-   row.title='Show action '+i;
-   text(row,'span','sequenceNo',String(i)).setAttribute('aria-hidden','true');
-   text(row,'span','sequenceWords',copy[i]);
-   row.onclick=()=>{setFull(false);seek(i)};
+   row.type='button';row.className='guideMoment';row.disabled=true;
+   const rail=text(row,'span','momentStamp','');
+   text(rail,'span','momentIndex',i===0?'Start':i===4?'Check':String(i).padStart(2,'0'));
+   clocks.push(text(rail,'span','momentClock',''));
+   text(row,'span','momentWords',copy[i]);
+   row.onclick=()=>{if(box.classList.contains('fullText'))setFull(false);seek(i);frame(i,false)};
    list.append(row);rows.push(row);
   }
-  const stop=text(list,'div','sequenceEnd','');
-  text(stop,'strong','',step.stop?'Before moving on':'Check');
-  text(stop,'div','',copy[4]);
-  if(reminder)text(stop,'div','waitAdvice',reminder);
-  rows.push(stop);
+  if(reminder)text(list,'p','waitAdvice',reminder);
+  if(kit)list.before(text(document.createDocumentFragment(),'div','sequenceKit',kit));
   let previous=-1,lastState='',scrollFrame;
   const full=document.createElement('button');full.type='button';full.className='stepClarity';
   tag.after(full);
-  const kitLine=list.querySelector('.sequenceKit');
-  box.classList.add('oneCue');
+  box.classList.add('oneCue','timedInstructions');
   function setFull(on){
    if(on)pause();
    collapseAnswer();
    box.classList.toggle('fullText',on);
    full.setAttribute('aria-expanded',String(on));
-   full.textContent=on?'Close details':'Full step';
-   full.title=on?'Show current instruction':'Actions, location, tools and help';
-   if(kitLine){if(on)intro.after(kitLine);else medium.after(kitLine)}
+   full.textContent=on?'Instructions':'Details';
+   full.title=on?'Show timed instructions':'Show tools, location and sources';
    if(!on){const source=box.querySelector('.proofSource');if(source)source.open=false}
    box.scrollTop=0;
+   if(!on&&previous>=0)frame(previous,false);
   }
   full.onclick=()=>setFull(!box.classList.contains('fullText'));
   setFull(false);
   function frame(i,playing){
    cancelAnimationFrame(scrollFrame);
-   if(box.classList.contains('fullText'))return;
    scrollFrame=requestAnimationFrame(()=>{
     if(!box.isConnected||stage.classList.contains('wide-view')||box.classList.contains('fullText'))return;
-    box.scrollTop=0;
+    const bar=box.querySelector('.lessonTag').getBoundingClientRect();
+    const panel=box.getBoundingClientRect(),hit=rows[i].getBoundingClientRect();
+    const top=panel.top+bar.height+3;
+    if(i===0)box.scrollTop=0;
+    else if(hit.top<top-3||hit.bottom>panel.bottom-5||(!playing&&hit.top>top+6))
+      box.scrollTo({top:box.scrollTop+hit.top-top,behavior:playing&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'instant'});
    });
   }
   const watch=new ResizeObserver(()=>{if(previous>0)frame(previous,false)});
   watch.observe(box);
   follow.dispose=()=>{watch.disconnect();cancelAnimationFrame(scrollFrame)};
+  follow.setTimeline=(times,lines)=>{
+   for(let i=0;i<rows.length;i++){
+    if(lines?.[i])rows[i].querySelector('.momentWords').textContent=lines[i];
+    const n=Math.round(10*times[i]);
+    clocks[i].textContent=Math.floor(n/600)+':'+String(Math.floor(n/10)%60).padStart(2,'0')+'.'+n%10;
+    rows[i].disabled=false;
+   }
+  };
   function follow(t,i,original,playing){
    let words=original||copy[i];
    const segments=phraseTiming[id]?.[i];
@@ -263,7 +272,7 @@ const cameraCopy={
     previous=i;
     frame(i,playing);
    }
-   tag.textContent=i===4?'Check':i===0?'Overview':'Action '+i+' of 3';
+   tag.textContent=i===4?'Final check':i===0?'Instructions':'Action '+i+' of 3';
    medium.textContent=words.replace(/\bA M\b/g,'AM').replace(/\bF M\b/g,'FM');
    box.dataset.instruction=String(i);
   }

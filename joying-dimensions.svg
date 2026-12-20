@@ -1,1 +1,64 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 730" font-family="Arial, sans-serif" role="img" aria-label="JY-UTS23N12   /   Bare components"><title>JY-UTS23N12   /   Bare components</title><rect x="0" y="0" width="1000" height="730" fill="white" stroke="none" stroke-width="2" rx="0"/><text x="42" y="52" font-size="32" font-weight="600" text-anchor="start" fill="#153447">JY-UTS23N12   /   Bare components</text><text x="957" y="51" font-size="22" font-weight="600" text-anchor="end" fill="#067063">mm</text><path d="M42 77 L957 77" fill="none" stroke="#c8dcde" stroke-width="2"/><rect x="98" y="178" width="558" height="345.6" fill="#163448" stroke="#123449" stroke-width="2" rx="12"/><rect x="110" y="190" width="534" height="321.6" fill="#1d455b" stroke="none" stroke-width="2" rx="7"/><text x="377" y="334" font-size="32" font-weight="600" text-anchor="middle" fill="#ffffff">13.3-inch display</text><text x="377" y="373" font-size="24" font-weight="400" text-anchor="middle" fill="#a4ece2">Outer face</text><path d="M98 155 L656 155" fill="none" stroke="#088777" stroke-width="2"/><path d="M98 146 L98 164" fill="none" stroke="#088777" stroke-width="2"/><path d="M656 146 L656 164" fill="none" stroke="#088777" stroke-width="2"/><text x="377" y="145" font-size="24" font-weight="700" text-anchor="middle" fill="#007064">310</text><path d="M75 178 L75 523.6" fill="none" stroke="#088777" stroke-width="2"/><path d="M67 178 L83 178" fill="none" stroke="#088777" stroke-width="2"/><path d="M67 523.6 L83 523.6" fill="none" stroke="#088777" stroke-width="2"/><g transform="translate(65 350.8) rotate(-90)"><text x="0" y="0" font-size="24" font-weight="700" text-anchor="middle" fill="#007064">192</text></g><rect x="680" y="176" width="298.8" height="90" fill="#dfedee" stroke="#123449" stroke-width="2" rx="0"/><path d="M680 155 L978.8 155" fill="none" stroke="#088777" stroke-width="2"/><path d="M680 146 L680 164" fill="none" stroke="#088777" stroke-width="2"/><path d="M978.8 146 L978.8 164" fill="none" stroke="#088777" stroke-width="2"/><text x="829.4" y="145" font-size="24" font-weight="700" text-anchor="middle" fill="#007064">166</text><text x="829" y="228" font-size="23" font-weight="600" text-anchor="middle" fill="#153447">Chassis face</text><path d="M710 176 L710 266" fill="none" stroke="#088777" stroke-width="2"/><path d="M702 176 L718 176" fill="none" stroke="#088777" stroke-width="2"/><path d="M702 266 L718 266" fill="none" stroke="#088777" stroke-width="2"/><text x="710" y="291" font-size="22" font-weight="600" text-anchor="middle" fill="#007064">50</text><rect x="745" y="356" width="169.2" height="90" fill="#dfedee" stroke="#123449" stroke-width="2" rx="0"/><path d="M745 335 L914.2 335" fill="none" stroke="#088777" stroke-width="2"/><path d="M745 326 L745 344" fill="none" stroke="#088777" stroke-width="2"/><path d="M914.2 326 L914.2 344" fill="none" stroke="#088777" stroke-width="2"/><text x="829.6" y="325" font-size="24" font-weight="700" text-anchor="middle" fill="#007064">94</text><path d="M724 356 L724 446" fill="none" stroke="#088777" stroke-width="2"/><path d="M716 356 L732 356" fill="none" stroke="#088777" stroke-width="2"/><path d="M716 446 L732 446" fill="none" stroke="#088777" stroke-width="2"/><g transform="translate(714 401) rotate(-90)"><text x="0" y="0" font-size="24" font-weight="700" text-anchor="middle" fill="#007064">50</text></g><text x="829" y="410" font-size="23" font-weight="600" text-anchor="middle" fill="#153447">Side</text><text x="829" y="498" font-size="24" font-weight="600" text-anchor="middle" fill="#153447">Bare case</text><text x="829" y="532" font-size="20" font-weight="400" text-anchor="middle" fill="#48646f">No leads attached</text><text x="98" y="566" font-size="21" font-weight="400" text-anchor="start" fill="#48646f">All outlines at the same scale</text><path d="M42 612 L957 612" fill="none" stroke="#c8dcde" stroke-width="2"/><text x="42" y="656" font-size="24" font-weight="600" text-anchor="start" fill="#153447">Check the extra depth behind the case.</text><text x="42" y="695" font-size="21" font-weight="400" text-anchor="start" fill="#425f6d">Allow for the bracket, plugs, wire bends and fan. Use the separate PDF for a paper fit test.</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 730" width="1000" height="730" role="img" aria-labelledby="title description">
+<title id="title">Joying display and receiver</title>
+<desc id="description">Bare components at the same scale. Display outer face 310 by 192 mm. Receiver 166 mm wide, 50 mm high and 94 mm deep. Excludes installation hardware.</desc>
+<defs><style>
+text { font-family: Arial, sans-serif; fill: #142a39; }
+.title { font-size: 35px; font-weight: 700; }
+.kicker { font-size: 17px; font-weight: 700; letter-spacing: 1.7px; fill: #08655d; }
+.label { font-size: 22px; font-weight: 700; }
+.dimText { font-size: 28px; font-weight: 700; fill: #065e56; }
+.note { font-size: 21px; fill: #3e5360; }
+.ext { fill: none; stroke: #8198a0; stroke-width: 1.35; }
+.dim { fill: none; stroke: #087068; stroke-width: 2; }
+.arrow { fill: #087068; }
+</style>
+<linearGradient id="metal" x2="0" y2="100%"><stop stop-color="#f5f8f9"/><stop offset=".38" stop-color="#dce5e9"/><stop offset="1" stop-color="#a9bbc4"/></linearGradient>
+<linearGradient id="bezel" x2="0" y2="100%"><stop stop-color="#7c8a94"/><stop offset=".24" stop-color="#27333c"/><stop offset="1" stop-color="#10191f"/></linearGradient>
+<linearGradient id="glass" x1="0" y1="0" x2="100%" y2="100%"><stop stop-color="#324956"/><stop offset=".4" stop-color="#1a2a34"/><stop offset="1" stop-color="#0a1016"/></linearGradient>
+</defs>
+<rect width="1000" height="730" fill="#fff"/>
+<path d="M40 22H69" stroke="#087068" stroke-width="5"/>
+<text class="kicker" x="40" y="50">JY-UTS23N12</text>
+<text class="title" x="40" y="88">Joying display and receiver</text>
+<text class="kicker" x="960" y="50" text-anchor="end">MILLIMETERS</text>
+<path d="M40 109H960" stroke="#cad8db" stroke-width="1.5"/>
+
+<path class="ext" d="M108 179V153M619.5 179V153"/>
+<path class="dim" d="M108 161H619.5"/>
+<path class="arrow" d="M108 161l12 -4v8zM619.5 161l-12 -4v8z"/>
+<text class="dimText" x="363.75" y="152" text-anchor="middle">310</text>
+<path class="ext" d="M103 184H69M103 500.8H69"/>
+<path class="dim" d="M77 184V500.8"/>
+<path class="arrow" d="M77 184l-4 12h8zM77 500.8l-4 -12h8z"/>
+<text class="dimText" text-anchor="middle" transform="translate(67 342.4) rotate(-90)">192</text>
+<rect x="108" y="184" width="511.5" height="316.8" rx="12" fill="url(#bezel)" stroke="#243440" stroke-width="2"/>
+<rect x="114" y="190" width="499.5" height="304.8" rx="9" fill="#0c141b" stroke="#7e8b94" stroke-width="1.2"/>
+<rect x="125" y="201" width="477.5" height="282.8" rx="4" fill="url(#glass)" stroke="#253843"/>
+<path d="M134 206H593" stroke="#e2f3ff" opacity=".20"/>
+<text class="label" x="363.75" y="539" text-anchor="middle">13.3-inch display · front</text>
+<text class="note" x="363.75" y="570" text-anchor="middle">Measurements follow the outer face.</text>
+<path class="ext" d="M668 179V153M941.9 179V153"/>
+<path class="dim" d="M668 161H941.9"/>
+<path class="arrow" d="M668 161l12 -4v8zM941.9 161l-12 -4v8z"/>
+<text class="dimText" x="804.95" y="152" text-anchor="middle">166</text>
+<rect x="668" y="184" width="273.9" height="82.5" rx="2" fill="url(#metal)" stroke="#344b58" stroke-width="2"/>
+<path d="M672 190H938M672 260H938" stroke="#778e98" stroke-width="1.3"/>
+<text class="label" x="805" y="301" text-anchor="middle">Receiver · front</text>
+<path class="ext" d="M731 403V378M886.1 403V378"/>
+<path class="dim" d="M731 386H886.1"/>
+<path class="arrow" d="M731 386l12 -4v8zM886.1 386l-12 -4v8z"/>
+<text class="dimText" x="808.55" y="377" text-anchor="middle">94</text>
+<path class="ext" d="M891.1 408H926M891.1 490.5H926"/>
+<path class="dim" d="M918 408V490.5"/>
+<path class="arrow" d="M918 408l-4 12h8zM918 490.5l-4 -12h8z"/>
+<text class="dimText" text-anchor="middle" transform="translate(928 449.25) rotate(90)">50</text>
+<rect x="731" y="408" width="155.1" height="82.5" rx="2" fill="url(#metal)" stroke="#344b58" stroke-width="2"/>
+<path d="M735 414H882M735 484H882" stroke="#778e98" stroke-width="1.3"/>
+<text class="label" x="808.55" y="539" text-anchor="middle">Receiver · side</text>
+<text class="note" x="808.55" y="570" text-anchor="middle">Both components use one scale.</text>
+<rect x="40" y="616" width="920" height="85" rx="5" fill="#eef5f4"/>
+<path d="M40 616V701" stroke="#087068" stroke-width="4"/>
+<text class="label" x="58" y="650">Confirm clearance with your frame and wiring.</text>
+<text class="note" x="58" y="679">Allow for the bracket, plugs, cable bends and fan. Use the separate paper fit PDF.</text>
+
+</svg>

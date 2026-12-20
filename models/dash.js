@@ -707,6 +707,50 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
   }
   const plugExits=plugs.map(([x,y])=>new T.Vector3(x,y,-151));
 
+  // This is a separate connector lesson illustration. The stock face preserves
+  // front/rear orientation, but none of the illustrated sockets are OEM locators.
+  const plugRear=lesson==='plugs'?group(model,'Rear connector example · confirm on your car'):null;
+  if(plugRear){
+    const sheath=paint(0x24282b,.8);
+    block(plugRear,0,95,-85,304,121,56,zinc,7,1.7);
+    block(plugRear,0,95,-115,302,106,7,graphite,7,1);
+    block(plugRear,0,147,-118,282,1.6,1.7,satin,1,.2);
+    block(plugRear,0,43,-118,282,1.6,1.7,zinc,1,.2);
+    for(let i=0;i<8;i++)block(plugRear,-109+i*31,149,-88,13,.8,21,cavity,1,.1);
+
+    const mainExample=group(plugRear,'Latched rectangular plug example',-49,96,-119);
+    block(mainExample,0,0,-2,88,45,9,plastic,4,1);
+    block(mainExample,0,0,-10,73,33,20,plugWhite,5,1);
+    block(mainExample,0,6,-19,60,17,9,plugGray,2,.4);
+    // Accent the exposed bridge of the latch, with no arrow or release motion.
+    block(mainExample,0,19,-12,25,6,16,satin,1.8,.6);
+    block(mainExample,0,22,-14,18,2.4,8,plugWhite,1,.3);
+    block(mainExample,0,-4,-25,37,19,11,sheath,4,1);
+
+    const antennaExample=group(plugRear,'Latched small antenna lead example',61,92,-119);
+    block(antennaExample,0,0,-2,38,32,9,plastic,4,1);
+    round(antennaExample,0,0,-5,12.6,11,zinc,22);
+    block(antennaExample,0,0,-18,26,22,18,plugGray,4,.8);
+    block(antennaExample,0,12,-14,10,5,10,satin,1,.3);
+    round(antennaExample,0,0,-24,5.3,12,sheath,20);
+
+    function lead(points,radius){
+      const curve=new T.CubicBezierCurve3(...points.map(point=>new T.Vector3(...point)));
+      mesh(plugRear,new T.TubeGeometry(curve,19,radius,7,false),sheath);
+      mesh(plugRear,new T.SphereGeometry(radius,10,6),sheath,...points[3]);
+    }
+    lead([[-49,92,-145],[-55,90,-172],[-75,54,-180],[-101,53,-180]],7);
+    lead([[61,92,-150],[61,89,-174],[77,63,-185],[97,62,-185]],3.5);
+
+    const card=group(plugRear,'Illustrative rear view label',0,174,-127);
+    card.rotation.y=PI;
+    display(card,0,0,0,286,29,744,76,['plugs'],(c,w,h)=>{
+      c.fillStyle='#131e25';c.fillRect(0,0,w,h);
+      type(c,w/2,h*.50,'REAR CONNECTOR EXAMPLE',38,'#d8ebeb',700);
+    });
+    plugRear.visible=false;
+  }
+
   // A 310 x 192 paper preview, related to the visible 8-inch diagonal only.
   const paperW=490, paperH=paperW*192/310;
   block(paper,0,0,0,paperW,paperH,1.35,face,.75,.25);
@@ -736,12 +780,13 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
   block(sample,0,0,-1,489,302,9,aluminum,10,1.3);
   block(sample,0,0,1,487,300,5,piano,9,1.1);
   block(sample,0,0,1.55,462,274,1.5,glass,5,.5);
-  block(sample,0,0,-17,314,163,12,plastic,11,2);
+  const exampleDisplayBacking=group(sample,'Illustrative rear fittings');
+  block(exampleDisplayBacking,0,0,-17,314,163,12,plastic,11,2);
   for (const sign of [-1,1]){
     for(let i=0;i<14;i++)
-      block(sample,sign*124,58-i*9,-28,45,4.3,3,graphite,2,.65);
+      block(exampleDisplayBacking,sign*124,58-i*9,-28,45,4.3,3,graphite,2,.65);
   }
-  block(sample,0,0,-28,182,88,10,link,9,1.7);
+  block(exampleDisplayBacking,0,0,-28,182,88,10,link,9,1.7);
   // A neutral shroud closes the visual gap behind the panel. It has neither
   // release points nor fittings specific to any supplied kit.
   block(shroud,0,95,44,315,93,69,plastic,19,2.5);
@@ -951,6 +996,19 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
   block(rest,0,-28,99,214,12,198,cardboard,5,1);
   block(rest,0,-11,99,214,22,198,towel,9,3);
   block(rest,0,-15,101,216,9,5,towel,3,1.5);
+
+  const plugPrep=lesson==='plugs'?group(model,'Separate padded support example',349,-118,296):null;
+  if(plugPrep){
+    // A standalone work surface beside the radio reference, never balanced
+    // on the shifter or placed against the vehicle's controls.
+    block(plugPrep,0,-17,0,205,10,158,cardboard,5,1);
+    block(plugPrep,0,-7,0,174,12,136,towel,7,2);
+    block(plugPrep,0,-11,51,176,4,4,towel,2,1);
+    block(plugPrep,-77,-10,-18,4,3,83,towel,1.5,.6);
+    block(plugPrep,77,-10,-18,4,3,83,towel,1.5,.6);
+    for(const side of [-1,1])block(plugPrep,side*73,-82,0,14,121,143,plastic,4,1);
+    plugPrep.visible=false;
+  }
   // Wiring from the rear plugs into the dash. Rebuilt in place as the radio
   // moves; one material keeps it out of the per-material batching below.
   const harness=group(factory,'Rear plugs and dash wiring');
@@ -1465,18 +1523,21 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
     // Model-space pivot adds parallax when the host camera ends head-on.
     const studyAngle=(id==='checkdrive'?1.23:1.04)*turn;
     model.rotation.set(.084*turn,studyAngle,0);
-    // The guided restore/trial/close cameras begin on the driver's side.
-    // Reduce their opening yaw relative to the cabin so the rim cannot
-    // cross the radio. Follow the camera's ease back to the head-on view.
+    // Restore and trial use a relative cabin pivot. Keep the whole dash
+    // fixed during the clearance reference and move only its viewing camera.
     if(cabin&&!inspection) {
       const opening=1-move(.01,.89);
-      const degrees=id==='restore'?29:id==='trial'?21:id==='close'?18:0;
+      const degrees=id==='restore'?29:id==='trial'?21:0;
       model.rotation.y=-degrees*PI/180*opening;
     }
     model.position.set(.15*turn,0,0);
     model.scale.setScalar(.01*(1-.235*turn));
-    body.visible=!shop;
-    if(cabin)cabin.visible=!inspection&&lesson===id;
+    const rearView=id==='plugs'&&(inspection||t>=.60);
+    body.visible=!shop&&!rearView;
+    mount.visible=!rearView;
+    if(plugRear)plugRear.visible=rearView;
+    if(plugPrep)plugPrep.visible=id==='plugs'&&!inspection&&t>=.40&&t<.60;
+    if(cabin)cabin.visible=!inspection&&lesson===id&&!rearView;
     factory.position.set(0,0,0);
     comparison.position.set(0,0,0);
     stockDeck.visible=kitDeck.visible=kit;
@@ -1500,6 +1561,7 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
     // only the base over the pocket remains.
     capArm.visible=!fitted;
     sample.visible=shop||fitted||id==='kit';
+    exampleDisplayBacking.visible=id!=='close';
     concept.visible=['kit','checkdrive','function'].includes(id);
     receiver.visible=shop||fitted||kit;
     collar.visible=!kit;
@@ -1705,14 +1767,13 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
         // The trim panel goes back last: lowered straight down, four clips pressed home.
         pulse(coverEdge,.49,.60,.45);
         pulse(surround,.66,.86);
-      } else if(id==='plugs'&&!inspection){
-        // Location study only. Neither the available loom slack nor the
-        // support height can be inferred from the Nissan bracket drawing.
-        // Show the seated unit and move the viewer around the passenger side.
-        boltsInTray();
+      } else if(id==='plugs'){
+        // The radio and connectors never move. The rear example is a separate
+        // view, not a depiction of access, removal, port positions or loom slack.
         radioPath(0,0);
-        pulse(surround,.08,.45,.28);
-        // No bracket highlight here. The latch face is hidden in the seated view.
+        harness.visible=false;
+        if(rearView)boltsInTray();
+        else pulse(surround,.05,.38,.24);
       } else if(inspection) {
         // The panel pops, rises and moves back towards the windshield, out of
         // the radio's way, staying low enough to remain in frame.
@@ -1725,12 +1786,18 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
         if(id!=='plugs'&&id!=='restore')level.support=0;
       }
     }
-    if(fitted) {
-      const out=inspection?move(.10,.56):id==='close'?1-move(.43,.78):
-        id==='trial'?1-window(.05,.36,.71,.96):0;
+    if(id==='close') {
+      // A bare display for comparing the edge with the fixed controls. Keep it
+      // visibly forward of the trim so it cannot imply a seating position.
+      // Bracket geometry, cable routing and mounting depth are unverified.
+      sample.position.set(0,210,118);
+      receiver.visible=collar.visible=false;
+      bay.visible=true;
+    } else if(fitted) {
+      const out=inspection?move(.10,.56):id==='trial'?1-window(.05,.36,.71,.96):0;
       const spread=inspection?move(.52,.95):0;
       inCabin(out,1,spread);
-      if(id==='close'||id==='trial'){
+      if(id==='trial'){
         pulse(link,.01,.47,.62);pulse(tabs,.33,.66);pulse(hazard,.49,.83,.65);
       }
     }
@@ -1873,13 +1940,13 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
       target('Right vent tab',sliders[1],0,5.8,14.9),
       target('Lower screen edge',sample,0,-145,1.2)
     ],
-    close:[null,null,trialScreen], // No doors or trunk in this view.
+    close:[null,null,null], // The fixed display comparison establishes no cable path.
     checkdrive:[
       hazardKey,
       target('Radio display',sample,0,0,1.9),
       null
     ],
-    plugs:[target('Padded support',rest,0,0,70),null,null],
+    plugs:[null,null,null], // No pointers to an actual connector or release point.
     restore:[
       target('Padded support',rest,0,0,70),
       target('Original radio',stock,0,126,1.4),
@@ -1905,7 +1972,17 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
     cutaway=cut;
     return changed;
   }
-  return {root,update,study,focus,walkFocus,setAspect,detail,kitView,kitStudy,sightline};
+  function plugView(p){
+    // The jump is an editing cut into an illustrated rear view. Do not blend
+    // through the windshield or move the factory radio to get this perspective.
+    if(p>=.60){
+      const u=ease((p-.60)/.30);
+      return [167+21*u,16+5*u,0,1.12,-1.22,3.55,4.63];
+    }
+    const u=ease(p/.34), prepare=ease((p-.305)/.175);
+    return [17+14*u-13*prepare,9+2*u+3*prepare,1.43*prepare,.55-1.04*prepare,.27+.89*prepare,6.18-.3*u+.08*prepare,9.05+.42*prepare];
+  }
+  return {root,update,study,focus,walkFocus,setAspect,detail,kitView,kitStudy,sightline,plugView};
 }
 
 
