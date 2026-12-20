@@ -321,9 +321,9 @@ function destroy(scene){
  materials.forEach(m=>{Object.values(m).forEach(v=>{if(v?.isTexture)textures.add(v)});m.dispose()});
  geometries.forEach(g=>g.dispose());textures.forEach(t=>t.dispose());
 }
-const sedanModule=()=>import('./models/sedan.js?v=54');
-const dashModule=()=>import('./models/dash.js?v=54');
-const pickerModule=()=>import('./models/pick.js?v=54');
+const sedanModule=()=>import('./models/sedan.js?v=55');
+const dashModule=()=>import('./models/dash.js?v=55');
+const pickerModule=()=>import('./models/pick.js?v=55');
 export async function buildModel(host,lessonId,valid=()=>true){
  const locationOnly=locationSubjects.has(lessonId),ground=!!groundViews[lessonId];
  const id=({off:'minus',reconnect:'minus',restore:'look'})[lessonId]||lessonId;
@@ -331,11 +331,11 @@ export async function buildModel(host,lessonId,valid=()=>true){
  const car=ground||carIds.has(id)&&!detailIds.has(id)&&!testIds.has(id),dash=dashIds.has(id)||id==='plugs';
  const cabin=locationOnly?null:cabinScenes[id];
  const cabinModule=cabin?await dashModule():null;
- const benchModule=()=>import('./models/bench.js?v=54');
+ const benchModule=()=>import('./models/bench.js?v=55');
  const importContextCar=async()=> (await sedanModule()).makeSedan(T);
- const detailsModule=()=>import('./models/detail.js?v=54');
+ const detailsModule=()=>import('./models/detail.js?v=55');
  const [lib,{createPicker}]=await Promise.all([
-  ground?sedanModule():detailIds.has(id)?detailsModule():testIds.has(id)?import('./models/cameras.js?v=54'):car?sedanModule():dash?dashModule():benchModule(),
+  ground?sedanModule():detailIds.has(id)?detailsModule():testIds.has(id)?import('./models/cameras.js?v=55'):car?sedanModule():dash?dashModule():benchModule(),
   pickerModule()
  ]);
  const dashRefit=id==='close'&&host.closest('.studio')?.dataset.refit==='dash';
@@ -351,7 +351,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
  studioLights(scene,car);renderer.toneMappingExposure=1.05;
  // The camera jig and brushed case are lit by the same softboxes as the cabin.
  if(id==='avm'){scene.environmentIntensity=.94;renderer.toneMappingExposure=1.01}
- const survey=car && !ground && id!=="home"?await import('./models/survey.js?v=54'):null;
+ const survey=car && !ground && id!=="home"?await import('./models/survey.js?v=55'):null;
  if(!active()){destroy(scene);return}
  const rail=rails[id]||survey?.surveyRail?.(id);
  const receiverMaker=dash&&['kit','mount','trial','checkdrive'].includes(id)?(await benchModule()).makeBench:null;
@@ -648,6 +648,9 @@ export async function buildModel(host,lessonId,valid=()=>true){
   // Ease toward a safe destination, then constrain the intermediate frame
   // too. A moving target must stay visible even while the lens catches up.
   const target=part?.bounds;
+  // The separate stand is the whole subject of this instruction. Keep
+  // the radio as context in Guided, but let a tap move in on the stand.
+  if(lessonId==='plugs'&&f.index===2&&target)group=null;
   const bounds=group&&target?{
    l:Math.min(group.l,target.l),r:Math.max(group.r,target.r),
    t:Math.min(group.t,target.t),b:Math.max(group.b,target.b)
@@ -781,7 +784,13 @@ export async function buildModel(host,lessonId,valid=()=>true){
   const establishing=intro<1&&id!=='park'&&id!=='rear';
   const silhouetteBox=establishing?silhouette(contextCar):
    freeStanding&&intro>=1?silhouette(subject.root):silhouette(subject.frameParts);
+  // Reserve a little travel for tapped instructions even when a complete
+  // assembly already fills the usable space. Manual zoom remains independent.
+  const framingRoom=freeStanding&&!inspecting ? .94 : 1;
   const fit=boundView(silhouetteBox,safe,1,0,0);
+  if(silhouetteBox&&framingRoom<1){
+   fit.z*=framingRoom;fit.x*=framingRoom;fit.y*=framingRoom;
+  }
   framingScale=punch*fit.z;framingX=fit.x;framingY=fit.y;
   applyLens(zoom,tx,ty);
   followPart(safe,frameStart,toScreen(silhouetteBox,fit));

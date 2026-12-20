@@ -2287,7 +2287,7 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
   // These subjects move relative to each other. Fit them as a set without
   // including the windshield, the entire instrument panel or the floor.
   const frameParts=lesson==='kit'?[stock,sample,receiver]:
-    lesson==='plugs'?[stock,supportPad]:
+    lesson==='plugs'?[stock,plugPrep]:
     lesson==='size'?[paper]:
     lesson==='cover'?[cap,panelTool]:
     lesson==='screws'?[wrench,rest]:null;
