@@ -306,8 +306,9 @@ function destroy(scene){
  materials.forEach(m=>{Object.values(m).forEach(v=>{if(v?.isTexture)textures.add(v)});m.dispose()});
  geometries.forEach(g=>g.dispose());textures.forEach(t=>t.dispose());
 }
-const sedanModule=()=>import('./models/sedan.js?v=46');
-const dashModule=()=>import('./models/dash.js?v=46');
+const sedanModule=()=>import('./models/sedan.js?v=47');
+const dashModule=()=>import('./models/dash.js?v=47');
+const pickerModule=()=>import('./models/pick.js?v=47');
 export async function buildModel(host,lessonId,valid=()=>true){
  const locationOnly=locationSubjects.has(lessonId),ground=!!groundViews[lessonId];
  const id=({off:'minus',reconnect:'minus',restore:'look'})[lessonId]||lessonId;
@@ -315,10 +316,13 @@ export async function buildModel(host,lessonId,valid=()=>true){
  const car=ground||carIds.has(id)&&!detailIds.has(id)&&!testIds.has(id),dash=dashIds.has(id)||id==='plugs';
  const cabin=locationOnly?null:cabinScenes[id];
  const cabinModule=cabin?await dashModule():null;
- const benchModule=()=>import('./models/bench.js?v=46');
+ const benchModule=()=>import('./models/bench.js?v=47');
  const importContextCar=async()=> (await sedanModule()).makeSedan(T);
- const detailsModule=()=>import('./models/detail.js?v=46');
- const lib=await (ground?sedanModule():detailIds.has(id)?detailsModule():testIds.has(id)?import('./models/cameras.js?v=46'):car?sedanModule():dash?dashModule():benchModule());
+ const detailsModule=()=>import('./models/detail.js?v=47');
+ const [lib,{createPicker}]=await Promise.all([
+  ground?sedanModule():detailIds.has(id)?detailsModule():testIds.has(id)?import('./models/cameras.js?v=47'):car?sedanModule():dash?dashModule():benchModule(),
+  pickerModule()
+ ]);
  const trimDetails=id==='close'?await detailsModule():null;
  if(!active())return;
  init();
@@ -329,7 +333,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
  studioLights(scene,car);renderer.toneMappingExposure=1.05;
  // The camera jig and brushed case are lit by the same softboxes as the cabin.
  if(id==='avm'){scene.environmentIntensity=.94;renderer.toneMappingExposure=1.01}
- const survey=car && !ground && id!=="home"?await import('./models/survey.js?v=46'):null;
+ const survey=car && !ground && id!=="home"?await import('./models/survey.js?v=47'):null;
  if(!active()){destroy(scene);return}
  const rail=rails[id]||survey?.surveyRail?.(id);
  const receiverMaker=dash&&['kit','mount','trial','checkdrive'].includes(id)?(await benchModule()).makeBench:null;
@@ -377,8 +381,32 @@ export async function buildModel(host,lessonId,valid=()=>true){
  const marker=document.createElement('div');marker.className='targetSpot';marker.hidden=true;
  marker.innerHTML='<i></i><span></span>';marker.setAttribute('aria-hidden','true');host.append(marker);
  const label=marker.lastElementChild;
- canvas.setAttribute('aria-label','3D model. Drag or use arrow keys to turn. Pinch or scroll to zoom. Two fingers, right-drag or Shift and drag to move. Double-tap or press Home to reset.');canvas.tabIndex=0;
- let az=0,el=0,zoom=1,p=0,inspecting=false,dirty=true,down=null,dead=false;
+ const partLabel=document.createElement('button');partLabel.type='button';partLabel.className='studio-part-label';partLabel.hidden=true;
+ const partStatus=document.createElement('span');partStatus.setAttribute('role','status');
+ partStatus.style.cssText='position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap';
+ host.append(partLabel,partStatus);
+ let labelPointer=null,labelReleased=false;
+ const picker=createPicker(T,camera,name=>{
+  const restoreFocus=!name&&document.activeElement===partLabel;
+  labelPointer=null;labelReleased=false;
+  partLabel.hidden=!name;partLabel.textContent=name;partStatus.textContent=name||'Part selection cleared';
+  if(name){partLabel.dataset.picked=name;canvas.dataset.picked=name;partLabel.setAttribute('aria-label',name+'. Clear part selection');}
+  else{delete partLabel.dataset.picked;delete canvas.dataset.picked;partLabel.removeAttribute('aria-label');}
+  if(restoreFocus)canvas.focus({preventScroll:true});
+  redraw();
+ });
+ // A touch can synthesize a click on the chip that appeared under its canvas
+ // release. Dismiss only after a separate pointer gesture on the chip itself.
+ partLabel.onpointerdown=e=>{labelReleased=false;labelPointer=e.button===0&&e.isPrimary?e.pointerId:null;};
+ partLabel.onpointerup=e=>{labelReleased=labelPointer===e.pointerId;labelPointer=null;};
+ partLabel.onpointercancel=()=>{labelPointer=null;labelReleased=false;};
+ partLabel.onclick=e=>{
+  const keyboard=e.detail===0&&!e.pointerType&&!e.sourceCapabilities?.firesTouchEvents;
+  const dismiss=labelReleased||keyboard;labelReleased=false;
+  if(dismiss){picker.clear();canvas.focus({preventScroll:true});}
+ };
+ canvas.setAttribute('aria-label','3D model. Tap a part to identify it. Use Enter to identify the part at the center, or Escape to clear. Drag or use arrow keys to turn. Pinch or scroll to zoom. Two fingers, right-drag or Shift and drag to move. Double-tap or press Home to reset.');canvas.tabIndex=0;
+ let az=0,el=0,zoom=1,p=0,inspecting=false,dirty=true,down=null,tap=null,pickContext=0,dead=false;
  let spoken=0,shadowReady=false,shadowStudy=false,shadowPose=-1,shadowTime=-1,shadowContext=-1;
  // v26: one drag turns, pinch or wheel zooms, two fingers or right-drag move,
  // all at once. pan3 is the turning pivot in world space.
@@ -483,6 +511,8 @@ export async function buildModel(host,lessonId,valid=()=>true){
   camera.position.set(x+d*Math.sin(phi)*Math.cos(alpha),y+d*Math.sin(alpha),z+d*Math.cos(phi)*Math.cos(alpha));
   camera.lookAt(x,y,z);camera.updateMatrixWorld();
   extras?.(inspecting?1-p:p,camera);
+  if(picker.setRoots([zone?inserts[zone].root:pull?removal.root:model.root,zone||pull?null:contextCar])){tap=null;pickContext++;}
+  picker.refresh();
   // A camera move alone does not invalidate a shadow cast from the fixed key.
   const castPose=!stationary||inspecting?p:0;
   const castTime=!inspecting&&(moving.narrated||context&&intro<1)?spoken:0;
@@ -555,7 +585,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
    scene.environmentIntensity=(id==='avm'?.94:car?.91:.86)*(a==='bright'?1.4:1);
    renderer.toneMappingExposure=a==='bright'?1.17:id==='avm'?1.01:1.05;
   }
-  if(a==='reset'){stopEase();fingers.clear();pinch=down=null;zoom=goal=1;az=el=tx=ty=0;pan3.set(0,0,0);twisting=false;twistSum=0;highRes()}
+  if(a==='reset'){stopEase();picker.clear();fingers.clear();pinch=down=tap=null;zoom=goal=1;az=el=tx=ty=0;pan3.set(0,0,0);twisting=false;twistSum=0;highRes()}
   if(a==='near'||a==='far'){glide((easing?goal:zoom)*(a==='near'?1.32:1/1.32));return}
   if(a==='left'||a==='right'){centrePivot();az+=a==='left'?22:-22}
   if(a==='above'){centrePivot();el=82-viewPose()[1]}
@@ -611,8 +641,18 @@ export async function buildModel(host,lessonId,valid=()=>true){
   tx=ty=0;
  }
  canvas.oncontextmenu=e=>e.preventDefault();
+ function pickAt(x,y,contextAtPress){
+  if(dead||lost||!host.isConnected)return;
+  draw();
+  if(contextAtPress!==pickContext)return;
+  const bounds=canvas.getBoundingClientRect();
+  if(!bounds.width||!bounds.height)return;
+  picker.hit(2*(x-bounds.left)/bounds.width-1,1-2*(y-bounds.top)/bounds.height);
+ }
  canvas.onpointerdown=e=>{
   if(e.button>2||fingers.size>1)return;
+  labelPointer=null;labelReleased=false;
+  tap=!fingers.size&&e.button===0&&!e.shiftKey?{id:e.pointerId,x:e.clientX,y:e.clientY,time:performance.now(),limit:e.pointerType==='touch'?5:3,context:pickContext}:null;
   stopEase();canvas.setPointerCapture(e.pointerId);
   fingers.set(e.pointerId,[e.clientX,e.clientY]);
   // Drag turns. Right or middle drag, or Shift and drag, moves.
@@ -622,6 +662,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
  };
  canvas.onpointermove=e=>{
   if(!fingers.has(e.pointerId)||!down)return;
+  if(tap?.id===e.pointerId&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>=tap.limit)tap=null;
   const [lastX,lastY]=fingers.get(e.pointerId);
   fingers.set(e.pointerId,[e.clientX,e.clientY]);
   if(pinch&&fingers.size===2){
@@ -652,6 +693,9 @@ export async function buildModel(host,lessonId,valid=()=>true){
  };
  canvas.onpointerup=canvas.onlostpointercapture=canvas.onpointercancel=e=>{
   if(!fingers.delete(e.pointerId))return;
+  const chosen=tap;tap=null;
+  if(e.type==='pointerup'&&chosen?.id===e.pointerId&&!fingers.size&&performance.now()-chosen.time<480&&
+     Math.hypot(e.clientX-chosen.x,e.clientY-chosen.y)<chosen.limit)pickAt(e.clientX,e.clientY,chosen.context);
   pinch=null;twisting=false;twistSum=0;
   const [left]=fingers;
   down=left?[...left[1],az,el,left[0],true,false,false]:null;
@@ -659,6 +703,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
  canvas.ondblclick=e=>{e.preventDefault();control('reset')};
   canvas.onwheel=e=>{
   if(!e.deltaY)return;
+  tap=null;
   e.preventDefault();
   const dy=e.deltaY*(e.deltaMode===1?14:e.deltaMode===2?host.clientHeight:1);
   const factor=Math.exp(clamp(-dy*(e.ctrlKey?.01:.0024),-.44,.44));
@@ -667,6 +712,8 @@ export async function buildModel(host,lessonId,valid=()=>true){
   else{stopEase();zoomAt(zoom*factor,...pointer)}
  };
  canvas.onkeydown=e=>{
+  if(e.key==='Escape'&&picker.clear()){e.preventDefault();e.stopPropagation();return;}
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();if(!e.repeat){draw();picker.hit(0,0);}return;}
   const move={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
   if(move){
    e.preventDefault();stopEase();
@@ -756,15 +803,15 @@ export async function buildModel(host,lessonId,valid=()=>true){
   stopEase();zoom=goal=clamp(v.zoom,.52,10);az=v.az;el=v.el;tx=v.tx;ty=v.ty;
   pan3.set(+v.px||0,+v.py||0,+v.pz||0);
   highRes();redraw()
- },locationOnly,hasStudy:!locationOnly&&typeof moving.study==="function",
+ },clearPick:()=>{tap=null;return picker.clear();},locationOnly,hasStudy:!locationOnly&&typeof moving.study==="function",
   render(t,study=false,seconds=spoken,scrub=false){
    if(!study&&seconds!==spoken){spoken=seconds;if(rail||context||moving.narrated||id==='minus')dirty=true}
    if(study&&(locationOnly||!moving.study))return;
-   if(study!==inspecting){inspecting=study;dirty=true}
+   if(study!==inspecting){picker.clear();tap=null;inspecting=study;dirty=true}
    else if(Math.abs(p-t)<.00003&&!dirty)return;
    p=t;dirty=true;if(scrub)redraw();else draw()
   },resize,
- dispose(){dead=true;cancelAnimationFrame(motionFrame);clearTimeout(restoreTimer);observer.disconnect();cancelAnimationFrame(tick);stopEase();clearTimeout(detailTimer);fingers.clear();hand.remove();canvas.oncontextmenu=canvas.ondblclick=canvas.onwheel=canvas.onpointerdown=canvas.onpointermove=canvas.onpointerup=canvas.onkeydown=canvas.onlostpointercapture=canvas.onpointercancel=null;marker.remove();canvas.remove();destroy(scene);renderer.renderLists.dispose();}};
+ dispose(){dead=true;cancelAnimationFrame(motionFrame);clearTimeout(restoreTimer);observer.disconnect();cancelAnimationFrame(tick);stopEase();clearTimeout(detailTimer);fingers.clear();picker.dispose();delete canvas.dataset.picked;partLabel.remove();partStatus.remove();hand.remove();canvas.oncontextmenu=canvas.ondblclick=canvas.onwheel=canvas.onpointerdown=canvas.onpointermove=canvas.onpointerup=canvas.onkeydown=canvas.onlostpointercapture=canvas.onpointercancel=null;marker.remove();canvas.remove();destroy(scene);renderer.renderLists.dispose();}};
 }
 
 
@@ -910,6 +957,7 @@ function establish(scene,model,car,id){
     chock.rotation.y=-end*Math.PI/2;
     chock.position.set(.7975*side+end*.087,.009,-1.385+end*.129);
     chock.userData.end=end;
+    chock.userData.pickLabel=(end>0?'Front':'Rear')+' wheel chock · '+(side>0?'driver side':'passenger side');
     pads.add(chock)
   }
  }
@@ -1081,6 +1129,7 @@ function createGroundStudy(T, root, id) {
     for(const [j,x] of [-.77,-.26,.26,.77].entries()){
       const squared=j<2;
       const camera=group(tray,x,.119,squared?.054:.075);
+      camera.userData.pickLabel=(squared?'Square-housing':'Cylindrical')+' kit camera '+(j%2+1)+' · loose example';
       solid(camera,squared?square:barrel,shell,0,0,0);
       if(squared)solid(camera,collar,shell,0,0,.068);
       solid(camera,rim,rings,0,0,.081);
@@ -1110,6 +1159,7 @@ function createGroundStudy(T, root, id) {
     });
     const waves=[0,pi/2,pi,-pi/2].map((yaw,i)=>{
       const plane=face(study,0,.012,0,pi/2,yaw);
+      plane.userData.pickLabel=['Front','Driver-side','Rear','Passenger-side'][i]+' clearance reference';
       // Local up on the horizontal plane points away from the centre.
       const arrow=patch(plane,0,0,1.32,.66,0x14786e,0,ink);
       return [arrow,i%2?1.27:2.66];
@@ -1126,6 +1176,7 @@ function createGroundStudy(T, root, id) {
     // Nissan 2025 manual pp. 518–519. Body envelope excludes mirrors
     // and plate bracket. Axle stations match makeSedan, in metres.
     function span(o,n,caption,extension,width){
+      o.userData.pickLabel=caption;
       const pieces=[];
       const add=(x,y,w,h,c,order=0,map=null)=>{
         const part=patch(o,x,y,w,h,c,order,map);
@@ -1166,6 +1217,7 @@ function createGroundStudy(T, root, id) {
     // A single, unbroken example floor marking. A moving glint traces it.
     // Do not synthesize a stitched camera feed or a calibration result.
     const floor=face(study,1.34,.012,0);
+    floor.userData.pickLabel='Continuous example line · seam check';
     const bed=patch(floor,0,0,5.24,.138,0x132f3c);
     const line=patch(floor,0,0,5.22,.071,0xfff7d4,1);
     const sheen=wash(false,[[0,0],[.28,.32],[.5,1],[.72,.32],[1,0]]);
@@ -1183,6 +1235,7 @@ function createGroundStudy(T, root, id) {
   // The alternate is a visual comparison only. No user-selectable points.
   const prints=id==='mats';
   const board=face(study,1.91,.41,0,pi*.36);
+  board.userData.pickLabel=prints?'Calibration target print comparison':'Example target corner visibility comparison';
   framedPanel(board,4.24,1.33);
   const artwork=texture(2048,640,(c,w,h)=>{
     const round=(x,y,a,b,r,color)=>{

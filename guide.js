@@ -51,6 +51,28 @@ for(const page of pages){
  }
 }
 const prepSteps=steps.slice(0,12),installSteps=steps.slice(12);
+// Stable scene IDs retain bookmarks, verified text, evidence and model poses.
+// Installation navigation only targets complete jobs. Prep and recovery stay separate.
+const jobs=[
+ ['Remove the factory radio','Trim cover, four screws and plugs','cover screws plugs'],
+ ['Fit the new screen','Frame, support and sightlines','mount trial'],
+ ['Match the radio connections','Harness, antenna, USB and microphone','main antenna usb'],
+ ['Label the camera leads','360° input and all four cables','avm label'],
+ ['Test the radio and controls','Power, audio and steering buttons','reconnect function'],
+ ['Test all four cameras','Activation, views and automatic Reverse','activation lens reverse'],
+ ['Measure cable reach','Cable lengths, front grille and trunk','length front rear'],
+ ['Check the mirrors and camera views','Door seals, mirror clearance and temporary views','door boot mirror fix'],
+ ['Refit and check the trim','Mounts, screen, doors and trunk','permanent close mounted'],
+ ['Calibrate the cameras','Cloths, measurements, targets and image seams','space mats dimensions corners seams'],
+ ['Run the final parked checks','Warnings, controls and rear visibility','checkdrive']
+].map(([title,summary,keys],i)=>({title,summary,ids:keys.split(' '),number:i+1}));
+if(jobs.flatMap(j=>j.ids).join()!==installSteps.map(s=>s.id).join())throw Error('Installation scenes are out of order');
+const jobStarts=jobs.map(j=>installSteps.find(s=>s.id===j.ids[0]));
+for(const job of jobs)for(const id of job.ids){
+ const scene=installSteps.find(s=>s.id===id);
+ scene.tag='Step '+job.number;
+ scene.job=job;
+}
 const checkable=steps.filter(s=>!altimaEvidence.get(s.id).hold);
 const byId=new Map(pages.map(s=>[s.id,s])), groups=[...guide,{name:"Tool tray",steps:tools}];
 const key="altimaSolo_2", state={done:[],proof:{},fields:{},voice:"",last:"look"};
@@ -84,7 +106,7 @@ const allowed=s=>s.gate<=0||unmet(s.gate)<0;
 state.done=state.done.filter(id=>byId.has(id)&&!altimaEvidence.get(id).hold&&allowed(byId.get(id)));
 const isStep=s=>steps.includes(s);
 const itemHref=(id,title)=>'<a href="#'+id+'">'+esc(title)+'</a>';
-const stepName=s=>isStep(s)?s.tag+" of "+(prepSteps.includes(s)?prepSteps.length:installSteps.length):s.tag;
+const stepName=s=>isStep(s)?s.tag+" of "+(prepSteps.includes(s)?prepSteps.length:jobs.length):s.tag;
 function backTo(){return byId.has(returnId)&&returnId!==current?.id?returnId:state.last||"look"}
 const labels=["Warnings & side indicators","Front USB-A wired data","Front USB-C wired data","Steering buttons & calls","AM/FM, speakers & shutoff","Automatic live rear view","Windows, locks & mirrors","Hazards, handles & trunk","AUX input, if fitted","Rear sonar tone and displays","Camera guide lines, if fitted","Factory settings and SiriusXM","NissanConnect status, if fitted"];
 function reference(s,url){
@@ -238,7 +260,7 @@ function refresh(){
  $("srResume").href="#"+last.id;
  $("srResume").hidden=!resume;
  $("srResume").textContent="Resume "+last.tag.toLowerCase()+" · "+walkthrough.title(last);
- $("srCount").textContent=checkable.filter(s=>state.done.includes(s.id)).length+' / '+checkable.length+' checks';
+ $("srCount").textContent=state.done.length?checkable.filter(s=>state.done.includes(s.id)).length+' / '+checkable.length+' checks':jobs.length+' steps · Tap a part in 3D';
  $("srFit").textContent=completed(0)?'Review fit checks':'Check fit before buying';
 
 }
@@ -343,10 +365,20 @@ function buildStep(s,expanded=false){
  const lessonPath=taskPath;
  const sequence=!refFrom&&isStep(s)&&!taskPath.startsWith('demo/')&&!entry.preview;
  const nextLesson=steps[ix+1];
+ const job=s.job&&!refFrom?s.job:null;
+ const segment=job?.ids.indexOf(s.id);
+ const after=job&&job.ids[segment+1];
+ // New scene mounts always go through render/buildStep, including the safety banner.
+ function cue(id,time=0,auto=false){
+  if(!job?.ids.includes(id)||visiblePath!==lessonPath)return;
+  visit(id,{fresh:true,replace:true,auto,cueTime:time});
+ }
  const keepGoing=sequence&&s.gate===0&&!s.stop&&nextLesson?.gate===0;
  studio.launch(s,stopRead,places.get(lessonPath),{
   to:move,resume:resumeTask,
-  auto:playOnEntry,expanded,
+  auto:playOnEntry,expanded,job,cue,
+  // A demonstration can run across views in this job. Stop at every new safety gate.
+  continueScene:after&&s.gate===nextLesson?.gate?()=>cue(after,0,true):null,
   advance:keepGoing?()=>{if(visiblePath===lessonPath&&!document.hidden)watch(nextLesson.id,true)}:null
  });
  playOnEntry=false;
@@ -369,8 +401,8 @@ function buildStep(s,expanded=false){
  if($("markComplete"))$("markComplete").onchange=e=>{
  state.done=e.target.checked?[...new Set([...state.done,s.id])]:state.done.filter(k=>k!==s.id);save();refresh();};
  if($("read")){$("read").onclick=()=>narrate(s);voiceOptions();$("voice").onchange=e=>{stopRead();state.voice=e.target.value;save();}}
-  const list=inTray?tools:prepSteps.includes(s)?prepSteps:isStep(s)?installSteps:recovery;
- const i=list.indexOf(s),prev=list[i-1],next=list[i+1];
+  const list=inTray?tools:prepSteps.includes(s)?prepSteps:isStep(s)?jobStarts:recovery;
+ const i=s.job?s.job.number-1:list.indexOf(s),prev=list[i-1],next=list[i+1];
  const end=s.id==='off'?'cover':isStep(s)?"finished":backTo();
  if(evidence.hold||s.id==='baseline')$('stepHost').querySelector('.help-copy').prepend(altimaEvidence.card(s.id));
  for(const k of ["previousStep"]){$(k).href="#"+(prev?.id||(isStep(s)?"home":backTo()));$(k).textContent=prev?"Previous":isStep(s)?"Home":"Return";}
@@ -467,7 +499,7 @@ function resumeTask(action){
 }
 function watch(id,replace=false){visit(id,{auto:true,replace,fresh:true})}
 function move(path){visit(path)}
-function visit(path,{replace=false,auto=false,fresh=false,root=false}={}){
+function visit(path,{replace=false,auto=false,fresh=false,root=false,cueTime=null}={}){
  if(path==='watch'){path='look';fresh=true}
  // The final link of an isolation reference returns to the exact entry that opened the chain.
  if(visiblePath.startsWith('ref/')&&path===refFrom){
@@ -496,6 +528,7 @@ function visit(path,{replace=false,auto=false,fresh=false,root=false}={}){
   places.set(path,{...old,inspection:old.inspection?.mode===mode?old.inspection:undefined,enlarged:places.get(taskPath)?.enlarged});
  }
  // Keep the selected branch with this history entry, including its animation view.
+ if(Number.isFinite(cueTime))places.set(path,{time:cueTime,enlarged:places.get(taskPath)?.enlarged});
  const next={altima18:true,path,trail,task,id:keyFor(),preview:dest?preview:entry.preview};
  history[replace?'replaceState':'pushState'](next,'','#'+path);
  render(next,auto,false,fresh);
@@ -512,8 +545,11 @@ function stepLink(s,active){
  const number=n?(prepSteps.includes(s)&&visiblePath!=='prep'?'P':'')+String(n).padStart(2,'0'):'!';
  return '<a class="indexRow" href="#'+s.id+'"'+(selected?' aria-current="step"':'')+'><span class="indexNum">'+number+'</span><span>'+esc(walkthrough.title(s))+'</span>'+(done?'<span class="doneTick" aria-label="Checked">✓</span>':'')+'</a>';
 }
-const indexTitles=[null,'Remove the factory radio','Fit the screen and cameras','Test the system','Plan the camera routes','Mount and reassemble','Calibrate the cameras','Run the final checks','Troubleshooting'];
-const indexNotes=[null,'Trim, screws and original plugs','Frame, vehicle harness and camera input','Power, controls and camera feeds','Front, rear and both mirrors','Secure the hardware and close panels','Targets, measurements and stitched views','Inspect the finished installation while parked','Diagnose a fault or restore original equipment'];
+function jobLink(job,anchor,id=job.ids[0]){
+ const here=state.visited&&job.ids.includes(anchor.id);
+ const done=job.ids.every(k=>state.done.includes(k));
+ return '<a class="indexRow job47" href="#'+id+'"'+(here?' aria-current="step"':'')+'><span class="indexNum">'+String(job.number).padStart(2,'0')+'</span><span><strong>'+esc(job.title)+'</strong><small>'+esc(job.summary)+'</small></span><span aria-hidden="true">'+(done?'✓':'›')+'</span></a>';
+}
 const indexTerms=text=>text.toLowerCase().normalize('NFKD').replace(/\p{M}/gu,'').replace(/[^a-z0-9]+/g,' ').trim();
 function installationLinks(active){
  const prep=prepSteps.includes(active);
@@ -536,16 +572,17 @@ function showIndex(focus=false){
   const specials={baseline:'shifter clutch gear lever shift park center console',fault:"fuse window reset troubleshooting",reverse:"rear back up camera reverse",boot:"door jamb grommet connector",minus:"battery terminal clamp",kit:"order shopping fitment",layout:"parts price cost supplies",records:"recall vin nissan techinfo",checkdrive:"finish test"};
   const num=q.match(/^(?:(prep|p|step)\s*)?0*(\d+)$/);
   const keys=indexTerms(q).split(/\s+/).filter(Boolean);
-  const pool=num?.[1]==='step'?installSteps:visiblePath==='prep'||num?.[1]?prepSteps:installSteps;
-  const hits=num?pool.slice(+num[2]-1,+num[2]):(visiblePath==='prep'?prepSteps:[...installSteps,...recovery,...prepSteps]).filter(s=>{
-   const body=indexTerms([s.title,walkthrough.title(s),s.ch,s.id,...s.actions,s.caption,s.check,s.tip,s.use,s.tag,specials[s.id],altimaEvidence.get(s.id).detail].join(' '));
+  const pool=num?.[1]==='step'?jobStarts:visiblePath==='prep'||num?.[1]?prepSteps:jobStarts;
+  const rawHits=num?pool.slice(+num[2]-1,+num[2]):(visiblePath==='prep'?prepSteps:[...installSteps,...recovery,...prepSteps]).filter(s=>{
+   const body=indexTerms([s.title,s.job?.title,s.job?.summary,s.ch,s.id,...s.actions,s.caption,s.check,s.tip,s.use,s.tag,specials[s.id],altimaEvidence.get(s.id).detail].join(' '));
    return keys.length>0&&keys.every(k=>body.includes(k));
   }).sort((a,b)=>Number(indexTerms(walkthrough.title(b)).includes(indexTerms(q)))-Number(indexTerms(walkthrough.title(a)).includes(indexTerms(q))));
+  const hits=rawHits.filter((s,i)=>!s.job||rawHits.findIndex(t=>t.job===s.job)===i);
   const status='<p role="status">'+(hits.length?hits.length+(hits.length===1?' match':' matches'):'No matches. Try a step number or a shorter name.')+'</p>';
   if(visiblePath==='prep')results.innerHTML='<div class="hits chapterList">'+status+hits.map(s=>stepLink(s,anchor)).join('')+'</div>';
   else{
    const sets=[['Installation',hits.filter(s=>installSteps.includes(s))],['Prep',hits.filter(s=>prepSteps.includes(s))],['Troubleshooting',hits.filter(s=>recovery.includes(s))]];
-   results.innerHTML='<div class="hits chapterList steps45Hits">'+status+sets.filter(([,items])=>items.length).map(([name,items])=>'<section><h2>'+name+'</h2>'+items.map(s=>stepLink(s,anchor)).join('')+'</section>').join('')+'</div>';
+   results.innerHTML='<div class="hits chapterList steps45Hits">'+status+sets.filter(([,items])=>items.length).map(([name,items])=>'<section><h2>'+name+'</h2>'+items.map(s=>s.job?jobLink(s.job,anchor,s.id):stepLink(s,anchor)).join('')+'</section>').join('')+'</div>';
   }
   return;
  }
@@ -557,39 +594,12 @@ function showIndex(focus=false){
    section('Car & workspace',prepSteps.slice(0,4))+section('Parts & tools',prepSteps.slice(4,9))+
    '<div class="powerNote">Park, set the brake and chock the wheels. Turn the ignition off and move the key away. Confirm both Nissan wait times and the isolation method before touching any trim. If you can’t verify them, stop.</div>'+
    section('Power isolation',prepSteps.slice(9))+
-   '<a class="sectionJump" href="#cover">Step 1 · Remove the factory screen</a></div>';
+   '<a class="sectionJump" href="#cover">Step 1 · Remove the factory radio</a></div>';
   return;
  }
- results.innerHTML=installationLinks(anchor)+'<div class="chapterList steps45Chapters">'+guide.map((g,i)=>{
-  if(!i)return '';
-  const items=chapterItems(g,i),ns=items.map(s=>installSteps.indexOf(s)+1);
-  const span=ns[0]?(ns.length>1?String(ns[0]).padStart(2,'0')+'–'+String(ns.at(-1)).padStart(2,'0'):String(ns[0])):'Help';
-  const open=expanded===i;
-  const hasCurrent=state.visited&&items.includes(anchor);
-  return '<section data-section="'+i+'"'+(hasCurrent?' class="steps45Here"':'')+'><h2><button type="button" data-route="'+i+'" aria-expanded="'+open+'" aria-controls="chapter-'+i+'"><span>'+span+'</span><span class="steps45Name"><b>'+esc(indexTitles[i])+'</b><small>'+esc(indexNotes[i])+'</small></span><i aria-hidden="true"></i></button></h2>'+
-   '<div id="chapter-'+i+'"'+(open?'':' hidden')+'>'+items.map(s=>stepLink(s,anchor)).join('')+'</div></section>';
- }).join('')+'</div>';
+ results.innerHTML=installationLinks(anchor)+'<div class="chapterList jobs47">'+jobs.map(j=>jobLink(j,anchor)).join('')+
+  '<section class="recovery47"><h2>Help</h2>'+recovery.map(s=>stepLink(s,anchor)).join('')+'</section></div>';
 }
-function jumpToGroup(i,current=false){
- const section=results.querySelector('[data-section="'+i+'"]');
- if(!section)return;
- expanded=expanded===i&&!current?null:i;
- for(const button of results.querySelectorAll('button[data-route]')){
-  const show=Number(button.dataset.route)===expanded;
-  button.setAttribute('aria-expanded',String(show));
-  $(button.getAttribute('aria-controls')).hidden=!show;
- }
- const position=current?section.querySelector('[aria-current="step"]'):null;
- const pad=find.parentElement.getBoundingClientRect().bottom+6;
- const sectionTop=section.getBoundingClientRect().top;
- const focusTop=position?.getBoundingClientRect().top||0;
- if(expanded!==null||sectionTop<pad||sectionTop>innerHeight-56)
-  window.scrollBy({top:Math.max(sectionTop-pad,focusTop-Math.max(pad+10,innerHeight*.4)),behavior:'instant'});
-}
-results.addEventListener('click',e=>{
- const b=e.target.closest('button[data-route]');
- if(b){jumpToGroup(+b.dataset.route);b.focus({preventScroll:true})}
-});
 function accordions(root,selector){
  root.addEventListener('click',e=>{
   const title=e.target.closest('summary'),item=title?.parentElement;
@@ -645,7 +655,7 @@ function positionHeader(s){
  backLink.hidden=visiblePath==='home';backLink.classList.toggle('noTrail',!hasParent);
  backLink.href='#'+target;backLink.textContent=target==='home'?'Overview':hasParent?'Back':describe(target);
  backLink.onclick=e=>{e.preventDefault();back()};
- direct.hidden=visiblePath==='home'||target===taskPath||visiblePath===taskPath||(!state.visited&&!state.done.length&&taskPath==='look');
+ direct.hidden=visiblePath==='parts'||visiblePath==='home'||target===taskPath||visiblePath===taskPath||(!state.visited&&!state.done.length&&taskPath==='look');
  direct.href='#'+taskPath;direct.textContent=pageStep(taskPath).tag;
  direct.setAttribute('aria-label',direct.textContent+' · Resume guide');
  direct.onclick=e=>{e.preventDefault();if(entry.trail.includes(taskPath))resumeTask();else visit(taskPath)};
@@ -796,7 +806,11 @@ function render(next,auto=false,restore=false,fresh=false){
  if(id==='parts'&&snap?.parts)for(const el of $('shoppingPanel').querySelectorAll('.partRow'))el.open=snap.parts.includes(el.dataset.part);
  if(gallery&&snap&&$('sceneQuery')){$('sceneQuery').value=snap.query;$('sceneQuery').oninput()}
  const y=lesson?0:snap?.y||0;
- if(id==='steps'&&!snap&&!find.value&&installSteps.includes(pageStep(entry.trail.at(-1)||'')))requestAnimationFrame(()=>{if(entry===next)jumpToGroup(guide.findIndex(g=>g.steps.includes(pageStep(taskPath))),true)});
+ if(id==='steps'&&!snap&&!find.value&&installSteps.includes(pageStep(entry.trail.at(-1)||'')))requestAnimationFrame(()=>{
+  if(entry!==next)return;
+  const row=results.querySelector('.job47[aria-current]');
+  if(row&&row.getBoundingClientRect().bottom>innerHeight-20)row.scrollIntoView({block:'center'});
+ });
   window.scrollTo({top:y,behavior:'instant'});
  if(!lesson&&snap?.focus)requestAnimationFrame(()=>{if(entry===next)[...document.querySelectorAll('main a[href^="#"]')].find(a=>a.hash===snap.focus&&a.getClientRects().length)?.focus({preventScroll:true})});
  if(!lesson&&y)requestAnimationFrame(()=>{
@@ -833,6 +847,7 @@ document.addEventListener('click',e=>{
   const dest=href.slice(1);
   if(a.id==='startBtn')visit('cover',{fresh:true});
   else if(a.dataset.watch)watch(a.dataset.watch);
+  else if(a.matches('.job47,#nextStep,#previousStep')&&pageStep(dest)?.job)visit(dest,{fresh:true});
   else if(dest===taskPath&&visiblePath!==taskPath&&entry.trail.includes(taskPath))resumeTask();
   else visit(dest);
  }else if(imageSource('zoom/'+href)){

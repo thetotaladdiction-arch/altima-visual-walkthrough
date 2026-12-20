@@ -518,9 +518,9 @@ html.sr body .studio.lesson .lessonText.timedInstructions .guideMoment[aria-curr
  color:#fafbff;border-left-color:#67efdc;background:linear-gradient(100deg,#103033,rgba(24,53,66,.24));font-weight:525
 }
 html.sr body .studio.lesson .lessonText.timedInstructions .guideMoment[aria-current] .momentStamp>*{color:#8cf8e7}
-html.sr body .studio.lesson .lessonText.timedInstructions .guideMoment:nth-child(5){color:#ffe3bf}
-html.sr body .studio.lesson .lessonText.timedInstructions .guideMoment:nth-child(5)[aria-current]{background:#342526;border-color:#efbb78}
-html.sr body .studio.lesson .lessonText.timedInstructions .guideMoment:nth-child(5) .momentStamp>*{color:#ffc986}
+html.sr body .studio.lesson .lessonText.timedInstructions .guideMoment[data-cue-number="4"]{color:#ffe3bf}
+html.sr body .studio.lesson .lessonText.timedInstructions .guideMoment[data-cue-number="4"][aria-current]{background:#342526;border-color:#efbb78}
+html.sr body .studio.lesson .lessonText.timedInstructions .guideMoment[data-cue-number="4"] .momentStamp>*{color:#ffc986}
 html.sr body .studio.lesson.largerType .lessonText.timedInstructions button.guideMoment{font-size:1.4rem}
 html.sr body .studio.lesson .lessonText.timedInstructions button.guideMoment:focus-visible{outline:2px solid #bdc3ff;outline-offset:-3px}
 @media(hover:hover){
@@ -543,3 +543,167 @@ html.sr body .studio.lesson .timedInstructions .momentClock{letter-spacing:-.02e
 html.sr body .studio.lesson:not(.wide-view) .guideTools.transport .lessonText.timedInstructions .lessonTag {padding-inline:1px}
 html.sr body .shop41 .pickArt img{width:100%;height:auto;display:block;border-radius:5px}
 html.sr body .studio.lesson .timedInstructions .guideMoment:last-of-type{border-bottom-color:transparent}
+/* Instance label stays in the picture and away from the view and sound controls. */
+html.sr body .studio .model-render button.studio-part-label:not([hidden]) {
+ position:absolute!important;top:max(7px,env(safe-area-inset-top,0px));bottom:auto;left:50%;right:auto;
+ transform:translateX(-50%);display:flex!important;gap:10px;align-items:center;
+ width:max-content;max-width:calc(100% - 24px);min-height:38px;height:auto;z-index:26;
+ font:600 clamp(.8rem,1.8vw,.95rem)/1.25 DM,system-ui,sans-serif;letter-spacing:0;
+ background:#0b1823f7;color:#f1ffff;border:1px solid #6aedda;border-radius:12px;
+ box-shadow:0 3px 14px #0006;padding:7px 12px;text-wrap:balance;pointer-events:auto;cursor:pointer;
+}
+html.sr body .studio .model-render button.studio-part-label::after {content:'×';color:#75ffed;font:400 1.22rem/1 system-ui}
+html.sr body .studio .model-render button.studio-part-label[hidden]{display:none!important}
+html.sr body .studio .model-shell:has(.studio-part-label[data-picked]) :is(.targetSpot,.model-flag){visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+
+/* Buying list product and inventory layout */
+html.sr body main #shoppingPanel .shop41.shop47 {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 720px;
+}
+html.sr body main #shoppingPanel .shop47 .shop47Products {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(8px, 2vw, 16px);
+  margin: 1rem 0;
+}
+html.sr body main #shoppingPanel .shop47 .shop47Products > li {
+  min-width: 0;
+  padding: 0;
+}
+html.sr body main #shoppingPanel .shop47 .shop47Products > li::before {
+  content: none;
+}
+html.sr body main #shoppingPanel .shop47 .shop47Product {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #525b71;
+  border-radius: 13px;
+  background: #1b2130;
+  color: #f4f8fd;
+  text-decoration: none;
+}
+html.sr body main #shoppingPanel .shop47 .shop47Product > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 1;
+  object-fit: cover;
+  object-position: center 58%;
+  background: #232935;
+}
+html.sr body main #shoppingPanel .shop47Products > li:nth-child(2) .shop47Product > img {
+  object-position: center bottom;
+}
+html.sr body main #shoppingPanel .shop47 .shop47ProductText {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  flex: 1;
+  gap: .25rem;
+  padding: clamp(.55rem, 2.3vw, .9rem);
+  border-top: 1px solid #525b71;
+  font-size: clamp(.78rem, 2.9vw, .92rem);
+  line-height: 1.24;
+}
+html.sr body main #shoppingPanel .shop47 .shop47ProductText strong {
+  color: #f4f8fd;
+  font-size: 1.08em;
+  line-height: 1.18;
+}
+html.sr body main #shoppingPanel .shop47 .shop47ProductText > span {
+  color: #c5cfdf;
+}
+html.sr body main #shoppingPanel .shop47 .shop47ProductText > b {
+  padding-block: .15rem;
+  color: #fbfbff;
+  font-variant-numeric: tabular-nums;
+}
+html.sr body main #shoppingPanel .shop47 .shop47ProductText .shop47Store {
+  color: #99f1df;
+  font-weight: 670;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+html.sr body main #shoppingPanel .shop47 .shop47Product:focus-visible {
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  html.sr body main #shoppingPanel .shop47 .shop47Product:hover {
+    border-color: #a0e7da;
+    background: #262f42;
+  }
+}
+html.sr body main #shoppingPanel .shop47 .shop47Cut {
+  margin: 1.1rem 0;
+  padding: .85rem 1rem;
+  border: 1px solid #705644;
+  border-radius: 12px;
+  background: #261f24;
+}
+html.sr body main #shoppingPanel .shop47 .shop47Cut h3 {
+  margin: 0;
+}
+html.sr body main #shoppingPanel .shop47 .shop47Cut p:last-child {
+  margin-bottom: 0;
+}
+html.sr body main #shoppingPanel .shop47 .shop47Checks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10.7rem, 1fr));
+  gap: 0 .75rem;
+  padding-bottom: .6rem;
+}
+html.sr body main #shoppingPanel .shop47 .shop47Checks label {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+html.sr body main #shoppingPanel .shop47 .shop47Checks input {
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  accent-color: #85e6d4;
+}
+
+/* One row to open a whole job. Parts of a job live on its shared time rail. */
+html.sr body[data-page="steps"] #routeResults .chapterList .job47{
+ display:grid;grid-template-columns:2.5rem minmax(0,1fr) 1.2rem;gap:14px;align-items:center;padding:16px 12px;
+ text-align:left;border-radius:0;border-bottom:1px solid #2c3243;line-height:1.35;transition:background .16s ease,color .16s ease
+}
+html.sr body[data-page="steps"] #routeResults .chapterList .job47 strong{display:block;font-weight:620;font-size:clamp(1.05rem,1.45vw,1.23rem)}
+html.sr body[data-page="steps"] #routeResults .chapterList .job47 small{display:block;color:#b9c2d6;font-size:.92rem;line-height:1.4;margin-top:3px}
+html.sr body[data-page="steps"] #routeResults .chapterList .job47 .indexNum{font-variant-numeric:tabular-nums;font-weight:620;color:#7be9d5}
+html.sr body[data-page="steps"] .job47>span:last-child{font-size:1.5rem;color:#93a1bb;text-align:right}
+html.sr body[data-page="steps"] .recovery47 h2{font-size:.94rem;color:#81efdf;margin:22px 12px 0}
+html.sr body .combined47 .guideMoment .verify47{display:block;font-weight:500;font-size:.83rem;margin-top:5px;color:#ffca8e}
+html.sr body .combined47 .srGroove span i:not(.sceneCut){opacity:.35;width:1px}
+html.sr body .combined47 .srGroove span i.sceneCut{width:3px;background-color:#0a0b16;height:12px;top:-3px}
+html.sr body .guideMoment{cursor:pointer;touch-action:manipulation}
+html.sr body .guideMoment:active{filter:brightness(1.25)}
+html.sr body[data-page="parts"] #backGuide{display:none!important}
+@media(max-width:520px){
+ html.sr body[data-page="steps"] #routeResults .chapterList .job47{grid-template-columns:1.6rem minmax(0,1fr) .75rem;gap:8px;padding:15px 4px}
+ html.sr body[data-page="steps"] #routeResults .chapterList .job47 small{font-size:.87rem}
+}
+/* The timed list is the caption. Full-screen view keeps its own single caption. */
+html.sr body .studio.lesson:not(.wide-view) .guideTools.transport:not([hidden]) .lessonText.timedInstructions.oneCue:not(.fullText)>p.spokenNow{display:none!important}
+html.sr body .studio.lesson:not(.wide-view) .guideTools.transport .lessonText.timedInstructions.oneCue:not(.fullText)>p.spokenNow{display:none!important}
+html.sr body .studio.lesson:not(.wide-view) .guideTools.transport .lessonText.timedInstructions .guideMoment:focus-visible,
+html.sr body .studio-part-label:focus-visible,
+html.sr body .job47:focus-visible {outline:2px solid #92eddb;outline-offset:-3px}
+html.sr body .studio.lesson .guideMoment[data-cue-number="0"] .momentWords{font-weight:600}
+html.sr body .studio.lesson .guideMoment .momentClock{font-variant-numeric:tabular-nums;white-space:nowrap}
+html.sr body .studio.lesson .guideMoment:disabled{opacity:.8}
+html.sr body .studio.lesson .guideMoment[data-scene] .momentStamp{padding-left:0}
+html.sr body .studio.lesson:not(.wide-view) .stepClarity {min-height:40px;padding:6px 7px!important;border-radius:7px;color:#bcebe8}
+html.sr body[data-page="steps"] #routeResults .steps45Links{margin-top:12px}
+html.sr body .studio.lesson .model-render:has(.studio-part-label[data-picked]) .targetSpot{display:none!important}
+html.sr body .studio.lesson .model-render button.studio-part-label[data-picked]{top:8px!important;bottom:auto!important;min-height:40px}
+@media(hover:hover){
+ html.sr body .studio .stepClarity:hover{background:#1c303c!important}
+ html.sr body .studio .model-render button.studio-part-label:hover{border-color:#c4fff4;background:#143137}
+}

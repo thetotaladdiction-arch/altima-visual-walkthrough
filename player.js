@@ -9,12 +9,13 @@ function srTimeline(input,callbacks){
  const fmt=v=>{const k=Math.round(Math.max(0,v)*10);return Math.floor(k/600)+':'+String(Math.floor(k/10)%60).padStart(2,'0')+'.'+k%10};
  let length=0,cues=[],drag=null,step=0;
  const limit=v=>Math.min(length,Math.max(0,v));
- function setup(times){
+ function setup(times,sections=[]){
+   box.classList.toggle('combined47',sections.length>1);
    cues=times;length=cues[cues.length-1];
    input.max=length;input.step=.01;input.min=0;
    total.textContent=fmt(length);marks.replaceChildren();
    for(const at of cues.slice(1,-1)){
-     const mark=document.createElement('i');mark.style.left=100*at/length+'%';marks.append(mark)
+     const mark=document.createElement('i');if(sections.includes(at))mark.className='sceneCut';mark.style.left=100*at/length+'%';marks.append(mark)
    }
  }
  function show(t,rate){
@@ -223,7 +224,7 @@ const studio=(()=>{
    one(".rotate-hint").textContent=home?"Exterior study":"Drag the timeline for narration";
   }
   if(hold&&!evidence.copy){host.replaceChildren(altimaEvidence.card(id,true));stage.classList.add('static-view');}
-  else import('./studio.js?v=46').then(async lib=>{
+  else import('./studio.js?v=47').then(async lib=>{
    if(!alive||serial!==version)return;
    const result=await lib.buildModel(host,id,()=>alive&&serial===version);
    if(!alive){result?.dispose();return;}
@@ -288,10 +289,38 @@ const studio=(()=>{
 
   const guided=k=>one('.guideTools '+k);
   const run=guided('.run'),slider=guided('.seek'),subtitle=guided('.subtitle'),speed=guided('.speed');
+  // One scrubber and one transcript span all of a job's models and audio files.
+  let offset=0,parts=[],totalLength=0;
+  const segmentAt=t=>parts.reduce((prev,part)=>part.start<=t?part:prev,parts[0]);
+  function jobTimeline(d){
+   let clock=0;
+   const ids=flow.job&&flow.job.ids.every(k=>d?.[1]?.[k]?.length===6)?flow.job.ids:[id];
+   parts=ids.map(k=>{
+    const at=d?.[1]?.[k]||times;
+    const seg={id:k,start:clock,times:at,lines:altimaEvidence.get(k).copy||d?.[0]?.[k]||lineData};
+    clock+=at[5];return seg;
+   });
+   offset=parts.find(s=>s.id===id).start;totalLength=clock;
+   track.setup([...parts.flatMap(s=>s.times.slice(0,5).map(t=>t+s.start)),clock],parts.map(s=>s.start));
+   book?.follow?.setTimeline?.(times,lineData,parts,(key,local)=>flow.cue(key,local,playing||waiting));
+  }
+  function finishScene(){
+   if(held||!alive||!book?.active()||document.hidden||document.querySelector('dialog[open]'))return;
+   if(flow.continueScene)flow.continueScene();
+   else if(!hold)flow.advance?.();
+  }
   const track=srTimeline(slider,{
-   begin(){const was=playing||waiting;held=false;pauseGuide();return was},
-   move(t){update(t)},
-   end(t,resume){seek(t);if(resume&&t<length-.04)play()}
+   begin(){model?.clearPick?.();const was=playing||waiting;held=false;pauseGuide();return was},
+   move(t){
+    if(segmentAt(t)?.id===id)update(t-offset);
+    else track.show(t,Number(speed.value));
+   },
+   end(t,resume){
+    const target=segmentAt(t);
+    if(!target||!alive)return;
+    if(target.id!==id)return flow.cue(target.id,Math.max(0,t-target.start),resume&&t<totalLength-.04);
+    seek(t-offset);if(resume&&t-offset<length-.04)play();
+   }
   });
   const actions=[...document.querySelectorAll('#stepHost .action-list li')];
   const check=$('#stepHost .check-card');
@@ -313,7 +342,7 @@ const studio=(()=>{
      guided('.speaker').textContent=i===0&&!playing&&t<.03?'What to see':titles[i];
      subtitle.textContent=i===0&&!playing&&t<.03?hold?step.caption:tips[id]||step.caption:lineData[i];
     }
-    track.show(t,Number(speed.value));
+    track.show(t+offset,Number(speed.value));
     const within=Math.min(1,Math.max(0,(t-times[i])/(times[i+1]-times[i])));
     progress=(i+within)/5;
     if(current!==Number(stage.dataset.focusCue??-1)){
@@ -332,9 +361,10 @@ const studio=(()=>{
     model?.render(progress,false,t,track.dragging());
   }
   function refreshButton(){
-   const rest=waiting?'Loading':held?'Replay':manual?'Animate':id==='look'&&syncTime<.06?'Play guide':syncTime>=length-.04?'Replay':'Play';
+   const more=parts.length>1&&syncTime>=length-.04&&id!==parts.at(-1).id;
+   const rest=waiting?'Loading':held?'Replay':more?'Continue':manual?'Animate':id==='look'&&syncTime<.06?'Play guide':syncTime>=length-.04?'Replay':'Play';
    run.innerHTML=(playing||waiting?glyphs.pause:rest==='Replay'?glyphs.replay:glyphs.play)+'<span>'+(playing?'Pause':rest)+'</span>';
-   run.setAttribute('aria-label',waiting?'Cancel pending playback':playing?'Pause demonstration':held?'Replay action':rest==='Replay'?'Replay lesson':manual?'Play animation':'Play narration');
+   run.setAttribute('aria-label',waiting?'Cancel pending playback':playing?'Pause demonstration':held?'Replay action':more?'Continue this step':rest==='Replay'?'Replay lesson':manual?'Play animation':'Play narration');
   }
   function setPlaying(flag){
    if(!alive)return;
@@ -356,7 +386,7 @@ const studio=(()=>{
      return;
     }
     update(t);
-    if(manual&&t>=length){held=!!book?.byAction();setPlaying(false);return}
+    if(manual&&t>=length){held=!!book?.byAction();setPlaying(false);finishScene();return}
    }
    frame=requestAnimationFrame(loop);
   }
@@ -380,7 +410,12 @@ const studio=(()=>{
    if(!manual&&!audio.readyState){waiting=true;refreshButton();return}
    waiting=false;
    if(held){held=false;seek(times[Math.max(0,current)]+.01)}
-   else if((manual?manualTime:audio.currentTime)>=length-.05)seek(0);
+   else if((manual?manualTime:audio.currentTime)>=length-.05){
+    const next=parts[parts.findIndex(s=>s.id===id)+1];
+    if(next)return flow.cue(next.id,0,true);
+    if(parts.length>1)return flow.cue(parts[0].id,0,true);
+    seek(0);
+   }
    legacy?.();audio.playbackRate=Number(speed.value);
    if(manual){setPlaying(true);return}
    audio.play().catch(e=>{
@@ -399,20 +434,21 @@ const studio=(()=>{
   audio.onended=()=>{
    if(!alive||!audio.ended||study.active()||!natural||track.dragging())return;
    natural=false;held=!!book?.byAction();setPlaying(false);update(length);
-   if(!hold&&!held&&book?.active()&&!document.hidden&&!document.querySelector('dialog[open]'))flow.advance?.();
+   finishScene();
   };
   // A timeupdate from the old media position must never undo a gesture or a cue hold.
   audio.ontimeupdate=()=>{if(playing&&!manual&&document.hidden)pauseGuide()};
   audio.onerror=()=>{if(!alive||manual)return;
-   if(trackUrl){waiting=playing||waiting;queuedTime=syncTime;URL.revokeObjectURL(trackUrl);trackUrl=null;audio.src=voicePath+(location.protocol==="file:"?"":"?v=46")}
+   if(trackUrl){waiting=playing||waiting;queuedTime=syncTime;URL.revokeObjectURL(trackUrl);trackUrl=null;audio.src=voicePath+(location.protocol==="file:"?"":"?v=47")}
    else fallback()
   };
   run.onclick=()=>playing||waiting?pause():play();
   speed.onchange=()=>{audio.playbackRate=Number(speed.value);try{sessionStorage.setItem('altimaSpeed',speed.value)}catch{}};
   try{const saved=sessionStorage.getItem('altimaSpeed');if(['.8','1','1.15','1.3'].includes(saved))speed.value=saved}catch{}
-  speed.addEventListener('change',()=>track.show(syncTime,Number(speed.value)));
+  speed.addEventListener('change',()=>track.show(offset+syncTime,Number(speed.value)));
   guided('.replay').onclick=()=>{if(times){held=false;seek(times[Math.max(0,current)]+.01);play()}};
   function jump(i,playIt=false){
+   model?.clearPick?.();
    if(!times)return;
    playIt=playIt||(playing&&book?.active()&&!book?.byAction());
    held=false;
@@ -439,7 +475,7 @@ const studio=(()=>{
    if(!alive)return;
    lineData=evidence?.copy||d?.[0]?.[id]||[step.title,...step.actions,step.check];
    times=d?.[1]?.[id]||[0,5,13,21,29,36];length=times[5];
-   track.setup(times);book?.follow?.setTimeline?.(times,lineData);lockControls(false);
+   jobTimeline(d);lockControls(false);
    audio.onloadedmetadata=()=>{if(alive&&!manual){
     if(queuedTime>0&&!track.dragging())seek(queuedTime);
     if(waiting&&!document.hidden&&!study?.active()&&!track.dragging())play();
@@ -465,7 +501,7 @@ const studio=(()=>{
      audio.src=trackUrl;
    }).catch(()=>{
      if(!alive)return;
-     audio.src=path+(location.protocol==="file:"?"":"?v=46");
+     audio.src=path+(location.protocol==="file:"?"":"?v=47");
    });
   });
  }

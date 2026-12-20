@@ -205,6 +205,7 @@ const cameraCopy={
   list.className='guideSequence';
   list.setAttribute('aria-label','Jump to a moment in this lesson');
   const rows=[], clocks=[];
+  let firstRow=true;
   for(let i=0;i<5;i++){
    const row=document.createElement('button');
    row.type='button';row.className='guideMoment';row.disabled=true;
@@ -241,21 +242,42 @@ const cameraCopy={
     const bar=box.querySelector('.lessonTag').getBoundingClientRect();
     const panel=box.getBoundingClientRect(),hit=rows[i].getBoundingClientRect();
     const top=panel.top+bar.height+3;
-    if(i===0)box.scrollTop=0;
+    if(i===0&&firstRow)box.scrollTop=0;
     else if(hit.top<top-3||hit.bottom>panel.bottom-5||(!playing&&hit.top>top+6))
       box.scrollTo({top:box.scrollTop+hit.top-top,behavior:playing&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'instant'});
    });
   }
-  const watch=new ResizeObserver(()=>{if(previous>0)frame(previous,false)});
+  const watch=new ResizeObserver(()=>{if(previous>=0)frame(previous,false)});
   watch.observe(box);
   follow.dispose=()=>{watch.disconnect();cancelAnimationFrame(scrollFrame)};
-  follow.setTimeline=(times,lines)=>{
-   for(let i=0;i<rows.length;i++){
-    if(lines?.[i])rows[i].querySelector('.momentWords').textContent=lines[i];
-    const n=Math.round(10*times[i]);
-    clocks[i].textContent=Math.floor(n/600)+':'+String(Math.floor(n/10)%60).padStart(2,'0')+'.'+n%10;
-    rows[i].disabled=false;
+  follow.setTimeline=(times,lines,parts,go)=>{
+   const combined=parts.length>1;
+   firstRow=parts[0].id===id;
+   let number=0;
+   const contents=document.createDocumentFragment();
+   for(const part of parts){
+    const here=part.id===id;
+    for(let i=0;i<5;i++){
+     const row=here?rows[i]:rows[i].cloneNode(true);
+     row.dataset.scene=part.id;
+     row.dataset.cueNumber=i;
+     row.classList.toggle('otherScene',!here);
+     const time=Math.round(10*(part.start+part.times[i]));
+     const stamp=Math.floor(time/600)+':'+String(Math.floor(time/10)%60).padStart(2,'0')+'.'+time%10;
+     row.querySelector('.momentClock').textContent=stamp;
+     row.querySelector('.momentIndex').textContent=i===0?(number===0?'Start':'Then'):i===4?'Check':String(++number).padStart(2,'0');
+     if(part.lines?.[i])row.querySelector('.momentWords').textContent=part.lines[i];
+     if(i===0&&combined&&altimaEvidence.get(part.id).hold){
+      const el=document.createElement('small');el.className='verify47';el.textContent='Confirm on your car';
+      row.querySelector('.momentWords').append(el);
+     }
+     if(!here)row.onclick=()=>go(part.id,part.times[i]+.01);
+     row.disabled=false;
+     contents.append(row);
+    }
    }
+   list.replaceChildren(contents);
+   box.classList.toggle('combined47',combined);
   };
   function follow(t,i,original,playing){
    let words=original||copy[i];
@@ -272,7 +294,8 @@ const cameraCopy={
     previous=i;
     frame(i,playing);
    }
-   tag.textContent=i===4?'Final check':i===0?'Instructions':'Action '+i+' of 3';
+   const part=step.job?.ids.indexOf(id)??0;
+   tag.textContent=i===4?(part===step.job?.ids.length-1?'Final check':'Check'):i===0?'Instructions':'Action '+(3*part+i)+' of '+(3*(step.job?.ids.length||1));
    medium.textContent=words.replace(/\bA M\b/g,'AM').replace(/\bF M\b/g,'FM');
    box.dataset.instruction=String(i);
   }

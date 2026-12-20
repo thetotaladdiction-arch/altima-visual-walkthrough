@@ -165,8 +165,8 @@ const lessons=(()=>{
   head.querySelector('b').textContent=step.tag;
   const num=Number(step.tag.match(/\d+/)?.[0]);
   const preparation=step.tag.startsWith('Prep');
-  head.style.setProperty('--chapterPos',preparation||step.tag.startsWith('Step')?num*100/(preparation?12:31)+'%':'0%');
-  head.querySelector('.lessonName span').textContent=walkthrough.title(step);
+  head.style.setProperty('--chapterPos',preparation||step.tag.startsWith('Step')?num*100/(preparation?12:11)+'%':'0%');
+  head.querySelector('.lessonName span').textContent=step.job?.title||walkthrough.title(step);
   stage.prepend(head);
   let previous='',returnAtEnd=false;
   one('.openSteps').onclick=()=>api.navigate('steps');

@@ -14,7 +14,28 @@ export function makeCameras(T, id, factoryRear=false) {
     if(p)p.add(m);
     m.position.set(x,y,z);return m;
   };
-  const group=(p,name,...xyz)=>{const g=put(p,new T.Group(),...xyz);g.name=name;return g;};
+  const pickNames=new Map([
+    ['Illustrative loose camera','Loose camera illustration'],
+    ['Joying JY-UTS23N12 · 310 × 192 mm face · illustration','Joying display illustration'],
+    ['PASS AIR BAG status light','Passenger air bag status light'],
+    ['Manual climate controls · reference','Manual climate controls'],
+    ['Soft cable marker','Cable label'],['Mounting collar','Example mounting collar'],
+    ['Flexible seal','Example weather seal'],['Attached lead and flexible strain relief','Camera lead and strain relief'],
+    ['Supplied template · example only','Example mounting template'],
+    ['Loose parts on a padded work surface','Padded work surface'],['Padded tray for the loose cameras','Padded camera tray'],
+    ['Matte test card','Opaque camera test card'],['Private record · app version, profiles, targets','Setup notebook'],
+    ['PRNDL selector gate','Gear selector surround'],['START/STOP button','Ignition START/STOP button'],
+    ['Electronic parking brake switch','Electronic parking brake switch'],['Automatic shift lever','Automatic shift lever'],
+    ['Selected gear status','Illustrated gear status'],['Stationary accelerator','Accelerator pedal'],['Foot brake','Brake pedal'],
+    ['Left · soft cone','Soft cone test target'],['Right · foam block','Foam block test target'],
+  ]);
+  const group=(p,name,...xyz)=>{
+    const g=put(p,new T.Group(),...xyz);g.name=name;
+    const label=pickNames.get(name);
+    if(label) g.userData.pickLabel=label;
+    else if(name.endsWith(' example lead')) g.userData.pickLabel=name;
+    return g;
+  };
   const root=group(null,'Camera checks · '+id);
   const paint=(color,metalness=.12,roughness=.47)=>new T.MeshStandardMaterial({color,metalness,roughness});
   const flat=color=>new T.MeshBasicMaterial({color});
@@ -810,6 +831,7 @@ export function makeCameras(T, id, factoryRear=false) {
   }
   function badge(parent,label,x,y,z,w,color='#f7f8f9'){
     const note=group(parent,label,x,y,z);
+    note.userData.pickIgnore=true;
     const h=.344;
     rect(note,0,0,0,w,h,.047,.052,panel);
     plane(note,0,0,.029,w-.06,h-.02,title(label,color,ink,Math.round((w-.06)*295)));
@@ -1014,6 +1036,7 @@ export function makeCameras(T, id, factoryRear=false) {
     const plates=[],tiles=[],lamps=[],markers=[],stations=[],pointers=[],paths=[];
     for(let i=0;i<4;i++){
       const g=group(monitor,names[i]+' raw image',(i%2?1:-1)*SW/4,i<2?SH/4:-SH/4,.006);
+      g.userData.pickLabel=names[i]+' feed illustration';
       plates.push(g);
       // A dark back and a matching colour edge become visible in the
       // separated view. These are diagrams of feeds, not detachable screens.
@@ -1041,6 +1064,7 @@ export function makeCameras(T, id, factoryRear=false) {
         [sx*.42,-1.42,-.86],[sx*.2,-1.35,-.98]
       ].map(v=>new T.Vector3(...v)));
       const loom=group(root,names[i]+' lead toward the radio');
+      loom.userData.pickLabel=names[i]+' camera lead example';
       mesh(loom,new T.TubeGeometry(path,40,.042,8,false),gripRubber);
       for(const u of [.16,.24]){
         const collar=mesh(loom,fixed('tag sleeve',()=>new T.CylinderGeometry(.049,.049,.108,16)),lamp);

@@ -514,7 +514,34 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
   const linen = plastic(0xaed6d4,.29,.14);
   const amberMetal=plastic(0xeeb14e,.34,.16);
   const section=plastic(0x71cabb,.34,.18);
-  function markLayer(p, name) { p.name=name; return p; }
+  function identifyPart(part,label) { part.userData.pickLabel=label; return part; }
+  const pickLayers=new Map([
+    ['Sleeve · upper section','Door wiring boot sleeve'],['Sleeve · lower section','Door wiring boot sleeve'],
+    ['Protected factory bundle','Factory wiring bundle illustration'],['Door-side seal','Door-side wiring boot seal'],
+    ['Body-side seal','Body-side wiring boot seal'],['Hinge pillar · black paint section','Door hinge pillar'],
+    ['Door front face · black paint section','Front edge of door'],['Solid interface · example only','Example blocked connector opening'],
+    ['Loose camera plug','Loose camera connector illustration'],['Protected panel section','Illustrated panel section'],
+    ['One-piece rubber grommet','Rubber grommet illustration'],['Molded connector and strain relief','Connector and strain relief illustration'],
+    ['Removable cable label','Removable cable label'],['Four route-planning string samples','Route-measuring strings'],
+    ['Door trim panel','Inner door trim panel illustration'],['Window glass already down','Door window glass'],
+    ['Moisture barrier','Door moisture barrier illustration'],['Mirror housing · motor and pivot retained','Outside mirror housing'],
+    ['Mirror face and retaining edge','Outside mirror glass'],['Front door, upper front corner','Front door mirror corner'],
+    ['Loose camera · no mounting point shown','Loose camera illustration'],['Trunk lid outer panel · seen through, nothing removed','Trunk lid'],
+    ['Factory rear camera · just above the plate','Factory rear camera'],['Trunk lid latch · inside, bottom centre','Trunk lid latch'],
+    ['Emergency release · glows in the dark · spot: confirm on your car','Emergency trunk release illustration'],
+    ['Trunk opener switch · beside the camera','Trunk opener switch'],['Trunk lid liner','Trunk lid liner'],
+    ['Rear bumper · seen through, nothing removed','Rear bumper'],['Weatherstrip · never trap the wire','Trunk opening weatherstrip'],
+    ['Hood · seen through while the latch is named','Hood'],['Front radar · exact spot: confirm on your car','Front radar illustration'],
+    ['Grille shutters · position: confirm on your car','Grille shutter illustration'],
+    ['Radiator and cooling fan','Radiator assembly illustration'],['Core support upper member','Upper radiator support illustration'],
+    ['Hood latch · centre, under the hood front edge','Hood latch illustration'],
+    ['Example front camera · no mount or cable route verified','Example front camera and bracket'],
+  ]);
+  function markLayer(part,name) {
+    part.name=name;
+    const label=pickLayers.get(name);
+    return label?identifyPart(part,label):part;
+  }
   // Faint witness lines connect illustrative layers only while they separate.
   function witness(p) {
     const dots=Array.from({length:8},()=>cyl(p,teal,.017,.11,0,0,0,8));
@@ -1064,7 +1091,7 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
     mesh(plug,new T.SphereGeometry(.088,18,12),jacket,-1.851,-.834,.191);
 
     // Stainless vernier caliper: outside jaws close on the grip's top and bottom.
-    const caliper=group(plug,-.92,0,.2);
+    const caliper=identifyPart(group(plug,-.92,0,.2),'Measuring caliper');
     box(caliper,stainless,.15,1.6,.035,0,.37,0,.006);
     cut(caliper,stainless,[[.05,-.43],[.6,-.43],[.735,-.37],[.75,-.325],[.75,-.31],[.06,-.31]],.024,.003);
     cut(caliper,stainless,[[.06,.31],[.75,.31],[.75,.325],[.735,.37],[.6,.43],[.08,.43]],.024,.003);
@@ -1324,12 +1351,12 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
     const finisher=group(door,0,0,-.06);
     cut(finisher,trimBlack,[[channel-.03,.75],[a3[0]-.02,.775],[...b23,...b123,channel+.005,corner[1]-.02],
       [channel-.03,corner[1]-.03]],.05,.028,0,0,0);
-    const lamp=group(finisher,channel+.15,.93,.065,.12,-.3,0);
+    const lamp=identifyPart(group(finisher,channel+.15,.93,.065,.12,-.3,0),'Blind spot warning indicator illustration');
     box(lamp,piano,.13,.09,.04,0,0,0,.018);
     box(lamp,indicatorLens,.104,.066,.02,0,0,.017,.01);
 
     // ---- Speaker in the front lower corner: three 10 mm bolts and a white plug. ----
-    const speaker=group(door,1.12,-.86,.012);
+    const speaker=identifyPart(group(door,1.12,-.86,.012),'Door speaker illustration');
     turn(speaker,charcoal2,[[.16,-.004],[.205,-.004],[.212,.008],[.205,.026],[.162,.03],[.155,.016],[.16,-.004]],0,0,0,half,0,48);
     turn(speaker,coneMat,[[.03,-.04],[.07,-.022],[.115,-.002],[.147,.014]],0,0,0,half,0,48);
     mesh(speaker,new T.TorusGeometry(.147,.011,10,48),rubberBlack,0,0,.017);
@@ -2282,7 +2309,7 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
     }
     skin(lidSkin,darkChrome,rounded([[-.35,-.1365],[.35,-.1365],[.35,-.1455],[-.35,-.1455]],[.004,.004,.004,.004],2),[],.004,.0015,.0045,.03);
     // Plate on the upright lower face: two screws above, two holes below (owner's photos).
-    const plate=group(lidFix);face(0,0,.0065,plate.position);
+    const plate=identifyPart(group(lidFix),'Rear license plate');face(0,0,.0065,plate.position);
     box(plate,plateWhite,.305,.152,.002,0,0,0,.001);
     const plateArt=printed(512,256,(g,w,h)=>{g.clearRect(0,0,w,h);g.strokeStyle='rgba(120,128,134,.75)';g.lineWidth=5;g.strokeRect(14,14,w-28,h-28);});
     decals(plate,decalMaterial(plateArt,.5,0),[[0,0,.0012,.305,.152,0,0,1,1]]);
@@ -2357,7 +2384,7 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
       const f=o=>sg>0?o:flipX(o);
       skin(bumperShell,redLens,f(rounded([[.69,-.392],[.84,-.385],[.845,-.405],[.695,-.412]],[.006,.006,.006,.006],2)),[],.008,.0015,.007,.015);
       skin(bumperShell,honeyMat,f([[.70,-.43],[.90,-.415],[.905,-.52],[.76,-.555],[.69,-.50]]),[],.003,0,.0065,.02);
-      const tip=onto(bumperShell,sg*.57,-.585,.0);
+      const tip=identifyPart(onto(bumperShell,sg*.57,-.585,.0),'Rear exhaust tip');
       const opening=radius=>new T.Shape().absarc(0,0,radius,0,2*pi,false);
       const ring=opening(.048);ring.holes.push(new T.Path().absarc(0,0,.043,0,2*pi,true));
       mesh(tip,new T.ExtrudeGeometry(ring,{depth:.05,bevelEnabled:true,bevelSegments:2,bevelSize:.0015,bevelThickness:.0015,curveSegments:24}).translate(0,0,-.04),chrome);
@@ -2374,7 +2401,7 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
       box(side,blackFelt,.02,.58,.88,sg*.57,-.12,-.51,.006);
       mesh(side,new T.SphereGeometry(1,36,20),blackFelt,sg*.575,-.40,-.80).scale.set(.12,.2,.25);
     }
-    const sill=group(trunk,0,-.205,-.042);
+    const sill=identifyPart(group(trunk,0,-.205,-.042),'Trunk sill trim');
     box(sill,trimBlack,1.0,.012,.075,0,0,0,.004);
     repeats(sill,trimBlack,boxShape(.004,.004,.06,.0015),Array.from({length:44},(_,i)=>[-.47+i*.0218,.008,0]).filter(([x])=>Math.abs(x)>.05));
     box(sill,deep,.08,.006,.05,0,.004,0,.003);
@@ -2729,7 +2756,7 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
     // The lettering fills about 59 % x 53 % of the art: this quad makes it about 71 x 22 mm.
     decals(sr,decalMaterial(srArt,.32,.25),[[0,0,0,.122,.042,0,0,1,1]]);
     // The reference shows two upper screws and two empty lower holes.
-    const plate=group(shell);face(0,-.258,.006,plate.position);plate.rotation.set(-.07,0,0,'YXZ');
+    const plate=identifyPart(group(shell),'Front license plate');face(0,-.258,.006,plate.position);plate.rotation.set(-.07,0,0,'YXZ');
     box(plate,plateWhite,.305,.152,.002,0,0,0,.001);
     const plateArt=printed(512,256,(g,w,h)=>{g.clearRect(0,0,w,h);g.strokeStyle='rgba(120,128,134,.75)';g.lineWidth=5;g.strokeRect(14,14,w-28,h-28);});
     decals(plate,decalMaterial(plateArt,.5,0),[[0,0,.0012,.305,.152,0,0,1,1]]);
@@ -2742,7 +2769,7 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
     const lampR=[[.455,-.085],[.557,-.058],[.66,-.017],[.73,.02],[.80,.048],[.87,.07],[.905,.08],
       [.912,.10],[.905,.125],[.86,.138],[.78,.138],[.686,.128],[.632,.115],[.606,.101],[.577,.080],[.523,.033],[.467,-.022]];
     for(const sg of [1,-1]){
-      const lampSide=group(shell);lampSide.scale.x=sg;
+      const lampSide=identifyPart(group(shell),'Headlamp assembly');lampSide.scale.x=sg;
       skin(lampSide,smoked,lampR,[],.004,0,-.036,.02);
       const loop=new T.CatmullRomCurve3(lampR.map(([x,y])=>new T.Vector3(x,y,0)),true,'catmullrom',.1);
       surface(lampSide,smoked,90,2,(u,v,q)=>{loop.getPointAt(u,q);q.z=-.036*v;return onFace(q);},true);
@@ -2817,7 +2844,7 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
       s.holes.push(new T.Path().absarc(0,-.005,.175,0,2*pi,true));return s;})(),
       {depth:.016,bevelEnabled:true,bevelSegments:2,bevelSize:.003,bevelThickness:.003,curveSegments:24}).translate(0,0,-.05),charcoal2);
     sleeve(core,charcoal2,.183,.175,.05,0,-.005,-.06,half,0,56);
-    const fan=group(core,0,-.005,-.07);
+    const fan=identifyPart(group(core,0,-.005,-.07),'Cooling fan illustration');
     const fanBlade=new T.ExtrudeGeometry(shapeOf([[.045,-.022],[.10,-.042],[.16,-.05],[.172,-.02],[.17,.022],[.15,.048],[.10,.04],[.045,.022]]),
       {depth:.004,bevelEnabled:true,bevelSegments:1,bevelSize:.0015,bevelThickness:.0015,curveSegments:4}).rotateX(.38);
     place(fan,charcoal2,fanBlade,Array.from({length:7},(_,k)=>[0,0,0,0,0,2*pi*k/7]));
@@ -2841,7 +2868,7 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
     // Release cable heads to the driver's side, where the pull handle is (manual p.211).
     wire(inner,rubberBlack,.0034,[[.03,.03,-.15],[.09,.062,-.16],[.22,.066,-.19],[.40,.066,-.2],[.53,.06,-.26],[.6,.05,-.33]],40);
     // Striker on the hood underside: rides with the hood when it pops.
-    const striker=group(hoodPivot,0,-.27,.80);
+    const striker=identifyPart(group(hoodPivot,0,-.27,.80),'Hood latch striker illustration');
     wire(striker,zinc,.0032,[[-.011,.098,-.168],[-.011,.05,-.163],[0,.042,-.162],[.011,.05,-.163],[.011,.098,-.168]],20);
     box(striker,eCoat,.05,.006,.04,0,.099,-.17,.002);
     // Keep the example and its short free lead off the car. No mounting or entry point is documented.

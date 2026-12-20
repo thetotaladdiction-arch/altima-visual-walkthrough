@@ -13,9 +13,22 @@ export function makeSedan(THREE) {
   // Every surface shares a buffer with the other parts of the same finish.
   const patches = [];
   function finish(name, color, metalness, roughness, emissive = 0) {
-    const bin = { name, color, metalness, roughness, emissive, p: [], i: [] };
+    const bin = { name, color, metalness, roughness, emissive, p: [], i: [], pickStart: 0, pickFaceRanges: [] };
     patches.push(bin);
     return bin;
+  }
+  // The renderer receives exactly the same material batches. Store labels
+  // for the triangle intervals appended between named modeling operations.
+  let pickLabel;
+  function pickPart(label) {
+    for (const bin of patches) {
+      const end = bin.i.length / 3;
+      if (pickLabel && end > bin.pickStart) {
+        bin.pickFaceRanges.push({start:bin.pickStart,count:end-bin.pickStart,label:pickLabel});
+      }
+      bin.pickStart = end;
+    }
+    pickLabel = label;
   }
   // Preserve the finish identifier consumed by the studio's clearcoat pass.
   // Reference photographs show a very dark neutral body and black mirror caps.
@@ -223,11 +236,14 @@ export function makeSedan(THREE) {
   for(let i=zs.length-2;i>=0;i--)if(zs[i]<-1.81&&zs[i+1]-zs[i]>.023)zs.splice(i+1,0,mix(zs[i],zs[i+1],.5));
   const rows=[0,.02,.042,.085,.12,.17,.207,.262,.32,.38,.41,.425,.448,.472,.5,.55,.65,.685,.714,.758,.784,.815,.832,.847,.857,.871,.887,.905,.923,.938,.955,.972,.986,1];
   for(const s of [-1,1]) {
+    pickPart(s>0?'Left body side':'Right body side');
     grid(paint,zs.length-1,rows.length-1,(u,v,i,j)=>{
       const z=zs[i], floor=well(z);
       return side(s,z,mix(floor,deck(z)-.029,rows[j]));
     });
+    pickPart('Upper body sheet metal');
     grid(paint,zs.length-1,36,(u,v,i)=>top(zs[i],v*s));
+    pickPart('Wheel opening and liner');
     // Painted arch return, inner lip and recessed wheelhouse.
     for(const a of axles) {
       const lip = (u,d=0,off=0)=>{
@@ -244,6 +260,7 @@ export function makeSedan(THREE) {
         across(black,3,u=>side(s,z,mix(sill(z),radius,u)),u=>[s*.625,mix(sill(z),radius,u),z]);
       }
     }
+    pickPart('Rocker panel and lower trim');
     // Undertray and rocker panels.
     // Reuse the arch breakpoints so the undertray cannot interpolate
     // diagonally through a tire or leave a triangular hole at the rocker.
@@ -253,6 +270,7 @@ export function makeSedan(THREE) {
     });
     across(dark,34,u=>side(s,mix(-.99,1.045,u),.192,.002),u=>side(s,mix(-.99,1.045,u),.225,.008));
     path(crease,.0036,28,u=>side(s,mix(-.947,.954,u),.254+.027*(1-u)**6,.005));
+    pickPart('Body side crease');
     // Fine upper crease runs to the tail. It dies away over each wheel arch.
     // It runs through both door handles, rising from 0.79 m at the front
     // door to 0.96 m at the rear door, then stays level (both side photos).
@@ -262,6 +280,7 @@ export function makeSedan(THREE) {
       const z=mix(-1.65,.95,u);
       return side(s,z,charY(z),.0009);
     });
+    pickPart('Door panel seam');
     // Door shut lines, traced on both side photographs and averaged (about
     // 1.5 cm uncertainty). The front door's leading edge bows forward and
     // turns back under the mirror; the rear door's trailing edge sweeps down
@@ -279,6 +298,7 @@ export function makeSedan(THREE) {
     // Handle centres measured on both side photographs (grips about 25 cm
     // long, sitting on the character line).
     for(const [z,y] of [[-1.107,.933],[-.064,.846]]) {
+      pickPart((s>0?'Left ':'Right ')+(z<-.5?'rear':'front')+' exterior door handle');
       // Oval pocket and a body-colored grip with a separate cap. The grip is
       // seated in its pocket and stands about 10 mm proud of the door, so
       // like the real handles it stays inside the 1,852 mm body width. Its
@@ -297,13 +317,16 @@ export function makeSedan(THREE) {
         oval(chrome,x,dy,dz,.003,.006,.006,10,5);
       }
     }
+    pickPart('Hood and trunk panel seams');
     path(crease,.0047,28,u=>top(mix(1.015,2.44,u),s*mix(.817,.698,u),.002));
     path(crease,.003,22,u=>top(mix(-2.45,-1.635,u),s*mix(.78,.798,u),.002));
     path(crease,.0037,14,u=>top(2.357-.047*u*u,s*u*.715,.0035));
+    pickPart('Bumper seams and rocker trim');
     // Bumper-to-quarter joints and outer return on each rocker.
     path(crease,.003,16,u=>side(s,mix(-1.679,-2.01,u),.596+.302*u**1.45,.0019),4);
     path(crease,.003,12,u=>side(s,mix(1.749,1.999,u),.573+.193*u,.0025),4);
     grid(paint,28,4,(u,v)=>side(s,mix(-.963,1.01,u),.24+.054*v+.03*(1-u)**6,.001+.009*sin(PI*v)*sin(PI*u)));
+    pickPart('Fuel filler door');
     // Flush fuel filler flap on the driver's rear quarter, sized and placed
     // from the owner's driver-side photograph (about 20 x 17 cm, its top
     // just under the upper character line).
@@ -325,8 +348,10 @@ export function makeSedan(THREE) {
     return [s*(x+h*min(u,1)),y+h*(1-.47*t),z];
   }
   for(const s of [-1,1]) {
+    pickPart('Roof and pillar sheet metal');
     grid(paint,52,25,(u,v)=>canopy(mix(-1.921,1.093,u),2*v,s));
     for(const e of [-1,1]) {
+      pickPart(e>0?'Windshield':'Rear window');
       const shield=(u,v,h=.005)=>{
         const t=u*.914, a=e===1 ? .105+.046*u*u : -.949-.045*u*u;
         const end=e===1 ? 1.045-.125*u*u : -1.828+.128*u*u;
@@ -340,19 +365,23 @@ export function makeSedan(THREE) {
       grid(dark,1,15,(u,v)=>shield(.977+.023*u,v,.008));
       grid(dark,18,1,(u,v)=>shield(u,.029*v,.008));
       if(e>0){
+        pickPart('Windshield wiper');
         const blade=u=>.913-.033*cos(PI*.5*u)+.029*u;
         path(black,.0063,18,u=>shield(.041+.874*u,blade(u),.012));
         path(dark,.0051,12,u=>shield(.131+.375*u,.959-.062*u,.017));
         path(chrome,.0018,16,u=>shield(.068+.788*u,blade(u)-.003,.018),3);
         grid(crease,8,3,(u,v)=>shield((.117+.052*v)*u,.127*v,.009));
+        pickPart('Factory forward camera housing');
         // Factory forward camera housing above the inside mirror, seen
         // through the glass. The stock car has no other exterior cameras.
         grid(black,6,4,(u,v)=>shield(.066*u*(1-.22*v),.016+.088*v,.0104));
         if(s>0) bezel(glass,(x,y,d)=>shield(.011*x,.06+.012*y,d),[[1,.0114],[.01,.0117]],12);
         grid(dark,8,3,(u,v)=>shield(.142*u*(1-.08*v*v),.116+.055*v,.0102));
       } else {
+        pickPart('Rear window defroster grid');
         // Defroster grid: fine dark lines, barely visible in the photographs.
         for(let j=0;j<12;j++) grid(crease,18,1,(u,v)=>shield(.958*u,.125+.061*j+.0016*v,.0084));
+        pickPart('High-mounted brake lamp');
         // High-mounted stop lamp inside, at the base of the backlight (owner's
         // manual). Unlit, as in the photographs: a dark housing and lens.
         grid(black,7,3,(u,v)=>shield(u*(.241+.061*v),.812+.117*v,.009));
@@ -360,6 +389,7 @@ export function makeSedan(THREE) {
       }
     }
     const edgeA=profile([[-1.585,1.147],[-1.38,1.083],[-1.095,1.06],[-.34,1.032],[.19,1.061],[.527,1.12],[.92,1.56]]);
+    pickPart(s>0?'Left side windows':'Right side windows');
     // Lower glass edge. Along both doors it follows the belt moulding measured
     // on the owner's two side photographs (0.99 m at the front door rising to
     // 1.05 m at the rear door), then kicks up steeply to 1.19 m at z -1.33,
@@ -386,8 +416,10 @@ export function makeSedan(THREE) {
         return canopy(z,mix(edgeA(z),edgeB(z),v),s,.014);
       },4);
     }
+    pickPart('C-pillar trim');
     // Black floating C-pillar extension and black mirror caps.
     grid(dark,14,4,(u,v)=>canopy(mix(-1.893,-1.44,u),mix(1.27,1.134,u)+v*(.107+.308*u),s,.011));
+    pickPart('Side window molding');
     // A single bright moulding runs under the glass from the mirror to the
     // top of the C-pillar kick-up, about 1 cm tall, a little wider where it
     // climbs the kick-up.
@@ -397,6 +429,7 @@ export function makeSedan(THREE) {
     };
     grid(silver,64,2,(u,v)=>strip(u,v,.013));
     across(dark,64,u=>strip(u,1,.001),u=>strip(u,1,.013));
+    pickPart(s>0?'Left outside mirror':'Right outside mirror');
     // The housing has a flat inboard wall, tucked lower shell and rounded
     // outer shoulder. Keep the mirror target below the shell as before.
     // Along the car it runs from about z 0.51 to 0.71 with the stalk under
@@ -419,9 +452,11 @@ export function makeSedan(THREE) {
       const t=PI*u;
       return [s*(.977+.106*cos(t)),1.039-.01*cos(t),.601+.109*sin(t)-.023*cos(t)];
     });
+    pickPart('Roof panel seam');
     path(crease,.003,30,u=>canopy(mix(-.941,.135,u),.928,s,.002));
   }
 
+  pickPart('Roof antenna');
   // Shark-fin aerial at the rear of the roof, just ahead of the backlight.
   // A long raked nose, rounded crest and steep tail; the crest stays at the
   // published roof height so the dimensioned envelope does not change.
@@ -439,6 +474,7 @@ export function makeSedan(THREE) {
   const F=(x,y,d=.008)=>face(1,x,y,d);
   const R=(x,y,d=.008)=>face(-1,x,y,d);
   for(const e of [-1,1]) {
+    pickPart(e>0?'Front bumper and fascia':'Rear bumper and trunk face');
     const z=e*2.45;
     grid(paint,72,rows.length-1,(u,v,i,j)=>{
       const y=mix(sill(z),deck(z)-.029,rows[j]);
@@ -452,6 +488,7 @@ export function makeSedan(THREE) {
       return p;
     });
   }
+  pickPart('Front grille');
   // Grille outline measured on the front photograph against the 12 x 6 in
   // plate: a straight top just under the hood line, widest where the V-bars
   // meet the headlamps, tapering to a bottom edge well above the chin.
@@ -485,17 +522,21 @@ export function makeSedan(THREE) {
       }
     }
   }
+  pickPart('Front SR badge');
   // Inset backing keeps the red lettering legible at thumbnail scale.
   const emblemPlate=(u,v,d)=>F(.232+.12*u,.58+.046*v,d);
   grid(black,6,1,(u,v)=>emblemPlate(u,v,.017));
   reveal(black,6,1,emblemPlate,.017,.004);
   // Nissan rings, letter bars and SR scripts. Coordinates follow the panel
   // in each viewing direction, including the reversed rear-facing X axis.
+  pickPart('Front Nissan emblem');
   roundel((x,y,d)=>[.07*x,.602+.07*y,2.4517+.006*d-.001*x*x]);
+  pickPart('Front SR badge');
   const frontSR=(x,y,d)=>F(.292+.78*x,.603+.78*y,d);
   for(const [material,depth,t] of [[crease,.019,.012],[chrome,.021,.0086],[ruby,.024,.0063]]){
     script('SR',.092,.026,.26,.21,t,material,(x,y)=>frontSR(x,y,depth));
   }
+  pickPart('Front license plate');
   // Blank front plate as fitted in the reference. The rigid face is
   // supported at the grille, with two fasteners and two unused lower holes.
   // This locates an existing part only. No accessory attachment is shown.
@@ -511,6 +552,7 @@ export function makeSedan(THREE) {
     oval(silver,s*.089,.502,2.4706,.0036,.0036,.0014,16,7);
     oval(crease,s*.089,.382,2.4692,.0043,.0036,.0005,18,6);
   }
+  pickPart('Trunk lid badges');
   const rearFinish={alloy:finish('Satin trunk chrome',0xdce1e7,.54,.205),red:finish('SR enamel',0xb12924,.38,.26),black:dark};
   makeTrunkBadges(THREE,(x,y,d)=>R(-x,.793+y,d),(name,geo)=>{
     const bin=rearFinish[name],a=geo.getAttribute('position'),start=bin.p.length/3;
@@ -518,6 +560,7 @@ export function makeSedan(THREE) {
     geo.dispose();
   });
   for(const s of [-1,1]) {
+    pickPart('Grille surround trim');
     const vTrim=(u,v,h=0)=>{
       const y=mix(gBot,gTop,u);
       return F(s*(span(y)+v*(.036+.03*u)),y,.013+.008*sin(PI*v)+h);
@@ -531,6 +574,7 @@ export function makeSedan(THREE) {
     grid(chrome,26,4,trim);
     path(silver,.0026,26,u=>trim(u,.23),4);
     path(dark,.008,17,u=>F(s*.425*u,.689-.002*u*u,.012));
+    pickPart('Lower front bumper trim');
     // Recessed lower corner, stepped trim and a fine inner lattice. Its
     // inner edge follows the lower V-bar.
     const inlet=(u,v,d=.016)=>F(s*mix(.405+.075*v**1.2,.803-.011*v,u),.274+v*(.177+.093*u),d);
@@ -541,6 +585,7 @@ export function makeSedan(THREE) {
     for(let j=0;j<6;j++) grid(dark,7,1,(u,v)=>inlet(.11+.738*u,.237+j*.104+.032*v,.016+.004*v));
     grid(paint,12,3,(u,v)=>inlet(.9*u,.057+.115*v+.036*u,.015+.012*sin(v*PI)));
     path(chrome,.0035,13,u=>inlet(.89*u,.173+.036*u,.025),4);
+    pickPart(s>0?'Left headlamp assembly':'Right headlamp assembly');
     // Swept headlamps: the outer edges continue around the corners. The
     // inner end is a slim tip that reaches in to the grille's top corner.
     const lamp=(u,v,d=.014)=>{
@@ -596,6 +641,7 @@ export function makeSedan(THREE) {
     for(let j=0;j<7;j++)grid(dark,1,1,(u,v)=>corner(.574+.024*j+.006*u+.127*v,.126+.607*v,.017));
     path(crease,.004,18,u=>corner(u,1,.011));
     path(crease,.0037,18,u=>corner(u,0,.011));
+    pickPart(s>0?'Left tail lamp assembly':'Right tail lamp assembly');
     // Rear lenses are split at the trunk opening.
     // The outer lamp is about 16 cm tall at the corner (rear photographs).
     const tail=(u,v,d=.01)=>{
@@ -645,6 +691,7 @@ export function makeSedan(THREE) {
     grid(ruby,13,2,(u,v)=>lens(u*.819,.683+.108*v+.035*u,.017));
     grid(smokedAmber,6,2,(u,v)=>lens(.22*u,.176+.193*v+u*(.221-.13*v),.0168));
     path(crease,.004,20,u=>lens(u,1,.012));
+    pickPart('Trunk lid seam');
     // Follow the painted trunk surface below and above the lamp. Only the
     // section crossing the lens needs to rise above its embossed light guides.
     const lip=top(-2.45,.78);
@@ -656,11 +703,13 @@ export function makeSedan(THREE) {
     };
     path(crease,.004,48,parting,6);
     path(crease,.003,6,u=>lerp(parting(1),top(-2.45,s*.78,.002),u),6);
+    pickPart('Trunk lid lower trim');
     // Lid lower edge and the slim, dark lid accent with a reflective rim.
     path(crease,.0048,15,u=>R(s*.47*u,.6+.013*u**8,.003),4);
     const lidAccent=(u,v,d)=>R(s*.352*u,.640+.004*u**6+.004*v*sqrt(1-u*u),d);
     grid(chrome,26,4,(u,v)=>lidAccent(u,2*v-1,.003));
     grid(dark,26,4,(u,v)=>lidAccent(u,.63*(2*v-1),.0038));
+    pickPart('Rear bumper reflector');
     // Beveled reflector pocket in each corner of the rear bumper.
     const pocket=(u,v,d)=>R(s*mix(.536+.063*(1-v),.768,u),.347+.133*v+.006*u,d);
     grid(dark,12,5,(u,v)=>pocket(u,v,.014));
@@ -669,6 +718,7 @@ export function makeSedan(THREE) {
     grid(red,10,3,(u,v)=>pocket(.154+.673*u,.565+.207*v,.025+.004*sin(v*PI)));
     path(ruby,.0025,10,u=>pocket(.184+.57*u,.675,.03),4);
     for(let j=0;j<4;j++)grid(dark,6,1,(u,v)=>pocket(.111+.75*u,.14+.082*j+.022*v,.024));
+    pickPart(s>0?'Left exhaust outlet':'Right exhaust outlet');
     // One round chrome tip per side, tucked under the diffuser at the outer
     // quarter of the bumper. The end is cut on a slant (top edge furthest
     // back) with a rolled lip and a dark bore, as in the rear photographs.
@@ -685,7 +735,9 @@ export function makeSedan(THREE) {
     grid(crease,40,2,(u,v)=>tip(TAU*u,1-.55*v,.033-.0015*v));
     grid(crease,40,1,(u,v)=>tip(TAU*u,.45,.0315*(1-v)));
   }
+  pickPart('Front lower valance');
   path(dark,.022,40,u=>F((2*u-1)*.742,.224+.026*(2*u-1)**4,.004),7);
+  pickPart('Rear lower valance');
   // The center valance has a shallow molded lip that turns down near the
   // reflectors. The ribs roll into the lower face between the exhaust tips.
   const valanceEdge=x=>.405-.061*ease((abs(x)-.53)/.234);
@@ -702,11 +754,13 @@ export function makeSedan(THREE) {
     const x=(2*u-1)*.758;
     return R(x,valanceEdge(x),.013);
   },5);
+  pickPart('Trunk lid');
   // The upper lid face overhangs a shallow step just above the plate. The
   // plate is screwed flat to the lid: the rear photographs show no recess
   // or frame. Its top sits about 8 cm below the top of the tail lamps.
   grid(paint,18,6,(u,v)=>R(.631*(u-.5),.9+.03*v+.008*sin(PI*u),
     .001+.012*sin(PI*v)*sin(PI*u)));
+  pickPart('Rear license plate');
   // A rigid blank plate sits on a support shaped to the curved lid.
   const plane=R(0,.793,.013)[2],pw=.312,ph=.157;
   const pad=(u,v,t)=>{const p=R((u-.5)*(pw+.005),.793+(v-.5)*(ph+.005),-.001);p[2]=mix(p[2],plane,t);return p};
@@ -716,6 +770,7 @@ export function makeSedan(THREE) {
   grid(plate,1,1,(u,v)=>flat(u,v,.002));
   reveal(plate,1,1,flat,.002);
   for(const s of [-1,1]) oval(crease,s*.096,.856,plane-.003,.005,.005,.002,12,6);
+  pickPart('Factory rear camera');
   // Factory rear camera above the plate (2025 manual, PDF page 227).
   // Lateral position and lamp spacing are illustrative. Confirm on your car.
   const lidCam=(u,v,d)=>R(.024*u,.8985+.0085*v,d);
@@ -723,11 +778,14 @@ export function makeSedan(THREE) {
   const camLens=(u,v,d)=>lidCam(.25*u,.706*v,d);
   bezel(chrome,camLens,[[1.36,.0218],[1.12,.0226]],16);
   bezel(glass,camLens,[[1.0,.0228],[.01,.0236]],14);
+  pickPart('Rear license plate lamps');
   for(const s of [-1,1]) grid(glass,4,1,(u,v)=>R(s*(.092+.05*u),.9005+.007*v,.0128));
 
   // Build a half-profile around the axle. Rim face and tire have independent
   // contours, so the dark sidewall and polished lip catch separate highlights.
   for(const s of [-1,1]) for(const z of axles) {
+    const side=(s>0?'Left ':'Right ')+(z>0?'front ':'rear ');
+    pickPart(side+'tire');
     const wheel=(a,r,d)=>[s*(.7975+d), radius+r*cos(a), z+r*sin(a)];
     function lathe(mat,contour,n=52) {
       grid(mat,n,contour.length-1,(u,v,i,j)=>wheel(TAU*u,...contour[j]));
@@ -743,7 +801,9 @@ export function makeSedan(THREE) {
     }
     lathe(black,[[.258,.1134],[.261,.1138],[.263,.1133]],56);
     lathe(black,[[.299,.1147],[.302,.1143]],56);
+    pickPart(side+'alloy wheel');
     lathe(black,[[.001,-.091],[.249,-.09],[.249,.099],[.216,.099],[.216,.043],[.001,.043]]);
+    pickPart(side+'brake rotor');
     // US SR AWD: vented 11.65 in front rotor, solid 11.02 in rear.
     const rotor=(z>0?11.65:11.02)*.0127;
     const thickness=(z>0?1.02:.38)*.0254;
@@ -752,24 +812,29 @@ export function makeSedan(THREE) {
     lathe(silver,[[rotor-.009,.0661],[rotor-.007,.0661]],40);
     lathe(dark,[[.051,.066],[.082,.066],[.079,.075],[.059,.078]],32);
     for(const r of [.088,.095,rotor-.016])lathe(chrome,[[r,.0661],[r+.0015,.0664]],36);
+    pickPart(side+'brake caliper');
     // Cast caliper body behind the wheel face, without added sports trim.
     const caliper=(u,v,h)=>wheel((z>0?-1:1)*(1.04+.846*u),.107+v*.067-.013*(2*u-1)**4,h);
     grid(chrome,9,4,(u,v)=>caliper(u,v,.068+.011*sin(v*PI)*sin(u*PI)));
     for(const edge of [0,1])grid(dark,8,1,(u,v)=>caliper(u,edge,.047+.021*v));
     for(const q of [.18,.57])grid(silver,3,2,(u,v)=>caliper(q+.13*u,.309+.541*v,.08));
+    pickPart(side+'alloy wheel');
     lathe(dark,[[.201,.084],[.222,.102],[.245,.106],[.249,.103]]);
     lathe(black,[[.231,.106],[.238,.109],[.246,.108],[.249,.105]],70);
     lathe(black,[[.068,.054],[.082,.09],[.075,.109],[.001,.109]],30);
     lathe(silver,[[.029,.109],[.031,.114],[.035,.114],[.037,.11]],30);
     lathe(dark,[[.001,.113],[.029,.112]],30);
+    pickPart(side+'wheel center emblem');
     roundel((u,v,d)=>[s*(.9107+.0029*d),radius+.028*v,z-s*.028*u],true);
     for(let i=0;i<5;i++) {
+      pickPart(side+'wheel lug nut');
       // Nissan 5 x 114.3 mm bolt circle.
       const angle=TAU*i/5+(z>0?.823:.407);
       const [x,y,q]=wheel(angle,.057,.109);
       const lug=(u,v,d)=>[x+s*d,y+.012*u,q+.012*v];
       bezel(chrome,lug,[[1.19,.001],[1.09,.003],[.85,.002]],10);
       bezel(silver,lug,[[.879,.001],[.851,.006],[.692,.0075],[.001,.0075]],6);
+      pickPart(side+'alloy wheel');
       // Spoke pattern traced from close crops of the owner's side photographs.
       // It is one casting, so it reads the same from outside on both sides.
       // Local X runs clockwise as seen from outside, local Y outward through
@@ -823,7 +888,8 @@ export function makeSedan(THREE) {
       }
     }
   }
-  for(const {name,color,metalness,roughness,emissive,p,i} of patches) {
+  pickPart();
+  for(const {name,color,metalness,roughness,emissive,p,i,pickFaceRanges} of patches) {
     // Keep the bumper trim inside the dimensioned envelope without changing
     // wheelbase, windshield angle or the overhang of the mirrors.
     for(let k=2;k<p.length;k+=3) {
@@ -843,6 +909,7 @@ export function makeSedan(THREE) {
     const mesh=new THREE.Mesh(geo,mat);
     mesh.castShadow=true;
     mesh.name=name;
+    mesh.userData.pickFaceRanges=pickFaceRanges;
     car.add(mesh);
   }
   return car;

@@ -80,6 +80,13 @@ export function makeBench(T, id) {
   }
   const group=(p,...a)=>put(p,new T.Group(),...a);
   const mesh=(p,geo,m,...a)=>put(p,new T.Mesh(geo,m),...a);
+  const pick=(part,label)=>{
+    // Canvas text is optional in the offline geometry validator.
+    if(!part)return part;
+    part.userData.pickLabel=label;
+    delete part.userData.pickIgnore;
+    return part;
+  };
   const stage=group(root);
   // Targets live on rigid parents retained by batchRigid, not on individual
   // triangles. Cues about paperwork or equipment absent from this view stay wide.
@@ -218,6 +225,7 @@ export function makeBench(T, id) {
     const mat=finish?new T.MeshStandardMaterial({...shared,...finish}):new T.MeshBasicMaterial({...shared,toneMapped:false});
     const tag=mesh(p,new T.PlaneGeometry(w,h),mat,x,y,z,rx,ry,rz);
     tag.name='Print';
+    tag.userData.pickIgnore=true;
     return tag;
   }
   function rounded(ctx,x,y,w,h,r) {
@@ -336,7 +344,7 @@ export function makeBench(T, id) {
   }
   // Black aluminium flashlight with a satin bezel, switch and tail cap.
   function flashlight(p,x,y,z,rx=0,ry=0,rz=0) {
-    const torch=group(p,x,y,z,rx,ry,rz);
+    const torch=group(p,x,y,z,rx,ry,rz); pick(torch,'Flashlight');
     cyl(torch,ink,.17,1.4,0,0,0,32,0,0,half);
     knurl(torch,seam,.172,.5,4,30,-.3,0,0,0,half);
     cyl(torch,satin,.18,.34,.86,0,0,40,0,0,half,.26);
@@ -348,12 +356,13 @@ export function makeBench(T, id) {
   // The orange nonconductive boot and yellow restraint strap.
   function bootKit(p,x,y,z,size=1) {
     const kit=group(p,x,y,z); kit.scale.setScalar(size); kit.userData.size=size;
+    const terminalCover=pick(group(kit),'Insulating terminal cover'), strapParts=pick(group(kit),'Restraint strap');
     const boot=reuse('mat:boot',()=>plastic(0xe0641c,.68)), strap=reuse('mat:strap',()=>plastic(0xe7bf2c,.58));
-    box(kit,boot,.62,.26,.5,0,.13,0,.11);
-    box(kit,boot,.42,.07,.32,0,.28,0,.03);
-    mesh(kit,reuse('kitLoop',()=>new T.TorusGeometry(.2,.035,8,28)),strap,.62,.04,.05,half);
-    box(kit,strap,.5,.025,.08,1.02,.015,.05,.01);
-    box(kit,gun,.11,.045,.13,.8,.03,.05,.012);
+    box(terminalCover,boot,.62,.26,.5,0,.13,0,.11);
+    box(terminalCover,boot,.42,.07,.32,0,.28,0,.03);
+    mesh(strapParts,reuse('kitLoop',()=>new T.TorusGeometry(.2,.035,8,28)),strap,.62,.04,.05,half);
+    box(strapParts,strap,.5,.025,.08,1.02,.015,.05,.01);
+    box(strapParts,gun,.11,.045,.13,.8,.03,.05,.012);
     return kit;
   }
   // A 3/8-in style ratchet, built on the drive axis: the drive points to -Z,
@@ -379,7 +388,7 @@ export function makeBench(T, id) {
     sleeve(arm,satin,.044,.035,.007,0,0,.14,half);
   }
   function ratchet(p,len=1.6) {
-    const arm=group(p);
+    const arm=group(p); pick(arm,'Ratchet');
     if(toolCloseup) driveHead(arm,1/1.65,-Math.atan(.8));
     else box(arm,satin,.1,.1,.15,0,0,-.165,.012);
     cyl(arm,satin,.205,.2,0,0,0,40,half);
@@ -410,7 +419,7 @@ export function makeBench(T, id) {
   // newton-metre and inch-pound columns, locking grip and end knob. The scale
   // carries no setting: the value always comes from the Nissan specification.
   function torqueWrench(p,len=2.7,face=0,printUnitMarks=true) {
-    const arm=group(p);
+    const arm=group(p); pick(arm,'Torque wrench');
     if(toolCloseup) driveHead(arm,.9/1.72,0);
     else box(arm,satin,.1,.1,.15,0,0,-.165,.012);
     cyl(arm,satin,.18,.19,0,0,0,40,half);
@@ -564,7 +573,7 @@ export function makeBench(T, id) {
     const byMaterial=new Map();
     for(const c of p.children) {
       if(c.isGroup) batchRigid(c);
-      if(!c.isMesh || moving.has(c) || c.material.transparent || c.name) continue;
+      if(!c.isMesh || moving.has(c) || c.material.transparent || c.name || c.userData.pickLabel || c.userData.pickIgnore) continue;
       if(!byMaterial.has(c.material)) byMaterial.set(c.material,[]);
       byMaterial.get(c.material).push(c);
     }
@@ -678,6 +687,7 @@ export function makeBench(T, id) {
       edge.scale.set(sx,sy,1); edge.name='Halo'; edge.renderOrder=3;
     }
     g.visible=false;
+    g.userData.pickIgnore=true;
     g.set=f=>{ mat.opacity=.95*f; g.visible=f>.01; };
     return g;
   }
@@ -736,7 +746,7 @@ export function makeBench(T, id) {
   const foam=plastic(0x4d5862,.9);
   foam.userData.felt=true;
   function paddedRest(parent,x,y,z,w,d){
-    const rest=group(parent,x,y,z);
+    const rest=group(parent,x,y,z); pick(rest,'Padded receiver support');
     box(rest,ink,w,.231,d,0,-.204,0,.074);
     box(rest,foam,w-.06,.115,d-.052,0,-.056,0,.051);
     for(const side of [-1,1]){
@@ -923,7 +933,7 @@ export function makeBench(T, id) {
     mesh(car,shroudGeo,pp,0,-.75,5.08);
     sleeve(car,pp,1.62,1.55,.32,.9,-.95,4.92,half,0,64);
     for(const a of [.3,2.4,4.5])B(car,pp,.1,1.5,.06,.9+.8*Math.cos(a),-.95+.8*Math.sin(a),4.72,.02,0,0,a-half);
-    const fan=group(car,.9,-.95,4.9);
+    const fan=pick(group(car,.9,-.95,4.9),'Engine cooling fan illustration');
     round(fan,engine,.45,.5,0,0,-.3,half,0,0,.45,32);
     const blades=group(fan);
     for(let k=0;k<7;k++){
@@ -961,24 +971,26 @@ export function makeBench(T, id) {
       B(car,ppSatin,.06,.06,.2,7.15+.47*Math.cos(a),1.5+.47*Math.sin(a),4.32,.01);
     }
     B(car,ppGrey,.5,.32,.3,6.1,.95,4.32,.05);
+    const airCleaner=pick(group(car),'Air cleaner assembly');
     // Air cleaner (LDI3652 item 8): lower body, flange, domed lid, spring
     // clips, outlet bellows to the throttle body and the fresh-air duct.
-    B(car,pp,2.45,1.1,2.85,5.125,.7,1.425,.12);
-    B(car,pp,2.57,.08,2.97,5.125,1.27,1.425,.03);
-    B(car,pp,2.45,.78,2.85,5.125,1.66,1.425,.26);
+    B(airCleaner,pp,2.45,1.1,2.85,5.125,.7,1.425,.12);
+    B(airCleaner,pp,2.57,.08,2.97,5.125,1.27,1.425,.03);
+    B(airCleaner,pp,2.45,.78,2.85,5.125,1.66,1.425,.26);
     for(const [x,z,ry] of [[4.35,2.89,0],[5.9,2.89,0],[6.39,.6,half],[6.39,2.2,half]]){
-      B(car,zincBolt,.13,.42,.05,x,1.27,z,.015,0,ry,0);
-      B(car,zincBolt,.16,.05,.1,x,1.5,z,.01,0,ry,0);
+      B(airCleaner,zincBolt,.13,.42,.05,x,1.27,z,.015,0,ry,0);
+      B(airCleaner,zincBolt,.16,.05,.1,x,1.5,z,.01,0,ry,0);
     }
-    round(car,pp,.42,.32,3.75,1.55,.75,0,0,half,.42,32);
-    ribbed(car,seal,.36,[[3.62,1.55,.75],[3.2,1.5,.95],[2.8,1.45,1.15],[2.5,1.42,1.3]],.11,.1);
-    B(car,pp,.95,.6,2.7,5.0,1.0,4.15,.22);
+    round(airCleaner,pp,.42,.32,3.75,1.55,.75,0,0,half,.42,32);
+    ribbed(airCleaner,seal,.36,[[3.62,1.55,.75],[3.2,1.5,.95],[2.8,1.45,1.15],[2.5,1.42,1.3]],.11,.1);
+    B(airCleaner,pp,.95,.6,2.7,5.0,1.0,4.15,.22);
     // Fuse/fusible-link boxes along the fender (LDI3652 item 7). Closed.
     for(const [z,len,top] of [[-.95,1.9,1.45],[1.4,2.6,1.55]]){
-      B(car,pp,1.35,top+.2,len,7.175,(top-.2)/2,z,.06);
-      B(car,ppSatin,1.39,.24,len+.04,7.175,top+.08,z,.07);
-      for(let i=0;i<3;i++)B(car,ppSatin,1.1,.04,.06,7.175,top+.21,z-len*.3+i*len*.3,.015);
-      for(const dz of [-.3,.3])B(car,ppSatin,.08,.26,.22,6.47,top-.04,z+dz*len,.02);
+      const fuseBox=pick(group(car),'Closed fuse or fusible-link box');
+      B(fuseBox,pp,1.35,top+.2,len,7.175,(top-.2)/2,z,.06);
+      B(fuseBox,ppSatin,1.39,.24,len+.04,7.175,top+.08,z,.07);
+      for(let i=0;i<3;i++)B(fuseBox,ppSatin,1.1,.04,.06,7.175,top+.21,z-len*.3+i*len*.3,.015);
+      for(const dz of [-.3,.3])B(fuseBox,ppSatin,.08,.26,.22,6.47,top-.04,z+dz*len,.02);
     }
     // Main engine-room harness from the fuse box, in front of the battery.
     ribbed(car,loom,.11,[[6.48,1.0,.6],[5.9,1.35,-.42],[4.6,1.38,-.5],[3.6,1.38,-.35],[2.7,1.3,.2],[1.6,1.65,.4]],.06,.12);
@@ -991,36 +1003,38 @@ export function makeBench(T, id) {
       B(car,pp,2.5,.12,.06,BX,.04,BZ+1.37*s,.02);
     }
     B(car,blackBolt,2.2,.4,.3,BX,-.35,BZ,.04);
+    const batteryCase=pick(group(car),'12 V battery case');
     // Polypropylene case with the base ledge along both long sides.
-    B(car,caseBlack,1.75,1.52,2.42,BX,.76,BZ,.05);
-    for(const s of [-1,1])B(car,caseBlack,.08,.12,2.42,BX+.9*s,.06,BZ,.02);
+    B(batteryCase,caseBlack,1.75,1.52,2.42,BX,.76,BZ,.05);
+    for(const s of [-1,1])B(batteryCase,caseBlack,.08,.12,2.42,BX+.9*s,.06,BZ,.02);
     // Sealed lid (no vent caps, manual p.468) with recessed corner pockets
     // for the posts on the inboard edge: + toward the front, - toward the rear.
     // The - pocket is wider: the clamp ears and nut sit on its near side.
-    B(car,lidBlack,1.17,.34,1.56,5.29,1.69,-1.77,.04);
-    B(car,lidBlack,.975,.34,.86,5.3875,1.69,-2.98,.04);
-    B(car,lidBlack,.58,.34,.70,4.415,1.69,BZ,.04);
-    B(car,lidBlack,.775,.18,.86,4.5125,1.61,-2.98,.03);
-    B(car,lidBlack,.58,.18,.86,4.415,1.61,-1.42,.03);
-    B(car,caseBlack,1.77,.02,2.44,BX,1.53,BZ,.01);
-    B(car,lidBlack,1.15,.03,1.53,5.29,1.865,-1.775,.012);
-    B(car,lidBlack,.955,.03,.79,5.3875,1.865,-2.97,.012);
+    B(batteryCase,lidBlack,1.17,.34,1.56,5.29,1.69,-1.77,.04);
+    B(batteryCase,lidBlack,.975,.34,.86,5.3875,1.69,-2.98,.04);
+    B(batteryCase,lidBlack,.58,.34,.70,4.415,1.69,BZ,.04);
+    B(batteryCase,lidBlack,.775,.18,.86,4.5125,1.61,-2.98,.03);
+    B(batteryCase,lidBlack,.58,.18,.86,4.415,1.61,-1.42,.03);
+    B(batteryCase,caseBlack,1.77,.02,2.44,BX,1.53,BZ,.01);
+    B(batteryCase,lidBlack,1.15,.03,1.53,5.29,1.865,-1.775,.012);
+    B(batteryCase,lidBlack,.955,.03,.79,5.3875,1.865,-2.97,.012);
     // Molded polarity marks beside each pocket (manual p.457/469).
-    const markGroup=group(car,5.12,1.86,NZ);
+    const markGroup=group(car,5.12,1.86,NZ); pick(markGroup,'Negative polarity mark');
     B(markGroup,markGrey,.05,.03,.2,0,.012,0,.01);
     B(car,markGrey,.05,.03,.2,4.98,1.872,PZ,.01);
     B(car,markGrey,.2,.03,.05,4.98,1.872,PZ,.01);
     // Six caution pictograms on the lid (manual p.467).
     decal(car,1.5,.42,batteryCautions,5.42,1.882,BZ,-half,half,0,{roughness:.56,metalness:0});
-    const labelGlow=glowMat(),labelCue=group(car,5.42,1.886,BZ,-half,half,0);
+    const labelGlow=glowMat(),labelCue=group(car,5.42,1.886,BZ,-half,half,0); labelCue.userData.pickIgnore=true;
     for(const [w,h,x,y] of [[1.6,.03,0,.24],[1.6,.03,0,-.24],[.03,.48,.79,0],[.03,.48,-.79,0]]){
       const edge=mesh(labelCue,reuse('unit',()=>new T.PlaneGeometry(1,1)),labelGlow,x,y,0);
       edge.scale.set(w,h,1);edge.name='Caution frame';
     }
     // Tapered lead posts (SAE sizes) with their seals.
     for(const [z,r] of [[NZ,.088],[PZ,.096]]){
-      sleeve(car,ppGrey,r+.07,r,.03,NX,1.715,z);
-      round(car,lead,r,.26,NX,1.83,z,0,0,0,r-.009,36);
+      const post=pick(group(car),z===NZ?'Negative battery post':'Positive battery post');
+      sleeve(post,ppGrey,r+.07,r,.03,NX,1.715,z);
+      round(post,lead,r,.26,NX,1.83,z,0,0,0,r-.009,36);
     }
     // Optional fabric sleeve. Its fold and attachment are illustrative.
     for(const s of [-1,1]){
@@ -1029,19 +1043,19 @@ export function makeBench(T, id) {
     }
     // Hinged here on the front edge and folded forward over the air cleaner,
     // which keeps the terminals and the hold-down in view.
-    const flap=group(car,BX,2.24,BZ+1.26,2.72,0,0);
+    const flap=group(car,BX,2.24,BZ+1.26,2.72,0,0); pick(flap,'Illustrated battery insulation flap');
     B(car,felt,1.91,.55,.05,BX,1.975,BZ+1.26,.02);
     B(flap,felt,1.91,.05,2.6,0,.025,-1.3,.02);
     B(flap,hook,1.7,.012,.22,0,-.004,-2.45,.005);
     // Example tray hold-down (FACTS item 1). Leave this hardware untouched.
-    const hold=group(car,6.04,0,BZ);
+    const hold=group(car,6.04,0,BZ); pick(hold,'Example battery hold-down');
     B(hold,clampSteel,.26,.3,.7,0,.15,0,.03);
     B(hold,clampSteel,.16,.06,.7,-.12,.15,0,.02);
     sleeve(hold,zincBolt,.11,.04,.02,.02,.31,0);
     hexPart(hold,zincBolt,.13,.08,.02,.36,0);
     // Positive terminal: red flip cover, and the black fusible-link block
     // over the inboard edge (LDI3272), cables to the starter and fuse box.
-    const plus=group(car,NX,0,PZ);
+    const plus=group(car,NX,0,PZ); pick(plus,'Positive terminal cover');
     B(plus,capRed,.62,.3,.58,0,1.97,0,.07);
     B(plus,capRed,.5,.06,.48,0,2.13,0,.03);
     B(plus,ridgeRed,.04,.02,.24,.02,2.165,0,.008);
@@ -1061,14 +1075,14 @@ export function makeBench(T, id) {
     // front; a tongue with a stud nut leads to the sensor, which lies along
     // the far edge of the battery. Exact shapes are tagged for checking.
     const seat=1.76;
-    const clamp=group(car,NX,seat,NZ);
+    const clamp=group(car,NX,seat,NZ); pick(clamp,'Negative battery clamp');
     clamp.name='Negative terminal and attached current sensor';
     const gap=.3;
     mesh(clamp,reuse('bay:ring',()=>new T.LatheGeometry([[.16,0],[.166,.012],[.166,.168],[.16,.18],[.096,.18],[.09,.168],[.09,.012],[.096,0],[.16,0]].map(v=>new T.Vector2(...v)),44,half+gap,2*pi-2*gap)),terminal);
     for(const s of [-1,1])B(clamp,terminal,.31,.18,.045,.235,.09,.0495*s,.012);
     round(clamp,zincBolt,.03,.255,.3,.09,.0475,half,0,0,.03,16);
     hexPart(clamp,zincBolt,.1,.045,.3,.09,-.0945,half,0,0);
-    const nut=group(clamp,.3,.09,.109);
+    const nut=group(clamp,.3,.09,.109); pick(nut,'Negative clamp pinch nut');
     sleeve(nut,bright,.0577,.03,.05,0,0,0,half,0,6);
     sleeve(nut,nickel,.068,.03,.012,0,0,-.031,half,0,40);
     for(let i=0;i<3;i++)sleeve(clamp,satin,.032,.026,.012,.3,.09,.146+i*.012,half,0,12);
@@ -1077,11 +1091,12 @@ export function makeBench(T, id) {
     B(clamp,terminal,.4,.035,.17,-.3,.09,0,.012);
     round(clamp,zincBolt,.028,.14,-.27,.17,0,0,0,0,.028,12);
     hexPart(clamp,zincBolt,.12,.06,-.27,.15,0);
-    B(clamp,sensorBody,.34,.26,.78,-.62,-.02,-.02,.05);
-    B(clamp,sensorBody,.36,.03,.8,-.62,.1,-.02,.015);
-    B(clamp,ppGrey,.2,.13,.2,-.64,.16,-.28,.03);
-    B(clamp,ppGrey,.13,.03,.1,-.64,.235,-.28,.01);
-    round(clamp,jacket,.075,.16,-.62,-.04,-.49,half,0,0,.075,20);
+    const currentSensor=pick(group(clamp),'Battery current sensor and connector');
+    B(currentSensor,sensorBody,.34,.26,.78,-.62,-.02,-.02,.05);
+    B(currentSensor,sensorBody,.36,.03,.8,-.62,.1,-.02,.015);
+    B(currentSensor,ppGrey,.2,.13,.2,-.64,.16,-.28,.03);
+    B(currentSensor,ppGrey,.13,.03,.1,-.64,.235,-.28,.01);
+    round(currentSensor,jacket,.075,.16,-.62,-.04,-.49,half,0,0,.075,20);
     // Flexible cable runs: the clamp end follows the lift, the far end stays.
     const flex=[];
     function flexible(radius,points){
@@ -1123,10 +1138,10 @@ export function makeBench(T, id) {
     flexible(.055,[[NX-.62,seat-.04,NZ-.57],[3.72,1.45,-3.85],[3.58,.8,-3.9],[3.5,0,-3.75],[3.45,-.9,-3.5]]);
     flexible(.022,[[NX-.64,seat+.24,NZ-.38],[3.75,2.08,-3.6],[3.6,1.9,-3.72],[3.52,1.2,-3.7],[3.48,.4,-3.62]]);
     // Insulating boot and restraint strap, fitted once the clamp is clear.
-    const cover=group(clamp);
+    const cover=group(clamp); pick(cover,'Insulating terminal cover');
     B(cover,bootOrange,.66,.3,.5,.1,.12,0,.12);
     B(cover,bootOrange,.42,.08,.34,.14,.3,0,.04);
-    const restraint=group(clamp);
+    const restraint=group(clamp); pick(restraint,'Clamp restraint strap');
     mesh(restraint,reuse('bay:strap',()=>new T.TorusGeometry(.36,.03,8,36)),strapYellow,.1,.12,0,half,0,0);
     B(restraint,strapYellow,.07,.7,.12,-.27,-.22,.2,.02,0,0,.25);
     B(restraint,blackBolt,.12,.1,.14,-.25,.14,.22,.02);
@@ -1138,18 +1153,18 @@ export function makeBench(T, id) {
     // Guide cues for step 11.
     const traceGlow=glowMat();
     const markRing=mesh(markGroup,reuse('bay:markRing',()=>new T.TorusGeometry(.2,.014,8,48)),traceGlow,0,.04,0,half,0,0);
-    markRing.name='Minus mark';
+    markRing.name='Minus mark'; markRing.userData.pickIgnore=true;
     const trace=wire(car,traceGlow,.014,[[5.12,1.92,NZ],[4.98,2.06,NZ],[4.76,2.12,NZ],[4.54,2.07,NZ],[NX,2.0,NZ]],40);
-    trace.name='Trace';
+    trace.name='Trace'; trace.userData.pickIgnore=true;
     const postRing=mesh(car,reuse('bay:postRing',()=>new T.TorusGeometry(.15,.014,8,40)),traceGlow,NX,1.99,NZ,half,0,0);
-    postRing.name='Negative post';
+    postRing.name='Negative post'; postRing.userData.pickIgnore=true;
     const fanGlow=glowMat(false);
     const fanCue=mesh(fan,new T.TorusGeometry(1.62,.045,10,96),fanGlow,0,0,0);
-    fanCue.name='Fan zone';fanCue.renderOrder=6;
+    fanCue.name='Fan zone';fanCue.renderOrder=6;fanCue.userData.pickIgnore=true;
 
     // ---- Hood, hinged at the cowl, and its support rod (manual p.201): the
     // rod lifts from its clamp and goes into the slot on the passenger side.
-    const hood=group(car,0,3.95,-6.1);
+    const hood=group(car,0,3.95,-6.1); pick(hood,'Hood');
     const hw=7.5,crown=x=>1-(x/hw)**2;
     sheet(hood,paint,24,20,(u,v)=>{
       const x=(u-.5)*2*hw,zf=13.4-.6*(x/hw)**2;
@@ -1185,7 +1200,7 @@ export function makeBench(T, id) {
     const up=new T.Vector3(0,1,0);
     const propped=new T.Quaternion().setFromUnitVectors(up,rodSpan.clone().normalize());
     const stowed=new T.Quaternion().setFromUnitVectors(up,new T.Vector3(1,0,0));
-    const rod=group(car,pivot.x,pivot.y,pivot.z);
+    const rod=group(car,pivot.x,pivot.y,pivot.z); pick(rod,'Hood support rod');
     round(rod,rodBlack,.04,rodLength-.1,0,(rodLength-.1)/2,0,0,0,0,.04,12);
     round(rod,seal,.055,.14,0,rodLength-.08,0,0,0,0,.05,16);
     B(car,pp,.3,.22,.3,pivot.x,pivot.y-.06,pivot.z,.05);
@@ -1320,7 +1335,7 @@ export function makeBench(T, id) {
     }
     // Timer for either wait, a guide element at a fixed place on screen,
     // drawn over the scene (layer by layer) so no part can hide it.
-    const clock=group(stage,park?-2.1:-2.6,1.5,.6);
+    const clock=group(stage,park?-2.1:-2.6,1.5,.6); clock.userData.pickIgnore=true;
     const overlay=m=>{const c=m.clone();c.depthTest=false;return c;};
     const [cInk,cWhite,cDark,cOrange]=[ink,white,dark,orange].map(overlay);
     const layer=(o,n)=>{o.renderOrder=n;o.name='Timer';return o;};
@@ -1553,7 +1568,7 @@ export function makeBench(T, id) {
     const ends=[];
     for (const [i,name] of ['VEHICLE END','RECEIVER END'].entries()) {
       const side=i*2-1, x=side*1.48;
-      const shell=group(loom,x,.2,.02,.05,-.27*side,.022*side);
+      const shell=pick(group(loom,x,.2,.02,.05,-.27*side,.022*side),i?'Receiver-side connector example':'Vehicle-side connector example');
       wire(shell,rubber,.08,[[0,-.13,-.27],[0,-.21,-.53],[.05*side,-.44,-.74],[.47*side,-.82,-.99]],30);
       const relief=group(shell,0,-.115,-.36,half);
       sleeve(relief,overmold,.143,.083,.324,0,0,0);
@@ -1567,12 +1582,12 @@ export function makeBench(T, id) {
       ends.push({shell,side,ring:halo(shell,1.27,.74,0,.065,.418)});
       target(i+1,shell,name==='VEHICLE END'?'Vehicle-side example':'Receiver-side example',0,.06,.412);
     }
-    const dec=group(loom,0,-1.06,-.01,.16,-.14);
+    const dec=group(loom,0,-1.06,-.01,.16,-.14); pick(dec,'Example decoder, if required');
     box(dec,ink,1.15,.53,.52,0,0,0,.055);
     for(let k=0;k<5;k++) box(dec,overmold,.95,.026,.04,0,.27,-.183+k*.088,.009);
     card(loom,['DECODER IF REQUIRED'],1.73,.32,0,-1.49,.3);
     card(loom,['COMPARE BOTH ENDS','USE THE EXACT DIAGRAM'],2.49,.46,0,1.31,.18);
-    const req=group(checks,0,0,.16,0,-.10);
+    const req=group(checks,0,0,.16,0,-.10); pick(req,'Functions to verify with Joying');
     box(req,ivory,3.48,2.73,.057,0,0,-.019,.055);
     decal(req,3.35,2.58,(ctx,W,H)=>{
       ctx.fillStyle='#faf9f4';ctx.fillRect(0,0,W,H);
@@ -1603,7 +1618,7 @@ export function makeBench(T, id) {
     // Key and latch are schematic. There are deliberately no contacts or wire assignments.
     const dec=id==='computer'||id==='fault';
     const plugGrey=plastic(0xb4b8bb,.5), latchGrey=plastic(0xd9dcde,.45);
-    const b=group(stage,1.58,0,0);
+    const b=pick(group(stage,1.58,0,0),dec?'Example decoder housing':'Factory radio housing illustration');
     const cradle=!dec?paddedRest(stage,1.58,-.896,0,3.046,2.397):null;
     if(!dec){
       // Front face opposite the rear socket. Keep controls turned away
@@ -1647,7 +1662,7 @@ export function makeBench(T, id) {
     if(id==='plugs'){
       // Second harness plug and the antenna lead, still connected, each with
       // the owner's tape letter. Shapes and colours are illustrative.
-      const plugB=group(b,-.42,-.36,.88);
+      const plugB=pick(group(b,-.42,-.36,.88),'Example factory harness plug');
       box(plugB,ink,.66,.44,.14,0,0,.05,.03);
       box(plugB,plugGrey,.56,.36,.36,0,0,.25,.05);
       box(plugB,latchGrey,.22,.05,.26,0,.2,.27,.015);
@@ -1662,7 +1677,7 @@ export function makeBench(T, id) {
       wire(plugC,rubber,.055,[[0,0,.38],[0,-.02,.6],[.05,-.35,.78],[.08,-.8,.85]],14);
       extraTags.push(tape(plugC,'C',.26,.22,0,.03,.405));
     }
-    const port=group(b,-1.156,0,0);
+    const port=group(b,-1.156,0,0); pick(port,'Example receiver connector opening');
     const casing=group(port,-.233,0,0,0,0,half);
     socketWalls(casing,ink,1.017,.412,1.173,.107,.026,true);
     box(port,rubber,.041,1.115,1.237,-.017,0,0,.019);
@@ -1675,7 +1690,7 @@ export function makeBench(T, id) {
     }
     const portTag=group(port);
     tape(portTag,'A',.34,.36,-.237,0,.64);
-    const plug=group(stage,-.39,0,0);
+    const plug=group(stage,-.39,0,0); pick(plug,'Example harness plug housing');
     box(plug,ivory,.902,.902,1.061,-.482,0,0,.065);
     box(plug,ivory,.04,.5,.9,-.94,0,0,.012);
     box(plug,white,.141,.973,1.117,-.135,0,0,.044);
@@ -1691,7 +1706,7 @@ export function makeBench(T, id) {
     const plugTag=group(plug);
     tape(plugTag,'A',.37,.37,-.358,0,.574);
     // Latch lever moulded with the housing, in a lighter grey so it reads.
-    const latch=group(plug,-.022,.503,0);
+    const latch=group(plug,-.022,.503,0); pick(latch,'Example connector release latch');
     box(latch,latchGrey,.838,.097,.29,-.32,.043,0,.045);
     box(latch,latchGrey,.333,.083,.391,-.659,.091,0,.033);
     for(let i=0;i<3;i++) box(latch,plugGrey,.044,.024,.291,-.754+.093*i,.133,0,.009);
@@ -1819,6 +1834,7 @@ export function makeBench(T, id) {
     // not a connector mating model. No contact assignment or insertion motion.
     const unit=group(stage),k=5.82/637,W=637*k,H=W*50/166,D=W*94/166;
     unit.name='JY-UTS23N12 • receiver rear • socket identification';
+    pick(unit,'Joying JY-UTS23N12 receiver case');
     const x=v=>(v-640.5)*k,y=v=>(302-v)*k;
     const panel=group(unit,0,0,1.25);
     const plate=plastic(0x9fa8ae,.35,.71), folded=plastic(0x879399,.31,.68);
@@ -1840,19 +1856,20 @@ export function makeBench(T, id) {
       box(panel,bezel,W-.05,.023,D-.12,0,sign*(H/2-.036),-D/2,.009);
       box(panel,satin,.025,.045,D-.12,sign*(W/2-.033),H/2-.085,-D/2,.009);
     }
-    const jack=(a,b,r,finish,shell=steel)=>{
+    const jack=(a,b,r,finish,label)=>{
+      const socket=pick(group(panel),label), shell=steel;
       const X=x(a),Y=y(b),R=r*k;
-      cyl(panel,seam,R*1.04,.04,X,Y,.057,40,half);
-      sleeve(panel,finish,R*.98,R*.8,.168,X,Y,.143,half);
-      sleeve(panel,shell,R*.819,R*.69,.225,X,Y,.178,half);
-      sleeve(panel,bright,R*.84,R*.788,.018,X,Y,.264,half);
-      sleeve(panel,finish,R*.686,R*.412,.19,X,Y,.179,half);
-      cyl(panel,seam,R*.47,.13,X,Y,.127,40,half);
-      sleeve(panel,brass,R*.416,R*.372,.152,X,Y,.155,half);
+      cyl(socket,seam,R*1.04,.04,X,Y,.057,40,half);
+      sleeve(socket,finish,R*.98,R*.8,.168,X,Y,.143,half);
+      sleeve(socket,shell,R*.819,R*.69,.225,X,Y,.178,half);
+      sleeve(socket,bright,R*.84,R*.788,.018,X,Y,.264,half);
+      sleeve(socket,finish,R*.686,R*.412,.19,X,Y,.179,half);
+      cyl(socket,seam,R*.47,.13,X,Y,.127,40,half);
+      sleeve(socket,brass,R*.416,R*.372,.152,X,Y,.155,half);
     };
     // Recessed RF connectors. Ring colours follow the product diagram.
     for(const a of [426,476,527,577,628,850]){
-      const g=group(panel,x(a),y(231),.044);
+      const g=pick(group(panel,x(a),y(231),.044),'Threaded antenna socket · verify label');
       cyl(g,bezel,.174,.022,0,0,.009,40,half);
       cyl(g,golden,.146,.094,0,0,.056,6,half);
       sleeve(g,golden,.114,.09,.181,0,0,.19,half);
@@ -1862,55 +1879,60 @@ export function makeBench(T, id) {
       cyl(g,seam,.015,.003,0,0,.261,24,half);
     }
     const rc=[plastic(0xe8bc46),plastic(0x3f995e),slate,red,red,red,ivory,ivory,ivory];
-    rc.forEach((mat,i)=>jack(690+54*(i%3),240+54*Math.floor(i/3),21,mat));
-    jack(371,342,23,brass);jack(498,345,12,dark);jack(633,285,21,orange);
+    rc.forEach((mat,i)=>jack(690+54*(i%3),240+54*Math.floor(i/3),21,mat,'RCA socket · verify label'));
+    jack(371,342,23,brass,'Radio-ANT socket');
+    jack(498,345,12,dark,'Round socket · verify label');
+    jack(633,285,21,orange,'RCA socket · verify label');
     for(const [a,b] of [[456,267],[544,267],[601,306],[716,266],[716,322],[769,266],[769,322],[884,271]])screw(a,b,.067);
-    function recess(a,b,w,h,trim,depth=.135){
+    function recess(a,b,w,h,trim,depth=.135,parent=panel){
       const X=x(a),Y=y(b),rw=w*k,rh=h*k,T=.026;
-      box(panel,ink,rw+.02,rh+.02,.026,X,Y,.055,.012);
-      box(panel,seam,rw-.02,rh-.02,.021,X,Y,.081,.008);
+      box(parent,ink,rw+.02,rh+.02,.026,X,Y,.055,.012);
+      box(parent,seam,rw-.02,rh-.02,.021,X,Y,.081,.008);
       for(const v of [-1,1]){
-        box(panel,trim,T,rh,depth,X+v*(rw-T)/2,Y,.065+depth/2,.005);
-        box(panel,trim,rw-2*T,T,depth,X,Y+v*(rh-T)/2,.065+depth/2,.005);
+        box(parent,trim,T,rh,depth,X+v*(rw-T)/2,Y,.065+depth/2,.005);
+        box(parent,trim,rw-2*T,T,depth,X,Y+v*(rh-T)/2,.065+depth/2,.005);
       }
     }
     // Only the outer socket locations are construction references. Never
     // derive a terminal assignment from this model.
-    recess(367,276,54,36,nylon,.168);recess(419.5,276,45,36,nylon,.168);
-    for(const [a,w] of [[367,54],[419.5,45]]){
+    const avmSocket=pick(group(panel),'AVM360 socket'), arSocket=pick(group(panel),'AR socket');
+    recess(367,276,54,36,nylon,.168,avmSocket);recess(419.5,276,45,36,nylon,.168,arSocket);
+    for(const [a,w,socket] of [[367,54,avmSocket],[419.5,45,arSocket]]){
       const X=x(a),Y=y(276),rw=w*k;
-      box(panel,liner,rw-.065,.241,.012,X,Y,.12,.004);
+      box(socket,liner,rw-.065,.241,.012,X,Y,.12,.004);
       for(const v of [-1,1]){
-        box(panel,nylon,.021,.235,.086,X+v*(rw/2-.051),Y,.155,.004);
-        box(panel,nylon,.028,.046,.052,X+v*.093,Y-.126,.165,.005);
+        box(socket,nylon,.021,.235,.086,X+v*(rw/2-.051),Y,.155,.004);
+        box(socket,nylon,.028,.046,.052,X+v*.093,Y-.126,.165,.005);
       }
-      box(panel,rubber,.126,.045,.048,X,Y-.152,.195,.006);
-      box(panel,satin,rw-.091,.019,.087,X,Y+.118,.158,.003);
+      box(socket,rubber,.126,.045,.048,X,Y-.152,.195,.006);
+      box(socket,satin,rw-.091,.019,.087,X,Y+.118,.158,.003);
     }
     // Show the documented 12-place AVM form without conductor colours,
     // pin numbers, loose contacts, a matching plug, or a wiring path.
     for(let u=0;u<6;u++)for(const v of [-1,1]){
       const X=x(367)+(u-2.5)*.061,Y=y(276)+v*.048;
-      box(panel,slate,.055,.068,.021,X,Y,.137,.004);
-      box(panel,seam,.044,.052,.014,X,Y,.149,.002);
+      box(avmSocket,slate,.055,.068,.021,X,Y,.137,.004);
+      box(avmSocket,seam,.044,.052,.014,X,Y,.149,.002);
     }
-    for(const sy of [-1,1])box(panel,slate,.255,.015,.031,x(419.5),y(276)+sy*.067,.143,.003);
-    for(const a of [367,419.5])box(panel,ivory,.165,.049,.085,x(a),y(297),.11,.009);
-    for(const [a,b,w,h] of [[440,339,58,62],[500,272,55,19],[555,356,57,19],[555,313,48,20],[577,265,35,13],[633,347,37,35],[883,322,122,40],[883,355,100,26]])recess(a,b,w,h,dark,.085);
+    for(const sy of [-1,1])box(arSocket,slate,.255,.015,.031,x(419.5),y(276)+sy*.067,.143,.003);
+    for(const [a,socket] of [[367,avmSocket],[419.5,arSocket]])box(socket,ivory,.165,.049,.085,x(a),y(297),.11,.009);
+    const power=pick(group(panel),'POWER harness socket'), fuse=pick(group(panel),'Receiver fuse');
+    for(const [a,b,w,h] of [[440,339,58,62],[500,272,55,19],[555,356,57,19],[555,313,48,20],[577,265,35,13],[633,347,37,35]])recess(a,b,w,h,dark,.085);
+    recess(883,322,122,40,dark,.085,power);recess(883,355,100,26,dark,.085,fuse);
     for(const a of [-1,1])box(panel,bezel,.017,.57,.068,x(440)+a*.24,y(339),.154,.005);
     for(const b of [311,339,367])box(panel,edgeSteel,50*k,.024,.082,x(440),y(b),.15,.004);
     for(const b of [324,354])for(const a of [-1,1])box(panel,satin,.021,.044,.041,x(440)+a*.14,y(b)-.081,.132,.002);
     for(const b of [323,355])box(panel,slate,39*k,.05,.054,x(440),y(b),.138,.005);
-    box(panel,slate,.033,.31,.052,x(883),y(322),.125,.005);
+    box(power,slate,.033,.31,.052,x(883),y(322),.125,.005);
     for(const v of [-1,1]){
-      box(panel,shade,.46,.022,.057,x(883)+v*.261,y(322),.128,.005);
-      box(panel,ink,.044,.46,.088,x(883)+v*.552,y(322),.127,.007);
-      box(panel,slate,.024,.23,.058,x(883)+v*.435,y(322),.135,.004);
+      box(power,shade,.46,.022,.057,x(883)+v*.261,y(322),.128,.005);
+      box(power,ink,.044,.46,.088,x(883)+v*.552,y(322),.127,.007);
+      box(power,slate,.024,.23,.058,x(883)+v*.435,y(322),.135,.004);
     }
-    box(panel,shade,.236,.034,.064,x(883),y(291),.14,.006);
-    box(panel,ink,.2,.12,.07,x(883),y(298),.085,.012);
-    box(panel,plastic(0x2069b1,.22),78*k,20*k,.096,x(889),y(355),.172,.019);
-    for(const v of [-1,1])box(panel,steel,.112,.037,.012,x(889)+.21*v,y(355),.225,.004);
+    box(power,shade,.236,.034,.064,x(883),y(291),.14,.006);
+    box(power,ink,.2,.12,.07,x(883),y(298),.085,.012);
+    box(fuse,plastic(0x2069b1,.22),78*k,20*k,.096,x(889),y(355),.172,.019);
+    for(const v of [-1,1])box(fuse,steel,.112,.037,.012,x(889)+.21*v,y(355),.225,.004);
     // The lid in the supplier's actual bench view has a stamped, flush
     // curved-slot intake, offset to the left as viewed from the display lead.
     const lid=group(panel,0,H/2-.029,-D*.59,-half);
@@ -1924,7 +1946,7 @@ export function makeBench(T, id) {
       box(lid,satin,.935*1.97,1.92,.054,side*1.061,0,.012,.024);
       box(lid,plate,.935*1.92,1.87,.052,side*1.061,0,.02,.022);
     }
-    const fan=group(lid,1.06,0,.049);
+    const fan=group(lid,1.06,0,.049); pick(fan,'Receiver cooling grille');
     const slot=plastic(0x0c0d10,.91);
     for(let n=0;n<13;n++){
       const blade=group(fan,0,0,.001,0,0,n*2*pi/13);
@@ -1968,7 +1990,7 @@ export function makeBench(T, id) {
     // keyed shells or color coding are inferred from the packaging photograph.
     wire(four,jacket,.091,[[-1.87,-.08,-.1],[-1.68,-.095,-.097],[-1.43,-.053,-.048],[-1.14,-.028,0]]);
     cyl(four,jacket,.091,.012,-1.868,-.08,-.1,40,0,0,half);
-    const split=group(four,-.965,-.028,0,0,0,-half);
+    const split=pick(group(four,-.965,-.028,0,0,0,-half),'Example four-way camera breakout');
     mesh(split,reuse('fanout43',()=>turnedGeo([[0,-.31],[.098,-.31],[.109,-.295],[.115,-.16],
       [.123,-.13],[.18,-.012],[.204,.033],[.21,.072],[.21,.194],[.206,.21],[.19,.219],[0,.219]],48)),boot);
     for(let i=0;i<4;i++)sleeve(split,jacket,.121+i*.002,.104,.022,0,-.279+i*.036,0);
@@ -1976,16 +1998,17 @@ export function makeBench(T, id) {
     const branchFlags=[], matchingFlags=[];
     ['FRONT','REAR','LEFT','RIGHT'].forEach((name,i)=>{
       const y=delta(i),bend=(1.5-i)*.073,z=i%2?.055:-.055;
-      wire(four,jacket,.053,[[-.79,bend-.028,z],[-.62,bend*1.5-.028,z*.92],[-.41,y*.65,.024],
+      const branch=pick(group(four),name[0]+name.slice(1).toLowerCase()+' camera lead example');
+      wire(branch,jacket,.053,[[-.79,bend-.028,z],[-.62,bend*1.5-.028,z*.92],[-.41,y*.65,.024],
         [-.18,y*.947,.013],[.126,y,0],[.85,y,.013],[1.15,y,.016],[1.44,y,.012]],52);
-      const strain=group(four,1.469,y,.012,0,0,-half);
+      const strain=group(branch,1.469,y,.012,0,0,-half);
       mesh(strain,reuse('branchBoot43',()=>turnedGeo([[0,-.212],[.055,-.212],[.061,-.205],
         [.076,-.075],[.094,-.028],[.107,-.003],[.107,.156],[.101,.172],[.091,.176],[0,.176]],48)),boot);
       for(let k=0;k<5;k++)sleeve(strain,jacket,.069+.004*k,.059,.016,0,-.182+.025*k,0);
       sleeve(strain,polymer,.116,.102,.084,0,.066,0);
       sleeve(strain,boot,.113,.103,.018,0,.133,0);
       // Folded identification flags, legible from either side in inspection.
-      const tag=group(four,.55,y+.198,.006,0,0,[.023,-.022,.013,-.017][i]);
+      const tag=pick(group(branch,.55,y+.198,.006,0,0,[.023,-.022,.013,-.017][i]),name+' example ID tag');
       sleeve(tag,paper,.062,.052,.207,0,-.198,0,0,half,32);
       box(tag,paper,.208,.12,.036,0,-.153,0,.01);
       box(tag,paper,1.094,.32,.025,0,0,0,.012);
@@ -1995,7 +2018,7 @@ export function makeBench(T, id) {
       },0,0,s*.0138,0,s===1?0:pi,0,{roughness:.78,metalness:0},192);
       if(!showKit){
         branchFlags.push(halo(four,1.16,.36,tag.position.x,tag.position.y,.045));
-        const end=card(four,[name],.79,.26,1.53,y-.17,.082,384);
+        const end=pick(card(four,[name],.79,.26,1.53,y-.17,.082,384),name+' matching example ID tag');
         matchingFlags.push(end);
       }
     });
@@ -2007,7 +2030,7 @@ export function makeBench(T, id) {
       const glint=new T.MeshBasicMaterial({color:0xd0e4f5,transparent:true,opacity:.54,depthWrite:false});
       for(const column of [-1,1])for(const row of [-1,1]){
         const barrel=column===1;
-        const body=group(inventory,column*.58,row*.696,0,.13+.034*row,barrel?-.55:-.26,.034*row);
+        const body=pick(group(inventory,column*.58,row*.696,0,.13+.034*row,barrel?-.55:-.26,.034*row),barrel?'Cylindrical camera example':'Squared camera example');
         // A short, freely curved pigtail ends behind its own housing.
         const back=barrel?-.43:-.314;
         wire(body,jacket,.039,[[0,0,back+.03],[0,0,back-.151],[-.055,-.213,back-.218],
@@ -2026,15 +2049,16 @@ export function makeBench(T, id) {
         }
         // Concentric glass surfaces over an inset aperture. A coating reflection
         // follows the convex objective; the outer black rim remains matte.
-        cyl(body,boot,.316,.087,0,0,.362,72,half);
-        sleeve(body,anodized,.307,.248,.069,0,0,.401,half,0,80);
-        sleeve(body,inset,.255,.21,.058,0,0,.409,half,0,80);
-        sleeve(body,iris,.213,.128,.019,0,0,.414,half,0,80);
-        cyl(body,pupil,.132,.017,0,0,.413,64,half);
-        const dome=mesh(body,reuse('glass43',()=>new T.SphereGeometry(.215,64,28,0,2*pi,0,half)),
+        const lens=pick(group(body),'Camera lens');
+        cyl(lens,boot,.316,.087,0,0,.362,72,half);
+        sleeve(lens,anodized,.307,.248,.069,0,0,.401,half,0,80);
+        sleeve(lens,inset,.255,.21,.058,0,0,.409,half,0,80);
+        sleeve(lens,iris,.213,.128,.019,0,0,.414,half,0,80);
+        cyl(lens,pupil,.132,.017,0,0,.413,64,half);
+        const dome=mesh(lens,reuse('glass43',()=>new T.SphereGeometry(.215,64,28,0,2*pi,0,half)),
           coating,0,0,.424,half);
         dome.scale.y=.43;
-        mesh(body,reuse('lensLight43',()=>new T.TorusGeometry(.166,.004,8,36,.85)),
+        mesh(lens,reuse('lensLight43',()=>new T.TorusGeometry(.166,.004,8,36,.85)),
           glint,0,0,.484,0,0,1.78);
       }
       target(2,four,'Four labeled leads',-.91,-.028,.211);
@@ -2059,7 +2083,7 @@ export function makeBench(T, id) {
     };
   } else if (id==='antenna') {
     // Compare fastening mechanisms without assigning either connector to a vehicle service.
-    const a=group(stage,-1.398,0,0), b=group(stage,1.398,0,0);
+    const a=pick(group(stage,-1.398,0,0),'Push-in antenna fitting example'), b=pick(group(stage,1.398,0,0),'Threaded antenna fitting example');
     stage.scale.setScalar(.788);
     for(const [k,p] of [a,b].entries()) {
       const sign=k===0?-1:1;
@@ -2086,14 +2110,14 @@ export function makeBench(T, id) {
     for(let i=0;i<=120;i++) screw.push([.266*Math.cos(i*pi/10),.781+.084*i/20,.266*Math.sin(i*pi/10)]);
     wire(b,gold,.034,screw,155);
     // Upper sockets have an open bore. The coupling turns independently of either cable.
-    const push=group(stage,a.position.x,0,0), threaded=group(stage,b.position.x,0,0);
+    const push=pick(group(stage,a.position.x,0,0),'Push-in socket example'), threaded=pick(group(stage,b.position.x,0,0),'Threaded socket example');
     sleeve(push,gun,.359,.284,1.005,0,.501,0);
     sleeve(push,bright,.389,.289,.161,0,.099,0);
     cyl(push,ink,.427,.206,0,1.086,0);
     cyl(push,steel,.293,.049,0,1.211,0);
     knurl(push,satin,.359,.238,5,44,0,.686,0);
     for(const y of [.544,.833]) sleeve(push,bezel,.369,.351,.033,0,y,0);
-    const collar=group(threaded);
+    const collar=group(threaded); pick(collar,'Threaded coupling collar example');
     sleeve(collar,gold,.472,.355,.691,0,.346,0,0,0,6);
     box(collar,ink,.082,.441,.026,.205,.352,.355,.011,0,pi/6);
     for(const y of [.034,.656]) sleeve(collar,brass,.481,.394,.043,0,y,0,0,0,6);
@@ -2116,7 +2140,7 @@ export function makeBench(T, id) {
     const keyMark=halo(a,.89,.68,0,.96,.32);
     const sleeveMark=halo(threaded,.99,.80,0,.49,.49);
     const labelRow=card(stage,['EXAMPLE FASTENERS','VERIFY KEY AND AMPLIFIER POWER'],3.2,.47,0,-1.88,.58,768);
-    const gps=group(leadRow,-1.21,.05,0,.04,-.24), mic=group(leadRow,1.26,.05,0,.04,-.28);
+    const gps=pick(group(leadRow,-1.21,.05,0,.04,-.24),'GPS antenna example'), mic=pick(group(leadRow,1.26,.05,0,.04,-.28),'External microphone example');
     const coax=plastic(0x22272a,.61);
     box(gps,ink,1.19,.993,.285,0,.65,0,.147);
     box(gps,dark,1.07,.875,.098,0,.65,.151,.13);
@@ -2158,7 +2182,7 @@ export function makeBench(T, id) {
       // the sockets in the opposite order, with USB-C 1 on the left.
       const lane=i===2?1:-i;
       const x=lane*1.878;
-      const p=group(stage,x,.191,0);
+      const p=pick(group(stage,x,.191,0),['USB-A lead example','USB-C lead example','External microphone example'][i]);
       tips.push(p);
       wire(p,rubber,.092,[[0,-.557,0],[0,-1.113,0],[.226*lane,-1.57,0],[.659*lane+.189,-1.91,.031]]);
       boot(p,0,-.742,0,1.34);
@@ -2192,7 +2216,7 @@ export function makeBench(T, id) {
         }
         box(p,gun,i?.586:.847,.051,.395,0,.387,0,.021);
         text(p,i?'C':'A',.338,.327,0,.019,.249,null,frost);
-        const port=group(stage,x,0,0);
+        const port=pick(group(stage,x,0,0),i?'Front USB-C port 1':'Front USB-A port 2');
         const h=i?.592:.752;
         ports.push(port);
         socketWalls(port,dark,i?.839:1.093,h,.562,.099);
@@ -2207,7 +2231,7 @@ export function makeBench(T, id) {
       } else {
         cyl(p,gun,.219,.65,0,-.168,0);
         box(p,dark,.392,.683,.216,0,-.071,-.265,.065);
-        clip=group(p,.036,.043,-.402);
+        clip=group(p,.036,.043,-.402); pick(clip,'Microphone clip');
         box(clip,ink,.133,.717,.142,0,-.237,-.095,.041);
         cyl(clip,steel,.069,.253,0,0,0,24,0,0,half);
         cyl(p,gun,.233,.074,0,.112,0);
@@ -2223,7 +2247,7 @@ export function makeBench(T, id) {
     // The car's front console panel (owner's manual p.167): USB-C "1",
     // USB-A "2" and a 3.5 mm AUX jack, with the 12 V outlet and its grey
     // flip cap beside them. Only these front ports carry data.
-    const panel=group(stage,-.939,1.641,0);
+    const panel=group(stage,-.939,1.641,0); pick(panel,'Front USB and AUX panel');
     box(panel,ink,5.5,.463,1.028,.8,0,0,.108);
     box(panel,seam,5.3,.29,.072,.8,0,.517,.032);
     for(const x of [-1.75,3.36]) fastener(panel,x,0,.561);
@@ -2242,15 +2266,17 @@ export function makeBench(T, id) {
     };
     decal(panel,.98,.27,usbPrint('1'),-.939,0,.556,0,0,0,{roughness:.5,metalness:0});
     decal(panel,.98,.27,usbPrint('2'),.939,0,.556,0,0,0,{roughness:.5,metalness:0});
-    sleeve(panel,satin,.115,.062,.05,2.05,0,.555,half,0,32);
-    cyl(panel,seam,.064,.02,2.05,0,.56,24,half);
+    const aux=pick(group(panel),'AUX input, if fitted');
+    sleeve(aux,satin,.115,.062,.05,2.05,0,.555,half,0,32);
+    cyl(aux,seam,.064,.02,2.05,0,.56,24,half);
     decal(panel,.42,.2,(ctx,W,H)=>{
       ctx.fillStyle='#d6d9dc'; ctx.font='bold 70px Arial, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
       ctx.fillText('AUX',W/2,H/2+4,W-8);
     },1.62,0,.556,0,0,0,{roughness:.5,metalness:0});
-    cyl(panel,gun,.2,.09,2.85,0,.565,40,half);
-    cyl(panel,slate,.16,.03,2.85,0,.615,40,half);
-    box(panel,gun,.12,.08,.1,2.85,.2,.56,.02);
+    const outlet=pick(group(panel),'12 V outlet cover');
+    cyl(outlet,gun,.2,.09,2.85,0,.565,40,half);
+    cyl(outlet,slate,.16,.03,2.85,0,.615,40,half);
+    box(outlet,gun,.12,.08,.1,2.85,.2,.56,.02);
     text(stage,'USB DATA',2.056,.443,-.943,-1.142,.542,sea);
     text(stage,'MIC',.994,.438,1.899,-1.142,.548);
     if(id==='usb'){
@@ -2343,7 +2369,7 @@ export function makeBench(T, id) {
       const wrench=lay(holder,-2.55,0,0,[1,0,0],[0,-1,0]);
       wrench.scale.setScalar(1.72);
       torqueWrench(wrench,2.75,half,false);
-      const socket=group(holder,-2.55,0,0,pi);
+      const socket=group(holder,-2.55,0,0,pi); pick(socket,'Drive socket');
       socket.scale.setScalar(.9);
       driveSocket(socket,true);
       text(stage,'CHECK UNITS',2.056,.441,1.15,-1.55,.83,sea);
@@ -2364,7 +2390,7 @@ export function makeBench(T, id) {
       const wrench=lay(set,-2.25,0,0,[0,-1,.8],[1,0,0]);
       wrench.scale.setScalar(1.65);
       ratchet(wrench,1.5);
-      const ext=group(set,0,0,0,0,0,-half), socket=group(set,0,0,0,0,0,-half);
+      const ext=pick(group(set,0,0,0,0,0,-half),'Socket extension'), socket=pick(group(set,0,0,0,0,0,-half),'10 mm socket');
       driveSocket(socket,true);
       squareReceiver(ext,.32,.409,.174);
       knurl(ext,satin,.329,.226,5,46,0,.219,0);
@@ -2382,7 +2408,7 @@ export function makeBench(T, id) {
         ctx.fillText('1/4″ DRIVE',0,1,H*.94);
       },.955,-.91,1.82,{roughness:.49,metalness:.24},768);
       // Example flange bolt: hex head toward the socket, threads beyond.
-      const bolt=group(line,1.425,0,0,0,0,-half);
+      const bolt=group(line,1.425,0,0,0,0,-half); pick(bolt,'Example flange bolt');
       cyl(bolt,zinc,.25/Math.cos(pi/6),.244,0,.122,0,6,0,pi/6);
       cyl(bolt,zinc,.36,.053,0,.268,0,64);
       cyl(bolt,satin,.13,.75,0,.67,0,40);
@@ -2402,11 +2428,11 @@ export function makeBench(T, id) {
         // The other items named in step 7: a nylon trim tool, a flashlight
         // and matching driver bits in a holder.
         const nylon=plastic(0xe1782f,.62);
-        const lever=group(stage,-.25,-1.75,.25,0,0,.06);
+        const lever=group(stage,-.25,-1.75,.25,0,0,.06); pick(lever,'Plastic trim lever');
         profile(lever,nylon,[[-1.05,-.12],[.55,-.15],[.95,-.05],[1.05,0],[.95,.05],[.55,.15],[-1.05,.12],[-1.12,0]],.09,.03);
         for(let i=0;i<6;i++) box(lever,nylon,.03,.2,.12,-.85+.11*i,0,.02,.01);
         flashlight(stage,1.55,-1.0,.2,0,0,.08);
-        const bits=group(stage,3.0,-1.62,0);
+        const bits=group(stage,3.0,-1.62,0); pick(bits,'Driver bit holder');
         box(bits,ink,.9,.28,.36,0,0,0,.06);
         for(let i=0;i<4;i++){
           const x=-.3+.2*i;
@@ -2449,7 +2475,7 @@ export function makeBench(T, id) {
     }
   } else if (id==='tool-bits') {
     const nylon=plastic(0xe1782f,.62), nylonLight=plastic(0xf0a060,.6);
-    const driver=group(stage,0,.732,0,0,0,-half);
+    const driver=group(stage,0,.732,0,0,0,-half); pick(driver,'Screwdriver handle');
     cyl(driver,red,.377,1.756,0,-1.57,0);
     knurl(driver,seam,.377,1.32,12,26,0,-1.57,0);
     for(const y of [-2.27,-.873]) sleeve(driver,ink,.39,.368,.059,0,y,0);
@@ -2476,8 +2502,8 @@ export function makeBench(T, id) {
     sleeve(driver,ink,.226,.198,.039,0,1.547,0);
     // Fit a shoulder between the hex shank and the otherwise floating collar.
     cyl(driver,steel,.178,.075,0,1.126,0);
-    const bit=crossBit(driver);
-    const paddle=group(stage,0,-.561,0);
+    const bit=crossBit(driver); pick(bit,'Phillips-style driver bit');
+    const paddle=group(stage,0,-.561,0); pick(paddle,'Plastic trim lever');
     const trimBody=profile(paddle,nylon,[[-2.651,.301],[-2.192,.339],[-1.394,.206],[1.088,.227],[1.892,.303],[2.468,.303],[2.468,-.312],[1.826,-.312],[1.062,-.231],[-1.394,-.206],[-2.187,-.336],[-2.651,-.308],[-2.183,0]],.081,.046);
     // Taper both working ends, with a gentle offset behind the fork and
     // a thin rounded wedge on the opposite end. Keep the handle full depth.
@@ -2507,7 +2533,7 @@ export function makeBench(T, id) {
     // Light, a twist timer and the nonconductive boot with its restraint,
     // brought out as they are named.
     const items=[flashlight(stage,-2.9,.55,.2,0,.3,1.3),bootKit(stage,-.32,-1.62,.55,1.45)];
-    const timer=group(stage,2.85,.62,.1,-.15,-.35);
+    const timer=group(stage,2.85,.62,.1,-.15,-.35); pick(timer,'Timer');
     items.push(timer);
     cyl(timer,ink,.46,.22,0,0,0,44,half);
     cyl(timer,white,.39,.04,0,0,.12,44,half);
@@ -2535,20 +2561,20 @@ export function makeBench(T, id) {
   } else if(id==='tool-measurekit'){
     const tapes=[], caseYellow=plastic(0xf0bd1c,.5), blade=plastic(0xf2d13c,.4,.2);
     for(const i of [0,1]){
-      const p=group(stage,i?1.769:-1.897,i?.613:-.679,i?-.188:.251,0,i?-.296:.163);
+      const p=pick(group(stage,i?1.769:-1.897,i?.613:-.679,i?-.188:.251,0,i?-.296:.163),'Metric tape measure');
       box(p,rubber,1.397,1.393,.728,0,0,0,.258);
       box(p,i?caseYellow:orange,1.223,1.22,.777,0,0,0,.209);
       cyl(p,ink,.461,.122,0,0,.403,44,half);
       text(p,'METRIC',.842,.257,0,0,.474,null,frost);
       box(p,ink,.471,.144,.475,0,.681,0,.061);
-      const strip=group(p,i?-.672:.672,-.484,0,0,i?pi:0);
+      const strip=group(p,i?-.672:.672,-.484,0,0,i?pi:0); pick(strip,'Metric measuring tape blade');
       const tape=group(strip);
       box(tape,blade,1,.256,.089,.5,0,0,.018);
       const print=group(strip);
       for(let j=0;j<30;j++) box(print,ink,.012,j%5?.081:.172,.101,.105*j+.059,j%5?.073:.031,0,0);
       batchRigid(print);
       const ticks=print.children[0].geometry;
-      const hook=group(strip);
+      const hook=group(strip); pick(hook,'Measuring tape end hook');
       box(hook,steel,.092,.347,.284,0,-.057,0,.024);
       box(hook,satin,.256,.177,.028,-.118,0,.054,.011);
       for(const dx of [-.18,-.082])cyl(hook,gun,.031,.025,dx,0,.071,14,half);
@@ -2566,21 +2592,21 @@ export function makeBench(T, id) {
           painter=plastic(0x3f86c9,.7), core=plastic(0xc8a46a,.8), mirror=plastic(0xdfe6ea,.05,.95);
     cloth.userData.felt=true;
     const first=[], later=[];
-    const spool=group(stage,2.95,-1.15,.2,.25); first.push(spool);
+    const spool=group(stage,2.95,-1.15,.2,.25); pick(spool,'Measuring string'); first.push(spool);
     for(const y of [-.33,.33]) cyl(spool,ink,.34,.07,0,y,0,36);
     cyl(spool,twine,.27,.6,0,0,0,36);
     knurl(spool,twine,.272,.56,9,40,0,0,0);
     wire(spool,twine,.018,[[.27,.1,.05],[.5,-.05,.2],[.75,-.25,.1]],10);
-    const scope=group(stage,-3.0,1.25,.1,.3,0,-.5); first.push(scope);
+    const scope=group(stage,-3.0,1.25,.1,.3,0,-.5); pick(scope,'Inspection mirror'); first.push(scope);
     cyl(scope,satin,.05,1.1,0,-.55,0,16);
     cyl(scope,bright,.035,.7,0,-1.35,0,16);
     cyl(scope,rubber,.08,.4,0,-1.85,0,20);
     cyl(scope,mirror,.27,.025,0,.3,0,40,.5);
     sleeve(scope,satin,.29,.26,.045,0,.3,0,.5,0,40);
-    const wipe=group(stage,-.25,-1.85,.35,.2); first.push(wipe);
+    const wipe=group(stage,-.25,-1.85,.35,.2); pick(wipe,'Lens cloth'); first.push(wipe);
     box(wipe,cloth,1.1,.07,.82,0,0,0,.03);
     box(wipe,cloth,1.1,.07,.4,0,.07,-.2,.03);
-    const sheet=group(stage,-3.05,-1.65,.3,.4); first.push(sheet);
+    const sheet=group(stage,-3.05,-1.65,.3,.4); pick(sheet,'Cable identification labels'); first.push(sheet);
     box(sheet,white,1,.03,.7,0,0,0,.01);
     decal(sheet,.92,.62,(ctx,W,H)=>{
       ctx.fillStyle='#f4f4f1'; ctx.fillRect(0,0,W,H);
@@ -2589,12 +2615,12 @@ export function makeBench(T, id) {
         rounded(ctx,8+c*(W-16)/3,10+r*56,(W-16)/3-8,46,6); ctx.fill(); ctx.stroke();
       }
     },0,.02,0,-half,0,0,{roughness:.8,metalness:0});
-    const sticks=group(stage,1.05,1.75,.2,.2,0,.3); later.push(sticks);
+    const sticks=group(stage,1.05,1.75,.2,.2,0,.3); pick(sticks,'Marking chalk'); later.push(sticks);
     for(const dz of [-.1,.1]) cyl(sticks,chalk,.06,.55,0,0,dz,16,0,0,half);
-    const roll=group(stage,2.15,1.7,.1,.9); later.push(roll);
+    const roll=group(stage,2.15,1.7,.1,.9); pick(roll,'Removable painter’s tape'); later.push(roll);
     sleeve(roll,painter,.4,.26,.24,0,0,0,0,0,40);
     sleeve(roll,core,.26,.22,.25,0,0,0,0,0,40);
-    const card=group(stage,-.848,1.004,-.414,.051,-.204,.072);
+    const card=group(stage,-.848,1.004,-.414,.051,-.204,.072); pick(card,'Opaque camera test card');
     box(card,slate,1.846,1.112,.045,0,0,0,.021);
     text(card,'CARD',1.279,.418,0,0,.03,null,frost);
     target(1,tapes[0].tape,'Metric tape',.523,0,.051);
@@ -2615,7 +2641,7 @@ export function makeBench(T, id) {
       stage.rotation.set(.211,.201-.381*focus,.047);
     };
   } else if (id==='tool-holdtools') {
-    const mount=group(stage,-1.235,-.266,0,.135);
+    const mount=group(stage,-1.235,-.266,0,.135); pick(mount,'Example camera mounting bracket');
     const pins=[];
     box(mount,gun,1.879,.157,1.191,0,-.653,0,.071);
     for(const s of [-1,1]){
@@ -2631,14 +2657,14 @@ export function makeBench(T, id) {
       const rail=new T.ExtrudeGeometry(wall,{depth:.096,bevelSize:.017,bevelThickness:.017,bevelSegments:3});
       rail.translate(0,0,-.048);
       mesh(mount,rail,steel,.72*s,0,0,0,half);
-      const pin=group(mount,s*.786,.117,0);
+      const pin=group(mount,s*.786,.117,0); pick(pin,'Example bracket fastener');
       pins.push(pin);
       cyl(pin,gun,.198,.069,.032*s,0,0,32,0,0,half);
       cyl(pin,bright,.138,.131,.122*s,0,0,6,0,0,half);
       cyl(pin,steel,.069,.231,-.112*s,0,0,24,0,0,half);
       for(let i=0;i<4;i++) cyl(pin,gun,.076,.012,-(.062+i*.041)*s,0,0,24,0,0,half);
     }
-    const camera=group(mount,0,.119,0);
+    const camera=group(mount,0,.119,0); pick(camera,'Example camera housing');
     box(camera,dark,1.276,1.173,1.129,0,0,0,.191);
     cyl(camera,ink,.472,.374,0,0,.642,44,half);
     cyl(camera,gun,.436,.148,0,0,.837,44,half);
@@ -2651,7 +2677,7 @@ export function makeBench(T, id) {
       box(camera,ink,.031,.648,.636,.622*s,0,0,.014);
       sleeve(camera,satin,.124,.074,.046,.623*s,0,0,0,half);
     }
-    const seal=group(stage,1.399,.201,0,half,.282);
+    const seal=group(stage,1.399,.201,0,half,.282); pick(seal,'Example rubber grommet');
     sleeve(seal,rubber,.662,.383,.579);
     for(const s of [-1,1]) sleeve(seal,ink,.804,.391,.218,0,s*.196,0);
     for(const y of [-.305,.305]) {
@@ -2692,7 +2718,7 @@ export function makeBench(T, id) {
   // Reuse rigid assets for related lessons. No hole pattern or in-car routing
   // is inferred from a workbench example.
   function protectiveGear(stage) {
-    const glasses=group(stage,0,.693,0,.115);
+    const glasses=group(stage,0,.693,0,.115); pick(glasses,'Safety glasses');
     const clear=new T.MeshPhysicalMaterial({color:0xd4e4e8,roughness:.105,transparent:true,opacity:.36,depthWrite:false,clearcoat:.54,side:T.DoubleSide});
     const chocks=[];
     for(const s of [-1,1]){
@@ -2707,7 +2733,7 @@ export function makeBench(T, id) {
       wire(lens,slate,.019,[[.717*s,.275,.051],[.773*s,-.235,.053],
         [edge,-.407,.052],[.41*s,-.451,.054],[-.58*s,-.451,.055],[-.741*s,-.391,.041]],22);
       box(lens,slate,1.346,.042,.201,0,.466,.024,.019);
-      const c=group(stage,1.17*s,-1.468,0);
+      const c=pick(group(stage,1.17*s,-1.468,0),'Wheel chock');
       chocks.push(c);
       profile(c,rubber,[[-.874,0],[.869,0],[.869,1.037],[.532,1.011],[-.043,.478],[-.836,.211]],.847,.044);
       profile(c,orange,[[-.591,.111],[.708,.111],[.708,.866],[.568,.866],[.04,.366],[-.571,.166]],.033,.011,0,0,.471);
@@ -2725,7 +2751,7 @@ export function makeBench(T, id) {
     return {glasses,chocks};
   }
   function display(parent) {
-    const unit=group(parent);
+    const unit=pick(group(parent),'Example display and bezel');
     box(unit,gun,2.89,1.58,.81,0,0,-.38,.109);
     for(let i=0;i<9;i++) box(unit,ink,.108,1.23,.075,-1.08+i*.27,0,-.799,.029);
     box(unit,ink,3.65,2.06,.227,0,0,.074,.108);
@@ -2755,7 +2781,7 @@ export function makeBench(T, id) {
     const alt=group(root);
     let choreography;
     if(id==='tools'){
-      const pad=group(alt),radio=display(pad);
+      const pad=pick(group(alt),'Padded receiver support'),radio=display(pad);
       // Continuous padded cradle with a back stop and a retaining lip.
       box(pad,dark,4.72,.365,2.283,0,-1.41,-.234,.111);
       box(pad,foam,4.556,.204,2.17,0,-1.132,-.234,.091);
@@ -2770,7 +2796,7 @@ export function makeBench(T, id) {
       const gear=group(alt);
       const {glasses,chocks}=protectiveGear(gear);
       for(const s of [-1,1]){
-        const tray=group(gear,1.083*s,1.415,0,.48,0,.042*s);
+        const tray=pick(group(gear,1.083*s,1.415,0,.48,0,.042*s),'Labeled fastener tray');
         const m=s===1?zinc:slate;
         box(tray,ink,1.82,.077,.92);
         for(const u of [-1,1]){
@@ -2783,7 +2809,7 @@ export function makeBench(T, id) {
           cyl(tray,steel,.114,.085,j*.424,.124,.216,6,half);
         }
       }
-      const phone=group(alt);
+      const phone=group(alt); pick(phone,'Phone for reference photos');
       box(phone,steel,1.563,2.969,.197,0,0,0,.097);
       box(phone,seam,1.532,2.937,.098,0,0,.064,.048);
       box(phone,glass,1.407,2.784,.038,0,0,.108,.018);
@@ -2828,32 +2854,32 @@ export function makeBench(T, id) {
       };
     } else if(id==='layout'){
       const packageSet=group(alt),radio=display(packageSet);
-      const frame=group(packageSet);
+      const frame=group(packageSet); pick(frame,'Example screen frame · verify fit');
       for(const s of [-1,1]){
         box(frame,dark,4.4,.282,.38,0,s*1.235,0,.093);
         box(frame,ink,.31,2.447,.378,s*2.038,0,0,.061);
         box(frame,slate,3.789,.038,.077,0,s*1.123,.171,.018);
         for(const u of [-1,1])fastener(frame,s*2.039,u*.93,.193);
       }
-      const extras=group(alt);
+      const extras=group(alt), cloth=pick(group(extras),'Separate calibration cloth example');
       // Separate folded fabric without suggesting a calibration pattern.
       for(let j=0;j<4;j++){
-        box(extras,j%2?white:ivory,2.381,1.65,.161,-1.295,.11,.159*j,.077,0,0,.018*j);
-        box(extras,slate,.112,1.663,.174,-1.295-.917*Math.cos(.018*j),.11-.917*Math.sin(.018*j),.159*j,.035,0,0,.018*j);
+        box(cloth,j%2?white:ivory,2.381,1.65,.161,-1.295,.11,.159*j,.077,0,0,.018*j);
+        box(cloth,slate,.112,1.663,.174,-1.295-.917*Math.cos(.018*j),.11-.917*Math.sin(.018*j),.159*j,.035,0,0,.018*j);
       }
-      const mic=group(extras,1.989,.657,0,0,0,-.22);
+      const mic=group(extras,1.989,.657,0,0,0,-.22); pick(mic,'Example microphone');
       cyl(mic,slate,.303,.72);
       cyl(mic,rubber,.371,.593,0,.24,0);
       for(let j=0;j<6;j++)sleeve(mic,ink,.378,.337,.044,0,.039+j*.091,0);
       box(mic,gun,.215,.718,.089,.305,-.35,0,.044);
       wire(mic,seam,.067,[[0,-.32,0],[.004,-.78,0],[.491,-.92,0],[.746,-.672,0]]);
-      const usb=group(extras,.599,.27,0,.26,-.27,.138);
+      const usb=group(extras,.599,.27,0,.26,-.27,.138); pick(usb,'Example USB adapter');
       box(usb,rubber,.865,.538,1.15,0,0,-.19,.101);
       box(usb,satin,.767,.349,.223,0,0,.446,.024);
       box(usb,seam,.679,.278,.036,0,0,.557,.016);
       box(usb,white,.597,.081,.044,0,.049,.575,.017);
       wire(usb,ink,.071,[[0,0,-.694],[0,-.427,-.971],[.372,-.814,-.826],[.674,-.709,-.766]]);
-      const antenna=group(extras,1.19,-1.02,0,.12,-.36);
+      const antenna=group(extras,1.19,-1.02,0,.12,-.36); pick(antenna,'Example antenna adapter');
       cyl(antenna,rubber,.165,1.14,.447,0,0,24,0,0,half);
       cyl(antenna,satin,.177,.751,-.471,0,0,24,0,0,half);
       cyl(antenna,brass,.067,.271,-.957,0,0,16,0,0,half);
@@ -2877,10 +2903,10 @@ export function makeBench(T, id) {
       const controls=group(alt),reverse=group(alt);
       // The owner's SR wheel keys (no ProPILOT), the front console ports and
       // two symbols for radio shutdown and the automatic reverse signal.
-      const wheel=group(controls,-1.12,.08,0,.08);
+      const wheel=group(controls,-1.12,.08,0,.08); pick(wheel,'Steering wheel controls');
       wheel.scale.setScalar(.86);
       srWheel(wheel);
-      const port=group(controls,1.62,.74,0,.06,-.3);
+      const port=group(controls,1.62,.74,0,.06,-.3); pick(port,'Front USB and AUX panel');
       box(port,ink,2.3,.5,.5,0,0,0,.1);
       box(port,seam,2.14,.34,.06,0,0,.26,.03);
       box(port,rubber,.3,.1,.06,-.74,.02,.28,.045);

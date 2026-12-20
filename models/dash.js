@@ -2,6 +2,48 @@
 // Removal follows Metra 95-7637: one trim panel behind the screen on four clips,
 // then four 10 mm bolts on the side brackets (lower brackets angled inward).
 // Clip positions, bracket depths, plug shapes and wire runs are illustrative.
+
+// Preserve identification through material batches. Counts refer to triangles,
+// matching the faceIndex returned by Three's raycaster, even for indexed meshes.
+function identifyPart(node, label) {
+  if(label === false) node.userData.pickIgnore=true;
+  else if(label) node.userData.pickLabel=label;
+  return node;
+}
+function appendFaces(ranges,start,count,label) {
+  const last=ranges[ranges.length-1];
+  if(last && last.label===label && last.start+last.count===start) last.count+=count;
+  else if(count>0) ranges.push({start,count,label});
+}
+function partOf(node) {
+  for(let p=node;p;p=p.parent){
+    if(p.userData.pickIgnore)return false;
+    if(p.userData.pickLabel)return p.userData.pickLabel;
+  }
+}
+function recordPart(ranges,node,start) {
+  const src=node.geometry, data=node.userData;
+  if(data.pickFaceRanges?.length){
+    for(const r of data.pickFaceRanges) appendFaces(ranges,start+r.start,r.count,r.label);
+    return;
+  }
+  appendFaces(ranges,start,(src.index?.count??src.attributes.position.count)/3,partOf(node));
+}
+function indexParts(mesh,ranges) {
+  if(ranges.length===1) return identifyPart(mesh,ranges[0].label);
+  mesh.userData.pickFaceRanges=ranges;
+  mesh.userData.pickNameAt=face=>{
+    let lo=0,hi=ranges.length-1;
+    while(lo<=hi){
+      const mid=(lo+hi)>>1, range=ranges[mid];
+      if(face<range.start) hi=mid-1;
+      else if(face>=range.start+range.count) lo=mid+1;
+      else return range.label;
+    }
+  };
+  return mesh;
+}
+
 export function makeDash(THREE,lesson='look',receiverMaker=null) {
   const T = THREE, PI = Math.PI;
   function group(parent, name, x=0, y=0, z=0) {
@@ -25,6 +67,12 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
   const comparison = group(model,'Separate display and receiver');
   const sample = group(comparison,'Example replacement display');
   const shroud = group(body,'Illustrative housing behind the fitted display');
+  identifyPart(body,'Center dashboard');
+  identifyPart(stock,'Factory radio');
+  identifyPart(cap,'Trim panel behind the radio');
+  identifyPart(paper,'310 × 192 mm paper preview');
+  identifyPart(sample,'13.3-inch replacement display');
+  identifyPart(shroud,'Example display housing');
   function paint(color,roughness=.58,metalness=.08) {
     return new T.MeshStandardMaterial({color,roughness,metalness});
   }
@@ -59,8 +107,10 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
   const toolNylon=paint(0xe3aa2c,.56);
   const cardboard=paint(0x303a45,.74), towel=paint(0x6c7f95,.95);
 
+  let partLabel;
   function mesh(g, geo, mat, x=0,y=0,z=0) {
     const m = new T.Mesh(geo,mat);
+    identifyPart(m,partLabel);
     m.position.set(x,y,z);
     m.castShadow = !mat.isMeshBasicMaterial;
     m.receiveShadow = !mat.isMeshBasicMaterial;
@@ -232,6 +282,7 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
     stroke(c,[[x,y-r*1.15],[x,y]],'#eff4fd',r*.18);
   }
   const powered=group(stock,'Factory FM display');
+  identifyPart(powered,"Factory radio screen");
   display(powered,0,126,1.35,271,169,1084,676,['look','baseline','restore'],(c,w,h)=>{
     const grad=c.createRadialGradient(500,690,80,535,540,590);
     grad.addColorStop(0,'#5489e5');grad.addColorStop(.53,'#254fa8');grad.addColorStop(1,'#121838');
@@ -321,6 +372,7 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
     fin(body,[[-17,100.4,1.2],[-11.8,100.4,1.7],[-5,98.6,1.5],[2.4,92.5,1.4],
       [2.4,85,1.8],[-17,85,1.4]],charcoal,211,305.5*s,1.8,.55);
   }
+  partLabel="Center dash trim";
   const sweep=mirror([[414,65,10],[414,22,4],[341,13,20],[312,4,16],[225,-70,30],[185,-80,12]]);
   slab(body,sweep,dark,-3,30,6,3);
   const trim=mirror([[412,80,8],[412,33,4],[328,18,21],[219,-63,29],[175,-70,12]]);
@@ -336,11 +388,14 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
     lip(body,trace([[410,91],[334,91],[271,91],[263,67],[248,47],[223,23],[182,-23],[157,-32],[0,-33]],4.23),.51,chrome);
     lip(body,trace([[410,36],[363,31],[325,23],[307,15],[227,-46],[210,-57],[183,-64],[0,-66]],2.14),1.06,chrome);
   }
+  partLabel=null;
   const vent=group(body,'Air outlets');
+  identifyPart(vent,"Center air vents");
   slab(vent,opening,cavity,1.65,5,9,0);
   const sliders=[];
   // Recessed blades with bright bevels and two individual vent levers.
   for(const side of [-1,1]) {
+    partLabel=side<0?'Left center air vent':'Right center air vent';
     for(let i=0;i<3;i++) {
       const end=[211,198,181][i], start=36-i*2;
       const y=19-i*16;
@@ -352,7 +407,9 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
       const x=side*(50+j*20);
       block(vent,x,-1,2.2,2.3,48,1.5,dark,0);
     }
+    partLabel=null;
     const slider=group(vent,'Vent lever',side*119,0,0);
+    identifyPart(slider,side<0?'Left center vent tab':'Right center vent tab');
     sliders.push(slider);
     block(slider,0,2.5,13,66,13,10,piano,7,1);
     block(slider,0,5.8,14.5,61,3.7,3.8,side>0?rightTab:tabs,2,.6);
@@ -361,8 +418,11 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
   }
   slab(vent,[[-37,27],[-29,-28],[29,-28],[37,27]],satin,7,8,2,.65);
   slab(vent,[[-25,26],[-20,-26],[20,-26],[25,26]],dark,8,5,3,.4);
+  partLabel="Passenger air bag status indicator";
   slab(vent,[[-23,25],[-21,4],[21,4],[23,25]],airbag,9,5,2,.4);
+  partLabel="Hazard warning switch";
   slab(vent,[[-20,1],[-18,-25],[18,-25],[20,1]],hazard,9.8,4,2,.6);
+  partLabel="Passenger air bag status indicator";
   decal(vent,0,14.4,9.2,43,20,920,10,344,160,(c,w)=>{
     type(c,114,50,'OFF',55,'#ffbf43',700);
     c.fillStyle='#ffbf43';c.beginPath();c.arc(243,46,19,0,PI*2);c.fill();
@@ -371,6 +431,7 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
     stroke(c,[[181,37],[196,77],[220,84]],'#ffbf43',8);
     type(c,w/2,124,'PASS AIR BAG',39);
   },indicator);
+  partLabel="Hazard warning switch";
   // Hazard symbol: two nested red outline triangles, as printed on the
   // switch in the owner's dash photos (was a single outline).
   const hazardMark=k=>[[-7,-17],[7,-17],[0,-5]].map(([x,y])=>[x*k,-12.98+(y+12.98)*k]);
@@ -379,7 +440,9 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
     triangle.holes.push(profile(hazardMark(k1),.8*k1));
     slab(vent,triangle,ruby,10.2,.4,0,0);
   }
+  partLabel=null;
   const panel=group(body,'Climate control pod',0,-154,0);
+  identifyPart(panel,"Climate controls");
   panel.rotation.x=-.055;
   const climateShape=mirror([[179,43,21],[201,24,15],[201,-19,22],[180,-35,18],[136,-29,15],[105,-43,12]]);
   slab(panel,climateShape,rubber,0,39,13,3.5);
@@ -391,16 +454,20 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
   // ends) are wider and reach towards the knobs; every working key has a
   // lamp slit, lit amber for recirculation, A/C and the face vents.
   const lampOff=paint(0x6a6c70,.42,.2);
+  const upperClimate=['Left blank switch cover','Windshield defroster','Rear window defroster','Air recirculation','Right blank switch cover'];
+  const lowerClimate=['Air conditioning','Face vents','Face and foot vents','Foot vents','Foot vents and defroster'];
   for (let row of [-1,1]) {
     for(let col=-2;col<=2;col++){
       const blank=row===1&&Math.abs(col)===2;
       const x=col*44.5+(blank?col*2:0),y=row*22;
+      partLabel=(row===1?upperClimate:lowerClimate)[col+2];
       block(panel,x,y,9.1,blank?50.7:42.7,21.7,5,plastic,2,.6);
       if(blank)continue;
       const lit=(row===1 && col===1)||(row===-1 && col<=-1);
       block(panel,x,y+7.2,9.6,10.3,2.1,1,lit?amber:lampOff,1,.15);
     }
   }
+  partLabel=false;
   decal(panel,0,0,9.9,223,70,10,10,892,280,(c)=>{
     const words=['','FRONT','REAR','',''];
     for (let i=0;i<5;i++) {
@@ -449,6 +516,7 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
     c.restore();
   });
 
+  partLabel=null;
   function knob(g,x,y,z,r,ring) {
     round(g,x,y,z,r+3,7,dark);
     turned(g,x,y,z,[[r+1.9,-1],[r+2,.5],[r+1.65,1.3],[r+.8,1.8],[r-.3,2]],ring,56,true);
@@ -469,22 +537,30 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
     arc(g,x,y,z+11.65,r-4.5,.58,piano);
     arc(g,x,y,z+11.86,r-5,.29,graphite);
   }
-  for(let s of [-1,1]) knob(panel,161*s,-1,10,32,climate);
+  const fanSpeed='Fan speed and OFF knob',temperature='Temperature and MAX A/C knob';
+  for(const s of [-1,1]){
+    partLabel=s<0?fanSpeed:temperature;
+    knob(panel,161*s,-1,10,32,climate);
+  }
   // v27, climate photos: the scales run from about 8 o'clock over the top to
   // about 4 o'clock (blue on the left, red on the right of the temperature
   // knob; a white fan-speed scale with a break near 10 o'clock). Each
   // knurled ring carries a pale window with an orange pointer, shown where
   // the photos had them (fan about 11 o'clock, temperature about 9).
+  partLabel=temperature;
   arc(panel,161,-1,22.4,26,1.35,blue,PI*.5,PI*.66);
   arc(panel,161,-1,22.4,26,1.35,red,-PI/6,PI*.66);
+  partLabel=fanSpeed;
   arc(panel,-161,-1,22.4,26,.75,ivory,PI*.8,PI*.36);
   arc(panel,-161,-1,22.4,26,1.05,ivory,-PI/6,PI*.92);
   const pointerWindow=paint(0xe6e7e5,.62,0), pointer=light(0xff6a1e);
   for(const [s,a] of [[-1,PI*.61],[1,PI]]){
+    partLabel=s<0?fanSpeed:temperature;
     const px=161*s+29.6*Math.cos(a),py=-1+29.6*Math.sin(a);
     const w=block(panel,px,py,21.3,8.2,6.2,1.5,pointerWindow,1.2,.2);w.rotation.z=a-PI/2;
     const p=block(panel,px,py,21.65,3,4.4,.6,pointer,.5,.1);p.rotation.z=a-PI/2;
   }
+  partLabel=false;
   decal(panel,0,-1,22.5,370,31,10,360,1480,124,(c)=>{
     c.save();c.translate(97,47);circ(c,0,0,4,0,2*PI,3);
     for(let i=0;i<4;i++) {
@@ -496,6 +572,7 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
     type(c,1384,54,'MAX',26);type(c,1384,92,'A/C',27);
   });
 
+  partLabel=null;
   // Narrow ledge and housing behind the face, shown without fictitious mounts.
   slab(body,mirror([[202,68,6],[164,35,7]]),dark,10,24,5,1);
   slab(body,mirror([[199,67,7],[162,37,8]]),aluminum,11,10,5,.6);
@@ -524,6 +601,7 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
     m.position.copy(at).addScaledVector(axis,-back);
     return m;
   }
+  partLabel="Radio mounting frame · example";
   for(const s of [-1,1]){
     block(body,s*211,109,-60,24,8,26,frameSteel,1,.4);
     block(body,s*221,103,-58,15,20,30,frameSteel,1,.4);
@@ -532,6 +610,7 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
     block(body,s*196,42,-74,10,58,12,frameSteel,1,.4);
   }
 
+  partLabel=null;
   // Trim panel behind the screen (Metra 95-7637 step 1 and Figure A, the
   // owner's dash photo, a Metra product photo). From the seats it shows as a
   // raised shoulder each side of the screen: top edge level with the middle of
@@ -620,18 +699,26 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
   slab(stock,mirror([[177,231,20],[197,31,9],[169,2,9]]),surround,-3,12,15,2);
   slab(stock,mirror([[175,229,18],[196,30,9],[168,3,6]]),piano,-1.5,10,7,1.5);
   slab(stock,mirror([[173,228,18],[195,27,11],[187,23,9]]),glass,.35,4,9,.9);
+  partLabel="Factory radio screen";
   block(stock,0,126,.7,277,175,2,rubber,3,.6);
   block(stock,0,126,1.1,272,170,1,glass,1.5,.28);
-  for(const s of [-1,1]) knob(stock,s*166,60,2,19,s>0?rightKnob:knobs);
+  const volume='Power and volume knob',tuning='Tune, scroll and sound knob';
+  for(const s of [-1,1]){
+    partLabel=s<0?volume:tuning;
+    knob(stock,s*166,60,2,19,s>0?rightKnob:knobs);
+  }
+  const radioKeys=['Display brightness','Seek and track','Audio button','Menu button','Phone button','Camera button','Back button'];
   const widths=[46,43,48,60,43,43,46];
   let left=-164.5;
   widths.forEach((w,i)=>{
+    partLabel=radioKeys[i];
     const x=left+w/2;
     const poly=[[-w*.5+1+(i===0?11:0),-8],[w*.5-1-(i===6?11:0),-8],
       [w*.5-1,8],[-w*.5+1,8]];
     slab(stock,poly,plastic,1,6,1.7,.4,x,13);
     left+=w;
   });
+  partLabel=false;
   decal(stock,0,13,1.3,330,18,10,500,1320,72,(c)=>{
     let at=0;
     ['','','AUDIO','MENU','','CAMERA',''].forEach((txt,i)=>{
@@ -667,6 +754,7 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
     });
   });
   for(let i=0;i<2;i++) {
+    partLabel=i?tuning:volume;
     const x=i?166:-166;
     decal(stock,x,89,1.3,51,11,1280+322*i,10,306,66,c=>{
       type(c,153,33,i?'TUNE·SCROLL':'VOL',i?34:38);
@@ -676,11 +764,13 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
       if(!i)powerMark(c,199,31,16);
     });
   }
+  partLabel=null;
   // Back of the screen, then the radio body that sits in the dash pocket.
   // The body group cancels the screen's lean, so its numbers are dash
   // coordinates while the radio is fitted. Plug shapes are illustrative.
   slab(stock,mirror([[165,219,16],[179,41,10],[160,25,8]]),rubber,-35,12,11,3);
   const mount=group(stock,'Radio body and side brackets');
+  identifyPart(mount,"Factory radio chassis");
   mount.rotation.x=.112;
   mount.position.set(0,-40,-18).applyAxisAngle(new T.Vector3(1,0,0),.112);
   block(mount,0,58,-38,300,76,90,zinc,6,1.5);
@@ -688,6 +778,7 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
   block(mount,78,96.3,-58,62,.8,46,face,0);
   for(let i=0;i<5;i++)block(mount,74,96.8,-66-6*i,44,.3,1.4,graphite,0);
   for(const s of [-1,1]){
+    partLabel=s<0?'Left radio bracket':'Right radio bracket';
     block(mount,s*152,78,-58,4,76,42,bracketSteel,1,.4);
     block(mount,s*186,115,-58,68,4,28,bracketSteel,1.5,.5);
     // Lower bracket: one bent strap from the side plate out to the bolt,
@@ -699,18 +790,21 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
     block(mount,s*158,92,-60,10,24,24,lowerBracket,1,.35);
   }
   // Rear plugs stay latched to the radio until the bench step.
+  partLabel="Rear connector · example";
   const plugs=[[-58,58,62,28,plugWhite],[22,54,44,24,plugGray],[94,62,16,16,graphite]];
   for(const [x,y,w,h,m] of plugs){
     block(mount,x,y,-128,w+10,h+8,5,dark,2,.5);
     block(mount,x,y,-131,w,h,20,m,3,.8);
     block(mount,x,y+h/2+1.5,-134,Math.min(16,w*.4),3,10,m,1,.3);
   }
+  partLabel=null;
   const plugExits=plugs.map(([x,y])=>new T.Vector3(x,y,-151));
 
   // This is a separate connector lesson illustration. The stock face preserves
   // front/rear orientation, but none of the illustrated sockets are OEM locators.
   const plugRear=lesson==='plugs'?group(model,'Rear connector example · confirm on your car'):null;
   if(plugRear){
+    identifyPart(plugRear,"Rear connector example");
     const sheath=paint(0x24282b,.8);
     block(plugRear,0,95,-85,304,121,56,zinc,7,1.7);
     block(plugRear,0,95,-115,302,106,7,graphite,7,1);
@@ -719,19 +813,25 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
     for(let i=0;i<8;i++)block(plugRear,-109+i*31,149,-88,13,.8,21,cavity,1,.1);
 
     const mainExample=group(plugRear,'Latched rectangular plug example',-49,96,-119);
+    identifyPart(mainExample,"Main harness plug · example");
     block(mainExample,0,0,-2,88,45,9,plastic,4,1);
     block(mainExample,0,0,-10,73,33,20,plugWhite,5,1);
     block(mainExample,0,6,-19,60,17,9,plugGray,2,.4);
     // Accent the exposed bridge of the latch, with no arrow or release motion.
+    partLabel="Harness latch · example";
     block(mainExample,0,19,-12,25,6,16,satin,1.8,.6);
     block(mainExample,0,22,-14,18,2.4,8,plugWhite,1,.3);
+    partLabel=null;
     block(mainExample,0,-4,-25,37,19,11,sheath,4,1);
 
     const antennaExample=group(plugRear,'Latched small antenna lead example',61,92,-119);
+    identifyPart(antennaExample,"Antenna plug · example");
     block(antennaExample,0,0,-2,38,32,9,plastic,4,1);
     round(antennaExample,0,0,-5,12.6,11,zinc,22);
     block(antennaExample,0,0,-18,26,22,18,plugGray,4,.8);
+    partLabel="Antenna latch · example";
     block(antennaExample,0,12,-14,10,5,10,satin,1,.3);
+    partLabel=null;
     round(antennaExample,0,0,-24,5.3,12,sheath,20);
 
     function lead(points,radius){
@@ -739,10 +839,14 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
       mesh(plugRear,new T.TubeGeometry(curve,19,radius,7,false),sheath);
       mesh(plugRear,new T.SphereGeometry(radius,10,6),sheath,...points[3]);
     }
+    partLabel="Harness lead · example";
     lead([[-49,92,-145],[-55,90,-172],[-75,54,-180],[-101,53,-180]],7);
+    partLabel="Antenna lead · example";
     lead([[61,92,-150],[61,89,-174],[77,63,-185],[97,62,-185]],3.5);
 
+    partLabel=null;
     const card=group(plugRear,'Illustrative rear view label',0,174,-127);
+    identifyPart(card,false);
     card.rotation.y=PI;
     display(card,0,0,0,286,29,744,76,['plugs'],(c,w,h)=>{
       c.fillStyle='#131e25';c.fillRect(0,0,w,h);
@@ -781,6 +885,7 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
   block(sample,0,0,1,487,300,5,piano,9,1.1);
   block(sample,0,0,1.55,462,274,1.5,glass,5,.5);
   const exampleDisplayBacking=group(sample,'Illustrative rear fittings');
+  identifyPart(exampleDisplayBacking,"Display backing · example");
   block(exampleDisplayBacking,0,0,-17,314,163,12,plastic,11,2);
   for (const sign of [-1,1]){
     for(let i=0;i<14;i++)
@@ -822,6 +927,11 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
   const faceplate=group(receiver,'Rear landmarks · other sockets omitted',0,0,-depth-.25);
   const spacing=group(receiver,'Illustrative space for leads',0,0,-depth);
   const collar=group(receiver,'Illustrative display support');
+  identifyPart(chassis,"Receiver chassis");
+  identifyPart(fan,"Receiver cooling grille");
+  identifyPart(faceplate,"Receiver rear panel");
+  identifyPart(spacing,"Illustrative lead clearance");
+  identifyPart(collar,"Display support · example");
   const brushed=paint(0x737d84,.43,.55), edge=paint(0x9aa4a9,.34,.53);
   const fanRim=paint(0x82909a,.38,.5), port=paint(0xd4dedf,.42,.18);
   const leadInk=light(0x39d4ba);
@@ -871,6 +981,7 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
   // are not hole templates. No wire colour, electrical function or key inferred.
   faceplate.rotation.y=PI;
   block(faceplate,0,0,.75,width-9,height-7,1,plastic,3,.25);
+  partLabel="AVM360 socket";
   block(faceplate,-90,11,3.75,65,30.1,3.5,graphite,2.9,.42);
   block(faceplate,-90,11,5.45,63,29,4.7,port,1.75,.56);
   block(faceplate,-90,11,5.75,57,23,1,rubber,1.7,.3);
@@ -887,12 +998,15 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
   }
   // AR is indicated by its legend only, without claiming its connector type.
   decal(faceplate,-90,31.2,2,65,10.2,1550,186,230,38,c=>type(c,115,20,'AVM360',36,'#c6fff3',700));
+  partLabel="AR marking";
   decal(faceplate,-35,12,2,29,13,1550,246,124,51,c=>type(c,62,26,'AR',46,'#f6f8fa',700));
+  partLabel="Radio-ANT socket";
   round(faceplate,-108,-19,4,12.5,4,satin,28);
   round(faceplate,-108,-19,5,9.7,2,cavity,28);
   arc(faceplate,-108,-19,5.4,10.2,.8,chrome);
   arc(faceplate,-108,-19,5.4,8.5,.46,graphite);
   decal(faceplate,-59,-19,2,68,11.5,1550,318,230,44,c=>type(c,115,23,'Radio-ANT',38,'#f6f8fa',700));
+  partLabel=null;
   }
   // A dashed boundary illustrates that leads need additional room behind
   // the bare box. No connector or specific bend radius is assumed.
@@ -915,6 +1029,7 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
   const stockDeck=group(factory,'Factory reference plinth');
   const kitDeck=group(comparison,'Display comparison plinth');
   const stackedFrame=group(model,'Comparison shelf uprights');
+  for(const stand of [stockDeck,kitDeck,stackedFrame]) identifyPart(stand,false);
   function deck(g,w,label,atlasY,tone) {
     block(g,0,-280,82,w,52,323,steelBlue,12,2);
     block(g,0,-253,80,w-4,11,319,slatePad,5,1);
@@ -952,6 +1067,7 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
   const bolts=[],boltMats=[];
   boltSeats.forEach((seat,i)=>{
     const bolt=group(factory,'10 mm bolt · '+seat.kind+(seat.side>0?' right':' left'));
+    identifyPart(bolt,(seat.side<0?'Left ':'Right ')+seat.kind+' radio bolt · 10 mm head');
     const m=boltZinc.clone();
     bolts.push(bolt);boltMats.push(m);
     turned(bolt,0,0,0,[[0,-24],[3.9,-24],[4.75,-23],[4.75,0]],m,12);
@@ -965,6 +1081,8 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
   const wrench=group(model,'10 mm socket, extension and ratchet');
   const drive=group(wrench,'Socket and extension');
   const ratchet=group(wrench,'Ratchet handle');
+  identifyPart(drive,"10 mm socket");
+  identifyPart(ratchet,"Ratchet");
   const rim=new T.Shape();
   rim.absarc(0,0,13.4,0,2*PI,false);
   const hex=new T.Path();
@@ -977,13 +1095,16 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
   mouth.rotation.x=-PI/2;mouth.position.set(0,.5,0);
   turned(drive,0,0,0,[[13.4,13.5],[13.4,30],[12.2,33],[9.8,35],[9.8,40],[0,40]],toolChrome,32);
   arc(drive,0,21,0,13.5,.55,toolGrip).rotation.x=PI/2;
+  partLabel="Socket extension";
   turned(drive,0,0,0,[[9,39],[9,47],[7.5,51],[7.5,148],[10.5,153],[10.5,166],[0,166]],toolChrome,24);
+  partLabel=null;
   turned(ratchet,0,0,0,[[0,163],[24,163],[26,166],[26,183],[23.5,186],[0,186]],toolChrome,36);
   block(ratchet,0,188.5,8,10,5,16,toolGrip,1.5,.5);
   block(ratchet,70,174.5,9,104,14,18,toolChrome,5,1.5);
   block(ratchet,200,174.5,13,160,22,26,toolGrip,9,2.5);
   // Nylon panel tool. Local zero is the forked tip; the blade runs along +x.
   const panelTool=group(model,'Plastic panel tool');
+  identifyPart(panelTool,"Plastic panel tool");
   const blade=group(panelTool,'Blade');
   blade.rotation.x=PI/2;
   const bladeShape=profile([[0,-10,1],[16,-2,1],[16,2,1],[0,10,1],[34,15,6],[240,15,6],[252,8,4],[252,-8,4],[240,-15,6],[34,-15,6]],2);
@@ -993,12 +1114,14 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
   // Section view of a padded resting surface. The real base depends on
   // the support selected. Never depict a stand over the shifter or brake.
   const rest=group(model,'Separate padded support · surface only');
+  identifyPart(rest,"Padded radio support · example");
   block(rest,0,-28,99,214,12,198,cardboard,5,1);
   block(rest,0,-11,99,214,22,198,towel,9,3);
   block(rest,0,-15,101,216,9,5,towel,3,1.5);
 
   const plugPrep=lesson==='plugs'?group(model,'Separate padded support example',349,-118,296):null;
   if(plugPrep){
+    identifyPart(plugPrep,"Separate padded support · example");
     // A standalone work surface beside the radio reference, never balanced
     // on the shifter or placed against the vehicle's controls.
     block(plugPrep,0,-17,0,205,10,158,cardboard,5,1);
@@ -1012,6 +1135,7 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
   // Wiring from the rear plugs into the dash. Rebuilt in place as the radio
   // moves; one material keeps it out of the per-material batching below.
   const harness=group(factory,'Rear plugs and dash wiring');
+  identifyPart(harness,"Factory wiring · example");
   const wireMat=paint(0x1b1c20,.72);
   const wireRadius=[6.2,4.6,2.6],wireRings=15,wireSides=8;
   const wirePositions=new Float32Array(3*wireRings*wireSides*3),wireNormals=new Float32Array(wirePositions.length);
@@ -1029,13 +1153,16 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
   wires.frustumCulled=false;
   const wireAnchors=plugs.map(([x])=>new T.Vector3(x*.6,24,-185));
   const displayRest=group(model,'Freestanding padded display support');
+  identifyPart(displayRest,"Padded display support · example");
   const displayPad=slatePad.clone(),displayCushion=rubber.clone();
   block(displayRest,0,-8,-12,386,13,93,displayPad,8,1.3);
   block(displayRest,0,1,-12,381,7,90,displayCushion,5,.8);
   const bay=group(body,'Shadow behind the original radio');
+  identifyPart(bay,"Radio opening");
   block(bay,0,77,-17,344,57,12,dark,8,.7);
   block(bay,0,76,-14,301,45,6,cavity,7,.8);
   const recess=group(body,'Control outlines for the exploded view');
+  identifyPart(recess,false);
   slab(recess,opening,dark,1.5,5,9,0);
   slab(recess,climateShape,dark,-13,10,13,1,0,-154);
   block(recess,0,-154,-12,327,57,8,plastic,15,.6);
@@ -1060,9 +1187,11 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
         const size=attr==='uv'?2:3;
         geom.setAttribute(attr,new T.BufferAttribute(new Float32Array(count*size),size));
       }
+      const picks=[];
       let offset=0;
       const indices=[];
       for(const m of items){
+        recordPart(picks,m,indices.length/3);
         m.updateMatrix();
         const src=m.geometry;
         src.applyMatrix4(m.matrix);
@@ -1080,7 +1209,7 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
         g.remove(m);
       }
       geom.setIndex(indices);
-      mesh(g,geom,mat);
+      indexParts(mesh(g,geom,mat),picks);
     }
   }
   batch(model);
@@ -1114,8 +1243,10 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
           const width=a==='uv'?2:3;
           buf.setAttribute(a,new T.BufferAttribute(new Float32Array(n*width),width))
         }
+        const picks=[];
         let v=0,i=0;
         for(const m of list){
+          recordPart(picks,m,i/3);
           m.updateMatrix();
           const geo=m.geometry.clone().applyMatrix4(m.matrix);
           const size=geo.attributes.position.count;
@@ -1127,13 +1258,23 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
           v+=size;g.remove(m);geo.dispose();
         }
         buf.setIndex(new T.BufferAttribute(ind,1));
-        g.add(new T.Mesh(buf,mat))
+        g.add(indexParts(new T.Mesh(buf,mat),picks));
       }
     };
     bake(cabin);
     cabin.traverse(m=>{m.updateMatrix();m.matrixAutoUpdate=false});
   }
   if(['look','baseline','size','kit','cover','screws','plugs','checkdrive','restore','trial','close','function'].includes(lesson))installCabin();
+  // A knob can span different finishes and both merged and single meshes.
+  // Keep its entire visible surface selectable as one physical control.
+  model.traverse(o=>{
+    if(!o.isMesh||o.userData.pickFaceRanges||o.userData.pickNameAt)return;
+    const label=partOf(o);
+    if(!label)return;
+    const count=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;
+    o.userData.pickFaceRanges=[{start:0,count,label}];
+    o.userData.pickNameAt=()=>label;
+  });
   // Two shared 128 px material tiles add microstructure at close range.
   // Red is height and green controls roughness. Both use the same sampler.
   // Mipmaps average the grain away at phone scale instead of shimmering.
@@ -1252,6 +1393,7 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
       }
       smooth(o.geometry);
       const h=new T.Mesh(o.geometry,halos.get(o.material));
+      identifyPart(h,false);
       h.name='Highlight halo';h.renderOrder=2;o.add(h);
     }
   }
@@ -1995,6 +2137,9 @@ function addWheel(T,parent,scalable) {
   // Rotate about the hub so that the upper rim tips toward the windshield.
   wheel.position.set(875,-620,590);
   wheel.rotation.x=-.177;
+  identifyPart(dash,'Instrument cluster');
+  identifyPart(wheel,'Steering wheel');
+  let partLabel='Instrument hood';
   const front=group('Wheel face',wheel);
   front.position.set(-875,620,0);
   const mat=(color,roughness=.52,metalness=.06,extra={})=>
@@ -2019,7 +2164,7 @@ function addWheel(T,parent,scalable) {
     c.textAlign='center';c.textBaseline='middle';c.fillText(s,x,y);
   }
   function add(p,g,m,x=0,y=0,z=0) {
-    const o=new T.Mesh(g,m);o.position.set(x,-y,z);p.add(o);return o;
+    const o=identifyPart(new T.Mesh(g,m),partLabel);o.position.set(x,-y,z);p.add(o);return o;
   }
   function disc(p,x,y,z,r,d,m,n=56) {
     const g=new T.CylinderGeometry(r,r,d,n);g.rotateX(PI/2);
@@ -2115,7 +2260,9 @@ function addWheel(T,parent,scalable) {
     }
     stitches(dash,rows,2.1,thread);
   }
+  partLabel=null;
   plate(dash,[[539,441],[724,340],[1152,335],[1357,452],[1308,699],[594,705]],40,245,6,ink,65);
+  partLabel="Vehicle information display";
   plate(dash,[[740,464],[810,405],[1157,405],[1234,462],[1193,620],[778,620]],54,10,3,edge,22);
   plate(dash,[[759,474],[830,414],[1136,414],[1206,469],[1178,618],[797,618]],62,6,3,black,20);
   // v27: laid out as in the owner's cluster photo (7-inch display): clock and
@@ -2165,6 +2312,7 @@ function addWheel(T,parent,scalable) {
     c.beginPath();c.arc(92,52,22,0,tau);c.fill();
   });
   const srsInk=new T.MeshBasicMaterial({map:srs,transparent:true,depthWrite:false,color:0x2a2b30});
+  partLabel="Air bag warning light · example";
   // A flush dead-front lens in the black face, like the lamps in the photo
   // (was a 17-unit box standing out of the face above the display).
   plate(dash,[[945,386],[967,386],[967,406],[945,406]],41.2,1,.3,black,2);
@@ -2219,6 +2367,7 @@ function addWheel(T,parent,scalable) {
       const glint=c.createLinearGradient(0,-124,0,30);glint.addColorStop(0,'rgba(172,193,241,.16)');glint.addColorStop(1,'rgba(64,69,95,0)');
       c.fillStyle=glint;c.fillRect(-128,-128,256,256);
     });
+    partLabel=tach?'Tachometer and coolant gauge':'Speedometer and fuel gauge';
     disc(dash,x,y,79,r+7,39,ink);
     ring(dash,x,y,82,r+1,4,edge);ring(dash,x,y,84,r-3,3,darkMetal);
     const faceInk=new T.MeshBasicMaterial({map:face});dials.push(faceInk);
@@ -2232,9 +2381,11 @@ function addWheel(T,parent,scalable) {
   const dials=[],needleInk=lit(0xe8f7ff);
   dial(765,114,true);dial(1197,112,false);
   // Telescoping column and indicator stalks.
+  partLabel="Steering column";
   const column=curve([[1001,685,19],[971,685,262],[894,656,485],[881,653,554]]);
   add(dash,new T.TubeGeometry(column,16,126,28,false),rubber);
   for(const dir of [-1,1]){
+    partLabel=dir<0?'Left control stalk':'Right control stalk';
     const X=d=>922+dir*d;
     pipe(dash,[[922,686,329],[X(273),626,347],[X(485),573,375]],24,rubber,14);
     pipe(dash,[[X(393),596,364],[X(475),576,375],[X(503),569,380]],31,shell,10);
@@ -2245,6 +2396,7 @@ function addWheel(T,parent,scalable) {
       const at=d=>[X(d),596-(d-393)*.245,364+(d-393)*.14];
       pipe(dash,[at(q),at(q+4)],32,black,3);
     }
+    partLabel=dir<0?'Left shift paddle −':'Right shift paddle +';
     const off=dir<0?0:69;
     plate(front,[[495+off,590],[518+off,540],[572+off,560],[576+off,788],[537+off,797]].map(([x,y])=>[dir<0?x:1820-x,y]),-70,22,7,black,13);
     // Shift paddles: a pale "−" on the left one and "+" on the right one,
@@ -2254,6 +2406,7 @@ function addWheel(T,parent,scalable) {
     if(dir>0)add(front,new T.BoxGeometry(3,size,1.2),paddleInk,px,py,-69.5);
   }
 
+  partLabel="Steering wheel rim";
   // A swept, varying grip section on a D-shaped centreline. Two rows of
   // saddle stitches follow the inside of the leather, even around the flats.
   let seed=820;
@@ -2300,6 +2453,7 @@ function addWheel(T,parent,scalable) {
     }
     stitches(front,marks,2.4,thread);
   }
+  partLabel="Steering wheel spokes";
   // Sculpted bridge, polished outer border and recessed piano-black fascia.
   const bridge=[[415,683],[465,636],[502,623],[690,585],[1090,571],[1254,584],
     [1304,619],[1331,677],[1303,702],[1110,737],[1035,851],[984,1046],
@@ -2350,34 +2504,57 @@ function addWheel(T,parent,scalable) {
     const {position,uv}=o.geometry.attributes;
     for(let i=0;i<position.count;i++)uv.setXY(i,(position.getX(i)-440)/896,1+(position.getY(i)+550)/192);
   }
+  partLabel="Steering wheel controls";
   for(const a of [
     [[472,689],[498,630],[682,600],[681,693]],
     [[1102,579],[1252,585],[1285,650],[1109,673]]
   ])plate(front,a,26,5,2,ink,14);
+  partLabel="Volume up";
   key([[507,632],[548,624],[535,643],[501,646]]);
+  partLabel="Volume";
   key([[499,650],[533,647],[525,662],[492,663]]);
+  partLabel="Volume down";
   key([[490,667],[524,666],[519,686],[480,686]]);
+  partLabel="Up arrow";
   key([[554,623],[657,609],[621,635],[579,638]]);
+  partLabel="Left arrow";
   key([[550,627],[575,641],[570,660],[525,678]]);
+  partLabel="Right arrow";
   key([[663,611],[658,679],[625,659],[626,637]]);
+  partLabel="Down arrow";
   key([[524,684],[574,664],[621,663],[655,685]]);
+  partLabel="OK button";
   key([[581,641],[621,639],[619,659],[575,660]],38);
+  partLabel="Previous track";
   key([[490,703],[533,702],[529,717],[484,717]]);
+  partLabel="Next track";
   key([[539,702],[584,702],[582,718],[535,717]]);
+  partLabel="Steering wheel Back button";
   key([[591,702],[651,703],[654,719],[590,718]]);
+  partLabel="Cruise RES +";
   key([[1115,586],[1202,589],[1181,605],[1148,608]]);
+  partLabel="Unmarked left control";
   key([[1109,587],[1145,612],[1148,631],[1118,656]]);
+  partLabel="Unmarked right control";
   key([[1208,590],[1235,643],[1193,627],[1186,608]]);
+  partLabel="Cruise SET −";
   key([[1120,662],[1152,635],[1189,632],[1234,647]]);
+  partLabel="Cruise CANCEL";
   key([[1150,612],[1182,609],[1188,628],[1152,631]],38);
   // Far right: two blank keys stacked (owner's wheel photo shows a split
   // here; the places other trims use for driver-assist buttons).
+  partLabel="Upper blank switch cover";
   key([[1215,589],[1249,591],[1263,618],[1228,619]]);
+  partLabel="Lower blank switch cover";
   key([[1230,624],[1266,623],[1276,643],[1241,646]]);
+  partLabel="Cruise control";
   key([[1122,676],[1175,670],[1178,689],[1123,696]]);
+  partLabel="Voice control";
   key([[1182,669],[1222,664],[1226,682],[1185,688]]);
+  partLabel="Steering wheel Phone button";
   key([[1228,663],[1267,657],[1272,676],[1232,681]]);
 
+  partLabel="Horn pad";
   // Soft horn pad. Align each loft section to the central roundel while
   // allowing the outer shoulder to roll down into the asymmetric lower spoke.
   const pad=curve([[863,497],[953,515],[1052,556],[1086,623],[1076,721],
@@ -2409,6 +2586,7 @@ function addWheel(T,parent,scalable) {
   const {position,uv}=cushion.geometry.attributes;
   for(let i=0;i<position.count;i++)uv.setXY(i,(position.getX(i)-620)/512,1+(position.getY(i)+447)/512);
   // The badge has separate chromed shoulders, inner bevels and inset script.
+  partLabel="Nissan emblem";
   const badge=group('Nissan · hub emblem',front);
   badge.position.set(cx,-cy,0);badge.rotation.z=.046;
   disc(badge,0,0,74,72,8,ink);
@@ -2489,11 +2667,13 @@ function addShell(T,parent) {
   const carpet=new T.MeshBasicMaterial({name:'Shadowed charcoal pile',map:grain,
     vertexColors:true,side:T.DoubleSide,toneMapped:false});
   // Batch fixed components by finish.
+  let partLabel;
   function emit(m,geo,colour){
-    if(!batches.has(m))batches.set(m,{p:[],n:[],c:[],uv:[],i:[]});
+    if(!batches.has(m))batches.set(m,{p:[],n:[],c:[],uv:[],i:[],picks:[]});
     const b=batches.get(m),offset=b.p.length/3;
     const p=geo.attributes.position,n=geo.attributes.normal,idx=geo.index;
     const cc=new T.Color();
+    appendFaces(b.picks,b.i.length/3,(idx?.count??p.count)/3,partLabel);
     for(let j=0;j<p.count;j++){
       const x=p.getX(j),y=p.getY(j),z=p.getZ(j);
       b.p.push(x,y,z);b.n.push(n.getX(j),n.getY(j),n.getZ(j));
@@ -2538,6 +2718,7 @@ function addShell(T,parent) {
     panel(m,c,z,[[x,y],[x+w,y],[x+w,y+h],[x,y+h]],r,d,b);
   }
   const cut=0x08090e, coal=0x19191f, edge=0x37373c, silver=0xc8c9ca;
+  partLabel="Windshield";
   // Daylight through the windshield, black frit and the pale A-pillar rolls.
   // v27: neutral daylight as in the cabin photos (bright, colourless glass).
   // The former cyan and violet streaks were not in any photo.
@@ -2555,6 +2736,7 @@ function addShell(T,parent) {
     [x,320,-522,cut],[x,4000,-1150,cut]
   ]));
   for(const side of [1,-1]){
+    partLabel="Dashboard side trim";
     const X=x=>side===1?x:3700-x;
     // Continuous side return beneath the pillar. It wraps inside the
     // weather seal and under both vent pods, including on wider screens.
@@ -2571,11 +2753,13 @@ function addShell(T,parent) {
       [X(x),y,z,0x323237],[X(x+15),y+19,z-4,0x45454a],
       [X(x+71),y+61,z-49,0x414248],[X(x+136),y+109,z-151,0x24252b]
     ]));
+    partLabel=side===1?'Left A-pillar trim':'Right A-pillar trim';
     loft(cloth,[[-750,-440,225],[-150,-80,100],[32,42,0],[150,118,-105],
       [225,157,-177],[267,189,-233],[288,221,-304],[305,283,-367],[347,336,-400]]
       .map(([y,x,z])=>[[-290,-4,cut],[-164,41,0x4a4644],[-93,53,0x817e79],
         [-42,41,0xbcb6a9],[-16,18,0xdad4c5],[0,-25,0xe4dfd3],
         [5,-54,0x2e2d2d],[11,-120,coal],[20,-240,cut]].map(([u,v,c])=>[X(x+u),y,z+v,c])));
+    partLabel=side===1?'Driver door trim':'Passenger door trim';
     // Upper door, triangular mirror sail and weather seal.
     loft(soft,[[-800,90,1490],[-295,259,790],[-120,327,450],[40,333,255],
       [130,309,110],[208,307,-25],[277,322,-122],[305,363,-180]]
@@ -2585,12 +2769,15 @@ function addShell(T,parent) {
         [x-149,692,z+68,edge],[x-151,704,z+57,cut],[x-152,738,z+70,0x37373c],
         [x-151,890,z+60,coal],[x-126,985,z+50,0x101014],[x-73,1730,z+68,cut],
         [x-133,2800,z+124,cut]].map(([a,b,f,c])=>[X(a),b,f,c])));
+    partLabel="Front door corner trim";
     loft(plastic,[[-190,-385,437],[-30,-51,300],[65,135,160],[150,259,-15],[216,305,-68]]
       .map(([x,y,z])=>[[x,y,z-117,cut],[x,y,z,0x242428],[x,y+(325-y)*.53,z+32,coal],
         [x,321,z+18,0x101015],[x,413,z-91,cut]].map(([a,b,f,c])=>[X(a),b,f,c])));
+    partLabel="Door weather seal";
     line(plastic,cut,8,[[X(202),306,-69],[X(278),323,-115],[X(303),373,-139],[X(180),461,-68],
       [X(89),588,19],[X(144),704,39],[X(142),845,62]]);
   }
+  partLabel="Dashboard top";
   // Moulded instrument pad. The front section ducks behind the removable fascia.
   const stations=[
     [193,501,-98],[241,462,-111],[300,418,-133],[361,389,-151],[462,378,-157],
@@ -2612,6 +2799,7 @@ function addShell(T,parent) {
   }));
   // The instrument pad is one molded skin. The former unattached tubes
   // above the radio did not follow its contour and resembled loose wires.
+  partLabel="Lower dashboard";
   // Lower dash and knee bolsters. Keep a continuous dark back behind the
   // climate controls and the tunnel, even during an oblique inspection.
   loft(soft,[[117,628,4],[159,641,-23],[225,649,-49],[430,666,-85],
@@ -2626,6 +2814,7 @@ function addShell(T,parent) {
       [x,y+22,z,0x2d2c33],[x,y+65,z,0x212128],[x,y+118,z-6,0x19191f],
       [x,Math.max(1020,y+130),z-38,0x141418],[x,1130,z-122,cut],[x,1220,z-290,cut]
     ]));
+  partLabel="Dashboard trim";
   // Satin wings have a rolled outer lip and a second, slimmer bright strip.
   // At the inboard ends these overlap the factory bezel from the back.
   for(const side of [1,-1]){
@@ -2655,6 +2844,7 @@ function addShell(T,parent) {
         [X(x-5*a),y+w+2+5*a,z-4,0xe6e6e6],[X(x-10*a),y+w+9+9*a,z-4,silver],
         [X(x-11*a),y+w+11+9*a,z-7,0x8d8d92],[X(x-14*a),y+w+12+9*a,z-16,edge]];
     }));
+    partLabel=side===1?'Driver side air vent':'Passenger side air vent';
     // Slim outer vents, with the black directional vanes recessed under
     // the bright strip. Passenger-side outlet continues beyond the crop.
     const yy=side===1?0:-34,vent=(points)=>points.map(([x,y])=>[X(x),y+yy]);
@@ -2671,9 +2861,11 @@ function addShell(T,parent) {
       line(plastic,0x414147,.9,[[X(x),y+yy,30],[X(458),y+yy+11,30]],1);
     });
     panel(plastic,0x404045,27,vent([[248,589],[267,590],[267,654],[247,653]]),3,6,1);
+    partLabel=side===1?'Driver side vent tab':'Passenger side vent tab';
     panel(piano,coal,41,vent([[279,604],[362,607],[363,619],[279,616]]),9,12,3);
     line(bright,silver,1.5,[[X(288),606+yy,44],[X(352),608+yy,44]],1);
   }
+  partLabel="Glove box";
   // Glove box lid and its recessed pull.
   const lid=[[2303,900,-175],[2353,874,-161],[2450,849,-148],[2560,838,-139],
     [2780,818,-129],[3100,792,-108],[3270,783,-104],[3360,783,-95]];
@@ -2684,14 +2876,19 @@ function addShell(T,parent) {
     [x,1093,z-37,0x101015],[x,1150,z-142,cut]
   ]));
   pad(plastic,cut,2398,960,-117,167,51,14,3,28);
+  partLabel="Glove box handle";
   pad(plastic,0x1b1a20,2404,964,-108,153,33,9,2,9);
   line(plastic,0x36353a,2,[[2409,994,-106],[2464,993,-106],[2550,988,-106]]);
+  partLabel="Instrument switch panel";
   // Switch bank below the left outlet, as photographed: narrow blank end caps,
   // trunk release, instrument brightness − / +, then TRIP RESET.
   pad(soft,0x2b2b30,179,697,-7,312,88,18,7,48);
   pad(plastic,cut,206,709,1,261,59,9,4,9);
   for(const [x,w,c] of [[209,5,0x1d1d22],[220,65,0x2a2a30],[291,94,0x2a2a30],
-    [391,62,0x2a2a30],[459,5,0x1d1d22]])pad(plastic,c,x,714,7,w,49,3,1.2,10);
+    [391,62,0x2a2a30],[459,5,0x1d1d22]]){
+    partLabel=x===220?'Trunk release':x===291?'Instrument brightness':x===391?'Trip reset':'Switch panel trim';
+    pad(plastic,c,x,714,7,w,49,3,1.2,10);
+  }
   if(typeof document!=='undefined'){
     // Printed legends: one cut-out decal just proud of the key faces.
     const art=document.createElement('canvas');art.width=1024;art.height=232;
@@ -2723,17 +2920,21 @@ function addShell(T,parent) {
     const legend=new T.Mesh(new T.PlaneGeometry(261,59),new T.MeshBasicMaterial({
       map,alphaTest:.4,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-2}));
     legend.name='Switch bank legends';legend.position.set(336.5,-738.5,7.25);
+    identifyPart(legend,false);
     shell.add(legend);
   }
+  partLabel="Driver door armrest";
   // Driver's armrest and mirror/window controls.
   panel(soft,0x232328,407,[[-532,814],[148,957],[183,1031],[-86,1612],[-512,1424]],35,388,18);
   panel(bright,0xadadac,420,[[-511,831],[122,962],[-151,1395],[-512,1288]],32,19,4);
   panel(piano,0x111115,426,[[-509,838],[98,957],[-156,1362],[-505,1282]],23,12,3);
+  partLabel="Door switches";
   for(let i=0;i<3;i++){
     const x=-22+i*36,y=934+i*7;
     panel(plastic,edge,437,[[x,y],[x+26,y+5],[x+13,y+21],[x-13,y+16]],4,11,1);
     line(plastic,silver,1.3,[[x-2,y+7,438],[x+5,y+9,438]],1);
   }
+  partLabel="Mirror control";
   for(const [w,h,z,c] of [[38,19,429,0x77777b],[34,16,435,0x23232a]]){
     const g=new T.SphereGeometry(1,22,10);
     g.scale(w,h,7);g.translate(15,-977,z);emit(plastic,g,c);
@@ -2742,8 +2943,10 @@ function addShell(T,parent) {
     const a=Math.PI*i/2,x=15+24*Math.cos(a),y=977+10*Math.sin(a);
     line(plastic,silver,1.4,[[x-1,y,441],[x+1,y,441]],1);
   }
+  partLabel="Window switch";
   panel(plastic,edge,445,[[-75,1006],[15,1021],[4,1068],[-86,1051]],9,19,4);
   line(bright,silver,2,[[-68,1014,446],[3,1026,446]],1);
+  partLabel="Footwell carpet";
   // The driver's fixed left foot support is a rise in the carpet itself.
   // Fade it into the sidewall, toe board and mat with shared vertices.
   loft(carpet,[[-1700,0],[62,0],[181,23],[325,-14],[455,-22,25],[570,-31,66],
@@ -2758,6 +2961,7 @@ function addShell(T,parent) {
       [x,1720+y,383,0x141418],[x,2040+y,752,cut],[x,3100,1460,cut]
     ]));
   for(const [x,y] of [[502,0],[2445,-75]]){
+    partLabel=x===502?'Driver floor mat':'Passenger floor mat';
     loft(carpet,[[0,162],[41,68],[115,9],[204,0],[490,-14],[714,-12],[740,109],
       [768,130],[842,141],[891,146]].map(([u,v])=>[
         [x+u,y+1319+v,-164+v*1.52,0x0c0b10],
@@ -2770,6 +2974,7 @@ function addShell(T,parent) {
       line(carpet,0x674038,.96,[[a,y+1333-i*.39,-61-i*.51],[a+6.3,y+1333-i*.39,-61-i*.51]],1);
     }
   }
+  partLabel="Driver floor mat";
   // The flat heel insert follows the incline of the driver's mat.
   loft(carpet,[[876,54],[898,23],[931,9],[1009,3],[1221,0],[1304,6],[1339,24],[1358,53]]
     .map(([x,y])=>[
@@ -2779,16 +2984,21 @@ function addShell(T,parent) {
     ]));
   // The two operating pedals extend from under the knee trim. Keep the
   // relief on each face embedded in the rubber when seen at an angle.
+  partLabel="Brake pedal";
   line(carpet,0x17161a,15,[[1170,932,-239],[1168,1049,-153],[1141,1150,-107],[1138,1201,-85]],12);
+  partLabel="Accelerator pedal";
   line(carpet,0x15151b,10,[[1352,935,-250],[1361,1044,-160],[1360,1160,-111]],10);
+  partLabel="Brake pedal";
   pad(carpet,0x27282c,1067,1163,-57,133,74,9,5,38);
   for(let i=0;i<5;i++)line(carpet,0x38393c,2.7,
     [[1078+i*19,1225,-56],[1104+i*19,1177,-56]],1);
+  partLabel="Accelerator pedal";
   panel(carpet,0x232429,-61,[[1332,1133],[1389,1131],[1386,1243],[1341,1253]],12,84,4);
   for(let i=0;i<4;i++){
     const x=1344+i*11;
     line(carpet,0x313236,2,[[x,1150,-60],[x+4,1231,-60]],1);
   }
+  partLabel="Center console side trim";
   // Side walls of the tunnel, shaded under the console rails.
   loft(carpet,[[1355,-139,0x131217],[1420,-115,0x1b191f],[1580,-95,0x212028],
     [1840,-104,0x18171b],[2025,-112,0x1d1c22],[2180,-122,0x151418],[2222,-176,0x101015]]
@@ -2814,6 +3024,7 @@ function addShell(T,parent) {
   }
   // Curved seat cushions, with raised side bolsters and contrast stitching.
   for(const [origin,top,depth] of [[225,1702,655],[2343,1618,589]]){
+    partLabel=origin===225?'Driver seat':'Passenger seat';
     const shape=[[0,315,-130],[17,228,-59],[68,176,-23],[117,143,-5],
       [149,121,3],[171,111,7],[176,113,-6],[181,107,9],[214,93,23],
       [350,64,45],[584,25,59],[800,6,71],[972,3,82],[1094,10,89],
@@ -2843,6 +3054,7 @@ function addShell(T,parent) {
     g.setIndex(b.i);
     const mesh=new T.Mesh(g,m);
     mesh.name=m.name;
+    indexParts(mesh,b.picks);
     shell.add(mesh);
   }
   return shell;
@@ -2863,6 +3075,12 @@ function addConsole(T, parent) {
   const shift = part('Engine start and automatic CVT selector');
   const wells = part('Twin cup wells');
   const rest = part('Padded center armrest');
+  identifyPart(assembly,'Center console');
+  identifyPart(rails,'Console side trim');
+  identifyPart(shift,'Gear selector');
+  identifyPart(wells,'Cup holders');
+  identifyPart(rest,'Center armrest');
+  let partLabel;
 
   const canvasTexture = (w, h, draw) => {
     if(typeof document==='undefined')return new T.Texture();
@@ -2945,6 +3163,7 @@ function addConsole(T, parent) {
     geo.computeVertexNormals();
     const mesh = new T.Mesh(geo, mat);
     mesh.name = name;
+    identifyPart(mesh,partLabel);
     g.add(mesh);
     return mesh;
   };
@@ -2984,6 +3203,7 @@ function addConsole(T, parent) {
   const line = (g, name, mat, points, thickness, count = 32) => {
     const mesh = new T.Mesh(new T.TubeGeometry(interpolateCurve(points), count, thickness, 6, false), mat);
     mesh.name = name;
+    identifyPart(mesh,partLabel);
     g.add(mesh);
   };
   const sewing = (g, points, width = 1.12, pitch = 9) => {
@@ -3018,12 +3238,14 @@ function addConsole(T, parent) {
   const pocket = roundPath([[1535,988],[1978,982],[2032,1048],[2089,1194],[1610,1202],[1558,1131]], .24);
   const pocketRing = (scale, z, offset = 0) => profile(pocket, {x:1791,y:1103,scale,z,offset});
   const backZ = (_, y) => 30 + (y-980)*.38;
+  partLabel="Front storage cubby";
   skin(tunnel, 'Forward cubby wall and lip', shell, [pocketRing(1,deckZ,22),pocketRing(.975,deckZ,25),pocketRing(.93,deckZ,12),pocketRing(.89,backZ,-23)]);
   cap(tunnel, 'Angled cubby backing', rubber, pocketRing(.89,backZ,-23));
   // The cubby floor is a flat, finely grained mat in the USB and climate
   // photos: no ribs (an earlier version drew four).
   forms(tunnel, 'Cubby floor mat', paint(0x161617, .86, 0, .9), [[1582,1129],[2026,1120],[2072,1180],[1612,1198]], 1796,1159,deckZ,[[1,-66],[.985,-59]], .18);
   const portZ = (x,y) => backZ(x,y)-23;
+  partLabel="Front media panel";
   const media = part('Front media panel and accessory outlet');
   const resin = paint(0x39383b,.69,.03,.36);
   const trim = paint(0xbcbcb9,.43,.27);
@@ -3050,6 +3272,7 @@ function addConsole(T, parent) {
   skin(media,'Rolled housing edge',resin,[panelLayer(1,5),panelLayer(.985,7),panelLayer(.967,7.6)]);
   const openings=[];
   const opening = (name,x,y,outline,inside) => {
+    partLabel=name;
     const ring = (scale,offset) => profile(outline,{x,y,scale,z:portZ,offset});
     const seat=ring(1,7.6);
     openings.push(seat);
@@ -3062,11 +3285,15 @@ function addConsole(T, parent) {
   opening('USB-C 1',1699,1051,mediaRect(1699,1051,25,12.4,6.1),.716);
   opening('USB-A 2',1734,1050,mediaRect(1734,1050,35,18.4,4.2),.78);
   opening('AUX',1765,1049.7,ellipse(1765,1049.7,9.3,9.3,36),.602);
+  partLabel="Front media panel";
   cap(media,'Textured media insert',resin,panelLayer(.967,7.6),openings);
+  partLabel="USB-C 1";
   pill(media,'USB-C central blade',shell,1691.8,1049.8,14.4,2.4,mediaDepth(1.45),4.5);
+  partLabel="USB-A 2";
   pill(media,'USB-A upper insert',shade,1721.2,1043.6,25.6,5.6,mediaDepth(1.45),4.9);
   // Printed markings identify the sockets, without implying data retention.
   for(const [x,n] of [[1699,'1'],[1734,'2']]){
+    partLabel=n==='1'?'USB-C 1':'USB-A 2';
     ink(media,'USB symbol and port '+n,[x-12,1030.6,24,9.3],mediaDepth(7.96),c=>{
       c.save();
       c.scale(1,24/9.3);
@@ -3087,6 +3314,7 @@ function addConsole(T, parent) {
       c.restore();
     });
   }
+  partLabel="AUX";
   ink(media,'AUX legend',[1755.2,1030.4,19.6,9.6],mediaDepth(7.96),c=>{
     c.fillStyle='#fafafa';c.textAlign='center';c.textBaseline='middle';
     c.font='bold 202px Arial,sans-serif';c.fillText('AUX',128,138,245);
@@ -3094,6 +3322,7 @@ function addConsole(T, parent) {
   // The adjacent outlet stays closed. Only the visible cover is illustrated.
   const outlet=[[1871,1016],[1928,1016],[1934,1036],[1931,1064],[1921,1090],
     [1881,1093],[1868,1077],[1863,1047]];
+  partLabel="Accessory outlet cover";
   forms(media,'Outlet base',shade,outlet,1899,1054,portZ,[[1,-1],[1,5],[.96,9]],.27);
   forms(media,'Covered accessory outlet',rail,outlet,1899,1054,portZ,
     [[.98,6],[.979,14],[.916,20],[.831,24]],.31);
@@ -3107,12 +3336,15 @@ function addConsole(T, parent) {
   const outerDeck = roundPath([[1591,1197],[1703,1183],[2065,1184],[2206,1299],[2325,1453],[2462,1627],[2524,1834],[1883,1845],[1789,1649],[1709,1485],[1659,1349]], .20);
   const bowl = (s, offset) => profile(holder,{x:2127,y:1474,scale:s,z:deckZ,offset});
   // Use the exact same opening for the deck and the well rim.
+  partLabel="Center console trim";
   cap(tunnel, 'Piano-black console deck', gloss, profile(outerDeck,{x:2011,y:1490,z:deckZ,offset:1}), [bowl(1,1)]);
   const outerShift = (scale, offset) => profile(selectorOuter,{x:1822,y:1442,scale,z:deckZ,offset});
+  partLabel="Selector trim";
   skin(shift, 'Edge of selector garnish', edge, [outerShift(1,2),outerShift(1.006,7),outerShift(.994,11),outerShift(.971,13)]);
   cap(shift, 'Satin selector garnish', steel, outerShift(.971,13));
 
   // One continuous rolled rim encloses a low molded divider and two wells.
+  partLabel=null;
   skin(wells, 'Outer ring', edge, [bowl(1,1),bowl(.998,6),bowl(.986,10)]);
   skin(wells, 'Polished cup rim', bright, [bowl(.986,10),bowl(.969,13),bowl(.934,12),bowl(.911,8)]);
   skin(wells, 'Inner rim', steel, [bowl(.911,8),bowl(.895,5),bowl(.883,0)]);
@@ -3191,13 +3423,16 @@ function addConsole(T, parent) {
   // Gear plate, shift-lock slot, PRNDL telltales and engine start button.
   const gate = [[1648,1258],[1680,1250],[1826,1251],[1861,1268],[1939,1462],[1955,1509],[1921,1522],[1771,1524],[1741,1482],[1679,1355]];
   const gateRing = (scale, offset) => profile(roundPath(gate,.18),{x:1805,y:1378,scale,z:deckZ,offset});
+  partLabel="Selector surround";
   skin(shift, 'Selector surround sidewall', shade, [gateRing(1.02,13),gateRing(1.02,17),gateRing(1.01,20)]);
   skin(shift, 'Rolled chrome selector lip', bright, [gateRing(1.01,20),gateRing(.995,23),gateRing(.975,25),gateRing(.961,24)]);
   skin(shift, 'Piano-black PRNDL surround', gloss, [gateRing(.961,24),gateRing(.940,27),gateRing(.922,28)]);
   cap(shift, 'Automatic selector plate', gloss, gateRing(.922,28));
   const gateZ = (x,y) => deckZ(x,y)+28;
+  partLabel="Shift lock cover";
   pill(shift, 'Shift-lock access door', shade, 1674,1260,38,20,gateZ,3);
   pill(shift, 'Shift-lock access emboss', shell, 1682,1264,22,10,(x,y)=>gateZ(x,y)+3,1);
+  partLabel="Gear positions";
   ink(shift, 'Automatic selector positions P R N D L', [1680,1282,109,119], (x,y)=>gateZ(x,y)+1.5, (c) => {
     const letters = [['P',38,27],['R',69,100],['N',88,145],['D',108,190],['L',137,232]];
     c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = 'bold 34px Arial';
@@ -3212,6 +3447,7 @@ function addConsole(T, parent) {
   });
   const button = ellipse(1684,1225,34,21);
   const startRing = (s, o) => profile(button,{x:1684,y:1225,scale:s,z:deckZ,offset:o});
+  partLabel="Engine Start/Stop button";
   skin(shift, 'Start button bezel', bright, [startRing(1.14,12),startRing(1.11,18),startRing(1.03,22),startRing(.89,22),startRing(.78,18)]);
   cap(shift, 'Start button face', shade, startRing(.79,18));
   ink(shift, 'START ENGINE STOP legend', [1659,1213,50,25], (x,y)=>deckZ(x,y)+19, (c) => {
@@ -3220,13 +3456,17 @@ function addConsole(T, parent) {
     c.font='bold 44px Arial'; c.fillText('ENGINE',128,125);
     c.font='bold 59px Arial'; c.fillText('STOP',128,187);
   });
+  partLabel="Selector switch panel";
   forms(shift, 'Rear selector pocket', shade, [[1821,1536],[1904,1530],[1937,1570],[1938,1626],[1853,1622]],1880,1578,deckZ,[[1,14],[.96,15]], .22);
   forms(shift, 'Rear selector pocket ledge', steel, [[1858,1612],[1934,1606],[1938,1618],[1862,1626]],1898,1616,deckZ,[[1,15],[.98,17]], .14);
   // The cabin photo shows (P) on the front switch (manual p. 280).
   // The rear cap has no legible marking. Brake hold is optional (pp. 282–283).
   const switchCap=paint(0x2c2c31,.5,.06);
+  partLabel="Electronic parking brake switch";
   pill(shift,'Electronic parking brake switch',switchCap,1846,1541,52,27,(x,y)=>deckZ(x,y)+15,7);
+  partLabel="Unmarked switch cover";
   pill(shift,'Unmarked rear cap',switchCap,1862,1578,46,20,(x,y)=>deckZ(x,y)+15,6);
+  partLabel="Electronic parking brake switch";
   pill(shift,'Parking brake pull lip',edge,1848,1540,48,5,(x,y)=>deckZ(x,y)+22,1.4);
   const brakeMark=letter=>c=>{
     c.strokeStyle=c.fillStyle='#eceef1';c.lineWidth=13;
@@ -3238,6 +3478,7 @@ function addConsole(T, parent) {
 
   // Carry matching points on the skirt and collar through the same folds.
   // The long pleat flows into the selector neck, with no open joint underneath it.
+  partLabel="Gear selector boot";
   const bootOutline = [[1742,1270],[1759,1259],[1818,1255],[1839,1273],[1844,1310],[1883,1394],[1911,1437],[1906,1453],[1849,1454],[1813,1450],[1791,1431],[1769,1377],[1747,1323],[1729,1294]];
   const bootPath = roundPath(bootOutline,.24,9);
   const collarX = 1792, collarY = 1241;
@@ -3277,6 +3518,7 @@ function addConsole(T, parent) {
   sewing(shift,leatherJoin(83,2),1.21,7.4);
   sewing(shift,leatherJoin(89,2),1.21,7.4);
   const sleeve=(scale,offset)=>profile(collarPath,{x:collarX,y:collarY,scale,z:collarZ,offset});
+  partLabel="Selector collar";
   skin(shift,'Leather boot shoulder ferrule',edge,[sleeve(1.01,-3),sleeve(1.035,1),sleeve(1.023,5),sleeve(.95,8)]);
   skin(shift,'Brushed ferrule edge',steel,[sleeve(.95,8),sleeve(.87,9),sleeve(.78,9)]);
   cap(shift,'Ferrule core',shade,sleeve(.78,9));
@@ -3324,6 +3566,7 @@ function addConsole(T, parent) {
     return Array.from({length:count},(_,i)=>selectorPoint(section,y,i/count*2*Math.PI));
   };
   const gripRows=(first,last,segments)=>Array.from({length:segments+1},(_,i)=>sectionLoop(interpolate(first,last,i/segments)));
+  partLabel="Gear selector";
   skin(shift,'Closed leather palm grip',gripLeather,gripRows(994,1207,78));
   skin(shift,'Tapered satin selector pedestal',satinSilver,gripRows(1207,1251,14));
   for(const [at,upper,mat] of [[994,true,gripLeather],[1251,false,satinSilver]]){
@@ -3379,6 +3622,7 @@ function addConsole(T, parent) {
 
   const releaseOutside=[[1153,-.23,.23,2.5],[1157,-.54,.54,2.6],[1166,-.73,.69,2.8],
     [1180,-.77,.74,2.8],[1192,-.69,.65,2.8],[1200,-.52,.51,2.7],[1204,-.24,.26,2.5]];
+  partLabel="Selector release button";
   trimSurface('Recessed thumb-release opening',shade,releaseOutside);
   trimSurface('Curved thumb-operated release',switchMaterial,[[1160,-.23,.25,3.1],[1163,-.52,.52,3.5],
     [1175,-.62,.63,4.6],[1187,-.57,.57,4.7],[1195,-.39,.39,4.1],[1198,-.19,.19,3.5]],20);
@@ -3409,6 +3653,7 @@ function addConsole(T, parent) {
   };
   const leftRail = [[1478,1000,55],[1512,1059,154],[1557,1146,217],[1595,1252,269],[1653,1394,371],[1725,1557,531],[1794,1728,802],[1841,1846,1008],[1893,1928,1064]];
   const rightRail = [[2006,970,33],[2022,1007,132],[2061,1060,187],[2103,1167,244],[2195,1282,328],[2299,1415,424],[2390,1539,509],[2500,1671,637],[2578,1819,1009],[2664,1951,1067]];
+  partLabel=null;
   const leftSurface = railTube('Driver-side leather bolster', leftRail,[25,39]);
   railTube('Passenger-side leather bolster', rightRail,[24,39]);
   line(rails, 'Longitudinal bolster seam', seam, leftSurface(2.08,.65), 1.65, 60);

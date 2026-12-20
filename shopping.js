@@ -28,28 +28,67 @@ function shoppingMarkup(back,tag){
  'Please confirm the delivered total, warranty and return terms for a dry fit or powered trial, including the return address and any fees.'
  ].join('\n\n');
 
- const screen='<img src="posters/mount.jpg" alt="" width="96" height="64">';
- return `<div class="shop41">
+ const owned=shopping47OwnedTools();
+ const toolChecks=[['trim','Non-marring trim tool'],['socket','10 mm socket and ratchet'],['phillips','Phillips screwdriver'],['drill','Drill']];
+ const products=[
+  {name:'Joying 13.3″ screen and receiver',model:'JY-UTS23N12',price:'$612 sale · $680 regular',art:'mount',url:rec[1]},
+  {name:'Joying complete 360° kit',model:'Front, rear, left and right',price:'$110',art:'activation',url:cams[1]},
+ ];
+ const cards=products.map(product=>`<li><a class="shop47Product" href="${product.url}" rel="noopener noreferrer">
+  <img src="posters/${product.art}.jpg" alt="" width="320" height="213">
+  <span class="shop47ProductText"><strong>${product.name}</strong><span>${product.model}</span><b>${product.price}</b><span class="shop47Store">View on Joying <span aria-hidden="true">↗</span></span></span>
+ </a></li>`).join('');
+ return `<div class="shop41 shop47">
  <section class="order41">
- <h2>One screen. Four cameras.</h2>
- <p class="hold41"><b>Wait to pay.</b> Verify the in-car fit and automatic Reverse with the new rear camera first.</p>
- <a class="pick" href="${rec[1]}" rel="noopener noreferrer"><span class="pickArt" aria-hidden="true">${screen}</span><span><b>Joying JY-UTS23N12</b><small>13.3″ · View listing</small></span></a>
- <div class="price43"><span>1 × receiver and display</span><b>$612</b><span>1 × complete 360° kit</span><b>$110</b><strong>Sale subtotal</strong><strong>$722</strong></div>
- <p class="fine43">$790 at regular price. Add Altima hardware, shipping and tax. Recheck the total before paying.</p>
- <p>Select <b>A complete set of 360 camera</b> once. Skip both AR cameras and any second kit.</p>
- <details class="returns43"><summary>What’s included</summary><p>Four new cameras (front, rear, left and right), their harness and the activation fee. Contact Joying after delivery to activate the kit. Calibration cloth is separate.</p></details>
- <h3>Confirm before ordering</h3>
+ <h2>Buying list</h2>
+ <p class="hold41"><b>Wait to pay.</b> Get the exact parts in writing, including in-car fit and automatic Reverse with the new rear camera.</p>
+ <ul class="shop47Products" aria-label="Screen and four-camera kit">${cards}</ul>
+ <p>Get one screen and one kit. Select <b>A complete set of 360 camera</b> on the screen listing or have Joying list the kit once on your quote. Leave the separate AR options unchecked. Prices can change.</p>
+ <details class="returns43"><summary>Camera kit contents and activation</summary><p>The matched kit includes the four new cameras and their harness. Joying confirmed activation is included and asks you to contact them after delivery to enable it. The calibration cloth is sold separately.</p></details>
+ <h3>Parts to confirm for your Altima</h3>
  <ul>
- <li><b>Altima parts.</b> Get the exact frame for the 8-inch dash, mounting hardware, display cable, plug-in harness, antenna power and any decoder. Joying says its harness replaces Connects2. Joying expects steering buttons and parking alerts to work. Confirm clearance around the vents and hazard switch, and data on both front USB ports.</li>
- <li><b>New rear view.</b> Verify all four mounts, cable lengths, seals and wiring. Confirm automatic switching to the new rear camera in Reverse. Verify that it works before driving after installation.</li>
- <li><b>Calibration.</b> Cloth is sold separately. Get the exact target pattern, placement and measurements for this kit and firmware before buying the cloth.</li>
+ <li><b>8-inch dash frame and support.</b> Confirm the brackets, fasteners, display cable and clearance at the vents and hazard switch.</li>
+ <li><b>Vehicle adapter.</b> Confirm the plug-in harness, any decoder and the AM/FM and USB adapters it requires. Use one verified system and get confirmation for steering buttons, parking alerts and data on both front USB ports.</li>
+ <li><b>Mounts and leads for all four cameras.</b> Confirm what the kit supplies, what the Altima needs and how the new rear camera appears automatically in Reverse. Keep the factory rear camera and wiring intact for restoration.</li>
+ <li><b>Calibration targets.</b> Wait for Joying’s exact pattern, quantity, placement and measurements for the supplied kit and firmware. <a href="#mats">Review target options</a></li>
  </ul>
+ <section class="shop47Cut" aria-labelledby="shop47-cut-heading">
+  <h3 id="shop47-cut-heading">Will I need cutting tools?</h3>
+  <p><b>Factory screen removal uses hand tools.</b> Metra’s kit sheet lists a panel removal tool, Phillips screwdriver and 10 mm socket wrench. Its factory removal steps use the panel tool and socket. <a href="https://metra-static.s3.amazonaws.com/documents/INST95-7637.pdf#page=2" rel="noopener noreferrer">Metra removal drawings</a></p>
+  <p><b>Hold the drill and hole saw.</b> Keep your drill aside. The Joying frame still needs a verified fit. Use the drill and the correctly sized hole saw only if the exact camera mount template calls for a hole and you verify the clearance and a safe route on both sides. Wait on any cutting tools, seals or extra cables until the matching instructions specify them.</p>
+ </section>
+ <details class="returns43 shop47Owned"><summary>Tools I have</summary><p>Check tools you already own. This list is saved on this device.</p>
+  <div class="shop47Checks" aria-label="Tools I already own">${toolChecks.map(([key,name])=>`<label><input type="checkbox" data-shop47-tool="${key}"${owned.includes(key)?' checked':''}> ${name}</label>`).join('')}</div>
+ </details>
  <details class="returns43"><summary>Trial fit and returns</summary><p>Joying lists 30 days from signed delivery for direct orders, with prior approval, original condition and buyer-paid return shipping. Confirm the return address, any fees and whether dry fitting or powering the unit affects eligibility. <a href="${terms[1]}" rel="noopener noreferrer">Joying’s return policy</a></p></details>
  <button type="button" class="copy41"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M5 16H4a1 1 0 0 1-1-1V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy request for Joying</span></button>
  <div role="status" class="copied41" aria-live="polite"></div><textarea readonly class="draft41" aria-label="Parts request for Joying" hidden>${quotes}</textarea>
  <div class="short41"><a href="#proof0">Fit checks</a><a href="#mats">Calibration targets</a><a href="#toolbox">Tool library</a></div>
  </section></div>`;
 }
+
+const shopping47ToolKeys=['trim','socket','phillips','drill'];
+let shopping47ToolSelection=['drill'];
+function shopping47OwnedTools(){
+ try{
+  const saved=localStorage.getItem('altima-shopping-owned-tools');
+  if(saved!==null){
+   const items=JSON.parse(saved);
+   if(Array.isArray(items))shopping47ToolSelection=items.filter(key=>shopping47ToolKeys.includes(key));
+  }
+ }catch{}
+ return shopping47ToolSelection;
+}
+document.addEventListener('change',event=>{
+ const input=event.target;
+ const key=input.dataset?.shop47Tool;
+ if(!shopping47ToolKeys.includes(key))return;
+ const selected=new Set(shopping47OwnedTools());
+ if(input.checked)selected.add(key);
+ else selected.delete(key);
+ shopping47ToolSelection=[...selected];
+ try{localStorage.setItem('altima-shopping-owned-tools',JSON.stringify(shopping47ToolSelection));}catch{}
+});
 
 function detailMarkup(s){
  const base="https://www.joyingauto.com/media/wysiwyg/Joying/website/JY-UTS23N12/13.3Inch%20Qualcomm%20Android%20Car%20Radio%20with%20Coaxial%20Output%20and%2096kHz%2024Bit%20Audio%20%28",jy=n=>base+n+"%29.jpg";

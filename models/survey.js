@@ -109,7 +109,23 @@ export function makeSurvey(T,root,id) {
   for(const m of [silver,steel,blade])surfaceGrain(m,1820,.056,.11);
   for(const m of [ivory,maskTape,blueTape])surfaceGrain(m,1570,.069,1.65);
   const put=(p,o,x=0,y=0,z=0)=>{o.position.set(x,y,z);p.add(o);return o;};
-  const group=(p,name,...xyz)=>{const g=put(p,new T.Group(),...xyz);g.name=name;return g;};
+  const pickNames=new Map([
+    ['Retractable tape','Metric tape measure'],['Hook','Tape end hook'],
+    ['Cloth roll','Rolled example calibration cloth'],['Lens','Example camera lens'],
+    ['Padded work surface','Padded work surface'],['Example target drawing','Example calibration target drawing'],
+    ['Reference stand','Reference stand'],['Service notebook','Service notebook'],
+    ['Pencil','Pencil'],['Tire gauge','Tire pressure gauge'],['Microfibre pad','Microfiber cleaning pad'],
+    ['Loose camera illustration','Loose camera illustration'],['Ground tape','Ground marking tape'],
+    ['Soft target','Soft cone test target'],
+  ]);
+  const group=(p,name,...xyz)=>{
+    const g=put(p,new T.Group(),...xyz);g.name=name;
+    const label=pickNames.get(name);
+    if(label) g.userData.pickLabel=label;
+    else if(name.endsWith(' example cloth')) g.userData.pickLabel=name.replace('example cloth','example calibration cloth');
+    else if(name.startsWith('Loose kit example · confirm on your car · ')) g.userData.pickLabel='Loose camera example · '+name.split(' · ').at(-1);
+    return g;
+  };
   const mesh=(p,g,m,...xyz)=>put(p,new T.Mesh(g,m),...xyz);
   const box=(p,m,x,y,z,w,h,d)=>{
     const o=mesh(p,cube,m,x,y,z);o.scale.set(w,h,d);return o;
@@ -330,6 +346,7 @@ export function makeSurvey(T,root,id) {
   // A flat floor sign. The text reads along local +X; yaw turns it to the view.
   function tag(p,text,x,z,size,{yaw=half,ink=paper,plate=slate,y=.0042,weight=.82}={}){
     const holder=group(p,'Label · '+text,x,y,z);holder.rotation.y=yaw;
+    holder.userData.pickIgnore=true;
     const sk=sketch(),w=letter(sk,text,0,size/2,size,{align:.5,weight});
     if(plate)mesh(holder,plateGeo(w+size*1.3,size*2.25,size*.55),plate);
     mesh(holder,sk.build(),ink,0,.0011,0);
@@ -492,7 +509,7 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
     const guide=sketch(),hw=.0075;
     guide.outline(-len/2-.035,-wid/2-.035,len/2+.035,wid/2+.035,hw).outline(-.718,-.518,.718,.518,hw);
     if(spec.long)for(const s of [-1,1])guide.outline(Math.min(s*1.082,s*2.118),-.518,Math.max(s*1.082,s*2.118),.518,hw);
-    const outline=mesh(holder,guide.build(),teal,0,.003,0);outline.visible=false;
+    const outline=mesh(holder,guide.build(),teal,0,.003,0);outline.visible=false;outline.userData.pickIgnore=true;
     const roll=group(holder,'Cloth roll');
     cyl(roll,cloth,0,0,0,1,wid+.008,'z');
     for(const s of [-1,1])cyl(roll,hem,0,0,s*(wid/2+.006),1,.004,'z');
@@ -550,7 +567,7 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
       geo.setIndex([0,1,2,0,2,3]);geo.computeBoundingSphere();
       zones[name]=mesh(set,geo,new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,
         side:T.DoubleSide,toneMapped:false}),0,.006,0);
-      zones[name].renderOrder=1;
+      zones[name].renderOrder=1;zones[name].userData.pickIgnore=true;
       labels[name]=tag(set,name.toUpperCase()+' VIEW',...spots[name],.1,{plate:flat(hues[name]),ink:slate,y:.007});
     }
     const join=sketch();
