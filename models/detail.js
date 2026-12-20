@@ -261,9 +261,9 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
   // text or a disconnected leader behind. Keep the complete annotation
   // together, without changing the pose, selection or the spoken instruction.
   const notes=[], corner=new T.Vector3(), origin=new T.Vector3(), scale=new T.Vector3();
-  function fitNotes(camera,width,height){
+  function fitNotes(camera,width,height,frame){
     if(!notes.length||!root.visible)return;
-    const xBound=1-12/width, yTop=1-106/height, yBottom=-1+108/height;
+    const xBound=1-10/width, yTop=1-2*((frame?.top||0)+5)/height, yBottom=-1+2*((frame?.bottom||0)+5)/height;
     for(const {plate,parts,anchors} of notes){
       if(!plate?.visible)continue;
       const [w,h]=plate.userData.size;

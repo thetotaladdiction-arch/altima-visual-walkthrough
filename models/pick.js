@@ -206,7 +206,7 @@ export function createPicker(T,camera,onChange=()=>{}){
     if(!picked.length)return null;
     const size=Math.max(x1-x0,y1-y0);
     const z=Math.min(2.2,Math.max(1.075,1.24/Math.max(.02,size)));
-    return {label:labels.join(' / '),z,x:-(Math.max(-1,x0)+Math.min(1,x1))*z/4,
+    return {label:labels.join(' / '),bounds:{l:x0/2,r:x1/2,t:-y1/2,b:-y0/2},z,x:-(Math.max(-1,x0)+Math.min(1,x1))*z/4,
       y:(Math.max(-1,y0)+Math.min(1,y1))*z/4-.037};
   }
 

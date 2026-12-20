@@ -169,8 +169,8 @@ function shot(id,p){
      lerpPose(left,full,.88*smooth(.16,.31,p)),smooth(.16,.26,p));
   }
   if(p<.641)return lerpPose(left,full,.88*smooth(.16,.31,p)*(1-smooth(.41,.514,p)));
-  if(p<.747)return lerpPose(right,full,.72*smooth(.69,.742,p));
-  return lerpPose(left,full,smooth(.788,.875,p));
+  if(p<.747)return right;
+  return lerpPose(left,full,smooth(.797,.88,p));
  }
  if(motion[id])return lerpPose(...motion[id],smooth(.01,.89,p));
  const a=[...(poses[id]||[12,9,0,0,0,4.6,7.55])];
@@ -284,7 +284,7 @@ function tireGrounding(scene){
  base.rotation.x=-Math.PI/2;base.position.y=.0001;base.renderOrder=-1;scene.add(base);
  return base;
 }
-// The overview floats freely on the page. Fade only its two ground layers
+// Fade only the contact and cast shadows in every animated view
 // before the viewport edge, keeping the car and controls sharp at every zoom.
 function featherGround(mesh){
  const size=new T.Vector2();
@@ -297,11 +297,11 @@ function featherGround(mesh){
   }`);
  };
 }
-function softShadow(scene,car,overview){
+function softShadow(scene,car){
  if(car){
   const base=tireGrounding(scene);
   const plane=new T.Mesh(new T.PlaneGeometry(18,18),new T.ShadowMaterial({color:0x020711,opacity:.206,transparent:true,depthWrite:false}));
-  if(overview){featherGround(base);featherGround(plane)}
+  featherGround(base);featherGround(plane);
   plane.position.y=-.004;plane.rotation.x=-Math.PI/2;plane.receiveShadow=true;plane.renderOrder=-2;scene.add(plane);
   return;
  }
@@ -311,7 +311,7 @@ function softShadow(scene,car,overview){
  g.addColorStop(0,"rgba(6,7,8,.5)");g.addColorStop(.54,"rgba(8,9,10,.26)");g.addColorStop(.83,"rgba(10,11,12,.06)");g.addColorStop(1,"rgba(10,11,12,0)");
  c.fillStyle=g;c.fillRect(0,0,256,256);
  const m=new T.Mesh(new T.PlaneGeometry(8,4),new T.MeshBasicMaterial({map:new T.CanvasTexture(canvas),depthWrite:false,transparent:true}));
- m.rotation.x=-Math.PI/2;m.position.y=-1.7;
+ m.rotation.x=-Math.PI/2;m.position.y=-1.7;featherGround(m);
  scene.add(m);
  return m;
 }
@@ -321,9 +321,9 @@ function destroy(scene){
  materials.forEach(m=>{Object.values(m).forEach(v=>{if(v?.isTexture)textures.add(v)});m.dispose()});
  geometries.forEach(g=>g.dispose());textures.forEach(t=>t.dispose());
 }
-const sedanModule=()=>import('./models/sedan.js?v=52');
-const dashModule=()=>import('./models/dash.js?v=52');
-const pickerModule=()=>import('./models/pick.js?v=52');
+const sedanModule=()=>import('./models/sedan.js?v=54');
+const dashModule=()=>import('./models/dash.js?v=54');
+const pickerModule=()=>import('./models/pick.js?v=54');
 export async function buildModel(host,lessonId,valid=()=>true){
  const locationOnly=locationSubjects.has(lessonId),ground=!!groundViews[lessonId];
  const id=({off:'minus',reconnect:'minus',restore:'look'})[lessonId]||lessonId;
@@ -331,11 +331,11 @@ export async function buildModel(host,lessonId,valid=()=>true){
  const car=ground||carIds.has(id)&&!detailIds.has(id)&&!testIds.has(id),dash=dashIds.has(id)||id==='plugs';
  const cabin=locationOnly?null:cabinScenes[id];
  const cabinModule=cabin?await dashModule():null;
- const benchModule=()=>import('./models/bench.js?v=52');
+ const benchModule=()=>import('./models/bench.js?v=54');
  const importContextCar=async()=> (await sedanModule()).makeSedan(T);
- const detailsModule=()=>import('./models/detail.js?v=52');
+ const detailsModule=()=>import('./models/detail.js?v=54');
  const [lib,{createPicker}]=await Promise.all([
-  ground?sedanModule():detailIds.has(id)?detailsModule():testIds.has(id)?import('./models/cameras.js?v=52'):car?sedanModule():dash?dashModule():benchModule(),
+  ground?sedanModule():detailIds.has(id)?detailsModule():testIds.has(id)?import('./models/cameras.js?v=54'):car?sedanModule():dash?dashModule():benchModule(),
   pickerModule()
  ]);
  const dashRefit=id==='close'&&host.closest('.studio')?.dataset.refit==='dash';
@@ -351,7 +351,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
  studioLights(scene,car);renderer.toneMappingExposure=1.05;
  // The camera jig and brushed case are lit by the same softboxes as the cabin.
  if(id==='avm'){scene.environmentIntensity=.94;renderer.toneMappingExposure=1.01}
- const survey=car && !ground && id!=="home"?await import('./models/survey.js?v=52'):null;
+ const survey=car && !ground && id!=="home"?await import('./models/survey.js?v=54'):null;
  if(!active()){destroy(scene);return}
  const rail=rails[id]||survey?.surveyRail?.(id);
  const receiverMaker=dash&&['kit','mount','trial','checkdrive'].includes(id)?(await benchModule()).makeBench:null;
@@ -359,14 +359,15 @@ export async function buildModel(host,lessonId,valid=()=>true){
  const model=ground?{root:lib.makeSedan(T)}:detailIds.has(id)?lib.makeDetail(T,id,locationOnly,id==='rear'?(await sedanModule()).makeTrunkBadges:null):testIds.has(id)?lib.makeCameras(T,id):car?{root:lib.makeSedan(T)}:dash?lib.makeDash(T,id,receiverMaker):lib.makeBench(T,id);
  const removal=cabinModule?.makeDash(T,id);
  if(removal){dress(removal.root,false);scene.add(removal.root)}
- scene.add(model.root);const glow=dash?null:softShadow(scene,car,id==='home');
+ scene.add(model.root);const glow=dash?null:softShadow(scene,car);
  if(id==='avm'){
   const floor=new T.Mesh(new T.PlaneGeometry(30,28),new T.ShadowMaterial({color:0x020407,opacity:.32,transparent:true,depthWrite:false}));
-  floor.rotation.x=-Math.PI/2;floor.position.y=-.891;floor.receiveShadow=true;floor.renderOrder=-2;scene.add(floor);
+  floor.rotation.x=-Math.PI/2;floor.position.y=-.891;floor.receiveShadow=true;floor.renderOrder=-2;featherGround(floor);scene.add(floor);
   glow.position.set(0,-.891,-.39);glow.scale.set(1.21,1.58,1);
  }
  const extras=car&&!ground?equipment(model.root,id):null;
  const moving=survey?survey.makeSurvey(T,model.root,id):model;
+ if(id==='records')model.frameParts=model.root.getObjectByName('Service notebook');
  if(id==='fix'){const front=model.root.getObjectByName('Loose kit example · confirm on your car · front');if(front)front.visible=false}
  const groundStudy=ground?createGroundStudy(T,model.root,id):null;
  // A topic may span several real areas. Keep the alternate objects hidden
@@ -485,7 +486,144 @@ export async function buildModel(host,lessonId,valid=()=>true){
   }
   redraw()
  }
- function followPart(reserved,frameStart){
+ // Work in fractions of the visible canvas, with the origin at its center.
+ // Keep authored close-ups of the cabin. Free-standing models, including
+ // inserted examples, get a second constraint on their entire silhouette.
+ const stage=host.closest('.studio'),badge=stage?.querySelector?.('.model-flag');
+ const projection=new T.Matrix4(),clip=new T.Matrix4(),instance=new T.Matrix4();
+ let margins,layoutKey,framingX=0,framingY=0,framingScale=1;
+ function usableFrame(){
+  const state=[wpx,hpx,host.className,stage?.className,badge?.textContent,inspecting].join('|');
+  if(state===layoutKey)return margins;
+  layoutKey=state;
+  if(badge?.style)badge.style.translate='';
+  let top=0,bottom=0;
+  const boxes=[];
+  if(stage?.querySelectorAll&&host.getBoundingClientRect){
+   const r=host.getBoundingClientRect();
+   for(const control of stage.querySelectorAll('.model-flag,.rigTools button,.view-tools button,.viewMenu,.view-tools select')){
+    const box=control.getBoundingClientRect();
+    if(!box.width||!box.height||box.bottom<=r.top||box.top>=r.bottom||box.right<=r.left||box.left>=r.right)continue;
+    const a={flag:control===badge,l:box.left-r.left,t:box.top-r.top,r:box.right-r.left,b:box.bottom-r.top};
+    boxes.push(a);
+    if(a.t+a.b<hpx)top=Math.max(top,a.b);else bottom=Math.max(bottom,hpx-a.t);
+   }
+  }
+  const pad=Math.min(14,Math.max(6,hpx*.032));
+  top=Math.min(top,.23*hpx);bottom=Math.min(bottom,.23*hpx);
+  return margins={top,bottom,boxes,pad,l:pad/wpx-.5,r:.5-pad/wpx,t:(top+pad)/hpx-.5,b:.5-(bottom+pad)/hpx};
+ }
+ // Keep the ring on its actual 3D landmark. Only the caption and status
+ // badge can move. Work in CSS pixels, independent of supersampling.
+ let spotSize,spotKey;
+ function placeSpot(safe,x,y,W,H){
+  const dot=marker.firstElementChild;
+  if(!dot?.getBoundingClientRect||!label?.getBoundingClientRect)return;
+  const key=layoutKey+label.textContent;
+  if(key!==spotKey){
+   label.style.maxWidth=Math.max(1,W-12)+'px';
+   label.style.whiteSpace='normal';
+   label.style.width='max-content';
+   const box=label.getBoundingClientRect();
+   spotSize={w:box.width,h:box.height,r:dot.offsetWidth/2+3};
+   spotKey=box.width?key:null;
+  }
+  const {w,h,r}=spotSize;
+  const ring={l:x-r,r:x+r,t:y-r,b:y+r};
+  const hits=(a,b)=>a.l<b.r+3&&a.r>b.l-3&&a.t<b.b+3&&a.b>b.t-3;
+  const flag=safe.boxes.find(a=>a.flag);
+  const obstacles=safe.boxes.filter(a=>!a.flag);
+  if(flag){
+   const dx=W-flag.r-5,dy=H-flag.b-10;
+   let placed=false;
+   for(const [u,v] of [[0,0],[dx,0],[0,dy],[dx,dy]]){
+    const slot={l:flag.l+u,r:flag.r+u,t:flag.t+v,b:flag.b+v};
+    if(hits(slot,ring)||obstacles.some(a=>hits(a,slot)))continue;
+    badge.style.translate=u||v?u+'px '+v+'px':'';
+    obstacles.push(slot);placed=true;break;
+   }
+   if(!placed){badge.style.translate='';obstacles.push(flag)}
+  }
+  // A user may pan the target off the stage. Never leave half a reticle
+  // or a floating name at the edge.
+  if(ring.l<0||ring.r>W||ring.t<0||ring.b>H||obstacles.some(a=>hits(a,ring))){
+   marker.hidden=true;return;
+  }
+  const cx=clamp(x-w/2,6,W-6-w),cy=clamp(y-h/2,5,H-5-h);
+  const above=y-r-5-h,below=y+r+5;
+  const rows=y>H/2?[above,below]:[below,above];
+  const positions=[[cx,rows[0]],[cx,rows[1]],[x+r+5,cy],[x-r-5-w,cy]];
+  for(const t of [5,H-h-5])for(const l of [cx,6,W-w-6])positions.push([l,t]);
+  for(const [l,t] of positions){
+   const a={l,t,r:l+w,b:t+h};
+   if(l<3||t<3||a.r>W-3||a.b>H-3||hits(a,ring)||obstacles.some(o=>hits(o,a)))continue;
+   label.style.left=(l+w/2-x)+'px';
+   label.style.top=(t-y)+'px';
+   label.style.bottom='auto';
+   return;
+  }
+  marker.hidden=true;
+ }
+ function silhouette(root){
+  if(!root)return null;
+  projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+  let l=Infinity,r=-Infinity,t=Infinity,b=-Infinity;
+  function extend(x,y,z){
+   const e=clip.elements;
+   const d=e[3]*x+e[7]*y+e[11]*z+e[15];
+   if(d<=camera.near)return;
+   const u=.5*(e[0]*x+e[4]*y+e[8]*z+e[12])/d;
+   const v=-.5*(e[1]*x+e[5]*y+e[9]*z+e[13])/d;
+   l=Math.min(l,u);r=Math.max(r,u);t=Math.min(t,v);b=Math.max(b,v);
+  }
+  for(const subject of Array.isArray(root)?root:[root]){
+   let parent=subject;
+   while(parent?.visible)parent=parent.parent;
+   if(parent||!subject)continue;
+   subject.updateWorldMatrix(true,true);
+   subject.traverseVisible(o=>{
+   if(!(o.isMesh||o.isSprite||o.isLine)||!o.geometry||o.renderOrder<0||o.name==='Instruction highlight')return;
+   const m=o.material;
+   if(m?.isShadowMaterial||m?.visible===false||m?.opacity<.05||!o.geometry.drawRange.count)return;
+   if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();
+   const {min,max}=o.geometry.boundingBox;
+   if(o.isSprite){
+    clip.multiplyMatrices(camera.matrixWorldInverse,o.matrixWorld);
+    const e=clip.elements,dx=Math.hypot(e[0],e[1],e[2])*.5,dy=Math.hypot(e[4],e[5],e[6])*.5;
+    const x=e[12],y=e[13],z=e[14];
+    clip.copy(camera.projectionMatrix);extend(x-dx,y-dy,z);extend(x+dx,y+dy,z);
+    return;
+   }
+   for(let j=0;j<(o.isInstancedMesh?o.count:1);j++){
+    clip.multiplyMatrices(projection,o.matrixWorld);
+    if(o.isInstancedMesh){o.getMatrixAt(j,instance);clip.multiply(instance)}
+    for(let i=0;i<8;i++)extend(i&1?max.x:min.x,i&2?max.y:min.y,i&4?max.z:min.z);
+   }
+   });
+  }
+  return Number.isFinite(l+r+t+b)?{l,r,t,b}:null;
+ }
+ function boundView(bounds,safe,z,x,y){
+  if(!bounds)return {z,x,y};
+  const {l,r,t,b}=bounds;
+  z=Math.min(z,(safe.r-safe.l)/Math.max(.001,r-l),(safe.b-safe.t)/Math.max(.001,b-t));
+  return {z,x:clamp(x,safe.l-l*z,safe.r-r*z),y:clamp(y,safe.t-t*z,safe.b-b*z)};
+ }
+ function applyLens(z,x,y){
+  camera.zoom=framingScale*z;
+  const dx=framingX*z+x,dy=framingY*z+y;
+  // Keep the offset projection active at zero shift too on short screens.
+  // This lets a moving subject pass through center without changing lenses.
+  const compact=id!=='home'&&wpx<=640&&hpx<=295&&!host.closest('.wide-view');
+  if(compact||dx||dy)camera.setViewOffset(wpx,hpx,-dx*wpx,-dy*hpx,wpx,hpx);
+  else if(camera.view?.enabled)camera.clearViewOffset();
+  else camera.updateProjectionMatrix();
+ }
+ function toScreen(bounds,fit){
+  if(!bounds)return null;
+  return {l:bounds.l*fit.z+fit.x,r:bounds.r*fit.z+fit.x,t:bounds.t*fit.z+fit.y,b:bounds.b*fit.z+fit.y};
+ }
+ function followPart(safe,frameStart,group){
   const f=activeFocus;
   if(!f)return;
   for(const root of [model.root,removal?.root,contextCar,...Object.values(inserts).map(i=>i.root)]){
@@ -507,11 +645,19 @@ export async function buildModel(host,lessonId,valid=()=>true){
   const y=tagging&&hpx<215 ? .125 : part&&!paired ? part.y*z/part.z : 0;
   f.stamp=frameStart;
   const prev=f.z;
-  f.z=mix(f.z,z,k);f.x=mix(f.x,x,k);f.y=mix(f.y,y,k);
+  // Ease toward a safe destination, then constrain the intermediate frame
+  // too. A moving target must stay visible even while the lens catches up.
+  const target=part?.bounds;
+  const bounds=group&&target?{
+   l:Math.min(group.l,target.l),r:Math.max(group.r,target.r),
+   t:Math.min(group.t,target.t),b:Math.max(group.b,target.b)
+  }:group||target;
+  const goal=boundView(bounds,safe,z,x,y);
+  const fit=boundView(bounds,safe,mix(f.z,goal.z,k),mix(f.x,goal.x,k),mix(f.y,goal.y,k));
+  f.z=fit.z;f.x=fit.x;f.y=fit.y;
   if(now<620&&!reduceMotion)redraw();
   if(prev<1.35&&f.z>=1.35)highRes();
-  camera.zoom*=f.z;
-  camera.setViewOffset(wpx,hpx,-f.x*wpx,-f.y*hpx+reserved*.28*f.z,wpx,hpx);
+  applyLens(f.z,f.x,f.y);
   const name=part?.label||'';
   if(name&&name!==canvas.dataset.focusPart){canvas.dataset.focusPart=name;describeFocus(name)}
   if(!name&&canvas.dataset.focusPart){delete canvas.dataset.focusPart;describeFocus('')}
@@ -613,27 +759,33 @@ export async function buildModel(host,lessonId,valid=()=>true){
   const punch=pull||timed||id==='kit'?1:1+(dash?.19:car?.13:.052)*push;
   if(rail&&!inspecting&&camera.aspect>2.24)h=Math.min(h,Math.max(w*.375,Math.min(h,24/camera.aspect)));
   const fov=rail&&!inspecting?9:26;
-  const cameraScale=punch*zoom;
+  const cameraScale=punch;
   if(camera.zoom!==cameraScale||camera.fov!==fov){camera.zoom=cameraScale;camera.fov=fov;camera.updateProjectionMatrix()}
-  // Protect small models from the bottom row of controls on compact phones.
-  const compact=id!=='home'&&wpx<=640&&hpx<=295&&!host.closest('.wide-view');
-  const reserved=compact?Math.min(48,.24*hpx):0;
-  const room=1-reserved/Math.max(1,hpx);
-  const d=Math.max(h/room,w/camera.aspect)*.5/Math.tan(camera.fov*rad/2);
+  const safe=usableFrame();
+  const d=Math.max(h,w/camera.aspect)*.5/Math.tan(camera.fov*rad/2);
   lastD=d;lastSpan=Math.max(h,w);
   // Depth precision stays stable on phones even in a very tall viewport.
   const near=Math.max(.055,d*.14),far=d+66;
   if(near!==camera.near||far!==camera.far){camera.near=near;camera.far=far;camera.updateProjectionMatrix()}
   grip.hidden=!activeFocus&&!(Math.abs(tx)+Math.abs(ty)+Math.abs(az)+Math.abs(el)+pan3.length()>.001||Math.abs(zoom-1)>.001);
-  if(tx||ty||reserved)camera.setViewOffset(wpx,hpx,-tx*wpx,-ty*hpx+reserved*.28,wpx,hpx);
-  else if(camera.view?.enabled)camera.clearViewOffset();
+  if(camera.view?.enabled)camera.clearViewOffset();
   camera.position.set(x+d*Math.sin(phi)*Math.cos(alpha),y+d*Math.sin(alpha),z+d*Math.cos(phi)*Math.cos(alpha));
   camera.lookAt(x,y,z);camera.updateMatrixWorld();
   extras?.(inspecting?1-p:p,camera);
   if(picker.setRoots([zone?inserts[zone].root:pull?removal.root:model.root,zone||pull?null:contextCar])){tap=null;pickContext++;}
   picker.refresh();
-  followPart(reserved,frameStart);
-  (zone?inserts[zone]:model).fitNotes?.(camera,wpx,hpx);
+  const subject=zone?inserts[zone]:model;
+  const calibrationLayout=id==='fix'&&(inspecting||beat===2||spoken>=41.16);
+  const freeStanding=zone||ground||calibrationLayout||id==='mount'||detailIds.has(id)||testIds.has(id)||
+    (!dash&&!car&&!pull&&id!=='park'&&id!=='minus')||(id==='plugs'&&p>=.60);
+  const establishing=intro<1&&id!=='park'&&id!=='rear';
+  const silhouetteBox=establishing?silhouette(contextCar):
+   freeStanding&&intro>=1?silhouette(subject.root):silhouette(subject.frameParts);
+  const fit=boundView(silhouetteBox,safe,1,0,0);
+  framingScale=punch*fit.z;framingX=fit.x;framingY=fit.y;
+  applyLens(zoom,tx,ty);
+  followPart(safe,frameStart,toScreen(silhouetteBox,fit));
+  subject.fitNotes?.(camera,wpx,hpx,safe);
   // A camera move alone does not invalidate a shadow cast from the fixed key.
   const castPose=!stationary||inspecting?p:0;
   const castTime=!inspecting&&(moving.narrated||context&&intro<1)?spoken:0;
@@ -653,7 +805,8 @@ export async function buildModel(host,lessonId,valid=()=>true){
    const side=label.offsetWidth/2+6;
    marker.style.cssText='left:'+left+'px;top:'+top+'px;opacity:'+Math.min(push*1.6,1)+';--shift:'+(Math.max(side,Math.min(left,W-side))-left)+'px;--center-offset:'+(W/2-left)+'px;--top-offset:'+(6-top)+'px';
    marker.classList.toggle('above',top>H*.49);
-  }
+   placeSpot(safe,left,top,W,H);
+  }else if(badge?.style)badge.style.translate='';
  }
  const qualityTiers=[1,.925,.85];
  let tick,restoreTimer,tier=0,full=1,prevDraw=0,workAverage=0,slowFrames=0,fastFrames=0,wpx=0,hpx=0;
@@ -868,8 +1021,8 @@ export async function buildModel(host,lessonId,valid=()=>true){
   c.fillStyle=backdrop;c.fillRect(0,0,1,1);c.restore();
   const lens=camera.clone();
   if(camera.aspect>W/H)lens.zoom*=W/H/camera.aspect;
-  const offsetX=-(activeFocus?.x??tx)*W*Math.min(1,camera.aspect/(W/H));
-  const offsetY=-(activeFocus?.y??ty)*H*Math.min(1,(W/H)/camera.aspect);
+  const offsetX=(camera.view?.enabled?camera.view.offsetX/wpx:0)*W*Math.min(1,camera.aspect/(W/H));
+  const offsetY=(camera.view?.enabled?camera.view.offsetY/hpx:0)*H*Math.min(1,(W/H)/camera.aspect);
   try{
    // Decide once against the full export frame. A label crossing two tiles
    // must be drawn consistently on both sides of their shared edge.
@@ -1103,7 +1256,9 @@ function establish(scene,model,car,id){
     platform.rotation.x=0;
     return close?1:0;
    }
-   const k=study?1:park?smooth(22.6,28.95,seconds):smooth(.38,3.7,seconds);
+   // Cut on the parked-car cue or after the exterior approach. These
+   // subjects have different scales and must never pass through each other.
+   const k=study||seconds>=(park?25.5558:3.7)?1:0;
    platform.visible=k<.999;
    model.root.visible=k>.001;
    pads.visible=park&&seconds>8.9;
@@ -1112,10 +1267,8 @@ function establish(scene,model,car,id){
    const sweep=smooth(0,3.7,seconds);
    platform.rotation.y=park?-.88-.72*smooth(0,10,seconds)+.98*smooth(10,22.6,seconds):id==='front'?.7-.59*sweep:(['door','boot','mirror'].includes(id)?-1:1)*(1.02+.45*sweep);
    platform.rotation.x=park?.031:.14;
-   platform.position.set(-4.65*k,-.33*k,-k*4.7);
-   platform.scale.setScalar(1-.999*k);
-   model.root.position.set(2.16*(1-k),-.36*(1-k),-.28*(1-k));
-   model.root.scale.setScalar(.001+.999*k);
+
+
    return k;
  }
 }
@@ -1338,11 +1491,13 @@ function createGroundStudy(T, root, id) {
     const axles=face(study,1.075,.3353,(1.44-1.385)/2,0);
     const wheelbase=span(axles,2.825,'Wheelbase · 2,825 mm',.115,1.78);
     return p=>{
-      const side=fade(.23,.36,p);
-      width(1-fade(.20,.29,p));
-      length(1-side);
+      // The wheelbase instruction begins at .20. Switch callouts together
+      // so they never stack and a tap can focus the new span immediately.
+      const body=p<.20;
+      width(body?1:0);
+      length(body?1:0);
       axles.rotation.x=-(77-65*fade(.05,.85,p))*pi/180;
-      wheelbase(fade(.18,.27,p));
+      wheelbase(body?0:1);
     };
   }
   if(id==='seams'){

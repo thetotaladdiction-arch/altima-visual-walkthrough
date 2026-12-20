@@ -1559,10 +1559,11 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
     const mixPose=(from,to,amount)=>from.map((v,i)=>interpolate(v,to[i],amount));
     if(t<.20)return mixPose(seated,comparison,ease((t-.030)/.070));
     if(t<.35)return mixPose(comparison,transfer,ease((t-.20)/.15));
-    if(t<.55)return mixPose(transfer,fitted,ease((t-.35)/.20));
+    if(t<.58)return mixPose(transfer,fitted,ease((t-.44)/.14));
     // End on the side-by-side comparison: original radio installed, display apart.
     const position=mixPose(fitted,review,ease((t-.57)/.27));
-    return mixPose(position,comparison,ease((t-.858)/.044));
+    const withdrawal=mixPose(position,transfer,ease((t-.77)/.069));
+    return mixPose(withdrawal,comparison,ease((t-.865)/.04));
   }
   // ---- Removal choreography (Metra 99-7637 steps 1 and 2). ----
   // Everything below is computed from the lesson time alone, with reused
@@ -2283,7 +2284,14 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
     const u=ease(p/.34), prepare=ease((p-.305)/.175);
     return [17+14*u-13*prepare,9+2*u+3*prepare,1.43*prepare,.55-1.04*prepare,.27+.89*prepare,6.18-.3*u+.08*prepare,9.05+.42*prepare];
   }
-  return {root,update,study,focus,walkFocus,setAspect,detail,kitView,kitStudy,sightline,plugView};
+  // These subjects move relative to each other. Fit them as a set without
+  // including the windshield, the entire instrument panel or the floor.
+  const frameParts=lesson==='kit'?[stock,sample,receiver]:
+    lesson==='plugs'?[stock,supportPad]:
+    lesson==='size'?[paper]:
+    lesson==='cover'?[cap,panelTool]:
+    lesson==='screws'?[wrench,rest]:null;
+  return {root,update,study,focus,walkFocus,setAspect,detail,kitView,kitStudy,sightline,plugView,frameParts};
 }
 
 
