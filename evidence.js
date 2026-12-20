@@ -113,25 +113,25 @@ const altimaEvidence=(()=>{
   cite('plugs','The original 8-inch radio uses a pair of side brackets. Support it on a separate padded rest away from the shifter, pedals and airbags. The bracket drawings do not show connector locks. Stop before unplugging without a matching release diagram.',metra,bracketL,bracketR,audio,restraint);
   cite('mount','Check the actual support, hole pattern and fasteners against the supplied frame instructions. The case dimensions alone cannot establish support.',face,receiver(9,'Cooling fan'));
   cite('trial','From the parked driving position, check the hazard button, airbag status light, vents, climate controls and sight lines with the actual frame in place.',controls,face,page(387,'Forward camera precautions'));
-  cite('main','The JY-UTS23N12 ships with universal wiring. Verify the exact Altima adapter, connector diagrams, decoder profile and Reverse signal for the new kit. Use one documented interface. Never stack adapters.',radio,audio,sockets,retention);
+  cite('main','Joying lists a universal harness and separately offered a plug-in Altima adapter. Ask for its part number, both connector faces and a matching pin diagram. Verify the decoder and vehicle profile or written confirmation that none is needed. Confirm the new rear camera switches on automatically in Reverse. Use only one adapter system.',radio,audio,sockets,retention);
   cite('antenna','Metra’s vehicle lookup and kit sheet name different antenna adapters. Match the actual plug and amplifier feed before purchase. Joying excludes the factory microphone and GPS and Bluetooth antennas. Verify the supplied replacements and protected routes.',radio,metraCar,metra,audio,sockets);
   cite('usb','Check the two front data ports under the climate controls with wireless projection off. Use a known data cable and test each separately. The rear console ports charge only. Test the compatible microphone independently.',ports,spec35,radio);
-  cite('avm','Match the AVM360 key and receiver revision. Get the wiring and activation instructions for the new native kit and confirm automatic Reverse uses its REAR channel. The Nissan camera stays out of the Joying system.',camera,sockets);
+  cite('avm','Use the JY-UTS23N12 drawing to identify AVM360. AR is a separate input. Joying specifies a compatible 12-pin 360 port and activation after delivery. Match the revision, socket key and breakout diagram before connecting anything. Verify automatic Reverse on the new kit’s rear channel.',sockets,camera);
   cite('label','Mark both ends only after matching the supplied channel diagram. Verify each feed and its voltage separately. Never supply battery voltage directly to a camera or combine trigger sources.',camera,kitPhoto,sockets);
-  cite('reconnect','Confirm the clamp specification and all connections first. After battery or master-switch reconnection, follow the power window service procedure for auto-up and anti-reverse. The owner’s reset covers failed automatic closing. Never test with a hand.',windowNotice,manualLookup,glass,battery);
+  cite('reconnect','Get the clamp and power restoration procedure first. Nissan requires the service checks for auto-up and anti-reverse after battery or master-switch work. The switch example covers failed AUTO closing only. With ignition ON and the opening clear, lower the glass past halfway. Pull and hold through full closure, then keep holding for over 3 seconds. Release, check automatic operation and repeat for other equipped windows. Seek service if the fault remains. Never test with a body part.',glass,page(178,'Automatic operation and safety'),windowNotice,manualLookup,battery);
   cite('function','Check the instrument-cluster airbag warning separately from the passenger status light. Compare each control, audio source and USB port with your original record.',lights,passenger,ports);
   cite('activation','Confirm the software version and activation steps with Joying. Keep codes and QR images private. The product listing cannot verify your installed menus.',radio,camera);
   cite('lens','Identify one live feed at a time with the car parked. Verify all four views before routing any extension. A menu label alone cannot identify the lens.',kitPhoto,camera);
   cite('reverse','Stay seated and keep the brake pressed until back in Park. Test automatic switching to the Joying REAR channel and back. A loose camera only checks switching. Before driving, verify the mounted camera shows the actual area behind the car. Check parking alerts separately. Never use a person as a target.',page(278,'Ignition and shift lock'),page(285,'Shifting'),camera,sonar,rearManual);
 
   cite('length','Measure each protected run around bends and moving joints. Check the molded plug at the narrowest opening. Stop if the route enters a restraint area.',sensor,restraint,kitPhoto);
-  cite('front','Nissan lists separate bumper covers with and without a camera. The SR plate bracket supports a plate. Neither proves a camera mount. Keep the radar area clear of accessories and stickers. Do not alter the bumper.',radar,bumper,grille,page(533,'Plate bracket only'));
+  cite('front','Keep the radar area and moving grille shutters clear. Nissan lists a dark chrome SR grille and a separate lower shutter. The license plate bracket does not establish a camera mounting point. Never modify the bumper or place a camera or sticker in the radar area.',radar,bumper,grille,page(533,'Plate bracket only'));
   cite('rear','Identify the factory lens above the plate for comparison and restoration. Leave it and its wiring intact. Confirm a separate mount and protected route for the Joying rear camera through the full hinge arc. Keep both releases, lamps, sonar and rear radar clear.',rearManual,factoryRear,page(212,'Opener and camera'),page(213,'Inside release'),page(232,'Factory camera precautions'),trunk,corners,sonar,camera);
-  cite('door','Match side, switch pack and trim package. The 8-inch radio and manual climate controls match the standard SR layout. The earlier door example cannot locate 2025 clips. Protect the water shield and side-impact pressure sensor.',spec35,door,shield,sensor,restraint,manualLookup);
+  cite('door','Match the door side, trim package and switch pack to the car. Nissan lists different standard and premium panels. The front door contains a side-impact pressure sensor. Keep the trim and moisture barrier intact until the matching procedure identifies the releases and wiring precautions.',sensor,parts('electrical--air-bag-components','Front door sensor'),parts('electrical--front-door','Panel variants'),door,shield,restraint,manualLookup);
   cite('boot','Inspect both ends of the rubber sleeve without lifting its seals. No spare connector passage is confirmed. Do not push a tool through. Keep all wiring clear of the check arm, window travel, drains and restraint harness.',shield,page(447,'Lower door drains'),sensor,restraint,manualLookup);
-  cite('mirror','The SR uses manually folding power mirrors. The blind-spot indicator sits inside by the door. Nissan lists exterior turn repeaters on SL. A surround-view mirror drawing does not show a retrofit opening in this housing.',spec35,indicator,mirror,page(219,'Mirror controls'),page(220,'Manual fold'));
+  cite('mirror','While parked before isolation, turn the ignition ON. Select the left or right mirror with the small switch, adjust the glass with the large switch, then center the selector. Fold the housing by pulling it toward the door. Return it to driving position. The blind-spot indicator is inside the cabin. Nissan shows no approved camera opening in this housing.',page(219,'Mirror controls'),page(220,'Manual fold'),spec35,indicator,mirror);
   cite('fix','Stay parked. Keep temporary mounts and tape away from sensors. After reassembly, check folding and glass adjustment separately. Stop at any binding or wire tension. Unfold both mirrors before checking views.',radar,indicator,corners,page(219,'Mirror adjustment'),page(220,'Manual folding'));
-  cite('permanent','Require the exact mount, template and sealing specification. Confirm clearance behind each surface, fasteners, corrosion protection and cure time. Do not cover the original camera, front radar, rear corner radars or sonar.',radar,corners,sonar,page(232,'Rear lens precautions'),mirror,trunk);
+  cite('permanent','Test powered glass movement and manual folding separately with the vehicle parked. The example shows direction only. Require the mount template, safe clearance, fasteners and sealing specification before making holes. Keep the original camera, front radar, rear corner radars and sonar clear.',page(219,'Mirror adjustment'),page(220,'Manual fold'),radar,corners,sonar,page(232,'Rear lens precautions'),mirror,trunk);
   cite('close','Keep power isolated. Check the original screws and trim separately from any kit clips. Preserve the door water shields, seals and lower drains. Confirm latch travel and trunk release access. Use the matching order and torque.',manualLookup,shield,page(447,'Door drains'),page(213,'Trunk release'),metra,restraint);
   cite('mounted','Close the trunk. Check that Reverse automatically shows a prompt, stable live image from the mounted Joying rear camera. Compare coverage with your baseline. Check parking alerts separately with everyone clear. Compare the blind-spot lamps. Their operation cannot verify radar alignment.',camera,rearManual,sonar,indicator,glass,corners);
 
@@ -299,6 +299,18 @@ const altimaEvidence=(()=>{
   if(!rules[id]?.hold||copy.length!==5)throw Error('Unmatched location chapter '+id);
   rules[id].copy=copy;
  }
+ // A demonstrated check can sit inside a job that still needs its service procedure.
+ // These records change the cue description only. They cannot unlock the job.
+ const demos={
+  'plugs-2':['Pad the support','Separate stand only. Leave the radio plugged in.'],
+  'label-3':['Tag both ends','Example lead only. Match the channel to the supplier’s diagram first.'],
+  'reconnect-3':['AUTO close','Only if AUTO closing fails after power is safely restored. Ignition ON, opening clear. Hold up for over 3 seconds after the glass closes.'],
+  'mirror-2':['Mirror travel','Park first. With ignition ON, select a mirror, adjust the glass, then center the selector. Pull the housing toward the door to fold it.'],
+  'permanent-2':['Mirror travel','Glass and housing move separately. Check the actual travel on both sides. Stop at any wire tension.'],
+  'rear-2':['Trunk lid','With the car parked and doors unlocked, use the trunk release. Keep the liner in place.'],
+  'dimensions-1':['Wheelbase','Nissan lists 2,825 mm between axles. The app may ask for different endpoints.']
+ };
+ function demo(id,i){return demos[id+'-'+i]}
  function get(id){return rules[id]||{label:'Unverified reference',detail:'Compare with the manufacturer procedure before working.',links:[],hold:true}}
  function card(id,replaceModel=false){
   const data=get(id),wrap=document.createElement('aside');
@@ -323,5 +335,5 @@ const altimaEvidence=(()=>{
   }
   return wrap;
  }
- return {get,card,ids:Object.keys(rules)};
+ return {get,card,demo,ids:Object.keys(rules)};
 })();

@@ -306,9 +306,9 @@ function destroy(scene){
  materials.forEach(m=>{Object.values(m).forEach(v=>{if(v?.isTexture)textures.add(v)});m.dispose()});
  geometries.forEach(g=>g.dispose());textures.forEach(t=>t.dispose());
 }
-const sedanModule=()=>import('./models/sedan.js?v=49');
-const dashModule=()=>import('./models/dash.js?v=49');
-const pickerModule=()=>import('./models/pick.js?v=49');
+const sedanModule=()=>import('./models/sedan.js?v=50');
+const dashModule=()=>import('./models/dash.js?v=50');
+const pickerModule=()=>import('./models/pick.js?v=50');
 export async function buildModel(host,lessonId,valid=()=>true){
  const locationOnly=locationSubjects.has(lessonId),ground=!!groundViews[lessonId];
  const id=({off:'minus',reconnect:'minus',restore:'look'})[lessonId]||lessonId;
@@ -316,14 +316,15 @@ export async function buildModel(host,lessonId,valid=()=>true){
  const car=ground||carIds.has(id)&&!detailIds.has(id)&&!testIds.has(id),dash=dashIds.has(id)||id==='plugs';
  const cabin=locationOnly?null:cabinScenes[id];
  const cabinModule=cabin?await dashModule():null;
- const benchModule=()=>import('./models/bench.js?v=49');
+ const benchModule=()=>import('./models/bench.js?v=50');
  const importContextCar=async()=> (await sedanModule()).makeSedan(T);
- const detailsModule=()=>import('./models/detail.js?v=49');
+ const detailsModule=()=>import('./models/detail.js?v=50');
  const [lib,{createPicker}]=await Promise.all([
-  ground?sedanModule():detailIds.has(id)?detailsModule():testIds.has(id)?import('./models/cameras.js?v=49'):car?sedanModule():dash?dashModule():benchModule(),
+  ground?sedanModule():detailIds.has(id)?detailsModule():testIds.has(id)?import('./models/cameras.js?v=50'):car?sedanModule():dash?dashModule():benchModule(),
   pickerModule()
  ]);
  const trimDetails=id==='close'?await detailsModule():null;
+ const mirrors=id==='mirror'?lib:id==='permanent'?await detailsModule():null;
  const switchLib=lessonId==='reconnect'?await dashModule():null;
  if(!active())return;
  init();
@@ -334,7 +335,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
  studioLights(scene,car);renderer.toneMappingExposure=1.05;
  // The camera jig and brushed case are lit by the same softboxes as the cabin.
  if(id==='avm'){scene.environmentIntensity=.94;renderer.toneMappingExposure=1.01}
- const survey=car && !ground && id!=="home"?await import('./models/survey.js?v=49'):null;
+ const survey=car && !ground && id!=="home"?await import('./models/survey.js?v=50'):null;
  if(!active()){destroy(scene);return}
  const rail=rails[id]||survey?.surveyRail?.(id);
  const receiverMaker=dash&&['kit','mount','trial','checkdrive'].includes(id)?(await benchModule()).makeBench:null;
@@ -359,7 +360,8 @@ export async function buildModel(host,lessonId,valid=()=>true){
   inserts.inventory={root:new T.Group()};
   createGroundStudy(T,inserts.inventory.root,'permanent');
  }
- if(switchLib)inserts.window=switchLib.makeDash(T,'look');
+ if(switchLib)inserts.window=switchLib.makeDash(T,'window');
+ if(mirrors)inserts.fold=mirrors.makeDetail(T,'mirror-motion',true);
  if(trimDetails)for(const zone of ['door','rear']){
   inserts[zone]=trimDetails.makeDetail(T,zone,true,zone==='rear'?(await sedanModule()).makeTrunkBadges:null);
  }
@@ -370,7 +372,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
  let lastZone='';
  function focusZone(){
   const beat=Math.min(4,Math.floor(p*5));
-  const zone=inserts.inventory&&!inspecting&&beat===1?'inventory':switchLib&&beat===3?'window':trimDetails?(beat===2?'door':beat===3?'rear':''):
+  const zone=mirrors&&beat===2?'fold':inserts.inventory&&!inspecting&&beat===1?'inventory':switchLib&&beat===3?'window':trimDetails?(beat===2?'door':beat===3?'rear':''):
    inserts.avm&&(beat===0||id==='antenna'&&beat===4)?'avm':'';
   if(zone!==lastZone){
    if(lastZone)inserts[lastZone].root.visible=false;
@@ -473,15 +475,20 @@ export async function buildModel(host,lessonId,valid=()=>true){
   for(const root of [model.root,removal?.root,contextCar,...Object.values(inserts).map(i=>i.root)]){
    if(root?.visible)root.updateWorldMatrix(true,true);
   }
-  const part=picker.focus(f.names,f.all);
+  const folding=lastZone==='fold';
+  const part=picker.focus(folding?(5*p-2<.42?mirrorGlass:mirrorBody):f.names,folding?false:f.all);
   const dt=Math.max(0,frameStart-f.stamp);
   const k=reduceMotion?1:1-Math.exp(-Math.min(90,dt)/105);
   const now=frameStart-f.start;
   const limit=({lens:1.24,main:1.48,plugs:1.5,antenna:1.62,usb:1.54,activation:1.43,reverse:1.36,
     checkdrive:1.46,fix:1.44,space:1.29,dimensions:1.24,mats:1.35,permanent:1.59,seams:1.32,corners:1.4,
     screws:1.48,cover:1.45,trial:1.34,mounted:1.42,function:1.51})[lessonId]||2.08;
-  const z=part?Math.min(limit,part.z):1.06;
-  const x=part?part.x*z/part.z:0,y=part?part.y*z/part.z:0;
+  // Keep the switch and its associated glass visible through the entire hold.
+  const paired=lastZone==='window'||folding;
+  const tagging=lessonId==='label'&&f.index===3;
+  const z=paired?1.06:part?Math.min(tagging?(hpx<215?1.06:1.22):limit,part.z):1.06;
+  const x=part&&!paired?part.x*z/part.z:0;
+  const y=tagging&&hpx<215 ? .125 : part&&!paired ? part.y*z/part.z : 0;
   f.stamp=frameStart;
   const prev=f.z;
   f.z=mix(f.z,z,k);f.x=mix(f.x,x,k);f.y=mix(f.y,y,k);
@@ -497,6 +504,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
  }
  let lastD=1,lastSpan=1,twisting=false,twistSum=0;
  const showingRemoval=()=>!!removal&&!inspecting&&cabin.show(spoken);
+ const mirrorGlass=['Outside mirror glass'],mirrorBody=['Outside mirror housing','Outside mirror fold joint'];
  function viewPose(){
   if(showingRemoval())return cabin.view(spoken);
   if(id==='home')return [47+18*Math.sin(phase),13+2.7*Math.sin(phase*.87),0,.72,0,2.88,5.91];
@@ -515,8 +523,10 @@ export async function buildModel(host,lessonId,valid=()=>true){
   groundStudy?.(p);
   const zone=focusZone();
   const partProgress=Math.min(1,5*p-Math.min(4,Math.floor(5*p)));
-  if(zone==='window')inserts.window.update('look',0,-1);
+  if(zone==='window')inserts.window.windowDemo(partProgress);
+  else if(zone==='fold')inserts.fold.update('mirror-motion',partProgress);
   else if(zone)referenceAnimation(zone,inserts[zone],zone==='rear'?.52-.09*smooth(.16,.92,partProgress):zone==='avm'?.02:partProgress,spoken);
+  else if(lessonId==='label'&&moving.labelCue)moving.labelCue(Math.min(4,Math.floor(5*p)),partProgress,spoken);
   else if(locationOnly)referenceAnimation(lessonId,moving,p,spoken);
   else if(inspecting)moving.study(id,p);else moving.update?.(id,p,spoken);
   const pull=showingRemoval();
@@ -527,6 +537,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
    if(pull)cabin.update(removal,p,spoken);
   }
   const intro=context?context(spoken,inspecting):1;
+  if(zone)model.root.visible=false;
   const beat=Math.floor(p*5),frac=p*5-beat;
   const neg=!locationOnly&&id==='minus'&&!inspecting;
   const timed=(!!rail&&moving.walkFocus)||neg;
@@ -542,7 +553,9 @@ export async function buildModel(host,lessonId,valid=()=>true){
    if(zone==='inventory'){
     [a,b,x,y,z,h,w]=[78+19*smooth(.03,.9,partProgress),37,1.98,.43,.05,2.08,3.67];
    }else if(zone==='window'){
-    [a,b,x,y,z,h,w]=[12,37,-12.08,-2.38,2.87,3.42,5.76];
+    [a,b,x,y,z,h,w]=[0,0,0,0,0,3.7,5.9];
+   }else if(zone==='fold'){
+    [a,b,x,y,z,h,w]=[-38,10,0,.05,0,4.05,5.7];
    }else if(zone==='avm'&&id==='antenna'){
     [a,b,x,y,z,h,w]=lerpPose([-19,17,0,0,-.42,5.4,9.2],[-12,12,-1.55,-.18,.48,3.32,5.28],smooth(.06,.87,partProgress));
    }
@@ -1123,7 +1136,7 @@ function referencePose(key,p){
  }
  // The smaller antenna accessories need their own bench framing.
  if(key==='antenna'&&p>=.60&&p<.80)return lerpPose([-9,8,0,-.22,0,3.94,5.74],[9,6,0,-.30,0,3.96,5.82],smooth(.60,.80,p));
- if(key==='label')return [4+7*u,7,0,.13,0,5.24,8.10];
+ if(key==='label')return p>=.6&&p<.8?[5,6,0,.52,0,5.5,8.1]:[4+7*u,7,0,.13,0,5.24,8.10];
  if(key==='door')return [10*u,9+2*Math.sin(p*Math.PI),0,.04,0,5.08,8.14];
  if(key==='rear')return [12*u,8+2*Math.sin(p*Math.PI),0,-.10*(1-u),0,5.16,8.3];
  if(key==='boot')return [13*u,9+2*Math.sin(p*Math.PI),0,0,0,4.95-.34*u,7.82-.52*u];

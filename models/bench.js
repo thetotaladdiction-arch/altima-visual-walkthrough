@@ -609,7 +609,7 @@ export function makeBench(T, id) {
       mesh(p,data,material);
     }
   }
-  let pose,seconds;
+  let pose,seconds,labelCue;
   // Guided motion uses spoken time. Manual inspection always owns its full
   // mechanical range and never changes the next narrated pose.
   const talking=()=>Number.isFinite(seconds);
@@ -2068,12 +2068,65 @@ export function makeBench(T, id) {
     }
     const direction=showKit?null:card(four,['LEFT · DRIVER SIDE   |   RIGHT · PASSENGER SIDE'],3.15,.30,.08,-1.55,.16,768);
     const mismatch=showKit?null:card(four,['STOP IF A VIEW DOES NOT MATCH'],2.92,.34,.04,-1.55,.16,512);
-    pose=(t,inspect)=>{
+    // A separate tagging example shows one continuous, disconnected extension.
+    // Keep the plug faces turned away: these silhouettes establish no pinout,
+    // physical keying, cable length or color-to-channel assignment.
+    let tagging=null;
+    if(!showKit){
+      const demo=group(stage);
+      demo.name='Tag both ends of a disconnected camera lead';
+      const example=pick(group(demo),'Disconnected camera extension example');
+      wire(example,jacket,.061,[[-2.26,.49,.045],[-1.72,.49,.045],[-1.19,.48,.045],[-.81,.12,.035],
+        [-.42,-.36,.02],[0,-.49,.005],[.42,-.36,.02],[.81,.12,.035],[1.19,.48,.045],[1.72,.49,.045],[2.26,.49,.045]],72);
+      for(const s of [-1,1]){
+        const end=group(example,s*2.05,.49,.045,0,0,s*half);
+        mesh(end,reuse('loose-label-boot',()=>turnedGeo([[.066,-.17],[.068,-.13],[.102,-.055],[.117,.025],[.117,.17],[.105,.184],[0,.184]],40)),boot);
+        for(let j=0;j<3;j++)sleeve(end,jacket,.078+.007*j,.062,.014,0,-.124+.028*j,0);
+      }
+      const heading=card(demo,['DISCONNECTED LEAD EXAMPLE'],3.26,.27,0,-.99,.032,640);
+      if(heading)heading.userData.pickIgnore=true;
+      const flags=[-1,1].map((s,i)=>{
+        const anchor=pick(group(demo,s*1.51,.49,.045),i?'LEFT tag at second end':'LEFT tag at first end');
+        const front=group(anchor,0,0,.073);
+        const rear=group(anchor,0,0,-.072);
+        const loop=sleeve(anchor,paper,.077,.063,.73,0,0,0,0,half,32);
+        box(front,paper,.88,.61,.014,0,.301,0,.037);
+        box(rear,paper,.88,.61,.014,0,-.301,0,.037);
+        const word=(ctx,W,H)=>{
+          ctx.fillStyle='#e9e4d4';ctx.fillRect(0,0,W,H);
+          ctx.fillStyle='#23262a';ctx.font='bold 104px Arial, sans-serif';
+          ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('LEFT',W/2,H*.53,W*.85);
+        };
+        decal(front,.808,.46,word,0,.324,.010,0,0,0,{roughness:.86,metalness:0},384);
+        const reversePrint=decal(rear,.808,.46,word,0,-.324,.010,0,0,pi,{roughness:.86,metalness:0},384);
+        return {anchor,rear,loop,reversePrint};
+      });
+      demo.visible=false;
+      tagging=progress=>{
+        demo.visible=Number.isFinite(progress);
+        four.visible=!demo.visible;
+        if(!demo.visible)return;
+        for(const [i,{anchor,rear,loop,reversePrint}] of flags.entries()){
+          const start=i*.43;
+          const seated=soften(progress,start+.07,start+.21);
+          const closed=soften(progress,start+.22,start+.38);
+          anchor.position.y=.49+.92*(1-seated);
+          anchor.position.z=.045+.35*(1-seated);
+          anchor.rotation.y=(i?-.14:.14)*(1-seated);
+          rear.rotation.x=pi*closed;
+          loop.visible=closed>.92;
+          if(reversePrint)reversePrint.visible=loop.visible;
+        }
+      };
+      labelCue=(cue,partProgress,spoken)=>seek((cue+partProgress)/5,false,spoken,cue===3?partProgress:undefined);
+    }
+    pose=(t,inspect,labelProgress)=>{
       const u=soften(t,.06,.96);
       stage.rotation.set(.041,.103-.196*u,0);
       inventory.rotation.y=.144-.237*u;
       inventory.position.x=1.76+(inspect?.19:0)*(u-.5);
       if(showKit)return;
+      tagging(labelProgress);
       const names=at(3.45,4.1)*(1-at(10.1,10.9)), sides=at(10.4,11.1)*(1-at(16.7,17.4));
       const ends=inspect?1:at(17.0,17.75)*(1-at(24.2,25));
       branchFlags.forEach((flag,i)=>flag.set(inspect?0:Math.max(i<2?names:sides,ends*.72)));
@@ -2961,7 +3014,7 @@ export function makeBench(T, id) {
     batchRigid(alt);
 
   }
-  function seek(t,inspect,spoken) {
+  function seek(t,inspect,spoken,labelProgress) {
     seconds=inspect?undefined:spoken;
     if(!inspect&&!talking()&&Number.isFinite(t)){
       // The silent preview uses five equally weighted action beats.
@@ -2980,7 +3033,7 @@ export function makeBench(T, id) {
         seconds=cues[i]+(step-i)*(cues[i+1]-cues[i]);
       }
     }
-    pose(Number.isFinite(t)?Math.max(0,Math.min(1,t)):0,inspect);
+    pose(Number.isFinite(t)?Math.max(0,Math.min(1,t)):0,inspect,labelProgress);
     root.updateMatrixWorld(true);
   }
   const update=(_id,t,spoken)=>seek(t,false,spoken);
@@ -2990,5 +3043,5 @@ export function makeBench(T, id) {
   cache.clear();
   moving.clear();
   update(id,0);
-  return {root,update,study,focus,narrated:true};
+  return {root,update,study,focus,labelCue,narrated:true};
 }

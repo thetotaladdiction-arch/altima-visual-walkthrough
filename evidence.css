@@ -680,6 +680,7 @@ html.sr body[data-page="steps"] #routeResults .chapterList .job47 .indexNum{font
 html.sr body[data-page="steps"] .job47>span:last-child{font-size:1.5rem;color:#93a1bb;text-align:right}
 html.sr body[data-page="steps"] .recovery47 h2{font-size:.94rem;color:#81efdf;margin:22px 12px 0}
 html.sr body .combined47 .guideMoment .verify47{display:block;font-weight:500;font-size:.83rem;margin-top:5px;color:#ffca8e}
+html.sr body .studio.lesson .guideMoment .cueLimit{display:block;font-weight:500;font-size:.86rem;line-height:1.4;margin-top:5px;color:#ffd5a3}
 html.sr body .combined47 .srGroove span i:not(.sceneCut){opacity:.35;width:1px}
 html.sr body .combined47 .srGroove span i.sceneCut{width:3px;background-color:#0a0b16;height:12px;top:-3px}
 html.sr body .guideMoment{cursor:pointer;touch-action:manipulation}

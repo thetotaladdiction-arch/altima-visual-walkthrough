@@ -278,9 +278,15 @@ const cameraCopy={
      }
      if(step.job){
       const referenceOnly=altimaEvidence.get(part.id).hold;
-      row.title=referenceOnly?'Play this reference only':'Play this instruction';
+      const demo=altimaEvidence.demo(part.id,i);
+      if(demo){
+       const el=document.createElement('small');
+       el.className='verify47 cueLimit';el.textContent=demo[1];
+       row.querySelector('.momentWords').append(el);
+      }
+      row.title=demo?'Show '+demo[0]:referenceOnly?'Play this reference only':'Play this instruction';
       row.setAttribute('aria-label',row.title+' · '+stamp+' · '+row.querySelector('.momentWords').textContent);
-      row.dataset.demo=referenceOnly?'reference':'action';
+      row.dataset.demo=demo?'example':referenceOnly?'reference':'action';
       row.onclick=()=>{
        if(box.classList.contains('fullText'))setFull(false);
        if(here){seek(i);frame(i,false)}

@@ -44,7 +44,147 @@ function indexParts(mesh,ranges) {
   return mesh;
 }
 
+// 2025 US Altima manual, Instruments and controls pp. 167–169. LIC3238
+// identifies the driver's A rocker. The section view shows its motion only,
+// with no inferred linkage, mounting points or full door switch arrangement.
+function makeWindowDemo(T){
+  const root=new T.Group();
+  root.name='Automatic closing initialization · driver window';
+  const group=(parent,x,y,z=0)=>{
+    const o=new T.Group();parent.add(o);o.position.set(x,y,z);return o;
+  };
+  const finish=(color,roughness,metalness=.05)=>new T.MeshStandardMaterial({color,roughness,metalness});
+  const nylon=finish(0x343941,.42),edge=finish(0x717b82,.31,.52);
+  const seal=finish(0x161a20,.68),well=finish(0x070c11,.76),cap=finish(0x272c33,.36);
+  const ink=color=>new T.MeshBasicMaterial({color,toneMapped:false});
+  const mint=ink(0x72f2d8),pale=ink(0xe7edf1);
+  function mesh(parent,geometry,material,x,y,z=0){
+    const m=new T.Mesh(geometry,material);parent.add(m);m.position.set(x,y,z);return m;
+  }
+  function plate(parent,m,x,y,z,w,h,d,r,b=.014){
+    const s=new T.Shape(),l=-w/2,rgt=w/2,top=h/2,low=-h/2;
+    s.moveTo(l+r,low);s.lineTo(rgt-r,low);s.quadraticCurveTo(rgt,low,rgt,low+r);
+    s.lineTo(rgt,top-r);s.quadraticCurveTo(rgt,top,rgt-r,top);
+    s.lineTo(l+r,top);s.quadraticCurveTo(l,top,l,top-r);
+    s.lineTo(l,low+r);s.quadraticCurveTo(l,low,l+r,low);
+    const g=new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:4,curveSegments:8});
+    return mesh(parent,g.translate(0,0,-d/2),m,x,y,z);
+  }
+  // The recess and rocker share a local horizontal plane. Only the free
+  // edge of the key tips. Its travel is illustrative, not a specified angle.
+  const base=group(root,-1.34,.395);
+  base.rotation.set(.52,-.31,.045);
+  const surround=identifyPart(group(base,0,0),false);
+  const deck=(owner,mat,x,y,w,depth,h,r,b)=>{
+    const o=plate(owner,mat,x,y,0,w,depth,h,r,b);o.rotation.x=-Math.PI/2;return o;
+  };
+  deck(surround,seal,0,-.35,1.98,1.30,.19,.24,.044);
+  deck(surround,nylon,0,-.225,2.02,1.32,.07,.22,.031);
+  deck(surround,well,0,-.185,1.81,1.11,.028,.16,.024);
+  deck(surround,seal,-.765,-.064,.23,1.06,.24,.08,.027);
+  const rocker=identifyPart(group(base,-.61,.053),'Window switch');
+  // Curved, radiused upper surface and a short rolled finger lip.
+  const shape=new T.Shape();
+  shape.moveTo(-.085,-.116);shape.lineTo(.93,-.142);
+  shape.bezierCurveTo(1.13,-.15,1.29,-.035,1.29,.091);
+  shape.quadraticCurveTo(1.29,.155,1.21,.155);
+  shape.bezierCurveTo(.96,.126,.89,.086,.63,.091);
+  shape.lineTo(.015,.091);shape.quadraticCurveTo(-.085,.09,-.085,-.016);shape.closePath();
+  const form=new T.ExtrudeGeometry(shape,{depth:.812,bevelSize:.044,bevelThickness:.062,bevelSegments:7,curveSegments:16});
+  mesh(rocker,form.translate(0,0,-.406),cap,0,0);
+  deck(rocker,edge,1.15,.194,.053,.815,.011,.024,.006);
+  const stroke=(parent,points,r,material)=>{
+    const path=new T.CatmullRomCurve3(points.map(a=>new T.Vector3(...a)));
+    return mesh(parent,new T.TubeGeometry(path,36,r,8),material,0,0);
+  };
+  stroke(rocker,[[.29,.141,-.168],[.60,.141,-.168],[.66,.141,-.125],[.663,.141,.148],[.626,.141,.178],[.365,.141,.178],[.29,.141,.148],[.278,.141,-.12],[.29,.141,-.168]],.012,pale);
+  stroke(rocker,[[.367,.142,.096],[.442,.142,-.083],[.46,.142,-.091],[.548,.142,.096]],.016,pale);
+  stroke(rocker,[[.408,.142,.029],[.513,.142,.029]],.013,pale);
+  // A short cue tracks the free edge, without depicting a hand near glass.
+  const cue=identifyPart(group(root,-.013,.32,.15),false);
+  const pointer=new T.Shape();
+  pointer.moveTo(-.034,-.19);pointer.lineTo(.034,-.19);pointer.lineTo(.034,.04);
+  pointer.lineTo(.13,.04);pointer.lineTo(0,.206);pointer.lineTo(-.13,.04);
+  pointer.lineTo(-.034,.04);pointer.closePath();
+  mesh(cue,new T.ExtrudeGeometry(pointer,{depth:.02,bevelEnabled:false}),mint,0,0);
+
+  // A separate opening illustrates relative glass height. The halfway ticks
+  // are diagram references, not marks on an Altima door.
+  const frame=identifyPart(group(root,1.32,.39),'Window opening · example');
+  const pane=identifyPart(group(frame,0,0),'Window glass · example');
+  plate(frame,seal,0,0,-.12,1.96,1.37,.13,.18,.032);
+  plate(frame,edge,0,0,-.053,1.886,1.313,.021,.155);
+  plate(frame,well,0,0,-.023,1.838,1.255,.04,.147);
+  const texture=(w,h)=>{
+    const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+    const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
+    return {map,c:canvas.getContext('2d'),w,h};
+  };
+  const glass=texture(640,448);
+  const tint=glass.c.createLinearGradient(0,0,185,448);
+  for(const [n,color] of [[0,'#bfebf7'],[.26,'#799eaf'],[.68,'#3f6274'],[1,'#1c3443']])tint.addColorStop(n,color);
+  glass.c.fillStyle=tint;glass.c.fillRect(0,0,640,448);
+  glass.c.fillStyle='rgba(238,250,255,.17)';
+  glass.c.transform(1,0,-.65,1,0,0);
+  for(const [x,w] of [[285,100],[401,23],[640,51]])glass.c.fillRect(x,0,w,448);
+  const shader=ink(0xffffff);shader.map=glass.map;
+  const sheet=mesh(pane,new T.PlaneGeometry(1.71,1.16),shader,0,0,.016);
+  const upper=plate(pane,mint,0,.58,.024,1.713,.027,.012,.009,.003);
+  plate(frame,nylon,0,-.635,.053,2.04,.112,.132,.045,.014);
+  plate(frame,edge,0,-.59,.12,1.96,.014,.016,.006,.004);
+  const marks=identifyPart(group(frame,0,0),false);
+  for(const side of [-1,1])plate(marks,pale,side*.955,0,.094,.223,.021,.009,.008,.003);
+
+  const legend=texture(1536,312),flat=ink(0xffffff);
+  flat.map=legend.map;flat.transparent=true;flat.depthWrite=false;
+  identifyPart(mesh(root,new T.PlaneGeometry(5.14,1.044),flat,0,-.967,.03),false);
+  const lines=[
+    ['Only if AUTO close fails','Ignition ON · Keep opening clear'],
+    ['Push down','Open more than halfway'],
+    ['Pull up and hold','Keep clear until fully closed'],
+    ['Keep holding up','Over 3 seconds after closing'],
+    ['Release the switch','Then check AUTO operation'],
+    ['Check AUTO down','Second detent, then release']
+  ];
+  let prior=-1;
+  function show(i){
+    if(i===prior)return;
+    prior=i;
+    const {c,map,w,h}=legend;
+    c.clearRect(0,0,w,h);c.textAlign='center';c.textBaseline='middle';
+    c.shadowColor='#060b18';c.shadowBlur=13;c.shadowOffsetY=3;
+    c.font='bold 105px Arial';c.fillStyle='#fff';c.fillText(lines[i][0],w/2,91,w-24);
+    c.font='bold 88px Arial';c.fillStyle='#96ffe8';c.fillText(lines[i][1],w/2,216,w-24);
+    map.needsUpdate=true;
+  }
+  function windowDemo(progress){
+    // At normal speed cue 3 runs from 21.8061 to 30.2190. Keep the switch
+    // raised continuously for four seconds AFTER the simulated full closure.
+    // Use a separate second-detent tap only for the automatic operation check.
+    const s=Math.max(0,Math.min(1,progress))*8.4129;
+    const ease=(a,b)=>{const u=Math.min(1,Math.max(0,(s-a)/(b-a)));return u*u*(3-2*u)};
+    const down=ease(.95,1.10)-ease(1.83,1.98);
+    const up=ease(2,2.15)-ease(7.12,7.29);
+    const check=ease(7.55,7.69)-ease(7.76,7.9);
+    const open=.705*(ease(1.1,1.83)-ease(2.15,3.12))+ease(7.69,8.38);
+    rocker.rotation.z=.208*(up-down)-.276*check;
+    cue.visible=up+down+check>.15;
+    cue.rotation.z=up>.15?0:Math.PI;
+    cue.position.y=.425+.43*(up-down-check);
+    marks.visible=s>=.95&&s<2.15;
+    sheet.scale.y=Math.max(.001,1-open);
+    sheet.position.y=-.58*open;
+    glass.map.repeat.y=1-open;glass.map.offset.y=open;
+    upper.position.y=.58-1.16*open;
+    pane.visible=open<.998;
+    show(s<.95?0:s<2?1:s<3.12?2:s<7.12?3:s<7.55?4:5);
+  }
+  windowDemo(0);
+  return {root,windowDemo};
+}
+
 export function makeDash(THREE,lesson='look',receiverMaker=null) {
+  if(lesson==='window')return makeWindowDemo(THREE);
   const T = THREE, PI = Math.PI;
   function group(parent, name, x=0, y=0, z=0) {
     const g = new T.Group();
@@ -1119,16 +1259,18 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
   block(rest,0,-11,99,214,22,198,towel,9,3);
   block(rest,0,-15,101,216,9,5,towel,3,1.5);
 
-  const plugPrep=lesson==='plugs'?group(model,'Separate padded support example',349,-118,296):null;
+  const plugPrep=lesson==='plugs'?group(model,'Separate padded support example',402,-118,296):null;
+  const supportPad=plugPrep?group(plugPrep,'Protective pad'):null;
   if(plugPrep){
     identifyPart(plugPrep,"Separate padded support · example");
     // A standalone work surface beside the radio reference, never balanced
     // on the shifter or placed against the vehicle's controls.
     block(plugPrep,0,-17,0,205,10,158,cardboard,5,1);
-    block(plugPrep,0,-7,0,174,12,136,towel,7,2);
-    block(plugPrep,0,-11,51,176,4,4,towel,2,1);
-    block(plugPrep,-77,-10,-18,4,3,83,towel,1.5,.6);
-    block(plugPrep,77,-10,-18,4,3,83,towel,1.5,.6);
+    // Local y=0 is the underside of the padding. Both hems travel with it.
+    // The support top is at -11 including the one-unit rolled edge.
+    block(supportPad,0,8,68,174,12,136,towel,7,2);
+    block(supportPad,0,5,70,170,4,5,towel,2,1);
+    for(const side of [-1,1])block(supportPad,side*87,6,60,3,4,120,towel,1.5,.6);
     for(const side of [-1,1])block(plugPrep,side*73,-82,0,14,121,143,plastic,4,1);
     plugPrep.visible=false;
   }
@@ -1683,7 +1825,14 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
     body.visible=!shop&&!rearView;
     mount.visible=!rearView;
     if(plugRear)plugRear.visible=rearView;
-    if(plugPrep)plugPrep.visible=id==='plugs'&&!inspection&&t>=.40&&t<.60;
+    if(plugPrep){
+      plugPrep.visible=id==='plugs'&&!inspection&&t>=.40&&t<.60;
+      // Prepare the rest before recording the connectors. This is a separate
+      // example surface, not a recommended location or a measure of loom reach.
+      const lift=1-move(.405,.477);
+      supportPad.position.set(0,-11+72*lift,-79);
+      supportPad.rotation.z=.068*lift;
+    }
     if(cabin)cabin.visible=!inspection&&lesson===id&&!rearView;
     factory.position.set(0,0,0);
     comparison.position.set(0,0,0);

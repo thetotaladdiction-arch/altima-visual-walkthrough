@@ -1806,12 +1806,14 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
       pin(tags.barrier,barrier,-.6,-.3,.03,-.9,.15,stop>.5);
       pin(tags.towel,towel,-.8,0,.6,-.6,.25,study?q>.95:k>.84);
     };
-  } else if (id==='mirror') {
+  } else if (id==='mirror'||id==='mirror-motion') {
     // Driver mirror of the owner's black SR, seen from behind the glass: +x runs
     // inboard to the door, -x to the outboard tip, +z toward the rear of the car.
     // Outlines are traced from private photo crops (rear, front-driver, side).
     // The door corner and its blind spot lamp follow MAN p.311 (figure LSD3313).
-    const shell=group(stage), glassPart=group(stage);
+    const intact=id==='mirror-motion';
+    const foldPivot=intact?group(stage):null;
+    const shell=group(foldPivot||stage), glassPart=group(foldPivot||stage);
     const zr=.5, N=144;
     const housing=piano.clone();
     housing.name='Car · Mirror housing';housing.color.setHex(0x1b1e23);housing.vertexColors=true;
@@ -2012,7 +2014,7 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
     // corner ahead of the glass, the base low on the skin under it, a chrome belt
     // molding from the glass front edge back. The inside corner trim and its lamp
     // follow MAN p.311 (figure) and the parts catalog "Corner Cover, with blind spot warning".
-    const door=markLayer(group(shell,2.15,-.5,.03),'Front door, upper front corner');
+    const door=markLayer(group(intact?stage:shell,2.15,intact?-.227:-.5,intact?-.398:.03),'Front door, upper front corner');
     const upper=group(door,0,0,0,0,0,-.18);
     // Outer skin below the belt, front edge to the door's rear edge: a gentle outward bow,
     // a soft crease and rolled edges.
@@ -2062,9 +2064,11 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
     const foot=[[-1.05,-.08,.14],[-2.3,-.08,.12],[-2.38,-.62,.2],[-1.95,-.92,.2],[-1.12,-.86,.16]];
     side(door,seamShade,foot.map(([z,y,k])=>[-1.71+(z+1.71)*1.04,-.5+(y+.5)*1.06,k]),-.12,.01,.006,.16);
     side(door,piano,foot,-.36,0,.06,.17);
-    sleeve(door,seamShade,.235,.19,.025,-.37,-.45,-1.75,0,half,32);
+    const foldJoint=group(door);
+    if(intact)identifyPart(foldJoint,'Outside mirror fold joint');
+    sleeve(foldJoint,seamShade,.235,.19,.025,-.37,-.45,-1.75,0,half,32);
     const armA=new T.Vector3(-.36,-.45,-1.75), armB=new T.Vector3(-.62,-.38,-1.66), armC=new T.Vector3(-1.02,-.3,-1.45);
-    surface(door,piano,28,14,(u,v,o)=>{
+    surface(foldJoint,piano,28,14,(u,v,o)=>{
       const a=u*2*pi,c=Math.cos(a),s=Math.sin(a),w=1-v;
       o.set(0,0,0).addScaledVector(armA,w*w).addScaledVector(armB,2*w*v).addScaledVector(armC,v*v);
       o.y+=(.21-.02*v)*Math.sign(s)*Math.abs(s)**.6;
@@ -2146,17 +2150,42 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
       aim.set(v[1],v[2],v[3]).multiplyScalar(v[0]).applyEuler(stage.rotation).negate();
       stage.position.copy(aim);
     }
+    // Nissan 2025 manual pp. 209–210 (PDF 219–220): the switch moves the glass.
+    // Folding turns the intact housing toward the door. Show direction only.
+    const motionView=[.85,.76,.04,-.83,-.53,.10];
+    const glassMotion=intact?chip(['Power glass adjustment','Use the door switch before power isolation']):null;
+    const housingMotion=intact?chip(['Housing folds toward the door','Direction shown. Check full travel on your car.']):null;
+    if(intact){
+      foldPivot.position.copy(armC).add(door.position);
+      shell.position.set(0,.273,-.428).sub(foldPivot.position);
+      glassPart.position.set(0,.269,.019).sub(foldPivot.position);
+      back.visible=false;
+      route.visible=false;
+      cam.visible=false;
+      for(const tag of Object.values(tags))if(tag)tag.visible=false;
+      identifyPart(lamp,'Inside mirror corner blind-spot indicator');
+    }
     let cur=0;
     // The focus mark follows what the voice is naming at that moment.
     locate=i=>{
       if(!(i>=1&&i<=3))return null;
+      if(intact)return cur<.42?at(glassPart,'Outside mirror glass',0,0,.03):at(shell,'Outside mirror housing',0,.82,.10);
       if(cur<.245)return at(door,'Mirror base · confirm wire entry',-.3,-.45,-1.75);
       if(cur<.335)return at(lamp,'Blind-spot lamp',0,0,.08);
       if(cur<.575)return at(shell,'Glass, motor and pivot',0,.05,.25);
       return at(door,'Example slack · verify the route',-.3,-.45,-1.75);
     };
     pose=(q,t,study)=>{
-      cur=study?0:t;
+      cur=intact?t:study?0:t;
+      if(intact){
+        frame(motionView);
+        const pitch=inspectDuring(t,.08,.19,.28,.41), yaw=inspectDuring(t,.12,.24,.29,.41);
+        glassPart.rotation.set(-.052*pitch,.048*yaw,0);
+        foldPivot.rotation.y=.30*inspectDuring(t,.45,.69,.76,.97);
+        pin(glassMotion,glassPart,0,1.03,.04,.04,.46,t<.42);
+        pin(housingMotion,shell,0,1.09,.07,.04,.48,t>=.42);
+        return;
+      }
       if(study){
         const w=soften(q,.05,.4);
         for(let i=0;i<6;i++)view[i]=V0[i]+(V3[i]-V0[i])*w;

@@ -284,7 +284,7 @@ const focusNames={
   ["Example four-way camera breakout"],
   ["REAR example ID tag", "FRONT example ID tag"],
   ["LEFT example ID tag", "RIGHT example ID tag"],
-  ["LEFT example ID tag", "RIGHT example ID tag"],
+  ["Disconnected camera extension example", "LEFT tag at first end", "LEFT tag at second end"],
   ["Example four-way camera breakout", "REAR example ID tag"],
  ],
  reconnect: [
