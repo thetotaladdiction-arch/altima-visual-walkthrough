@@ -33,14 +33,14 @@ const installCopy = {
     "Check what the quote includes.",
     "List the JY-UTS23N12, 13.3-inch screen, support, fixings, display lead, Altima frame and matching harness. Ask whether the display lead reaches the proposed position.",
     "Match all four new cameras to the kit. Check the mounts, cable lengths, harness, activation and seals.",
-    "Get the target diagram before ordering the separate cloth. Check the AM/FM adapter and antenna power, USB data adapter, microphone and any decoder.",
+    "Joying recommends a local car audio shop. Obtain the wiring and target layout before buying the separate cloth.",
     "Get the part numbers, total and return terms in writing. Wait for a frame test on the matching dashboard before committing."
   ],
   computer: [
     "Find out how the original controls will work.",
     "Ask Joying whether the harness needs a decoder. If it does, match the label, plug and exact vehicle profile to the instructions.",
-    "Make a list of steering audio, phone and voice buttons, each front USB data port, radio shutdown and automatic reverse. Record how the harness handles each.",
-    "Check that Reverse automatically shows the new rear camera. Keep the Nissan parts for restoration.",
+    "Check steering buttons and shutdown. Joying says both front USB ports lose data with this swap. Charging is separate.",
+    "Joying’s claim is for the original camera. Get proof that Reverse selects the new rear camera automatically.",
     "Keep the factory setup for driving if the screen swap loses the automatic rear view. Use only a documented vehicle profile and leave the car software alone."
   ],
   tools: [
@@ -58,11 +58,11 @@ const installCopy = {
     "Leave the battery connected if a required procedure, wait time or torque is missing."
   ],
   kit: [
-    "Confirm fit and wiring before paying.",
-    "Get in-car mounting details, the harness diagram, total and return terms in writing. Check screen support, cable space and access to controls.",
-    "Match the Joying adapter diagram to the 2025 Altima with standard 8-inch audio. Check the controls and confirm Reverse selects the new rear camera.",
+    "Hold payment. The bench fit leaves mounting and wiring open.",
+    "Joying can show the harness only after ordering. Ask for part numbers, mount details and wiring before paying.",
+    "Require a solution for lost factory USB data and proof of automatic Reverse on the new rear camera.",
     "After delivery, compare the parts and labels with the photos and diagram on a padded table. Verify that the radio rest holds it hands-free. Keep original hardware and arrange backup transport.",
-    "Hold payment until fit and wiring are documented. After delivery, leave the Nissan radio installed until Checklist 1 passes."
+    "Testing is allowed. A powered trial refund is unclear. Keep the Nissan radio connected until Checklist 1 passes."
   ],
 
   park: [
@@ -109,8 +109,8 @@ const installCopy = {
     "Refit the Nissan radio if no approved position clears the road view and every control or leaves space for the plug and cable bend."
   ],
   usb: [
-    "Keep a way to check wired USB and the microphone.",
-    "With power isolated, match the factory USB adapter to the specified data lead. Keep Joying’s direct data port accessible for comparison.",
+    "Joying reports charging but no data at either factory front port.",
+    "Keep power isolated. Stop without proof of data retention at both ports. A direct Joying lead is separate.",
     "Use the built-in microphone or the specified external one. Keep an external cable away from airbags, windshield pillars and the driver’s view.",
     "Secure all leads clear of pedals, steering, shifter and seat tracks. Keep the factory microphone connector intact and protected.",
     "Use the built-in microphone if available and no safe external route is documented. Check wired data, charging and wireless projection separately."
@@ -119,7 +119,7 @@ const installCopy = {
   function: [
     "Compare the new radio with your factory notes.",
     "At ignition ON, check both airbag lights first. The gauge warning should go out after about seven seconds. The separate passenger airbag OFF light by the vents should stay lit with the seat clear and empty. Stop for abnormal lights.",
-    "Use only the documented decoder profile. Check each speaker at low volume, AM/FM, navigation, steering buttons, voice and calls. Disconnect wireless projection and Bluetooth, then test wired data first at Joying and then at each front port below the climate controls. Rear ports charge only. Unplug to verify the session ends.",
+    "Use only the documented decoder profile. Check each speaker at low volume, AM/FM, navigation, steering buttons, voice and calls. Turn wireless off. Test the receiver lead and both original front ports separately. Joying says the front ports can charge but lose data.",
     "Stay in Park. Switch off and open the driver’s door. Compare radio shutdown with the factory setup and record each difference.",
     "Keep a result for each control and each port. Stop for a new safety warning and get service."
   ],
@@ -177,7 +177,7 @@ const cameraCopy={
   fault:[
     "Stop at the first failed check.",
     "For smoke, heat, repeated blown fuses, damaged wiring, leaks or an airbag warning, switch off if safe. Leave the car if hazardous, get help and keep power off.",
-    "For a simple fault, compare direct USB data with each adapter. Check the documented decoder profile for sound or control issues. Check camera activation and labels for missing views.",
+    "Charging alone matches the seller’s warning. Check the direct lead and the documented USB plan. Check the documented decoder profile for sound or control issues. Check camera activation and labels for missing views.",
     "If the rear view works only manually, verify the reverse signal on the diagram. Isolate power before touching installation plugs. Never tap unknown wires or bypass a fuse.",
     "Never clear safety codes as a test. Don’t drive with faulty safety functions. Arrange qualified diagnosis or transport if unresolved."
   ],

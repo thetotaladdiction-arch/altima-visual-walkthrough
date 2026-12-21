@@ -22,10 +22,11 @@ function scopeNote(step){
 }
 function shoppingMarkup(back,tag){
  const quotes=[
- 'Please quote one new JY-UTS23N12 with one new complete native Joying 360° camera set for a U.S. 2025 Altima SR AWD 2.5 L with the factory 8-inch non-Bose radio. The new rear camera must provide the Reverse view. Please confirm a safe mount without modifying the factory camera or wiring.',
- 'Please itemize the screen, receiver and display cable, frame, support and fasteners, exact vehicle harness and any decoder or USB and AM/FM adapters. Please confirm steering controls, parking alerts, data on both front USB ports and clearance around the vents and hazard button.',
- 'Please confirm that shifting into Reverse automatically shows the new rear camera, and send the matching wiring, mounting and calibration instructions. Include the four cameras, mounts, extensions, harness and activation terms, and specify the calibration targets needed.',
- 'Please confirm the delivered total, warranty and return terms for a dry fit or powered trial, including the return address and any fees.'
+ 'I am planning one JY-UTS23N12 and one complete native four-camera kit for a US 2025 Altima SR AWD with the factory 8-inch non-Bose radio. By screen first, I mean fitting the display and receiver before running any new camera cables.',
+ 'Before payment, could you document the frame, chassis support, fasteners, harness, decoder or profile, AM/FM adapter and USB interface? Please show both connector ends and the mounting and wiring drawings. Can the radio go in without cutting, drilling or splicing? Which controls, alerts and antenna functions will work?',
+ 'You advised that neither factory front port transfers data. Is there a tested way to retain wired data at both factory USB-A and USB-C? Please identify any direct radio data lead separately.',
+ 'Can you confirm automatic switching to the NEW kit rear camera in Reverse, independent of the original Nissan camera? Please send the exact kit and firmware instructions for triggering, mounting, routing, sealing and calibration, including the L-023 layout and measurements, for my installer.',
+ 'Please itemize the delivered price including activation and warranty. If the harness preview after ordering is wrong, can I cancel for a full refund before shipment? What happens if a powered bench test or temporary unmodified installation reveals a fit or function problem? Please confirm the deadline, approval process, return address, shipping costs and any fees in writing.'
  ].join('\n\n');
 
  const owned=shopping47OwnedTools();
@@ -41,14 +42,19 @@ function shoppingMarkup(back,tag){
  return `<div class="shop41 shop47">
  <section class="order41">
  <h2>Buying list</h2>
- <p class="hold41"><b>Wait to pay.</b> Get the exact parts in writing, including in-car fit and automatic Reverse with the new rear camera.</p>
+ <p class="hold41"><b>Wait to pay.</b> Joying says neither factory front USB port will transfer data. The new rear camera still needs proof of automatic switching in Reverse.</p>
  <ul class="shop47Products" aria-label="Screen and four-camera kit">${cards}</ul>
  <p>Get one screen and one kit. Select <b>A complete set of 360 camera</b> on the screen listing or have Joying list the kit once on your quote. Leave the separate AR options unchecked. Prices can change.</p>
  <details class="returns43"><summary>Camera kit contents and activation</summary><p>The matched kit includes the four new cameras and their harness. Joying confirmed activation is included and asks you to contact them after delivery to enable it. The calibration cloth is sold separately.</p></details>
- <h3>Parts to confirm for your Altima</h3>
+ <h3>What Joying confirmed</h3>
+ <p><b>Front USB-A and USB-C.</b> Expect charging only with this setup. Joying mentioned connecting devices but ruled out data transfer on both ports. A direct receiver lead would be a separate connection. If you need both factory data ports, wait for a documented solution.</p>
+ <p><b>Harness preview after ordering.</b> Joying offered to show the harness before shipment. They supplied no part numbers for the frame, harness, decoder or USB adapter. Get written cancellation terms before placing an order.</p>
+ <p><b>Two different rear cameras.</b> Joying says the original Nissan camera will appear automatically in Reverse. That does not verify the new kit’s rear channel. Keep the original parts for restoration.</p>
+ <p><b>360° installation.</b> Joying recommends a local car audio shop. Some customers have installed kits themselves, but the reply included no mounting templates, cable routes or calibration layout for this car. Ask the installer for a written plan first.</p>
+ <h3>Still needed before ordering</h3>
  <ul>
- <li><b>8-inch dash frame and support.</b> Confirm the brackets, fasteners, display cable and clearance at the vents and hazard switch.</li>
- <li><b>Vehicle adapter.</b> Confirm the plug-in harness, any decoder and the AM/FM and USB adapters it requires. Use one verified system and get confirmation for steering buttons, parking alerts and data on both front USB ports.</li>
+ <li><b>8-inch dash frame and support.</b> Confirm the brackets, fasteners, display cable and clearance at the vents and hazard switch. Joying did not confirm whether fitting the receiver requires cutting, drilling or splicing.</li>
+ <li><b>Vehicle adapter.</b> Confirm the plug-in harness, any decoder and the AM/FM and USB adapters it requires. Get the connector diagrams, steering control and parking alert details, and evidence of a solution for the missing USB data.</li>
  <li><b>Mounts and leads for all four cameras.</b> Confirm what the kit supplies, what the Altima needs and how the new rear camera appears automatically in Reverse. Keep the factory rear camera and wiring intact for restoration.</li>
  <li><b>Calibration targets.</b> Wait for Joying’s exact pattern, quantity, placement and measurements for the supplied kit and firmware. <a href="#mats">Review target options</a></li>
  </ul>
@@ -60,8 +66,8 @@ function shoppingMarkup(back,tag){
  <details class="returns43 shop47Owned"><summary>Tools I have</summary><p>Check tools you already own. This list is saved on this device.</p>
   <div class="shop47Checks" aria-label="Tools I already own">${toolChecks.map(([key,name])=>`<label><input type="checkbox" data-shop47-tool="${key}"${owned.includes(key)?' checked':''}> ${name}</label>`).join('')}</div>
  </details>
- <details class="returns43"><summary>Trial fit and returns</summary><p>Joying lists 30 days from signed delivery for direct orders, with prior approval, original condition and buyer-paid return shipping. Confirm the return address, any fees and whether dry fitting or powering the unit affects eligibility. <a href="${terms[1]}" rel="noopener noreferrer">Joying’s return policy</a></p></details>
- <button type="button" class="copy41"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M5 16H4a1 1 0 0 1-1-1V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy request for Joying</span></button>
+ <details class="returns43"><summary>Trial fit and returns</summary><p>Joying says you may open and test the unit and should contact support about problems. For a personal return within one month, you pay return shipping.</p><p>The published direct-order policy specifies 30 days from signed delivery, prior approval and original condition. It excludes installation and removal costs. Confirm the exact deadline, return address, fees and refund eligibility after bench power or a temporary in-car fit test. Permission to test is not a refund guarantee. <a href="${terms[1]}" rel="noopener noreferrer">Joying’s return policy</a></p></details>
+ <button type="button" class="copy41"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M5 16H4a1 1 0 0 1-1-1V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy follow-up for Joying</span></button>
  <div role="status" class="copied41" aria-live="polite"></div><textarea readonly class="draft41" aria-label="Parts request for Joying" hidden>${quotes}</textarea>
  <div class="short41"><a href="#proof0">Fit checks</a><a href="#mats">Calibration targets</a><a href="#toolbox">Tool library</a></div>
  </section></div>`;

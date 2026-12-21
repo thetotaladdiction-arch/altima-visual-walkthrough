@@ -2356,15 +2356,15 @@ export function makeBench(T, id) {
     cyl(outlet,gun,.2,.09,2.85,0,.565,40,half);
     cyl(outlet,slate,.16,.03,2.85,0,.615,40,half);
     box(outlet,gun,.12,.08,.1,2.85,.2,.56,.02);
-    text(stage,'USB DATA',2.056,.443,-.943,-1.142,.542,sea);
+    text(stage,'FACTORY USB',2.056,.443,-.943,-1.142,.542,sea);
     text(stage,'MIC',.994,.438,1.899,-1.142,.548);
     if(id==='usb'){
-      target(1,tips[1],'USB-C data lead',0,.318,.241);
+      target(1,tips[1],'Factory USB-C · no data',0,.318,.241);
       target(2,tips[2],'External microphone',0,.598,.391);
       target(3,tips[1],'Cable strain relief',0,-.76,.171);
     } else {
       target(1,tips[2],'Mic for call test',0,.598,.391);
-      target(2,tips[1],'USB-C data lead',0,.323,.24);
+      target(2,tips[1],'Check front USB-C',0,.323,.24);
     }
     // Function test, lines 2 to 4 (the cabin covers lines 1 and 5): the
     // spoken checklist, wireless off, wired data straight at the Joying
@@ -3001,7 +3001,7 @@ export function makeBench(T, id) {
         for(const [s,x] of [['1',-.47],['2',.28],['AUX',.8]]){ ctx.font=`bold ${s==='AUX'?60:80}px Arial, sans-serif`; ctx.fillText(s,(x+1.05)/2.1*W,H/2+4); }
       },0,0,.296,0,0,0,{roughness:.5,metalness:0},512);
       const shutdown=tile(controls,'shutdown','RADIO SHUTDOWN',1.08,-.58,.15,.72);
-      const reverseSignal=tile(controls,'reverse','AUTO REVERSE',2.16,-.58,.15,.72);
+      const reverseSignal=tile(controls,'reverse','VERIFY REVERSE',2.16,-.58,.15,.72);
       const radio=display(reverse);
       radio.position.x=-.929;
       radio.scale.setScalar(.871);
@@ -3017,7 +3017,7 @@ export function makeBench(T, id) {
       const plugMark=targets.get(2);
       target(2,wheel,'Steering controls',.91,.04,.2);
       const controlMark=targets.get(2);
-      target(3,rear,'Rear camera',0,0,.894);
+      target(3,rear,'New REAR · verify',0,0,.894);
       choreography=(t,inspect)=>{
         const start=soften(t,.364,.431),swap=soften(t,.569,.631),end=soften(t,.787,.853);
         alt.visible=!inspect;
