@@ -731,3 +731,41 @@ html.sr body .studio.lesson .guideMoment[data-demo]:focus-visible{outline:2px so
    color:#effefa;background-color:#152730;box-shadow:inset 3px 0 #60d6bf
  }
 }
+
+/* The part list is visible without opening the buying guide's reference panels. */
+html.sr body main #shoppingPanel .shop47 .buy58Head {
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap;
+  gap:4px 12px; margin-bottom:10px;
+ }
+html.sr body main #shoppingPanel .shop47 .buy58Head h2 {margin:0}
+html.sr body main #shoppingPanel .shop47 .jump58 {
+  min-height:44px; padding:7px 12px; display:inline-flex; gap:8px; align-items:center;
+  background:#162c32; color:#a1f5df; border:1px solid #37655f; border-radius:12px;
+  font:inherit; font-size:.85rem; line-height:1.25; font-weight:650; cursor:pointer;
+ }
+html.sr body main #shoppingPanel .shop47 .jump58 span {font-size:1.18rem;line-height:1}
+html.sr body main #shoppingPanel .shop47 .jump58:hover {background:#1b403e}
+html.sr body main #shoppingPanel .shop47 .shop47Products {margin:.9rem 0 .75rem}
+html.sr body main #shoppingPanel .shop47 .total58 {display:flex; align-items:center; gap:1rem; border-bottom:1px solid #434958; padding:0 0 1rem}
+html.sr body main #shoppingPanel .shop47 .total58 strong {font-size:1.34rem; color:#fff; letter-spacing:-.025em}
+html.sr body main #shoppingPanel .shop47 .total58 span {color:#c6cede; font-size:.84rem; line-height:1.4}
+html.sr body main #shoppingPanel .shop47 .parts58 {margin:1.25rem 0 1.75rem; padding:0; background:none; border:none; box-shadow:none; min-width:0}
+html.sr body main #shoppingPanel .shop47 #parts58 {font-size:1.28rem; font-weight:700; letter-spacing:-.02em; line-height:1.22; margin:0; color:#f9fafc;scroll-margin-top:5.4rem}
+html.sr body main #shoppingPanel .shop47 #parts58:focus-visible {outline:2px solid #a1f6e8;outline-offset:4px}
+html.sr body main #shoppingPanel .shop47 .parts58 > p {margin:.4rem 0 1rem; font-size:.94rem; line-height:1.4}
+html.sr body main #shoppingPanel .shop47 .list58 {margin:0; padding:0; list-style:none; border-radius:14px; border:1px solid #404858; background:#171d2a; overflow:hidden}
+html.sr body main #shoppingPanel .shop47 .list58 > li {padding:1rem; min-width:0; margin:0}
+html.sr body main #shoppingPanel .shop47 .list58 > li::before {content:none}
+html.sr body main #shoppingPanel .shop47 .list58 > li + li {border-top:1px solid #363e4e}
+html.sr body main #shoppingPanel .shop47 .list58 li > div {display:flex; justify-content:space-between; align-items:center; gap:.42rem 1rem; flex-wrap:wrap; line-height:1.3}
+html.sr body main #shoppingPanel .shop47 .list58 li b {font-size:1rem; color:#f8fbff; font-weight:670}
+html.sr body main #shoppingPanel .shop47 .list58 li div > span {color:#ffd8a6; background:#39302a; font-size:.76rem; font-weight:640; padding:.22rem .55rem; border-radius:6px}
+html.sr body main #shoppingPanel .shop47 .list58 li div > .maybe58 {background:#293448;color:#c6ddff}
+html.sr body main #shoppingPanel .shop47 .list58 li div > .extra58 {background:#352e4e;color:#dfd2ff}
+html.sr body main #shoppingPanel .shop47 .list58 li p {margin:.46rem 0 0; font-size:.92rem; line-height:1.44; color:#cbd2e0;max-width:67ch}
+html.sr body main #shoppingPanel .shop47 .list58 a.mat58 {display:inline-flex; align-items:center; min-height:44px; gap:.35rem; font-weight:630; color:#9bf1dc; font-size:.94rem; text-underline-offset:3px}
+@media (max-width:520px) {
+ html.sr body main #shoppingPanel .shop47 .list58 li > div {flex-direction:column;align-items:flex-start}
+ html.sr body main #shoppingPanel .shop47 .list58 > li {padding:.88rem .8rem}
+}
+

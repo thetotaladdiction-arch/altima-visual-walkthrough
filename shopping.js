@@ -41,23 +41,41 @@ function shoppingMarkup(back,tag){
  </a></li>`).join('');
  return `<div class="shop41 shop47">
  <section class="order41">
- <h2>Buying list</h2>
+ <div class="buy58Head">
+  <h2>Buying list</h2>
+  <button class="jump58" type="button" aria-controls="parts58">7 installation items <span aria-hidden="true">↓</span></button>
+ </div>
  <p class="hold41"><b>Wait to pay.</b> Joying says neither factory front USB port will transfer data. The new rear camera still needs proof of automatic switching in Reverse.</p>
  <ul class="shop47Products" aria-label="Screen and four-camera kit">${cards}</ul>
- <p>Get one screen and one kit. Select <b>A complete set of 360 camera</b> on the screen listing or have Joying list the kit once on your quote. Leave the separate AR options unchecked. Prices can change.</p>
- <details class="returns43"><summary>Camera kit contents and activation</summary><p>The matched kit includes the four new cameras and their harness. Joying confirmed activation is included and asks you to contact them after delivery to enable it. The calibration cloth is sold separately.</p></details>
+ <div class="total58"><strong>$722</strong><span>Screen + one kit at the listed sale price. Installation parts, labor, tax and shipping are extra if applicable.</span></div>
+ <section class="parts58" aria-labelledby="parts58">
+  <h3 id="parts58" tabindex="-1">Installation parts</h3>
+  <p>For the 2025 Altima SR with the 8-inch non-Bose radio. Check these seven items before buying extras.</p>
+  <ul class="list58">
+   <li><div><b>Dash frame &amp; mounting brackets</b><span>Fit unverified</span></div>
+    <p>Ask Joying for the frame, support, fasteners and display cable. Confirm vent and hazard switch clearance and whether the dash needs cutting.</p></li>
+   <li><div><b>Altima wiring harness</b><span>Confirm with Joying</span></div>
+    <p>The receiver comes with a universal harness. Ask for photos of both ends of the Nissan adapter and written confirmation it plugs in without splicing.</p></li>
+   <li><div><b>CAN bus decoder</b><span class="maybe58">If required</span></div>
+    <p>Ask which decoder and settings retain the steering wheel buttons, parking alerts and automatic Reverse with the new rear camera.</p></li>
+   <li><div><b>AM/FM antenna adapter</b><span class="maybe58">If required</span></div>
+    <p>Match the Nissan antenna plug to the radio. Ask whether the antenna needs power and which lead supplies it.</p></li>
+   <li><div><b>USB-A &amp; USB-C data adapter</b><span>Data unverified</span></div>
+    <p>Expect charging only at the factory sockets. Get proof of data on each port before buying an adapter. A separate Joying cable serves a different socket.</p></li>
+   <li><div><b>Camera mounts, cables &amp; seals</b><span>Check kit contents</span></div>
+    <p>The four cameras and their harness come together. Check mounts, extension lengths, weather seals and templates for the grille, mirrors and trunk before ordering extras.</p></li>
+   <li><div><b>360° calibration cloth</b><span class="extra58">Sold separately</span></div>
+    <p>Ask if your installer supplies targets. Confirm the pattern, quantity, placement and measurements for your firmware before choosing an L-023 size.</p>
+    <a class="mat58" href="${mats[1]}" rel="noopener noreferrer">Compare L-023 cloth options <span aria-hidden="true">↗</span></a></li>
+  </ul>
+ </section>
+ <h3>How to order once fit is confirmed</h3>
+ <p>Choose <b>A complete set of 360 camera</b> on the receiver listing or ask Joying to quote the kit once. Skip the separate AR cameras. Prices can change.</p>
+ <details class="returns43"><summary>Camera kit contents and activation</summary><p>The matched kit includes the four new cameras and their harness. Joying confirmed activation is included. Contact Joying after delivery to enable it. The calibration cloth is sold separately.</p></details>
  <h3>What Joying confirmed</h3>
- <p><b>Front USB-A and USB-C.</b> Expect charging only with this setup. Joying mentioned connecting devices but ruled out data transfer on both ports. A direct receiver lead would be a separate connection. If you need both factory data ports, wait for a documented solution.</p>
  <p><b>Harness preview after ordering.</b> Joying offered to show the harness before shipment. They supplied no part numbers for the frame, harness, decoder or USB adapter. Get written cancellation terms before placing an order.</p>
- <p><b>Two different rear cameras.</b> Joying says the original Nissan camera will appear automatically in Reverse. That does not verify the new kit’s rear channel. Keep the original parts for restoration.</p>
- <p><b>360° installation.</b> Joying recommends a local car audio shop. Some customers have installed kits themselves, but the reply included no mounting templates, cable routes or calibration layout for this car. Ask the installer for a written plan first.</p>
- <h3>Still needed before ordering</h3>
- <ul>
- <li><b>8-inch dash frame and support.</b> Confirm the brackets, fasteners, display cable and clearance at the vents and hazard switch. Joying did not confirm whether fitting the receiver requires cutting, drilling or splicing.</li>
- <li><b>Vehicle adapter.</b> Confirm the plug-in harness, any decoder and the AM/FM and USB adapters it requires. Get the connector diagrams, steering control and parking alert details, and evidence of a solution for the missing USB data.</li>
- <li><b>Mounts and leads for all four cameras.</b> Confirm what the kit supplies, what the Altima needs and how the new rear camera appears automatically in Reverse. Keep the factory rear camera and wiring intact for restoration.</li>
- <li><b>Calibration targets.</b> Wait for Joying’s exact pattern, quantity, placement and measurements for the supplied kit and firmware. <a href="#mats">Review target options</a></li>
- </ul>
+ <p><b>Two different rear cameras.</b> Joying says the original Nissan camera will appear automatically in Reverse. The new kit’s rear channel still needs its own test. Keep the original parts for restoration.</p>
+ <p><b>360° installation.</b> Joying recommends a local car audio shop. They provided no mounting templates, cable routes or calibration layout for this car. Ask for the instructions and a written installation quote.</p>
  <section class="shop47Cut" aria-labelledby="shop47-cut-heading">
   <h3 id="shop47-cut-heading">Will I need cutting tools?</h3>
   <p><b>Factory screen removal uses hand tools.</b> Metra’s kit sheet lists a panel removal tool, Phillips screwdriver and 10 mm socket wrench. Its factory removal steps use the panel tool and socket. <a href="https://metra-static.s3.amazonaws.com/documents/INST95-7637.pdf#page=2" rel="noopener noreferrer">Metra removal drawings</a></p>
@@ -72,6 +90,15 @@ function shoppingMarkup(back,tag){
  <div class="short41"><a href="#proof0">Fit checks</a><a href="#mats">Calibration targets</a><a href="#toolbox">Tool library</a></div>
  </section></div>`;
 }
+
+document.addEventListener('click',event=>{
+ const button=event.target.closest?.('.jump58');
+ if(!button)return;
+ const heading=button.closest('.shop47')?.querySelector('#parts58');
+ if(!heading)return;
+ heading.focus({preventScroll:true});
+ heading.scrollIntoView({block:'start',behavior:'instant'});
+});
 
 const shopping47ToolKeys=['trim','socket','phillips','drill'];
 let shopping47ToolSelection=['drill'];
