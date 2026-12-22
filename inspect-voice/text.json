@@ -18,7 +18,7 @@
   "trial": "From the driver's seat, check the screen edges against the road view, the hazard button and the air vents.",
   "main": "Trace each label from the harness to the diagram. Two plugs can look alike and carry different signals.",
   "antenna": "Look for a threaded collar or a push fitting. Match the label and both ends of each adapter.",
-  "usb": "These are the original front ports. Joying says they can charge, but neither will transfer data after the swap.",
+  "usb": "These are the original front ports. Joying has seen one adapter. Verify wired data at each socket separately from charging.",
   "avm": "Look for the surround camera label and the shape of the socket. A matching pin count alone can mislead you.",
   "label": "Read the label at both ends of each extension. Left and right follow the view from the driver's seat.",
   "reconnect": "Look for secure plugs and clear controls. Compare the warning lights with your original record when power returns.",

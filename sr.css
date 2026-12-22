@@ -1616,3 +1616,13 @@ html.sr body main #welcome #home .srGo .srReading a:is(#srCameras,#startBtn,#srP
 @media(max-height:460px) and (orientation:landscape){
  html.sr body main #welcome #home .srGo .srReading a{min-height:44px!important}
 }
+
+html.sr body main #welcome #home .srGo .srReading #buy60{grid-column:1/-1;border-radius:13px;background:var(--glow)!important;color:#091d25!important;padding:0 16px;font-weight:680}
+html.sr body main #welcome #home .srGo .srReading #buy60 span{font-size:1.3em;margin-left:4px}
+html.sr body main #welcome #home .srGo .srReading #srScreen{background:#1b2235!important;border:1px solid #34415a!important;color:#eff3ff!important}
+html.sr body main #welcome #home .srGo .srReading #srScreen:after{content:none}
+html.sr body main #welcome #home .srGo .srReading #srScreen:is(:hover,:focus-visible){background:#203c49!important;color:#a4fff2!important;border-color:var(--glow)!important}
+html.sr #welcome .moreLinks60{display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;margin:.4rem 0}
+html.sr #welcome .moreLinks60 a{display:inline-flex;min-height:44px;align-items:center;color:#a7f5ee}
+html.sr #recordsPanel .screen51 p.pause51.stop60{display:block;line-height:1.45}
+html.sr #recordsPanel .screen51 p.pause51.stop60 b{display:block;margin-bottom:.35rem}

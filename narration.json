@@ -31,14 +31,14 @@
   "Let's separate the parts that come together from the ones you still need to confirm.",
   "Check the model number on the page. Ask for the display, matching support, cable, fasteners, dashboard frame and vehicle wiring on one itemized quote.",
   "Match all four new cameras to the kit. Check the mounts, cable lengths, harness, activation and seals.",
-  "The calibration cloth is separate. Joying recommends a local car audio shop. Ask for the exact target layout and wiring plan.",
+  "Joying can send kit instructions. Get the wiring plan, target layout and measurements before choosing a calibration cloth.",
   "Wait for the exact part numbers, delivered cost and return terms. You only need one complete set of cameras."
  ],
  "computer": [
   "A decoder is a small box that translates signals from the car for your new radio.",
   "Have Joying identify the decoder, if needed, and the exact vehicle setting. Compare the part label and the instructions.",
-  "Check the controls and shutdown. Joying says both front ports will lose data.",
-  "Joying's reverse claim covers the original camera. Get proof that Reverse automatically selects the new rear camera.",
+  "Check steering controls and shutdown. Joying cannot confirm data at both factory ports.",
+  "Joying expects the new rear view in reverse. Verify the trigger diagram and test automatic switching.",
   "Never guess a software setting. If the swap removes your automatic rear view, keep the car parked until it works again."
  ],
  "tools": [
@@ -56,11 +56,11 @@
   "If a value is missing, stop before touching the battery. A similar car's instructions can't confirm your settings."
  ],
  "kit": [
-  "Hold payment. The bench test did not prove the mount or the wiring.",
-  "Joying can show the harness after you order, before shipping. Ask for the part numbers, mounting plan and wiring diagram before you pay.",
+  "Joying includes the frame and harness. Verify the fit before paying.",
+  "Request harness photos. Joying can hold shipment for approval and refund a mismatch before shipping.",
   "Require data at both front ports and automatic reverse on the new rear camera.",
   "After delivery, compare the parts with the photos and diagram. Check that the support can hold the radio securely with both hands free.",
-  "Testing is allowed. Confirm refund terms and keep the original radio connected."
+  "Trial problems can qualify for return. Confirm refund terms. Keep the factory radio connected."
  ],
  "park": [
   "Before battery work, confirm your first checklist. This is the first of two separate waits.",
@@ -119,7 +119,7 @@
   "If no approved position clears every control and the road view, refit the Nissan radio."
  ],
  "main": [
-  "Joying lists a universal harness. Verify a separate adapter for the eight inch Altima radio.",
+  "Joying includes a plug-in harness. Verify it matches the eight inch Altima radio.",
   "On the unpowered bench, identify the vehicle end, receiver end and decoder. Use only one approved adapter system.",
   "Compare the connector keys, labels and pin diagrams at both ends. Colors alone cannot identify the circuits.",
   "Confirm power, ground, speakers, steering controls, reverse and the parking brake interlock with the supplier.",
@@ -133,7 +133,7 @@
   "If any plug or power lead is uncertain, leave it disconnected. Never force an adapter."
  ],
  "usb": [
-  "Joying says both front ports can charge, but neither transfers data.",
+  "Wired data at both original ports is unconfirmed.",
   "Keep power isolated. Without a documented adapter that retains both ports, stop here. A separate Joying data lead is not a replacement for the factory ports.",
   "Use the built-in microphone or the specified external microphone. Keep its path clear of air bags, windshield pillars and field of view.",
   "Secure the leads away from pedals, steering, shifter and seat tracks. Keep the factory microphone connector intact and protected.",
@@ -163,7 +163,7 @@
  "function": [
   "First, clear the passenger seat. When you switch on, the gauge air bag light should go out after about seven seconds. The separate passenger air bag off light should stay lit. Stop if either check fails.",
   "Check warning lights first. Use only the documented decoder profile. Compare low-volume sound at each corner, A M and F M, navigation, steering controls, voice and calls.",
-  "Turn off wireless audio and projection. Check a known data cable directly at the receiver, then at each front port. Record charging separately. Joying reports no factory data support.",
+  "Turn off wireless audio and projection. Test a known data cable directly at the receiver, then at each factory port. Record charging separately. Verify data on both ports.",
   "With the vehicle secured in Park, switch off and open the driver's door. Compare radio shutdown with the original. Write down each difference.",
   "At ignition on the gauge air bag warning should light for about seven seconds, then go out. With the passenger seat clear and empty, its separate air bag off light should stay lit. Stop for abnormal lights and get service."
  ],
@@ -303,7 +303,7 @@
  "fault": [
   "Stop at the first failed check. Separate a simple connection problem from anything that may have damaged the car.",
   "Smoke, heat, repeated blown fuses, damaged wiring, leaks or an air bag warning require a stop. Switch off if safe. Leave the car for a hazardous condition and get appropriate help. Do not reapply power.",
-  "Charging alone matches the reported limitation. Verify direct data and the adapter plan. For sound or control problems check the decoder profile. For a missing view check activation and camera labels.",
+  "Charging alone cannot confirm data. Check the direct lead and the adapter. For sound or control problems check the decoder profile. For a missing view check activation and camera labels.",
   "If manual rear view works but automatic switching fails, verify the specified reverse source on the diagram. Isolate power before touching any plug. Do not tap unknown wires or bypass a fuse.",
   "Do not drive until safety functions work. For an unresolved fault, arrange qualified diagnosis or transport. Never erase safety codes as a test."
  ],

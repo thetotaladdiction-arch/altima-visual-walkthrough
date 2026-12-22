@@ -161,9 +161,10 @@ function sheet51(title,body,links=[]){
  return '<details class="sheet51"><summary>'+esc(title)+'</summary><div>'+body+(links.length?'<nav aria-label="Sources">'+links.map(pair=>source51(...pair)).join('')+'</nav>':'')+'</div></details>';
 }
 function screenChecks(){
- return `<p class="intro51">Joying showed a bench fit only. The separate receiver still needs a secure mount. Joying says the factory front USB-A and USB-C ports can charge but will not transfer data after the swap.</p>
- <p class="pause51"><b>Keep the factory radio connected.</b> Wait for matching instructions from Nissan and Joying before touching the battery or trim.</p>
- `+sheet51('What to get from Joying',`<p>Request one itemized package for the US 2025 SR AWD, 8″ non-Bose. Verify the screen frame, metal receiver support, hardware, display cable clearance, harness, decoder and profile if needed, AM/FM adapter and USB adapter.</p><p>Joying offered a harness preview after ordering and before shipping. No part numbers or confirmation of a no-cut fit came with the reply. Get both connector views, drawings and steering button and alert details before payment. Skip extra Connects2 parts.</p><p>Opening and testing are allowed. Confirm powered trial and return conditions in writing. <a href="#parts">Read the buying checklist</a></p>`,[[headUnit,'Receiver specifications']])+
+ return `<p class="intro51">Park the car and compare the factory screen with the drawing. Test both USB ports before the swap.</p>
+ <p class="pause51 stop60"><b>Leave the radio connected.</b> Wait for a confirmed fit and the Nissan and Joying instructions before touching the battery or trim.</p>
+ <a class="next51" href="#look">Check my dash <span aria-hidden="true">→</span></a>
+ `+sheet51('What to get from Joying',`<p>Request one itemized package for the US 2025 SR AWD, 8″ non-Bose. Verify the screen frame, metal receiver support, hardware, display cable clearance, harness, decoder and profile if needed, AM/FM adapter and USB adapter.</p><p>Joying includes the frame and plug-in harness. A no-cut fit is the goal. Only a bench fit was shown. Verify receiver support and wired data at both front sockets. Joying has seen one USB adapter and cannot confirm both will work. Verify part numbers, both plug views, drawings, controls and alerts. Request the shipping hold in writing. Skip extra Connects2 parts.</p><p>A mismatch before shipment qualifies for a full refund. A trial problem can qualify for return. Check fees and terms. <a href="#parts">Read the buying checklist</a></p>`,[[headUnit,'Receiver specifications']])+
  sheet51('Power and tools before removal',`<p>Record settings and warnings while parked, then switch off. Have a plastic panel tool, 10 mm socket and ratchet, padded support, light, eye protection, labels and screw tray. No drill or cutter is specified for stock removal. Never cut to make an unverified kit fit.</p>
  <p>Get the 2025 power and restraint precautions first. Confirm the shutdown wait, negative clamp procedure, wait after isolation, reconnection torque and reset sequence. Accessory sheets differ on torque. Never use an accessory value for this job.</p><p>Never connect or disconnect with ignition ON. Preserve the negative cable current sensor. Keep tools away from airbag wiring.</p>`,[[nissanPage(456),'Ignition precautions'],[nissanPage(469),'Current sensor'],['https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/V/Z/1VZ40.PDF#page=5','Accessory example only']])+
  sheet51('1 · Remove the original unit',`<p>After verified isolation and both waits, locate the cover between the screen and windshield. Metra documents four clips. Protect the thin edge next to the screen. The lower two of the four 10 mm-head screws sit behind angled brackets.</p><p>Support the unit before the last screw. Stop at cable tension. Record each plug and lock while supported. Get the matching lock release before unplugging. Never pull a wire or pry against the screen.</p>`,[[radioSheet+'#page=2','Metra figures A and B'],[catalog+'body--dashboard?assembly=1','Nissan center trim']])+
@@ -176,10 +177,10 @@ function screenChecks(){
  sheet51('Where to look for free service pages',`<p>Ask a library for 2025 Altima SR AWD repair data. Check the 8″ non-Bose AV control unit, Cluster Lid C, connector views, battery and restraint precautions, fastener values and resets. ALLDATA lists 2025 Altima coverage. A local library may use another database with different coverage.</p>`,[['https://www.alldata.com/us/en/support/repair-collision/article/vehicle-data-publishing','ALLDATA coverage'],['https://www.everettpubliclibraries.org/books-and-more/online-resources/','Everett library databases'],[techLink,'Nissan manual index']]);
 }
 function cameraChecks(){
- return `<p class="intro51">Plan one native kit with four new cameras, harness and activation. Targets are separate. Joying recommends a local car audio shop and supplied no vehicle-specific mounting, wiring or calibration plan.</p>
- <p class="pause51"><b>Wait on mounting and wiring.</b> Get the exact kit diagram, approved mounting and sealing instructions, actual lead lengths and app profile before altering the car.</p>`+
- sheet51('1 · Identify the four leads',`<p>With power isolated, compare the delivered receiver to Joying’s drawing. Look for the white 12-pin AVM360 socket beside AR. Match the keys and labels on the supplied harness before connecting anything. Never assume a pin voltage or use the AR socket.</p><p>Label both ends by the car’s side as seated facing forward. Use front, new rear, left (driver) and right (passenger). Keep the original wiring intact for recovery. Measure protected paths before choosing extensions.</p>`,[[headUnit,'Receiver and 360° option'],[avKit,'12-pin kit requirements']])+
- sheet51('2 · Prove all four views while parked',`<p>Get the kit revision, app and activation from Joying. Joying’s automatic Reverse claim covers the original camera only. Confirm the trigger for the new rear channel. Never apply voltage to a guessed wire. Have all four channels available. Rear-only operation is unconfirmed.</p><p>Once the installation and power checks pass, use secure temporary fixtures. With the vehicle stationary, verify each channel using a distinct stationary marker. Check the direct views and orientation before trusting a stitched image. Keep everyone clear during gear checks.</p>`,[[avKit,'Kit activation'],[nissanPage(227),'Original Reverse behavior']])+
+ return `<p class="intro51">Lay out the four cameras. Match the front, rear, left and right labels to the kit guide.</p>
+ <p class="pause51 stop60"><b>Keep the car intact.</b> Wait for Joying’s wiring, mounting, sealing and calibration guide before any drilling or connections.</p>`+
+ sheet51('1 · Identify the four leads',`<p>Get the correct kit diagram, cable lengths and app settings. Confirm activation and any separate targets. With power isolated, compare the delivered receiver to Joying’s drawing. Look for the white 12-pin AVM360 socket beside AR. Match the keys and labels on the supplied harness before connecting anything. Never assume a pin voltage or use the AR socket.</p><p>Label both ends by the car’s side as seated facing forward. Use front, new rear, left (driver) and right (passenger). Keep the original wiring intact for recovery. Measure protected paths before choosing extensions.</p>`,[[headUnit,'Receiver and 360° option'],[avKit,'12-pin kit requirements']])+
+ sheet51('2 · Prove all four views while parked',`<p>Get the kit revision, app and activation from Joying. Joying expects the new rear view in Reverse via the reverse light signal. Verify the diagram and test it. Never apply voltage to a guessed wire. Have all four channels available. Rear-only operation is unconfirmed.</p><p>Once the installation and power checks pass, use secure temporary fixtures. With the vehicle stationary, verify each channel using a distinct stationary marker. Check the direct views and orientation before trusting a stitched image. Keep everyone clear during gear checks.</p>`,[[avKit,'Kit activation'],[nissanPage(227),'Original Reverse behavior']])+
  sheet51('3 · Front grille and trunk lid',`<p><b>Front.</b> Keep the distance sensor and its entire sensing area clear. Nissan warns against accessories near the radar. Get Nissan guidance before bumper changes. An open grille slot is not an approved mount.</p><p><b>Rear.</b> Plan for the new kit camera. Check clearance around the plate lamps, latch and release. Verify a sealed passage and slack through full hinge travel. Protect corner radar and sonar. No drilling location or wire passage is verified.</p>`,[[nissanPage(387),'Front radar'],[catalog+'body--grille-and-components','SR grille'],[catalog+'body--hardware-fasteners-and-fittings?assembly=15','Trunk liner and clips'],[nissanPage(331),'Rear radar']])+
  sheet51('4 · Left and right mirrors',`<p>The SR catalog shows housings without surround cameras. SL camera brackets do not establish a mounting point here. Check both glass travel and housing fold clearance. Keep the blind-spot indicators functional.</p><p>Both front doors have side-impact protection. Never probe or disturb restraint wiring. A rubber boot may contain a connector. Get the exact passage, sensor precautions and shield reseal procedure. No puncturing or drilling.</p>`,[[catalog+'body--outside-mirrors','SR mirrors'],[nissanPage(219),'Glass adjustment and folding'],[nissanPage(82),'Restraint precautions'],[catalog+'body--doors?assembly=6','Door shields']])+
  sheet51('5 · Secure, seal and retest',`<p>Get the exact brackets, templates, weather seals and fastening specifications. Isolate power again using Nissan’s procedure before work. Verify cable strain relief, latch travel, window clearance, drains and the water shields. Stop for leaks, wire tension or damaged seals. Choose cutting tools only if an approved template calls for them.</p>`,[[nissanPage(447),'Drain openings'],[techLink,'Nissan service information']])+
@@ -203,8 +204,8 @@ function phasePage(path){
    (isScreen?'<p>Leave the original setup intact until the documentation is ready. If the screen is installed first, complete the new camera system before driving or arrange verified factory restoration.</p>'+startLink('cameras','Plan the four cameras'):startLink('ready','Review all safety checks'))+
    '<p class="also51">'+itemHref('compare','Compare with baseline')+' '+itemHref('restore','Factory recovery')+'</p>';
  }else{
-  content='<p class="intro51">'+(isScreen?'Follow the 13.3″ screen and receiver through a parked test. Door and trunk work comes later.':'Plan the front, new rear and both mirror cameras as one Joying kit. Verify all four direct views before calibration.')+'</p>'+
-   '<a class="pause51" href="#'+phase.checks+'"><b>Before you start</b><span>'+(isScreen?'USB data will be lost at both factory ports per Joying. Keep the original unit connected.':'Joying recommends a local installer. Verify mounting, wiring and calibration before work.')+'</span><i aria-hidden="true"></i></a>'+
+  content='<p class="intro51">'+(isScreen?'Start with the car parked. You can add the cameras later.':'Use one complete kit. Test all four views before calibration.')+'</p>'+
+   '<a class="pause51" href="#'+phase.checks+'"><b>Before you start</b><span>'+(isScreen?'Check the fit and both USB ports. Leave the radio connected.':'Wait for Joying’s kit instructions before mounting or wiring.')+'</span><i aria-hidden="true"></i></a>'+
    '<nav aria-label="'+label+' steps">'+rows+'</nav><div class="also51">'+itemHref(isScreen?'cameras':'screen',isScreen?'Four cameras':'Screen first')+itemHref('steps','All 11 steps')+'</div>';
  }
  return '<div class="screen51">'+top+'<h1>'+title+'</h1>'+content+'</div>';
@@ -229,12 +230,12 @@ function radioScope(){
  const relevant=held.filter(s=>radio.includes(s.id));
  const added=held.length-relevant.length;
  return `<aside class="radioReview" aria-label="Radio installation requirements">
- <p><strong>One screen and four new cameras</strong><br>Leave the radio installed. Joying reports no data on either factory front USB port. The original camera claim does not verify automatic Reverse on the new kit. Wait to pay. <a href="#parts">Review the seller’s answers</a></p>
+ <p><strong>One screen and four new cameras</strong><br>Leave the radio installed. Wired data at both front ports is uncertain. Joying expects automatic Reverse on the new kit. Test it. Wait to pay. <a href="#parts">Review the seller’s answers</a></p>
 
  <details><summary>Open items · ${relevant.length} radio &amp; shared · ${added} camera</summary>
  <p>Tap an instruction to see the part or a documented check. A moving example can show how the part works while the installation still needs a service procedure.</p>
- <dl><dt>What Joying offered</dt><dd>A harness preview after ordering, before shipment. No part numbers were supplied. The bench demo shows the display in its frame, leaving the metal receiver mount unverified. Steering buttons and alerts still need a working check.</dd>
- <dt>Before paying</dt><dd>Match the frame, receiver support, cable clearance, adapter ID and wiring diagram to the 8-inch standard system. Confirm the new rear camera opens automatically in Reverse using the included camera harness. Require a tested solution for both front data ports, antenna power and controls. Confirm the modification and refund terms. Permission to test alone does not guarantee a refund.</dd>
+ <dl><dt>What Joying offered</dt><dd>Frame and harness included. Get photos and approve the parts before shipment. The bench demo shows the display in its frame, leaving the metal receiver mount unverified. Steering buttons and alerts still need a working check.</dd>
+ <dt>Before paying</dt><dd>Match the frame, receiver support, cable clearance, adapter ID and wiring diagram to the 8-inch standard system. Confirm the new rear camera opens automatically in Reverse using the included camera harness. Require a tested solution for both front data ports, antenna power and controls. A powered bench test or unmodified trial revealing a problem can qualify for return. Check fees.</dd>
  <dt>Free Nissan references</dt><dd>Six accessory guides describe a delay after shutdown with doors closed and another after battery isolation. The seven guides disagree on clamp torque. Do not use them as the radio service procedure.
  <br><a href="https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/W/X/1WX32.PDF#page=6" rel="noreferrer">Recorder · p. 6, 20</a> · <a href="https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/X/K/1XK39.PDF#page=5" rel="noreferrer">USB · p. 5, 8</a> · <a href="https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/W/Z/1WZ6.PDF#page=24" rel="noreferrer">Virtual key · p. 24</a></dd>
  <dt>Before removal</dt><dd>Get Nissan’s 2025 Altima <b>SM25EA0L34</b> and wiring diagrams for the 8-inch non-Bose system. In GI and PG, check both waits and the negative clamp procedure and torque. In IP and AV, match the trim, radio brackets and fasteners. Check the actual connector faces, locks and wiring against the adapter drawing. Leave unknown plugs connected.</dd>
@@ -283,7 +284,7 @@ function altimaRadioMap(){
  <text fill="#dae2f5" x="180" y="249" font-size="14" font-weight="500">49 signal  /  48 shield</text></g>
  </svg></div><figcaption><span>Signal flow only · No plug orientation</span><button type="button" aria-pressed="false" class="jyZoom">Enlarge</button></figcaption></figure>
  <p><strong>For comparing diagrams only.</strong> The numbers identify factory circuits. They do not identify Joying pins. Never feed 12 V to the camera, probe the plugs or move terminals using this drawing.</p>
- <dl><dt>Both USB ports</dt><dd>The original Nissan front ports share a controller linked to M133. Joying reports no data transfer at either port after the swap. Charging or a separate receiver lead cannot prove retention.</dd>
+ <dl><dt>Both USB ports</dt><dd>The original Nissan front ports share a controller linked to M133. Wired data at both factory ports is unconfirmed. Charging or a separate receiver lead cannot prove retention.</dd>
  <dt>AM/FM reception</dt><dd>M134 includes a separate antenna amplifier feed. Match the plug and power lead before choosing an adapter.</dd>
  <dt>Steering controls</dt><dd>The switches connect through the instrument cluster. Check the decoder for volume, track, call and voice functions.</dd></dl>
  <p>2025 SR AWD · third-party wiring diagrams<br>${ref(base+'#S29367551872025062500000','14 · Radio')} · ${ref(base+'#S07051191382025062500000','15 · USB and antenna')} · ${ref(base+'#S30198130862025062500000','16 · Controls')} · ${ref('https://lemon-manuals.la/Nissan-Datsun/2025/Altima%20SR%2C%20AWD/Repair%20and%20Diagnosis/Electrical/Wiring%20Diagrams/System%20Wiring%20Diagrams/Navigation/#S04799181352025062500000','20 · Rear camera')}</p>
@@ -307,7 +308,7 @@ function radioRefit(){
  return `<section class="radioReview srRadioFit">
   <h3>Screen and camera connections</h3>
   <p><strong>${fit}</strong> ${itemHref('proof0','Check fit and power')}</p>
-  <p>Confirm the receiver mount, a solution for the lost factory USB data and the diagram for all four new cameras. Preserve the Nissan wiring for restoration.</p>
+  <p>Confirm the receiver mount, proof of data at both factory USB ports and the diagram for all four new cameras. Preserve the Nissan wiring for restoration.</p>
   <dl><dt>Receiver and display</dt><dd>Use the exact frame instructions and the Nissan radio procedure. Check the receiver mount, every fastener and the screen support. The bench demo does not establish how the metal case attaches.</dd>
   <dt>Wiring and trim</dt><dd>Follow the documented sequence for securing cables, brackets and trim. Verify connector locks, grounds, cable clearance and cooling space. Keep the hazard button, passenger indicator, air vents and sight lines clear.</dd>
   <dt>Stop if anything is uncertain</dt><dd>Do not energize loose or undocumented wiring. Keep the car parked and use the factory restoration procedure or qualified help if needed.</dd></dl>
@@ -319,7 +320,7 @@ function readiness(){
  const saved=[...gates.keys()].filter(completed).length;
  if(visiblePath==='compare'){
   const field=(name,brand,label)=>'<label><span>'+brand+'</span><input type="text" aria-label="'+esc(label+' '+brand)+'" data-field="'+name+'" value="'+esc(state.fields[name]??'')+'" placeholder="Result" autocomplete="off"></label>';
-  $('recordsPanel').innerHTML='<div class="comparisonPage">'+radioChecks()+'<p>Use the same phone and known data cables. Joying reports no wired data on either factory front port. Record charging separately. A direct receiver connection cannot count as a pass for either port.</p><p class="saveState" role="status">'+progress()+'</p>'+
+  $('recordsPanel').innerHTML='<div class="comparisonPage">'+radioChecks()+'<p>Use the same phone and known data cables. Joying cannot confirm wired data at both factory front ports. Record charging separately. A direct receiver connection cannot count as a pass for either port.</p><p class="saveState" role="status">'+progress()+'</p>'+
    labels.map((name,i)=>'<fieldset><legend>'+esc(name)+'</legend><div>'+field('b'+i+'0','Nissan · Before',name)+field([5,10].includes(i)?'kitRear'+i:'b'+i+'1',i===5?'New rear · After':'Joying · After',name)+'</div></fieldset>').join('')+'</div>';
   return;
  }
@@ -371,8 +372,8 @@ function refresh(){
  $("srResume").href="#"+lastPath;
  $("srResume").hidden=!resume;
  $("srResume").textContent=lastJob?'Resume '+(lastJob.phase==='screen'?'screen':'cameras')+' · '+lastJob.title:"Resume "+last.tag.toLowerCase()+" · "+walkthrough.title(last);
- $("srCount").textContent=state.done.length?checkable.filter(s=>state.done.includes(s.id)).length+' / '+checkable.length+' checks':jobs.length+' steps · Tap a part in 3D';
- $("srFit").textContent=completed(0)?'Review fit checks':'Check fit before buying';
+ $("srCount").textContent=state.done.length?checkable.filter(s=>state.done.includes(s.id)).length+' / '+checkable.length+' checks':'Tap a part in 3D';
+ $("srFit").textContent=completed(0)?'Review fit checks':'Fit checklist';
 
 }
 function sourceLinks(s){
@@ -767,7 +768,7 @@ find.onkeydown=e=>{if(e.key==='Enter'){
 }};
 const destinations=[['steps','All steps'],['toolbox','Tool library'],['parts','Buying guide'],['drawings','Diagrams & PDFs'],['animations','3D views'],['compare','Before & after'],['ready','Safety checks'],['fault','Troubleshooting']];
 const hubLink=([path,label])=>'<a href="#'+path+'">'+altimaSymbol(path)+'<span>'+esc(label)+'</span></a>';
-$('srHub').innerHTML=[['parts','Buying guide'],['steps','All steps'],['toolbox','Tools']].map(hubLink).join('');
+$('srHub').innerHTML=[['prep','Prep'],['steps','All steps'],['toolbox','Tools']].map(hubLink).join('');
 $('extra43').innerHTML=[destinations[6],destinations[5],destinations[3],destinations[4],destinations[7],['restore','Restore original radio']].map(hubLink).join('');
 function menu(s){
  const link=([path,label])=>'<a href="#'+path+'">'+altimaSymbol(path)+'<span>'+label+'</span><i aria-hidden="true"></i></a>';
@@ -786,7 +787,7 @@ function positionHeader(s){
  direct.href='#'+taskPath;direct.textContent=jobAt(taskPath)?'Step '+jobAt(taskPath).number:pageStep(taskPath).tag;
  direct.setAttribute('aria-label',direct.textContent+' · Resume guide');
  direct.onclick=e=>{e.preventDefault();if(entry.trail.includes(taskPath))resumeTask();else visit(taskPath)};
- $('pageName').textContent=({screen:'Installation',cameras:'Installation','screen-checks':'Screen first','camera-checks':'Four cameras','screen-end':'Screen first','cameras-end':'Four cameras'})[visiblePath]||describe(visiblePath);
+ $('pageName').textContent=({screen:'Installation',cameras:'Installation','screen-checks':'Prep','camera-checks':'Prep','screen-end':'Screen first','cameras-end':'Four cameras'})[visiblePath]||describe(visiblePath);
  if(!s)return;
  const prevLink=$('previousStep'),nextLink=$('nextStep');
  prevLink.hidden=prevLink.textContent==='Return'||['#home','#parts','#toolbox','#ready','#steps'].includes(prevLink.hash)||prevLink.hash===nextLink.hash;

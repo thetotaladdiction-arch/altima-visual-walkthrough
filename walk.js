@@ -33,14 +33,14 @@ const installCopy = {
     "Check what the quote includes.",
     "List the JY-UTS23N12, 13.3-inch screen, support, fixings, display lead, Altima frame and matching harness. Ask whether the display lead reaches the proposed position.",
     "Match all four new cameras to the kit. Check the mounts, cable lengths, harness, activation and seals.",
-    "Joying recommends a local car audio shop. Obtain the wiring and target layout before buying the separate cloth.",
+    "Joying can send the kit guide. Get the wiring and target layout before buying cloth.",
     "Get the part numbers, total and return terms in writing. Wait for a frame test on the matching dashboard before committing."
   ],
   computer: [
     "Find out how the original controls will work.",
     "Ask Joying whether the harness needs a decoder. If it does, match the label, plug and exact vehicle profile to the instructions.",
-    "Check steering buttons and shutdown. Joying says both front USB ports lose data with this swap. Charging is separate.",
-    "Joying’s claim is for the original camera. Get proof that Reverse selects the new rear camera automatically.",
+    "Check steering buttons and shutdown. Wired data at both front USB ports is unconfirmed. Charging is separate.",
+    "Joying expects automatic Reverse on the new rear camera. Verify the diagram and test it.",
     "Keep the factory setup for driving if the screen swap loses the automatic rear view. Use only a documented vehicle profile and leave the car software alone."
   ],
   tools: [
@@ -58,11 +58,11 @@ const installCopy = {
     "Leave the battery connected if a required procedure, wait time or torque is missing."
   ],
   kit: [
-    "Hold payment. The bench fit leaves mounting and wiring open.",
-    "Joying can show the harness only after ordering. Ask for part numbers, mount details and wiring before paying.",
-    "Require a solution for lost factory USB data and proof of automatic Reverse on the new rear camera.",
+    "Joying includes the frame and harness. Verify fit first.",
+    "Request photos and a shipping hold. A mismatch before shipment qualifies for a full refund.",
+    "Require data at both front ports and automatic Reverse on the new rear camera.",
     "After delivery, compare the parts and labels with the photos and diagram on a padded table. Verify that the radio rest holds it hands-free. Keep original hardware and arrange backup transport.",
-    "Testing is allowed. A powered trial refund is unclear. Keep the Nissan radio connected until Checklist 1 passes."
+    "Trial problems can qualify for return. Confirm refund terms. Keep the Nissan radio connected until Checklist 1 passes."
   ],
 
   park: [
@@ -109,7 +109,7 @@ const installCopy = {
     "Refit the Nissan radio if no approved position clears the road view and every control or leaves space for the plug and cable bend."
   ],
   usb: [
-    "Joying reports charging but no data at either factory front port.",
+    "Wired data at both factory front ports is unconfirmed.",
     "Keep power isolated. Stop without proof of data retention at both ports. A direct Joying lead is separate.",
     "Use the built-in microphone or the specified external one. Keep an external cable away from airbags, windshield pillars and the driver’s view.",
     "Secure all leads clear of pedals, steering, shifter and seat tracks. Keep the factory microphone connector intact and protected.",
@@ -119,7 +119,7 @@ const installCopy = {
   function: [
     "Compare the new radio with your factory notes.",
     "At ignition ON, check both airbag lights first. The gauge warning should go out after about seven seconds. The separate passenger airbag OFF light by the vents should stay lit with the seat clear and empty. Stop for abnormal lights.",
-    "Use only the documented decoder profile. Check each speaker at low volume, AM/FM, navigation, steering buttons, voice and calls. Turn wireless off. Test the receiver lead and both original front ports separately. Joying says the front ports can charge but lose data.",
+    "Use only the documented decoder profile. Check each speaker at low volume, AM/FM, navigation, steering buttons, voice and calls. Turn wireless off. Test the receiver lead and both original front ports separately. Wired data at both front ports is unconfirmed.",
     "Stay in Park. Switch off and open the driver’s door. Compare radio shutdown with the factory setup and record each difference.",
     "Keep a result for each control and each port. Stop for a new safety warning and get service."
   ],
@@ -177,7 +177,7 @@ const cameraCopy={
   fault:[
     "Stop at the first failed check.",
     "For smoke, heat, repeated blown fuses, damaged wiring, leaks or an airbag warning, switch off if safe. Leave the car if hazardous, get help and keep power off.",
-    "Charging alone matches the seller’s warning. Check the direct lead and the documented USB plan. Check the documented decoder profile for sound or control issues. Check camera activation and labels for missing views.",
+    "Charging alone does not prove data. Check the direct lead and the documented USB plan. Check the documented decoder profile for sound or control issues. Check camera activation and labels for missing views.",
     "If the rear view works only manually, verify the reverse signal on the diagram. Isolate power before touching installation plugs. Never tap unknown wires or bypass a fuse.",
     "Never clear safety codes as a test. Don’t drive with faulty safety functions. Arrange qualified diagnosis or transport if unresolved."
   ],

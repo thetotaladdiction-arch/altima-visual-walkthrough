@@ -769,3 +769,25 @@ html.sr body main #shoppingPanel .shop47 .list58 a.mat58 {display:inline-flex; a
  html.sr body main #shoppingPanel .shop47 .list58 > li {padding:.88rem .8rem}
 }
 
+
+html.sr body main #shoppingPanel .shop47 .list58 li div > .included59 {background:#163d36;color:#9af2d6}
+
+html.sr body main #shoppingPanel .shop47.simple60 .order41 > h2 {font-size:1.65rem;letter-spacing:-.035em;margin:0 0 .38rem}
+html.sr body main #shoppingPanel .shop47.simple60 .hint60 {font-size:.99rem;color:#d5dcea;line-height:1.45;margin:0}
+html.sr body main #shoppingPanel .shop47.simple60 .shop47ProductText {grid-template-rows:auto auto 1fr auto auto;gap:.32rem}
+html.sr body main #shoppingPanel .shop47.simple60 .shop47ProductText > span.time60 {font-size:.72rem;color:#92f2e1;letter-spacing:.055em;text-transform:uppercase;font-weight:670}
+html.sr body main #shoppingPanel .shop47.simple60 .shop47ProductText > strong {font-size:clamp(.93rem,3.6vw,1.11rem);font-weight:650}
+html.sr body main #shoppingPanel .shop47.simple60 .shop47ProductText > b {font-size:1.04rem}
+html.sr body main #shoppingPanel .shop47.simple60 .total58 {padding-bottom:1rem}
+html.sr body main #shoppingPanel .shop47.simple60 .hold41 {margin:1.05rem 0;padding-left:.8rem;line-height:1.42;font-size:.96rem}
+html.sr body main #shoppingPanel .shop47.simple60 .hold41 b {display:block;margin-bottom:.18rem}
+html.sr body main #shoppingPanel .shop47.simple60 .go60 {background:#76f2dc;color:#061e27;display:flex;align-items:center;justify-content:space-between;padding:.65rem 1.15rem;min-height:3.1rem;border-radius:12px;font-weight:680;text-decoration:none;gap:.5rem}
+html.sr body main #shoppingPanel .shop47.simple60 .go60:hover {background:#a3faeb}
+html.sr body main #shoppingPanel .shop47.simple60 .go60 span {font-size:1.3rem}
+html.sr body main #shoppingPanel .shop47.simple60 .note60 {text-align:center;color:#c7cfe4;font-size:.86rem;line-height:1.38;margin:.55rem 0 1.5rem}
+html.sr body main #shoppingPanel .shop47.simple60 details.more60 > summary {display:flex;align-items:center;justify-content:space-between;gap:.5rem;list-style:none;font-size:1rem;color:#ecf1fe;min-height:3.35rem;padding:.68rem 0}
+html.sr body main #shoppingPanel .shop47.simple60 details.more60 > summary::-webkit-details-marker {display:none}
+html.sr body main #shoppingPanel .shop47.simple60 details.more60 > summary:after {content:"+";font-weight:450;color:#91f5e4;font-size:1.22rem}
+html.sr body main #shoppingPanel .shop47.simple60 details.more60[open] > summary:after {content:"−"}
+html.sr body main #shoppingPanel .shop47.simple60 details.more60 > summary:focus-visible {outline:2px solid #91f5e4;outline-offset:2px}
+@media(min-width:720px){html.sr body main #shoppingPanel .shop47.simple60 .order41 {max-width:680px;margin-inline:auto}}

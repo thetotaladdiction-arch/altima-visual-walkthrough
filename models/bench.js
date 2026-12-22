@@ -2356,15 +2356,15 @@ export function makeBench(T, id) {
     cyl(outlet,gun,.2,.09,2.85,0,.565,40,half);
     cyl(outlet,slate,.16,.03,2.85,0,.615,40,half);
     box(outlet,gun,.12,.08,.1,2.85,.2,.56,.02);
-    text(stage,'FACTORY USB',2.056,.443,-.943,-1.142,.542,sea);
+    text(stage,'TEST USB DATA',2.056,.443,-.943,-1.142,.542,sea);
     text(stage,'MIC',.994,.438,1.899,-1.142,.548);
     if(id==='usb'){
-      target(1,tips[1],'Factory USB-C · no data',0,.318,.241);
+      target(1,tips[1],'Factory USB-C · verify data',0,.318,.241);
       target(2,tips[2],'External microphone',0,.598,.391);
       target(3,tips[1],'Cable strain relief',0,-.76,.171);
     } else {
       target(1,tips[2],'Mic for call test',0,.598,.391);
-      target(2,tips[1],'Check front USB-C',0,.323,.24);
+      target(2,tips[1],'Test front USB-C data',0,.323,.24);
     }
     // Function test, lines 2 to 4 (the cabin covers lines 1 and 5): the
     // spoken checklist, wireless off, wired data straight at the Joying
