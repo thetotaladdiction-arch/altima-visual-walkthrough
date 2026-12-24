@@ -4,6 +4,10 @@ import {RoomEnvironment} from './vendor/RoomEnvironment.js';
 const detailIds=new Set("door boot mirror rear length front".split(" ")), testIds=new Set("activation lens reverse mounted permanent".split(" "));
 const carIds=new Set('home plan records activation lens reverse length front rear door boot mirror fix permanent mounted space mats dimensions corners seams'.split(' '));
 const dashIds=new Set('look baseline size kit cover screws mount trial close checkdrive restore'.split(' '));
+// Lessons that move in models/cabin-jobs.js: five equal beats from progress.
+const jobIds=new Set('cover screws plugs trial function refit restore'.split(' '));
+// Lessons on the table and at the plugs: models/parts-jobs.js, same rules.
+const partIds=new Set('layout kit computer mount main antenna usb'.split(' '));
 const rad=Math.PI/180;
 const clamp=(n,a=0,b=1)=>Math.max(a,Math.min(n,b));
 const smooth=(a,b,t)=>{const r=clamp((t-a)/(b-a));return r*r*(3-2*r)};
@@ -143,6 +147,8 @@ function pose(id,p){
  return values.map((n,i)=>i<5?n:n*pad)
 }
 function shot(id,p){
+ // The bench moves the engine bay itself for the two battery steps.
+ if(id==='off'||id==='reconnect')return [6,9,0,0,0,4.85,7.35];
  if(detailIds.has(id)||testIds.has(id))return [smooth(0,1,p)*25,9+3*Math.sin(p*Math.PI),0,0,0,4.6,7.55];
  if(id==='cover'){
   // v27: the owner's own view, from the passenger seat leaning in (the side
@@ -321,21 +327,21 @@ function destroy(scene){
  materials.forEach(m=>{Object.values(m).forEach(v=>{if(v?.isTexture)textures.add(v)});m.dispose()});
  geometries.forEach(g=>g.dispose());textures.forEach(t=>t.dispose());
 }
-const sedanModule=()=>import('./models/sedan.js?v=60');
-const dashModule=()=>import('./models/dash.js?v=60');
-const pickerModule=()=>import('./models/pick.js?v=60');
+const sedanModule=()=>import('./models/sedan.js?v=61');
+const dashModule=()=>import('./models/dash.js?v=61');
+const pickerModule=()=>import('./models/pick.js?v=61');
 export async function buildModel(host,lessonId,valid=()=>true){
- const locationOnly=locationSubjects.has(lessonId),ground=!!groundViews[lessonId];
- const id=({off:'minus',reconnect:'minus',restore:'look'})[lessonId]||lessonId;
+ const locationOnly=locationSubjects.has(lessonId),ground=false;
+ const id=lessonId,job=jobIds.has(lessonId)||partIds.has(lessonId);
  const active=()=>valid()&&host.isConnected;
- const car=ground||carIds.has(id)&&!detailIds.has(id)&&!testIds.has(id),dash=dashIds.has(id)||id==='plugs';
- const cabin=locationOnly?null:cabinScenes[id];
+ const car=ground||carIds.has(id)&&!detailIds.has(id)&&!testIds.has(id),dash=job||dashIds.has(id);
+ const cabin=locationOnly||job?null:cabinScenes[id];
  const cabinModule=cabin?await dashModule():null;
- const benchModule=()=>import('./models/bench.js?v=60');
+ const benchModule=()=>import('./models/bench.js?v=61');
  const importContextCar=async()=> (await sedanModule()).makeSedan(T);
- const detailsModule=()=>import('./models/detail.js?v=60');
+ const detailsModule=()=>import('./models/detail.js?v=61');
  const [lib,{createPicker}]=await Promise.all([
-  ground?sedanModule():detailIds.has(id)?detailsModule():testIds.has(id)?import('./models/cameras.js?v=60'):car?sedanModule():dash?dashModule():benchModule(),
+  ground?sedanModule():detailIds.has(id)?detailsModule():testIds.has(id)?import('./models/cameras.js?v=61'):car?sedanModule():dash?dashModule():benchModule(),
   pickerModule()
  ]);
  const dashRefit=id==='close'&&host.closest('.studio')?.dataset.refit==='dash';
@@ -351,12 +357,13 @@ export async function buildModel(host,lessonId,valid=()=>true){
  studioLights(scene,car);renderer.toneMappingExposure=1.05;
  // The camera jig and brushed case are lit by the same softboxes as the cabin.
  if(id==='avm'){scene.environmentIntensity=.94;renderer.toneMappingExposure=1.01}
- const survey=car && !ground && id!=="home"?await import('./models/survey.js?v=60'):null;
+ const survey=car && !ground && id!=="home"?await import('./models/survey.js?v=61'):null;
  if(!active()){destroy(scene);return}
  const rail=rails[id]||survey?.surveyRail?.(id);
- const receiverMaker=dash&&['kit','mount','trial','checkdrive'].includes(id)?(await benchModule()).makeBench:null;
+
+ const receiverMaker=dash&&!job&&['kit','mount','trial','checkdrive'].includes(id)?(await benchModule()).makeBench:null;
  if(!active()){destroy(scene);return}
- const model=ground?{root:lib.makeSedan(T)}:detailIds.has(id)?lib.makeDetail(T,id,locationOnly,id==='rear'?(await sedanModule()).makeTrunkBadges:null):testIds.has(id)?lib.makeCameras(T,id):car?{root:lib.makeSedan(T)}:dash?lib.makeDash(T,id,receiverMaker):lib.makeBench(T,id);
+ const model=partIds.has(lessonId)?await (await import('./models/parts-jobs.js?v=61')).makePartsJob(T,lessonId,lib.makeDash):job?await (await import('./models/cabin-jobs.js?v=61')).makeCabinJob(T,lessonId,lib.makeDash):ground?{root:lib.makeSedan(T)}:detailIds.has(id)?lib.makeDetail(T,id,locationOnly,id==='rear'?(await sedanModule()).makeTrunkBadges:null):testIds.has(id)?lib.makeCameras(T,id):car?{root:lib.makeSedan(T)}:dash?lib.makeDash(T,id,receiverMaker):lib.makeBench(T,id);
  const removal=cabinModule?.makeDash(T,id);
  if(removal){dress(removal.root,false);scene.add(removal.root)}
  scene.add(model.root);const glow=dash?null:softShadow(scene,car);
@@ -377,19 +384,19 @@ export async function buildModel(host,lessonId,valid=()=>true){
   inserts.inventory={root:new T.Group()};
   createGroundStudy(T,inserts.inventory.root,'permanent');
  }
- if(switchLib)inserts.window=switchLib.makeDash(T,'window');
+ if(switchLib){inserts.window=switchLib.makeDash(T,'window');inserts.cabin=switchLib.makeDash(T,'function');}
  if(mirrors)inserts.fold=mirrors.makeDetail(T,'mirror-motion',true);
  if(trimDetails)for(const zone of ['door','rear']){
   inserts[zone]=trimDetails.makeDetail(T,zone,true,zone==='rear'?(await sedanModule()).makeTrunkBadges:null);
  }
- if(id==='antenna'||id==='main')inserts.avm=lib.makeBench(T,'avm');
+ if(!job&&(id==='antenna'||id==='main'))inserts.avm=lib.makeBench(T,'avm');
  for(const part of Object.values(inserts)){
   part.root.visible=false;scene.add(part.root);dress(part.root,false);
  }
  let lastZone='';
  function focusZone(){
   const beat=Math.min(4,Math.floor(p*5));
-  const zone=mirrors&&beat===2?'fold':inserts.inventory&&!inspecting&&beat===1?'inventory':switchLib&&beat===3?'window':trimDetails?(beat===2?'door':beat===3?'rear':''):
+  const zone=mirrors&&beat===2?'fold':inserts.inventory&&!inspecting&&beat===1?'inventory':switchLib&&!inspecting&&beat===4?'window':switchLib&&!inspecting&&beat===3&&5*p-3>=.5?'cabin':trimDetails?(beat===2?'door':beat===3?'rear':''):
    inserts.avm&&(beat===0||id==='antenna'&&beat===4)?'avm':'';
   if(zone!==lastZone){
    if(lastZone)inserts[lastZone].root.visible=false;
@@ -445,7 +452,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
   const description=dashRefit?['Center dash trim','Screen · verify support','Screen edge · cable hidden','Indicator above hazard button','Trim fit'][i]:{
    'screws-0':'Four radio fasteners','screws-1':'Upper and lower fasteners',
    'plugs-3':'Harness and antenna examples','main-1':'Example adapter parts',
-   'trial-2':'Vents and hazard switch','reconnect-3':'Driver’s window switch',
+   'trial-2':'Vents and hazard switch','reconnect-3':'Hood, then the screen','reconnect-4':'Driver’s window switch',
    'function-3':'Park and shutdown checks','front-4':'Grille · keep intact',
    'door-2':'Sensor hidden in door','door-3':'Behind the door trim',
    'boot-2':'Connector hidden in sleeve','close-2':'Behind the door trim',
@@ -636,7 +643,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
   const now=frameStart-f.start;
   const limit=({lens:1.24,main:1.48,plugs:1.5,antenna:1.62,usb:1.54,activation:1.43,reverse:1.36,
     checkdrive:1.46,fix:1.44,space:1.29,dimensions:1.24,mats:1.35,permanent:1.59,seams:1.32,corners:1.4,
-    screws:1.48,cover:1.45,trial:1.34,mounted:1.42,function:1.51})[lessonId]||2.08;
+    screws:1.48,cover:1.45,trial:1.34,mounted:1.42,function:1.51,off:1.26,reconnect:1.26})[lessonId]||2.08;
   // Keep the switch and its associated glass visible through the entire hold.
   const paired=lastZone==='window'||folding;
   const tagging=lessonId==='label'&&f.index===3;
@@ -672,6 +679,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
  const showingRemoval=()=>!!removal&&!inspecting&&cabin.show(spoken);
  const mirrorGlass=['Outside mirror glass'],mirrorBody=['Outside mirror housing','Outside mirror fold joint'];
  function viewPose(){
+  if(job)return model.jobView(p,camera.aspect);
   if(showingRemoval())return cabin.view(spoken);
   // Leave room for the nearer bumper at the high-pitch end of the idle orbit.
   if(id==='home')return [47+18*Math.sin(phase),13+2.7*Math.sin(phase*.87),0,.54,0,3.08,5.91];
@@ -691,6 +699,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
   const zone=focusZone();
   const partProgress=Math.min(1,5*p-Math.min(4,Math.floor(5*p)));
   if(zone==='window')inserts.window.windowDemo(partProgress);
+  else if(zone==='cabin')inserts.cabin.startDemo((partProgress-.5)/.5);
   else if(zone==='fold')inserts.fold.update('mirror-motion',partProgress);
   else if(zone)referenceAnimation(zone,inserts[zone],zone==='rear'?.52-.09*smooth(.16,.92,partProgress):zone==='avm'?.02:partProgress,spoken);
   else if(lessonId==='label'&&moving.labelCue)moving.labelCue(Math.min(4,Math.floor(5*p)),partProgress,spoken);
@@ -716,8 +725,10 @@ export async function buildModel(host,lessonId,valid=()=>true){
   const push=pull?(mark?cabin.push(spoken):0):mark?timed||id==='cover'?1:smooth(0,.16,frac)*(1-smooth(.87,1,frac)):0;
   let [a,b,x,y,z,h,w]=locationOnly?referencePose(lessonId,p):viewPose();
   if(zone){
-   [a,b,x,y,z,h,w]=referencePose(zone,zone==='avm'?.04:partProgress);
-   if(zone==='inventory'){
+   if(zone!=='cabin')[a,b,x,y,z,h,w]=referencePose(zone,zone==='avm'?.04:partProgress);
+   if(zone==='cabin'){
+    [a,b,x,y,z,h,w]=lerpPose([-15,11,-2.35,.75,.3,4.7,10.4],[-13,10,-2.75,1.05,.28,5,10.8],smooth(.5,.95,partProgress));
+   }else if(zone==='inventory'){
     [a,b,x,y,z,h,w]=[78+19*smooth(.03,.9,partProgress),37,1.98,.43,.05,2.08,3.67];
    }else if(zone==='window'){
     [a,b,x,y,z,h,w]=[0,0,0,0,0,3.7,5.9];
@@ -727,7 +738,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
     [a,b,x,y,z,h,w]=lerpPose([-19,17,0,0,-.42,5.4,9.2],[-12,12,-1.55,-.18,.48,3.32,5.28],smooth(.06,.87,partProgress));
    }
   }else if(lessonId==='plugs'&&moving.plugView)[a,b,x,y,z,h,w]=moving.plugView(p);
-  if(id==='function'&&!pull&&!inspecting&&spoken>=25.3935&&spoken<31.8){
+  if(id==='function'&&!job&&!pull&&!inspecting&&spoken>=25.3935&&spoken<31.8){
    const focus=1-smooth(26.6,30.4,spoken);
    x=mix(x,-1.55,focus);y=mix(y,.03,focus);
    h=mix(h,2.6,focus);w=mix(w,4.2,focus);
@@ -756,7 +767,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
   // Keep the user's optical zoom, but don't orbit the new shot around a
   // point in the old one. Rebase any drag still in progress at the cut.
   const nextRoot=zone?inserts[zone].root:pull?removal.root:intro<1?contextCar:
-   lessonId==='plugs'&&p>=.60?'rear-connector':model.root;
+   model.root;
   if(shotRoot!==null&&shotRoot!==nextRoot){
    pan3.set(0,0,0);tx=ty=0;
    tap=null;picker.clear();
@@ -767,7 +778,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
   }
   shotRoot=nextRoot;shotPitch=b;
   const phi=(az+a)*rad,alpha=clamp(el+b,-55,89)*rad;
-  if((pull?removal:model).sightline?.(phi,alpha))shadowReady=false;
+  if((zone==='cabin'?inserts.cabin:pull?removal:model).sightline?.(phi,alpha))shadowReady=false;
   if(push&&!pull&&!timed&&id!=='kit'){
    const f=(dash?.36:car?.32:.135)*push;
    x=mix(x,mark.point.x,f);y=mix(y,mark.point.y,f);z=mix(z,mark.point.z,f);
@@ -780,7 +791,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
   const cameraScale=punch;
   if(camera.zoom!==cameraScale||camera.fov!==fov){camera.zoom=cameraScale;camera.fov=fov;camera.updateProjectionMatrix()}
   const safe=usableFrame();
-  if(id==='minus'||id==='park'){
+  if(['minus','park','off','reconnect'].includes(id)){
    camera.userData.noteTop=safe.top;camera.userData.noteBottom=safe.bottom;
   }
   const d=Math.max(h,w/camera.aspect)*.5/Math.tan(camera.fov*rad/2);
@@ -795,10 +806,10 @@ export async function buildModel(host,lessonId,valid=()=>true){
   extras?.(inspecting?1-p:p,camera);
   if(picker.setRoots([zone?inserts[zone].root:pull?removal.root:model.root,zone||pull?null:contextCar])){tap=null;pickContext++;}
   picker.refresh();
-  const subject=zone?inserts[zone]:model;
+  const subject=zone&&zone!=='cabin'?inserts[zone]:model;
   const calibrationLayout=id==='fix'&&(inspecting||beat===2||spoken>=41.16);
-  const freeStanding=zone||ground||calibrationLayout||id==='mount'||detailIds.has(id)||testIds.has(id)||
-    (!dash&&!car&&!pull&&id!=='park'&&id!=='minus')||(id==='plugs'&&p>=.60);
+  const freeStanding=zone&&zone!=='cabin'||ground||calibrationLayout||id==='mount'&&!job||detailIds.has(id)||testIds.has(id)||
+    (!dash&&!car&&!pull&&!['park','minus','off','reconnect'].includes(id))||false;
   const establishing=intro<1&&id!=='park'&&id!=='rear';
   const silhouetteBox=establishing?silhouette(contextCar):
    freeStanding&&intro>=1?silhouette(subject.root):silhouette(subject.frameParts);
@@ -822,6 +833,8 @@ export async function buildModel(host,lessonId,valid=()=>true){
    shadowPose=castPose;shadowTime=castTime;shadowContext=intro;
   }
   renderer.render(scene,camera);
+  // The in-car jobs put their one or two part names on the moving parts.
+  if(job)model.notes?.(host,camera,inspecting||Math.abs(az)>40||Math.abs(el)>34);
   sampleBudget(frameStart,performance.now()-frameStart);
   // The walkthrough's reticle assumes the authored line of sight.
   // After a manual turn it could otherwise point through an opaque panel.
@@ -1145,7 +1158,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
    else if(!dirty&&(p===t||(t>0&&t<1&&Math.abs(p-t)<.00003)))return;
    p=t;dirty=true;if(scrub)redraw();else draw()
   },resize,
- dispose(){dead=true;cancelAnimationFrame(motionFrame);clearTimeout(restoreTimer);observer.disconnect();cancelAnimationFrame(tick);stopEase();clearTimeout(detailTimer);fingers.clear();picker.dispose();delete canvas.dataset.picked;partLabel.remove();partStatus.remove();hand.remove();canvas.oncontextmenu=canvas.ondblclick=canvas.onwheel=canvas.onpointerdown=canvas.onpointermove=canvas.onpointerup=canvas.onkeydown=canvas.onlostpointercapture=canvas.onpointercancel=null;marker.remove();canvas.remove();destroy(scene);renderer.renderLists.dispose();}};
+ dispose(){dead=true;for(const o of host.querySelectorAll('.jobNotes'))o.remove();cancelAnimationFrame(motionFrame);clearTimeout(restoreTimer);observer.disconnect();cancelAnimationFrame(tick);stopEase();clearTimeout(detailTimer);fingers.clear();picker.dispose();delete canvas.dataset.picked;partLabel.remove();partStatus.remove();hand.remove();canvas.oncontextmenu=canvas.ondblclick=canvas.onwheel=canvas.onpointerdown=canvas.onpointermove=canvas.onpointerup=canvas.onkeydown=canvas.onlostpointercapture=canvas.onpointercancel=null;marker.remove();canvas.remove();destroy(scene);renderer.renderLists.dispose();}};
 }
 
 
@@ -1323,7 +1336,7 @@ function establish(scene,model,car,id){
 }
 // These remain operable 3D location studies, including in print. They never
 // enter the unverified disassembly, wiring, fastening or calibration motion.
-const locationSubjects=new Set('off reconnect plugs main antenna avm label front rear door boot mirror permanent close restore space mats dimensions corners seams'.split(' '));
+const locationSubjects=new Set(); // every lesson plays its own scene now
 const groundViews={
  space:[[42,25,0,.60,0,3.9,6.8],[89,73,0,.15,0,5.35,8.5]],
  mats:[[103,54,.70,.34,0,5.2,7.2],[90,79,.78,.22,0,4.65,6.95]],
@@ -1339,22 +1352,11 @@ function referencePose(key,p){
   // Bare outline only. Keep the entire display, vent faces and switch visible.
   return lerpPose([-20,10,0,.85,.45,7.55,10.55],[17,8,0,1,.48,7.1,10.5],smooth(0,.39,p)*(1-smooth(.81,1,p)));
  }
- if(key==='restore'){
-  return lerpPose([21,11,-.6,.08,.15,6.3,9.6],[-13,12,0,1.05,-.22,5.5,8.4],u);
- }
- if(key==='plugs'){
-  // Follow the installed unit, never imply a safe connector travel distance.
-  const approach=lerpPose([12,10,-.28,.57,.4,6.85,8.5],[53,24,.09,1.08,.04,4.7,6.25],smooth(.03,.51,p));
-  return lerpPose(approach,[58,41,.05,1.44,-.28,4.45,5.88],smooth(.49,.89,p));
- }
- if(key==='reconnect'||key==='off')return [key==='off'?6+9*u:19-15*u,9,0,0,0,4.85,7.35];
  if(key==='avm'){
   // Hold on the identified white socket, then pull back to all four landmarks.
   const inspect=smooth(.13,.34,p)*(1-smooth(.67,.88,p));
   return lerpPose([-30+42*u,22-11*u,0,0,-.42,4.85,8.7],[-11,10,-1.89,.28,1.22,2.62,4.42],inspect);
  }
- // The smaller antenna accessories need their own bench framing.
- if(key==='antenna'&&p>=.60&&p<.80)return lerpPose([-9,8,0,-.22,0,3.94,5.74],[9,6,0,-.30,0,3.96,5.82],smooth(.60,.80,p));
  if(key==='label')return p>=.6&&p<.8?[5,6,0,.52,0,5.5,8.1]:[4+7*u,7,0,.13,0,5.24,8.10];
  if(key==='door')return [10*u,9+2*Math.sin(p*Math.PI),0,.04,0,5.08,8.14];
  if(key==='rear')return [12*u,8+2*Math.sin(p*Math.PI),0,-.10*(1-u),0,5.16,8.3];
@@ -1365,12 +1367,7 @@ function referencePose(key,p){
 function referenceAnimation(key,model,p,spoken){
  const u=smooth(.03,.84,p);
  switch(key){
-  case 'off':case 'reconnect':
-   // Locate the sensor on an intact battery without a wrench or a moving clamp.
-   return model.update('minus',p,key==='off'?11.7*smooth(0,.6,p):10-9*smooth(.59,.98,p));
-  case 'plugs':return model.update('plugs',p);
   case 'close':return model.update('close',p,-1);
-  case 'restore':return model.update('look',0,-1);
   case 'door':return model.update(key,.266*smooth(.4,.72,p));
   // Keep the sleeve seated and the hinge context visible. The cutaway starts at .185.
   case 'boot':return model.update(key,.18*u);

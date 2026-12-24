@@ -1,95 +1,69 @@
 <!doctype html>
-<html lang="en" class="sr">
+<html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="robots" content="noindex,nofollow,noarchive">
-  <meta name="referrer" content="no-referrer">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0d0d18">
-  <link rel="icon" href="art/sr-flash.svg" type="image/svg+xml">
-  <title>Altima upgrade | Start here</title>
-  <meta name="description" content="A clear, step-by-step guide to planning, fitting, and checking a Joying screen and 360-degree cameras in a 2025 Altima SR AWD.">
-  <link rel="stylesheet" href="style.css?v=60">
-  <link rel="stylesheet" href="studio.css?v=60">
-  <link rel="stylesheet" href="navigation.css?v=60">
-  <link rel="stylesheet" href="finish.css?v=60">
-  <link rel="stylesheet" href="sr.css?v=60">
-  <link rel="stylesheet" href="evidence.css?v=60">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07080a">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; connect-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Altima SR install guide</title>
+<meta name="description" content="Fit a Joying 13.3-inch screen and four cameras in a 2025 Nissan Altima SR, one step at a time, with a live 3D view.">
+<link rel="icon" href="art/sr-flash.svg?v=61" type="image/svg+xml">
+<link rel="preload" href="DMSansVar.ttf?v=61" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="app.css?v=61">
 </head>
 <body>
-  <header class="site-header">
-    <div class="header-inner">
-      <a id="returnTask" href="#steps"></a>
-      <strong class="pageName" id="pageName"></strong>
-      <a id="backGuide" href="#look" hidden>Guide</a>
-      <span class="header-position" id="headerPosition" hidden></span>
-    </div>
-    <div class="reading-progress" aria-hidden="true"><span id="readingBar"></span></div>
-  </header>
-  <main>
-    <section id="directory" hidden></section>
-    <section id="imageView" hidden></section>
-    <section id="library" hidden>
-      <label class="searchRow"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="stepSearch" type="search" aria-label="Find a step" placeholder="Find a step or part" autocomplete="off" enterkeyhint="search"></label>
-      <nav id="routeResults" aria-label="Guide index"></nav>
-      <nav id="toolResults" aria-label="Tool library" hidden></nav>
-    </section>
-    <div id="welcome" hidden>
-      <div id="home" class="srHome">
-        <section class="srLead" aria-labelledby="projectTitle">
-          <div class="srIntro">
-            <p class="srPlate">2025 &nbsp; / &nbsp; AWD &nbsp; / &nbsp; 2.5 L</p>
-            <h1 id="projectTitle">Altima <em>SR</em></h1>
-            <p class="srSpec">Joying 13.3″ screen · Four new cameras</p>
-          </div>
-          <div id="heroStudio"></div>
-          <div class="srGo">
-            <div class="srReading"><a id="buy60" href="#parts">What to buy <span aria-hidden="true">→</span></a><a id="srScreen" href="#screen">1 · Screen</a><a id="srCameras" href="#cameras">2 · Cameras</a></div>
-            <a id="srResume" href="#look" hidden>Resume last step</a>
-            
-          </div>
-        </section>
-        <div class="srHubLine"><h2>Guide</h2><span id="srCount"></span></div>
-        <nav id="srHub" aria-label="Guide sections"></nav>
-        <details class="srNotes">
-          <summary>More options</summary>
-          <nav class="moreLinks60" aria-label="Installation options"><a id="startBtn" href="#cover">Full install</a><a id="srPrep" href="#prep">Prep checklist</a><a id="srFit" href="#proof0">Fit checklist</a></nav>
-          <nav id="extra43" aria-label="More resources"></nav>
-        <details class="sourceShelf">
-          <summary>Nissan and Metra sources</summary>
-          <p>These show factory features or identify factory parts. They do not show the full Joying install.</p>
-          <ul>
-            <li><a href="https://www.youtube.com/watch?v=_IL6WSR1UJE" rel="noopener noreferrer">Nissan · Front USB ports</a></li>
-            <li><a href="https://www.youtube.com/watch?v=NWoyXH5N8Zg" rel="noopener noreferrer">Nissan · Rear parking sensors</a></li>
-            <li><a href="https://www.nissanusa.com/content/dam/Nissan/us/manuals-and-guides/altima/2025/2025-nissan-altima-owner-manual.pdf#page=227" rel="noopener noreferrer">Nissan · Factory rear camera</a></li>
-            <li><a href="https://metraonline.nyc3.digitaloceanspaces.com/system-assets/485be005b594047a9a6ad2b7e1ad47cfe5f274557e4276e8c61a9843c78dbc6e.pdf#page=2" rel="noopener noreferrer">Metra · 8-inch dash trim and screws</a></li>
-          </ul>
-        </details>
-        </details>
-      </div>
-    </div>
-    <section id="shoppingPanel" hidden></section>
-    <section id="recordsPanel" class="project-status" hidden></section>
-    <section id="finishPanel" class="project-status" hidden></section>
-    <div class="work-area" id="guideArea" hidden>
-      <section class="step-viewer">
-        <div class="viewer-top"><span class="eyebrow" id="phaseLabel"></span><span id="stepCount" hidden></span></div>
-        <div id="stepHost"></div>
-        <nav class="step-navigation" aria-label="Move between steps"><a id="previousStep" href="#home">Back</a><span id="navPosition" hidden></span><a id="nextStep" href="#plan">Next step</a></nav>
-      </section>
-    </div>
-  </main>
-  <footer><p>2025 Altima SR AWD · 8-inch standard audio · Illustrations show concepts only. Use the exact service and kit procedures for physical work.</p></footer>
-  <script src="content.js?v=60"></script>
-  <script src="evidence.js?v=60"></script>
-  <script src="tool-icons.js?v=60"></script>
-  <script src="drawings.js?v=60"></script>
-  <script src="shopping.js?v=60"></script>
-  <script src="motion.js?v=60"></script>
-  <script src="phrases.js?v=60"></script>
-  <script src="walk.js?v=60"></script>
-  <script src="lessons.js?v=60"></script>
-  <script src="player.js?v=60"></script>
-  <script src="guide.js?v=60"></script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></symbol>
+ <symbol id="i-go" viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.500"/></symbol>
+ <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4.5 12h14.500M13 6l6 6-6 6"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><path class="solid" d="M8.400 5.300c0-.9 1-1.500 1.800-1l9.300 6.600c.7.5.7 1.600 0 2.100l-9.300 6.700c-.8.5-1.800 0-1.800-1z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24"><rect class="solid" x="6.200" y="4.600" width="4" height="14.800" rx="1.300"/><rect class="solid" x="13.800" y="4.600" width="4" height="14.800" rx="1.300"/></symbol>
+ <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5.500v13M5.500 12h13"/></symbol>
+ <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5.500 12h13"/></symbol>
+ <symbol id="i-full" viewBox="0 0 24 24"><path d="M9 4.500H4.500V9M15 4.500h4.500V9M9 19.500H4.500V15M15 19.500h4.500V15"/></symbol>
+ <symbol id="i-unfull" viewBox="0 0 24 24"><path d="M4.500 9H9V4.500M19.500 9H15V4.500M4.500 15H9v4.500M19.500 15H15v4.500"/></symbol>
+ <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.500v5h3.200L12 18.800V5.200L7.200 9.500zM15.300 9a4.200 4.200 0 0 1 0 6M17.900 6.400a8 8 0 0 1 0 11.200"/></symbol>
+ <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.500v5h3.200L12 18.800V5.200L7.200 9.500zM15.600 9.600l4.800 4.800M20.400 9.600l-4.800 4.800"/></symbol>
+ <symbol id="i-stop" viewBox="0 0 24 24"><path d="M12 4.200 21 19.600H3z"/><path d="M12 9.800v4.400M12 16.700v.1"/></symbol>
+ <symbol id="i-look" viewBox="0 0 24 24"><path d="M2.800 12S6.200 6 12 6s9.200 6 9.200 6-3.400 6-9.200 6-9.200-6-9.200-6z"/><circle cx="12" cy="12" r="2.700"/></symbol>
+ <symbol id="i-wait" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.400"/><path d="M12 7.400V12l3 1.900"/></symbol>
+ <symbol id="i-out" viewBox="0 0 24 24"><path d="M8 16 17 7M9.500 7H17v7.500"/></symbol>
+ <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9.500 6 6 6-6"/></symbol>
+ <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6.500h11M9 12h11M9 17.500h11M4.400 6.500h.1M4.400 12h.1M4.400 17.500h.1"/></symbol>
+ <symbol id="i-close" viewBox="0 0 24 24"><path d="m6.500 6.500 11 11M17.500 6.500l-11 11"/></symbol>
+ <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.500" y="8.500" width="11" height="11" rx="2.400"/><path d="M15.500 5.200A2 2 0 0 0 14 4.500H6.500a2 2 0 0 0-2 2V14c0 .6.300 1.100.7 1.500"/></symbol>
+ <symbol id="i-find" viewBox="0 0 24 24"><circle cx="10.800" cy="10.800" r="6.300"/><path d="m15.500 15.500 4.700 4.700"/></symbol>
+ <symbol id="i-buy" viewBox="0 0 24 24"><path d="M5.300 8.500h13.400l.9 11.200H4.400zM8.600 11V7.600a3.400 3.400 0 0 1 6.800 0V11"/></symbol>
+ <symbol id="i-prep" viewBox="0 0 24 24"><path d="M8.600 5H6.400A1.400 1.400 0 0 0 5 6.400v12.700c0 .8.600 1.400 1.400 1.400h11.200c.8 0 1.400-.6 1.400-1.400V6.400c0-.8-.6-1.400-1.400-1.400h-2.200M9 3.500h6v3.200H9zM8.800 13.400l2.200 2.200 4.200-4.500"/></symbol>
+ <symbol id="i-screen" viewBox="0 0 24 24"><rect x="3" y="4.800" width="18" height="11.600" rx="1.800"/><path d="M8.200 20h7.600M12 16.600V20"/></symbol>
+ <symbol id="i-cameras" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4.400"/><circle cx="12" cy="12" r="4.400"/><path d="M12 9.600a2.400 2.400 0 0 0-2.400 2.400"/></symbol>
+ <symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 3.400 19.600 7.700v8.600L12 20.600l-7.600-4.300V7.700zM4.700 7.900 12 12l7.300-4.100M12 12v8.300"/></symbol>
+ <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4.500 19.500l1-4.200L16.300 4.500a1.800 1.800 0 0 1 2.500 0l.7.7a1.800 1.800 0 0 1 0 2.500L8.700 18.500zM14.300 6.500l3.200 3.200"/></symbol>
+ <symbol id="i-back2" viewBox="0 0 24 24"><path d="M8.500 5 4.500 9l4 4M5 9h9.500a5 5 0 0 1 0 10H9"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24"><path d="M9.800 14.200 14.200 9.800M11 7.300l1.900-1.900a4 4 0 0 1 5.700 5.700L16.700 13M13 16.700l-1.900 1.900a4 4 0 0 1-5.700-5.700L7.300 11"/></symbol>
+ <symbol id="i-trim" viewBox="0 0 24 24"><path d="m3.600 17.900 9.700-9.700 2.500 2.500-9.700 9.700a1.770 1.770 0 0 1-2.500-2.500zM13.300 8.200l4.800-4.300 2.300.1-.1 2.200-4.500 4.500"/></symbol>
+ <symbol id="i-ratchet" viewBox="0 0 24 24"><circle cx="16.600" cy="7.400" r="3.900"/><circle cx="16.600" cy="7.400" r="1.300"/><path d="m13.700 10.100-9.500 8.300a1.500 1.500 0 1 0 2.100 2.100l8.500-9.600"/></symbol>
+ <symbol id="i-driver" viewBox="0 0 24 24"><path d="m13 11 6.500-6.500M12.200 9.200l2.600 2.600-6.300 7.300a2.500 2.500 0 0 1-3.600-3.600z"/></symbol>
+ <symbol id="i-light" viewBox="0 0 24 24"><path d="M3.500 10h9.300l3.700-2.600h1.700v9.200h-1.700L12.800 14H3.500zM20.700 9.200l1-.6M20.900 12h1.200M20.700 14.800l1 .6M7 12h2"/></symbol>
+ <symbol id="i-tray" viewBox="0 0 24 24"><path d="M3 9.500h18l-2 8.300H5zM8 6.800h.1M12 5.600h.1M15.600 6.900h.1"/></symbol>
+ <symbol id="i-rest" viewBox="0 0 24 24"><rect x="3" y="9.200" width="18" height="4.600" rx="2.300"/><path d="M6 13.800v5M18 13.800v5"/></symbol>
+ <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.400"/><circle cx="12" cy="9.500" r="2.300"/><path d="M11 17.800h2"/></symbol>
+ <symbol id="i-tag" viewBox="0 0 24 24"><path d="M12 4H6.500A2.500 2.500 0 0 0 4 6.500V12l8.300 8.300a1.800 1.800 0 0 0 2.500 0l5.500-5.500a1.800 1.800 0 0 0 0-2.500zM8.300 8.300h.1"/></symbol>
+ <symbol id="i-page" viewBox="0 0 24 24"><path d="M6 3.500h8.500L18.500 8v12.500H6zM14 3.700V8.400h4.300M9 12.500h6.500M9 16h4.500"/></symbol>
+ <symbol id="i-chock" viewBox="0 0 24 24"><path d="M3.500 18.500h17L17.800 7.500h-3.300c-.6 4.300-3.600 7.400-11 8.300z"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24"><rect x="7.500" y="3" width="9" height="18" rx="4.500"/><path d="M12 7.500h.1M12 11.200h.1M12 15h.1"/></symbol>
+ <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13.200" r="7.300"/><path d="M12 9.200v4l2.500 1.700M9.700 3h4.600"/></symbol>
+ <symbol id="i-glasses" viewBox="0 0 24 24"><path d="M3 9.500h18M4 9.500c0 4 1 6 3.500 6s3.500-2 3.500-4c0-.7 2-.7 2 0 0 2 1 4 3.500 4s3.500-2 3.500-6"/></symbol>
+ <symbol id="i-towel" viewBox="0 0 24 24"><path d="M5 6.500c0-1.400.9-2.500 2-2.500h12v13.500H9V6.500a2 2 0 1 0-4 0V20h11v-2.500"/></symbol>
+ <symbol id="i-cable" viewBox="0 0 24 24"><path d="M9 3.500v4M15 3.500v4M6.500 7.500h11v3.300a5.500 5.500 0 0 1-11 0zM12 16.300v4.200"/></symbol>
+ <symbol id="i-measure" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="8" rx="1.600"/><path d="M7 8v3.200M11 8v4.200M15 8v3.200M18.500 8v2.500"/></symbol>
+ <symbol id="i-target" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1.600"/><path class="solid" d="M4.800 4.800H12V12H4.800zM12 12h7.200v7.200H12z"/></symbol>
+</defs></svg>
+<main id="app"><noscript><p style="padding:24px">This guide needs JavaScript. You can still open the <a href="Altima-Install-Guide.pdf?v=61">printable guide</a>.</p></noscript></main>
+<p class="sr" id="live" aria-live="polite"></p>
+<script src="content.js?v=61" defer></script>
+<script src="app.js?v=61" defer></script>
 </body>
 </html>

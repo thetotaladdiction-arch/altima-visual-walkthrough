@@ -216,63 +216,10 @@ export function createPicker(T,camera,onChange=()=>{}){
 
 
 // Narration targets in spoken order. Names refer only to illustrated surfaces.
+// The lessons in parts-jobs.js frame and light their own parts, so they have
+// no entry here: layout kit computer mount main antenna usb.
+// The same holds for cabin-jobs.js: cover screws plugs trial function refit restore.
 const focusNames={
- cover: [
-  ["Trim panel behind the radio"],
-  ["Trim panel behind the radio"],
-  ["Trim panel behind the radio"],
-  ["Trim panel behind the radio"],
-  ["Trim panel behind the radio", "Factory radio", "Factory radio screen"],
- ],
- screws: [
-  ["Left upper radio bolt · 10 mm head", "Right upper radio bolt · 10 mm head", "Left lower radio bolt · 10 mm head", "Right lower radio bolt · 10 mm head"],
-  ["Right upper radio bolt · 10 mm head", "Left upper radio bolt · 10 mm head", "Right lower radio bolt · 10 mm head", "Left lower radio bolt · 10 mm head"],
-  ["10 mm socket", "Padded radio support · example", "Right upper radio bolt · 10 mm head", "Left upper radio bolt · 10 mm head"],
-  ["10 mm socket", "Ratchet", "Factory radio", "Padded radio support · example"],
-  ["Factory radio", "Padded radio support · example"],
- ],
- plugs: [
-  ["Factory radio", "Factory radio screen"],
-  ["Factory radio"],
-  ["Separate padded support · example"],
-  ["Main harness plug · example", "Antenna plug · example"],
-  ["Harness latch · example", "Antenna latch · example"],
- ],
- mount: [
-  ["Display support · example", "13.3-inch replacement display", "Joying JY-UTS23N12 receiver case"],
-  ["Joying JY-UTS23N12 receiver case", "Display support · example"],
-  ["Receiver cooling grille"],
-  ["Display support · example"],
-  ["Joying JY-UTS23N12 receiver case"],
- ],
- trial: [
-  ["13.3-inch replacement display"],
-  ["13.3-inch replacement display"],
-  ["Hazard warning switch", "Left center air vent", "Right center air vent"],
-  ["13.3-inch replacement display"],
-  ["13.3-inch replacement display"],
- ],
- main: [
-  ["POWER harness socket"],
-  ["Vehicle-side connector example", "Receiver-side connector example", "Example decoder, if required"],
-  ["Receiver-side connector example", "Vehicle-side connector example"],
-  ["Functions to verify with Joying"],
-  ["Functions to verify with Joying"],
- ],
- antenna: [
-  ["Radio-ANT socket"],
-  ["Push-in antenna fitting example", "Threaded antenna fitting example"],
-  ["Threaded coupling collar example", "Push-in socket example"],
-  ["GPS antenna example", "External microphone example"],
-  ["Radio-ANT socket"],
- ],
- usb: [
-  ["Front USB and AUX panel"],
-  ["USB-C lead example", "USB-A lead example"],
-  ["External microphone example"],
-  ["USB-C lead example", "USB-A lead example"],
-  ["Front USB and AUX panel", "USB-C 1", "USB-A 2"],
- ],
  avm: [
   ["AVM360 socket"],
   ["AVM360 socket"],
@@ -287,19 +234,19 @@ const focusNames={
   ["Disconnected camera extension example", "LEFT tag at first end", "LEFT tag at second end"],
   ["Example four-way camera breakout", "REAR example ID tag"],
  ],
- reconnect: [
-  ["Negative battery clamp", "12 V battery case"],
-  ["Battery current sensor and connector", "Negative battery clamp"],
-  ["Negative clamp pinch nut", "Negative battery clamp"],
-  ["Window switch", "Door switches"],
-  ["Negative battery clamp"],
+ off: [
+  ["Hood"],
+  ["Negative polarity mark", "Negative battery clamp"],
+  ["10 mm socket", "Negative clamp pinch nut"],
+  ["Negative battery clamp", "Insulating terminal cover"],
+  ["Insulating terminal cover", "Negative battery post"],
  ],
- function: [
-  ["Air bag warning light · example", "Passenger air bag status indicator"],
-  ["Steering wheel controls", "13.3-inch replacement display", "Steering wheel", "Air bag warning light · example"],
-  ["Front USB and AUX panel", "Joying USB direct test", "Bluetooth audio off", "Projection off"],
-  ["Gear selector", "Shutdown comparison", "Driver door open", "Switch off", "Park"],
-  ["Air bag warning light · example", "Passenger air bag status indicator"],
+ reconnect: [
+  ["Ratchet", "Forgotten screwdriver", "12 V battery case"],
+  ["Negative battery clamp"],
+  ["10 mm socket", "Negative clamp pinch nut"],
+  ["Hood", "13.3-inch replacement display"],
+  ["Window switch"],
  ],
  activation: [
   ["Padded camera tray"],

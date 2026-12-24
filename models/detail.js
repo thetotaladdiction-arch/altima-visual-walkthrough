@@ -910,12 +910,12 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
 
     // Small labels, kept inside the frame and drawn on top.
     const tags={
-      where:chip(['Door wiring boot: hinge side, door to body','!Its spot, shape and plug: confirm on your car']),
-      body:chip(['Body side: hinge pillar']),
-      door:chip(['Door side: front edge']),
-      plug:chip(['Example connector: yours may differ','!Plug type and size: confirm on your car']),
-      seat:chip(['Seat both ends, move the door in stages','!Stop at any pull or pinch']),
-      stop:chip(['No approved passage: stop','!Never drill, cut a plug or use a closing seam'])
+      where:chip(['Rubber sleeve']),
+      body:chip(['Body']),
+      door:chip(['Door']),
+      plug:chip(['Factory door plug']),
+      seat:chip(['Both ends stay in']),
+      stop:chip(['Never cut or drill'])
     };
     const toRootPt=new T.Vector3();
     function pin(tag,obj,x,y,z,dx,dy,show){
@@ -1661,13 +1661,13 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
 
     // Small labels, kept inside the frame and drawn on top.
     const tags={
-      example:chip(['Driver door example from 2019–24','!Confirm on your car before removal','!Leave the pressure sensor alone']),
-      check:chip(['Verify both covers and fasteners','!Stop if you cannot verify them']),
-      clips:chip(['Check for more fasteners first','!Clip count and locations may vary']),
-      cables:chip(['Support the panel. Check both cables.','!Confirm the ends and routing']),
-      plug:chip(['Identify the switch plug and its latch','!Leave airbag wiring alone']),
-      barrier:chip(['Keep the moisture barrier sealed','!Shape may vary']),
-      towel:chip(['Rest the panel on a towel'])
+      example:chip(['Door panel']),
+      check:chip(['Two hidden screws']),
+      clips:chip(['About twelve clips']),
+      cables:chip(['Two cables']),
+      plug:chip(['Switch plug']),
+      barrier:chip(['Black sheet stays on']),
+      towel:chip(['Rest it on a towel'])
     };
     const toRootPt=new T.Vector3();
     function pin(tag,obj,x,y,z,dx,dy,show){
@@ -2117,12 +2117,12 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
 
     // Small labels, kept inside the frame and drawn on top.
     const tags={
-      base:chip(['Mirror base and arm','!Wire path and plug spot: confirm on your car']),
-      lamp:chip(['Blind-spot lamp in the inside corner','Nissan manual, p. 301 (PDF 311)','!Confirm the trim on your car']),
-      room:chip(['Example only. Check clearance.','Glass, motor, pivot, wiring, heater if fitted','!Confirm on your car. Never force the glass.']),
-      loose:chip(['Loose camera sample, no mount shown']),
-      slack:chip(['Photograph wire position and slack','!Wire path: confirm on your car']),
-      stop:chip(['No access, room or valid template?','Leave the glass and housing intact','!Never drill from this sketch'])
+      base:chip(['Mirror arm']),
+      lamp:chip(['Blind spot light']),
+      room:chip(['Leave the glass in']),
+      loose:chip(['Round camera']),
+      slack:chip(['Factory wires']),
+      stop:chip(['No hole without the size'])
     };
     const toRootPt=new T.Vector3();
     function pin(tag,obj,x,y,z,dx,dy,show){
@@ -2154,7 +2154,7 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
     // Folding turns the intact housing toward the door. Show direction only.
     const motionView=[.85,.76,.04,-.83,-.53,.10];
     const glassMotion=intact?chip(['Power glass adjustment','Use the door switch before power isolation']):null;
-    const housingMotion=intact?chip(['Housing folds toward the door','Direction shown. Check full travel on your car.']):null;
+    const housingMotion=intact?chip(['Mirror folds']):null;
     if(intact){
       foldPivot.position.copy(armC).add(door.position);
       shell.position.set(0,.273,-.428).sub(foldPivot.position);
@@ -2529,7 +2529,7 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
       }
     }
     const tCam=tag(['Factory camera','above the plate'],[[camera,[0,0,.01]]],-2.35,1.78);
-    const tHinge=tag(['Moving hinge','Route unverified'],[[arms[0],armPts[3]]],-2.38,1.78);
+    const tHinge=tag(['Trunk hinge arm'],[[arms[0],armPts[3]]],-2.38,1.78);
     // Only fade the near quarter panel for a profile of the hinge. The liner stays visible.
     const ghosts=[];
     {
@@ -2544,7 +2544,7 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
     }
     locate=i=>{
       if(i===1)return at(camera,'Factory camera · above the plate',0,0,.01);
-      if(i===3)return at(arms[0],'Moving hinge · no route verified',...armPts[3]);
+      if(i===3)return at(arms[0],'Trunk hinge arm',...armPts[3]);
       return null;
     };
     const deg=pi/180,step=(t,a)=>soften(t,a,a+.025);
@@ -2573,7 +2573,7 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
       stage.scale.setScalar(1);
       root.updateMatrixWorld(true);
       showTag(tCam,1-soften(open,2,7));
-      showTag(tHinge,soften(open,8,15));
+      showTag(tHinge,soften(open,52,66)); // only while the arm can be seen
     };
   } else if(id==='front') {
     // v26 front: the owner's black 2025 Altima SR (2023-2025 facelift), built in metres
@@ -3015,8 +3015,8 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
     }
     locate=i=>{
       if(i===1)return at(radar,'Front radar · confirm on your car',0,0,.02);
-      if(i===2)return at(bracket,'Example only · no mount verified',0,-.1,.03);
-      if(i===3)return at(leadEnd,'Example only · no cable route verified',0,0,0);
+      /* no example camera */
+      /* no example cable */
       return null;
     };
     pose=(q,t,study)=>{
@@ -3040,7 +3040,7 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
       hoodPivot.rotation.x=-.03*travel;
       fan.rotation.z=9*pi*spin;
       const shown=study?soften(q,.3,.4):soften(t,.37,.40);
-      bracket.visible=shown>.02;
+      bracket.visible=false; // no example camera on this car's front
       bracket.scale.setScalar(Math.max(.001,shown));
       stage.rotation.set(.05+.15*xray,-.05-.2*xray-.28*side-(study?.08*q:0),0,'YXZ');
       stage.position.set(.1,-.06-.12*xray,0);

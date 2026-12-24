@@ -1,359 +1,366 @@
 {
  "look": [
-  "Let's start in the driver's seat, with your car parked and the original radio still in place.",
-  "Look for the eight inch screen. You should see a round knob on each side.",
-  "Just below the screen are the air vents. Find the red triangle for the hazard lights, the passenger air bag indicator, and the climate controls.",
-  "Check your equipment list for standard six speaker audio. Take a photo of your own dash, straight on.",
-  "A larger factory screen or a Bose sound system changes the job. If yours is different, stop here."
+  "Sit in the driver’s seat. Nothing comes apart today. Look at the factory screen in the middle of the dash.",
+  "Find two knobs and a CAMERA button. The 8-inch radio has a round knob on each side. The word CAMERA is in the row of buttons below.",
+  "Look just below the screen. You should see two air vents. Between them are the hazard button with its red triangle and the passenger air bag light.",
+  "Check the window sticker or equipment list. It should say SR, all-wheel drive and six speakers, with no Bose. Then take a straight photo of your dash.",
+  "Order nothing if your radio is different. A 7-inch or 12.3-inch screen, or Bose sound, needs other parts. Send Joying the photo first."
  ],
  "baseline": [
-  "First, make a record of what works today. This gives you something to compare with the finished install.",
-  "Park outdoors on level ground. Shift to park and set the parking brake. Clear the passenger seat. Check both air bag lights as described in the radio and controls check. Record when the radio shuts off.",
-  "Try the speakers, calls and steering wheel buttons. Disconnect wireless audio. Test charging and wired data at both front ports.",
-  "Check the locks, windows, mirrors, hazards and trunk. For the original rear view, use the full parked test printed below. Keep the phone put away during that test.",
-  "Write down any faults when you're back in park. Save your notes and photos until the entire job is finished."
+  "Turn the ignition on, engine off. Press START once without touching the brake. The air bag light in the gauges goes out after about 7 seconds.",
+  "Test the sound and your phone. Play three radio stations and make a call. Plug your phone into both front USB ports and write down which one works.",
+  "Press every steering wheel button once. Write down what each one does. Listen for the seat belt chime and the turn signal too.",
+  "Look at the backup picture in R. Trunk closed, parking brake on, wheels chocked, nobody behind the car. Hold the foot brake, shift to R, then go back to P.",
+  "Switch off and open the driver’s door. Note when the screen goes dark. Write down anything that already fails, so you do not blame the new screen later."
  ],
  "plan": [
-  "Plan your space while the car is still intact. Give yourself a way to stop for the day.",
-  "Choose flat, dry ground, away from traffic. Leave room to open both doors, the trunk and the hood.",
-  "Mark the widest points on the ground, including both mirrors. Measure between the marks. Find a stable padded place to rest the radio.",
-  "Use the target drawing to check that all the mats will fit around that same parking spot. Don't move the car during the installation.",
-  "If you can't leave the car safely parked, arrange another ride and a way to put it back together."
+  "Keep one full day free. A shop quoted 4 to 6 hours for the screen. It is your first time, so start in the morning.",
+  "Choose flat, dry ground. Leave room to open the hood, both front doors and the trunk. You need good light and no rain.",
+  "Arrange another ride for that day. The car has no power while you work. If something is missing, it may have to stay parked overnight.",
+  "Do the cameras on another day. A shop quoted 2 to 3 days for them. You can drive in between, once the backup camera shows on the new screen.",
+  "Leave the car parked if it gets late. Keep the battery clamp covered and go on the next day. You can also put the old radio back."
  ],
  "size": [
-  "A paper mock-up can reveal a blocked control before you spend any money.",
-  "Print both pages at actual size. Check each scale bar with a ruler. It should measure ten centimeters. Join the dashed edges.",
-  "With the car off, sit in your usual position. Hold the paper where the screen would sit, clear of the windshield and air bags.",
-  "Reach for both vents and the hazard switch. Check your view of the road, warning lights, shifter and climate controls. Then remove the paper.",
-  "This checks visibility only. The support, real bezel and cables still have to fit. Never use the paper for drilling."
+  "Print both pages at 100 percent. The test bar on each page must be exactly 10 centimeters long. If it is not, print again at actual size.",
+  "Cut both pages out and join them. Tape them edge to edge at the dashed lines. The paper is now as big as the new screen, 310 by 192 millimeters.",
+  "Hold it in front of the old screen. Sit in the driver’s seat with the car off. Center the paper and keep both lower edges level.",
+  "Check what it covers. You should see the road, the gauges and the passenger air bag light. You should reach the vents, hazard button and heater knobs.",
+  "Take the paper away. Never drive with it or mark holes with it. If it covers something you need, ask Joying before you order."
  ],
  "layout": [
-  "Let's separate the parts that come together from the ones you still need to confirm.",
-  "Check the model number on the page. Ask for the display, matching support, cable, fasteners, dashboard frame and vehicle wiring on one itemized quote.",
-  "Match all four new cameras to the kit. Check the mounts, cable lengths, harness, activation and seals.",
-  "Joying can send kit instructions. Get the wiring plan, target layout and measurements before choosing a calibration cloth.",
-  "Wait for the exact part numbers, delivered cost and return terms. You only need one complete set of cameras."
+  "Lay everything on a towel. Do this on a table, before you touch the car. Keep the box and all the bags.",
+  "Find the screen and the radio box. The screen is a thin piece of black glass. The radio box is silver metal with a fan on top and a flat cable.",
+  "Find the two black plastic parts. One is the frame that holds the screen. The other has a wing on each side and covers the gap behind it.",
+  "Find the harness with its small box. It is a bundle of wires with plugs. It joins your car to the radio box, so nothing gets cut.",
+  "Count the small parts. Look for screws, metal brackets, antennas, a microphone and two USB cables. Photograph anything missing or bent and write to Joying the same day."
  ],
  "computer": [
-  "A decoder is a small box that translates signals from the car for your new radio.",
-  "Have Joying identify the decoder, if needed, and the exact vehicle setting. Compare the part label and the instructions.",
-  "Check steering controls and shutdown. Joying cannot confirm data at both factory ports.",
-  "Joying expects the new rear view in reverse. Verify the trigger diagram and test automatic switching.",
-  "Never guess a software setting. If the swap removes your automatic rear view, keep the car parked until it works again."
+  "Look for two car harnesses. Some kits hold two that look the same. The wrong one can blow a fuse.",
+  "Read the label on every white plug. Yours is the one for the factory 8-inch screen. A label with 7 inch or only a year is not enough.",
+  "Ask Joying about the labels and the camera. Send photos of the plugs and the small box. Ask if they fit your car and how many volts the backup camera gets.",
+  "Find three small helpers. Look for a gray antenna adapter with a blue wire, a round yellow camera plug and a square USB adapter.",
+  "Put the other harness far away. Write NO on its bag. Start only after Joying said yes to yours."
  ],
  "tools": [
-  "Organize the workspace so you never need to hold the radio in one hand while unplugging it with the other.",
-  "Set out a plastic trim tool, light, ten millimeter socket, extension, ratchet and matching driver bits. Check the required torque range.",
-  "Add eye protection, wheel chocks, labels and separate trays. Prepare a stable padded support and the camera test supplies.",
-  "Save the service procedures and this guide offline. Take a photo before taking each assembly apart. Keep an exit clear.",
-  "A towel protects the finish, but it can't support the radio by itself. Check the tool cards for more detail."
+  "Lay out the tools for the dash. You need plastic trim tools, a 10 mm socket, a ratchet, a short extension, a Phillips screwdriver and a flashlight.",
+  "Add a magnet, a small bag and a ruler. The magnet on a stick picks up a dropped bolt. The bag keeps the four bolts together, and the ruler measures the dash opening.",
+  "Get two thick towels and painter’s tape. One towel covers the shifter, the other is for the new screen. The tape protects the dash and marks the plugs.",
+  "Put the battery things beside them. Take safety glasses, a dry rubber glove, a strap and two wheel chocks. A small torque wrench helps with the battery nut.",
+  "Save this guide on your phone. The PDF opens without a signal. Charge the phone too, because you need its camera all day."
  ],
  "records": [
-  "The most useful tool here is the correct service information for your own car.",
-  "Check for recalls privately using your vehicle identification number. Resolve any relevant door or air bag issue before starting.",
-  "Get the Nissan procedures for the battery, radio, doors, mirrors and trunk. Save the steps for restoring power and resetting functions.",
-  "Write down both wait times, each fastener's tightening value and its units. Put the source page beside every entry.",
-  "If a value is missing, stop before touching the battery. A similar car's instructions can't confirm your settings."
+  "Look up your car for recalls. The check is free and needs the number at the windshield. If a door or air bag recall is open, see the dealer first.",
+  "Ask the dealer about campaign PD124. Some early 2025 cars could drain the battery while parked. Nissan has a computer update for them.",
+  "Save Metra’s drawing of your dash. Its second page shows the cover behind the screen and the four bolts. The link is under Sources.",
+  "Save Nissan’s battery page. It shows the small 10 mm nut and both waits of 3 minutes. The link is under Sources too.",
+  "Watch one video of the same dash. It shows a 2020 Altima SR. Watch how the cover, the bolts and the plugs come off."
  ],
  "kit": [
-  "Joying includes the frame and harness. Verify the fit before paying.",
-  "Request harness photos. Joying can hold shipment for approval and refund a mismatch before shipping.",
-  "Require data at both front ports and automatic reverse on the new rear camera.",
-  "After delivery, compare the parts with the photos and diagram. Check that the support can hold the radio securely with both hands free.",
-  "Trial problems can qualify for return. Confirm refund terms. Keep the factory radio connected."
+  "Hold the new cover next to the old one. The old one is the black piece behind your screen. The outer edge and both ends must match, but the middle can be taller.",
+  "Ask Joying what holds the radio box. It must never hang on its flat cable. Get a photo, and ask if it needs the metal side brackets of your old radio.",
+  "Measure the radio box with its plugs. Write down how deep it is with the plugs in. You will compare it with the hole in the dash.",
+  "Look for the socket marked AVM360. It is white, on the back of the radio box, and the four cameras need it later. Photograph all names on the back.",
+  "Keep every part as it came. Do not cut, drill or glue anything. Joying only takes back parts that are unchanged."
  ],
  "park": [
-  "Before battery work, confirm your first checklist. This is the first of two separate waits.",
-  "Start at the final work site on dry level ground. Select Park, set the parking brake and chock the wheels. Let the car cool.",
-  "Prepare access, unlock the needed panels and set windows as Nissan specifies for the task. Leave an exit. Secure the hood. Turn ignition fully off and move the key away.",
-  "Put the doors and switches in the state Nissan specifies. Time the entire documented shutdown wait. Repeat it if anything wakes the car.",
-  "This is only the first wait. Leave all plugs connected until the negative clamp is isolated and the second wait has elapsed."
+  "Park on level ground in P. Set the parking brake. Put one wheel chock in front of a wheel and one behind it.",
+  "Photograph your radio settings. Take pictures of the stations, the sound settings, the clock and the gauge settings. They may be gone later.",
+  "Slide both front seats all the way back. Power seats do not move without the battery. Take your tools out of the trunk too.",
+  "Take the metal key out of the fob. It opens the driver’s door when the battery is off. Unlock all the doors now.",
+  "Find the hood release and the rod. The release is low on the driver’s left. The rod that holds the hood goes into the slot on the passenger side."
  ],
  "minus": [
-  "Leave the battery connected while you identify the correct clamp. Find the minus sign, even if the colors look familiar.",
-  "Wear safety glasses. Remove metal jewelry. Keep sparks and flames away. Stay clear of the cooling fan even with the ignition off.",
-  "Find the minus symbol on the case and trace it to the post. Identify the clamp nut separately from the cable sensor.",
-  "Confirm the tool fits the nut and have an insulating cover and restraint ready. Leave the positive cover in place.",
-  "Stop for damaged cables, corrosion, leakage, an unclear symbol or any mismatch with the manual."
+  "Open the hood and only look. The battery is on the driver’s side, behind the air cleaner and beside the brake fluid bottle.",
+  "Find the minus sign. It is molded into the battery next to the post nearer the windshield. The red cover belongs to plus and stays shut.",
+  "Find the small nut on that clamp. It sits at the split end of the clamp, away from the cable. That is the only nut you will loosen.",
+  "Look at the black block beside it. It is a sensor for the battery. It stays on the clamp and stays plugged in.",
+  "Check for leaks and white crust. If you see any, have a shop look at the battery first. If it is clean, close the hood for now."
  ],
  "off": [
-  "Leave the ignition off and the battery connected. Find the battery behind the air cleaner on the driver's side.",
-  "Wear eye protection and remove jewelry. Match the minus sign and the sensor on that cable. Keep the positive cover closed.",
-  "Nissan accessory sheets disagree on clamp torque. Get the exact shutdown wait, release method and torque before touching the clamp.",
-  "The second wait starts only after proper isolation. Use a separate timer and the Nissan value.",
-  "If either wait is unknown, stop. Keep clear of air bag wiring. Wash your hands after handling the battery."
+  "Pull the hood release, turn the car off and close every door. Wait three full minutes so the electronics can go to sleep.",
+  "Put on safety glasses and take off rings and watches. Open the hood. The battery is on the driver’s side, behind the air cleaner. Find the minus sign.",
+  "Fit a 10 mm socket on the minus clamp nut beside the post, not the one by the sensor. Turn it left until the clamp is loose. Keep tools away from the plus side.",
+  "Lift the clamp straight up, off its post. Hold the clamp, not the wires or the sensor. Cover it and tie it back so it cannot touch the post.",
+  "Wait three more minutes before you unplug anything. Keep the key away and leave the car off until the work is finished."
  ],
  "cover": [
-  "The screen comes out with the radio. Leave the glass attached. Start with the trim behind the screen.",
-  "First, finish prep, including power isolation and both Nissan waits. Protect the screen and console. Find the panel between the screen and the windshield.",
-  "Compare its outline to Metra Figure A. Use the panel tool at a confirmed release point. Support the plastic close to the clip.",
-  "Protect the fragile front edge. Release one clip at a time. Ease it clear and account for all four clips before setting it aside.",
-  "Stop if the trim bends, turns white or differs from the drawing. Leave the vents and hazard panel installed."
+  "Lay a thick towel over the shifter. Cover the console too. Put painter’s tape on the dash along the cover, so no tool leaves a mark.",
+  "Lift one outer end a little. The cover is the black piece behind the screen. Use the hooked tool on its outer edge, away from the glass.",
+  "Free the lock at that end. Slide a thin flat plastic tool in beside the lock and lift. Then do the other end the same way.",
+  "Lift the middle straight up. The metal clips let go one by one. Never pry at the thin front edge next to the screen.",
+  "Set the cover aside and count its clips. If a metal clip is missing, find it in the gap with your light before you go on."
  ],
  "screws": [
-  "Count the four fasteners before removing any of them. Two can be hard to see from above.",
-  "Confirm the negative clamp is isolated and both Nissan waits are complete. Find the outer pair, then follow the angled supports inward to the lower pair in Figure B.",
-  "Arrange a secure rest to carry the radio without pressure on the display or shifter. Test socket engagement before turning.",
-  "With the unit supported, remove the four fasteners and store them in the Nissan tray. Keep the unit stable as the last one comes free.",
-  "All four are accounted for. Retrieve any dropped hardware before power returns. Stop if the radio can move unexpectedly."
+  "Shine a light beside the screen. The gap on each side hides two 10 mm bolts. One is high up, the other sits deeper.",
+  "Lay a cloth under each bolt. A dropped bolt lands on the cloth and not inside the dash. Keep the magnet on a stick ready.",
+  "Undo the two lower bolts first. They face you. Use the short extension, so the ratchet cannot hit the glass, and turn left.",
+  "Undo the two upper bolts. They point straight up, so the socket goes on from above. Hold the radio while the last one comes out.",
+  "Put all four bolts in one bag. Write radio on the bag. If one fell, find it now, before you move anything."
  ],
  "plugs": [
-  "The connections are on the back of the original radio, above the two center vents.",
-  "Only after isolation, both waits and removal of all four fasteners, check how far the radio can move without tension.",
-  "Plan a padded support for the radio. You need both hands free to photograph the plugs and their matching sockets.",
-  "Identify the main harness and antenna separately. Photograph each lock. Match its release method to the connector drawing.",
-  "If you cannot see the lock or support the radio, stop. Never pull on wires, force a plug or probe a terminal."
+  "Slide the radio straight toward you. Hold the metal body, not the glass. It comes out about a hand width, with all its plugs still in.",
+  "Tip it face down onto the towel. Photograph the whole back. Then put a numbered piece of tape on every plug and its socket.",
+  "Press each tab and pull the plug. Expect two white plugs, one gray, one pink and one black. Pull the plug body, never the wires.",
+  "Stop if you cannot see a tab. Use more light and look on the other wide side. Leave yellow or orange plugs alone, they are for air bags.",
+  "Put the old radio in a box. Add the old cover. Keep the four bolts out, and the metal side brackets too if Joying asked for them."
  ],
  "mount": [
-  "Look at how the screen, support and radio body relate to one another. The exact holes depend on the frame you receive.",
-  "Match the frame, bracket and radio case to the photos for your exact kit. Separate the kit screws by length and position.",
-  "Assemble in the supplied order. Verify the permitted screw depth and tightening instructions. Keep cooling openings free.",
-  "Check which way the display lead fits, how its latch closes and whether the support allows vertical adjustment.",
-  "Stop for missing dimensions, unmatched holes or screws that bottom out. Never drill the radio or bend brackets to make them fit."
+  "Measure the hole in the dash. Hold a ruler straight in to the first hard part. It must show at least an inch more than the radio box with plugs.",
+  "Slide the tiny white switch toward the card slot. It sits on the radio box’s front, and the slot side means CAN. If a metal plate covers it, unscrew the plate first.",
+  "Lock the flat cable into the radio box. It fits one way only, and the lock at each end must close. Lead its free end through the slot in the frame.",
+  "Fix the radio box as Joying showed you. The fan points up. Use only the screws Joying names, because a long one can damage the box inside.",
+  "Click the screen onto the frame. First plug the flat cable into the middle of its back. Then push near each of the four clips until it clicks."
  ],
  "trial": [
-  "Test the position with power still isolated. The actual view from your seat is what matters.",
-  "With power isolated, fit and latch the display lead as specified. Use the approved mounting points to secure the trial assembly. Keep slack behind the connector.",
-  "Sit normally. Check windshield view, warning indicators, passenger air bag area, vent movement, hazards, screen controls, shifter and climate panel.",
-  "Note the only position that clears everything. With power still isolated, support and remove the trial assembly as needed for wiring. Record which leads came off.",
-  "If no approved position clears every control and the road view, refit the Nissan radio."
+  "Hold the new screen in the opening. The radio box end goes in first, fan up. Put in no bolt yet, and keep one hand on the screen.",
+  "Sit back, look and reach. You should see the road, the gauges and the words PASS AIR BAG. You should reach the hazard button, vents and heater knobs.",
+  "Look behind the screen with a light. The radio box sits in the hole of the old radio. Leave about an inch free above its fan.",
+  "Move the four clips if something is hidden. They sit on the screen’s back with two tiny screws each. Clips lower on the screen make the screen sit higher.",
+  "Take it out and lay it down. Rest it face down on the towel. The back with the sockets must be easy to reach."
  ],
  "main": [
-  "Joying includes a plug-in harness. Verify it matches the eight inch Altima radio.",
-  "On the unpowered bench, identify the vehicle end, receiver end and decoder. Use only one approved adapter system.",
-  "Compare the connector keys, labels and pin diagrams at both ends. Colors alone cannot identify the circuits.",
-  "Confirm power, ground, speakers, steering controls, reverse and the parking brake interlock with the supplier.",
-  "Missing a pin diagram, a decoder setting or a destination for any plug? Stop before connecting power."
+  "Take the harness for the 8-inch radio. Use only the one Joying said yes to. The battery is still off.",
+  "Click in both white car plugs. Push each one into its partner on the harness until it clicks. Then pull gently to check.",
+  "Join the round yellow plug. This one hangs on the new harness and carries the backup picture. It goes into the round yellow socket on the radio box’s back.",
+  "Plug the harness into the radio box. It goes into the wide black socket at one end, the one with the blue fuse. The small box on the harness stays on.",
+  "Photograph the label on that small box. The screen asks for its name at the first start. If a plug does not fit, send Joying a photo and wait."
  ],
  "antenna": [
-  "Look at the antenna connections on the back of the receiver.",
-  "Identify the factory radio lead by its key. Two Metra references name different adapters. Do not order by year alone.",
-  "Compare the actual adapter key and any amplifier power requirement with the supplier's diagram.",
-  "This receiver needs its own navigation antenna and compatible microphone. Keep their cables out of air bag paths.",
-  "If any plug or power lead is uncertain, leave it disconnected. Never force an adapter."
+  "Click the adapter onto the gray plug. The gray plug from the car is for AM and FM radio. It must slide in fully and click.",
+  "Push the adapter into Radio ANT. That is the big round socket on the back of the radio box.",
+  "Join the thin blue wire. It goes to the harness wire for the antenna, or you only hear strong stations. If you are unsure, tape it and ask Joying.",
+  "Screw on the GPS and Wi-Fi leads. Match the names on the gold sockets. Turn them with your fingers only, never with a tool.",
+  "Lay the GPS piece flat behind the screen. The magnet side goes down, under the place of the cover. Keep every wire away from the windshield pillars."
  ],
  "usb": [
-  "Wired data at both original ports is unconfirmed.",
-  "Keep power isolated. Without a documented adapter that retains both ports, stop here. A separate Joying data lead is not a replacement for the factory ports.",
-  "Use the built-in microphone or the specified external microphone. Keep its path clear of air bags, windshield pillars and field of view.",
-  "Secure the leads away from pedals, steering, shifter and seat tracks. Keep the factory microphone connector intact and protected.",
-  "Require a documented route for every cable. If no safe external microphone path is known, use the built-in option if available."
+  "Connect the car’s own front ports. Click the square adapter onto the car’s black plug. Push its other end into a USB port on the radio box.",
+  "Add one USB cable for the glove box. Your phone can use it if a front port stays dead. Let the end drop into the glove box from above, and force nothing.",
+  "Plug in the small microphone. Its socket is marked MIC. Wrap tape once around the base of the plug, then clip the microphone near the gauges.",
+  "Tape bare wire ends and tidy the cables. Nothing may touch the pedals, the shifter, the steering column or the fan. Tie nothing to a yellow or orange plug.",
+  "Set the screen loosely in the opening. It must not fall, and the shifter must move freely. If it wobbles, start two of the four bolts by hand."
  ],
  "avm": [
-  "On the workbench, look for the surround camera input on the replacement receiver.",
-  "Match the port label to the diagram for your delivered receiver. This kit uses four new cameras.",
-  "The supplier describes a twelve pin input on supported units. The pin count alone cannot establish compatibility.",
-  "Get the breakout diagram and activation instructions. Confirm the new Joying rear camera appears automatically in Reverse.",
-  "Leave the camera plugs out until the socket and connections are confirmed."
+  "Do the battery steps again. Both waits of 3 minutes count here too. Then lay towels over the shifter and the console.",
+  "Lift the winged cover off. Raise one outer end with the hooked tool, then the other. Then lift the middle straight up.",
+  "Undo the four bolts and ease the screen out. If the screen hides a bolt, unclip it and keep holding it. Hold the radio box too, and leave all plugs in.",
+  "Push the camera harness into AVM360. Its white plug fits the white socket at the outer corner of the radio box’s back. Leave AR beside it empty.",
+  "Pull out the round yellow plug. It belongs to the old backup camera. Put tape over its metal tip and leave it behind the screen."
  ],
  "label": [
-  "Keep the four camera leads separate on a clear table.",
-  "Use the labels on the supplied breakout, never the cable colors. Separate front and rear from the two mirror channels.",
-  "Left means the driver's side on this car. Right means the passenger side, even when you face the grille.",
-  "Plan matching labels at both ends of each cable. Verify each view in a stationary test before permanent mounting.",
-  "If an image is reversed or appears on the wrong channel, stop. Check the supplier's channel map."
+  "Read the word on each camera lead. The harness ends in four short leads: FRONT, REAR, LEFT and RIGHT. Go by the word, not by the color.",
+  "Tape the same word on each long cable. Write it on both ends. Left is the driver’s side, also when you stand in front of the car.",
+  "Wrap every thin bare wire in tape. Some leads have a thin white wire with a bare tip. Join it to nothing, and give each tip its own tape.",
+  "Join the leads, long cables and cameras. Same word to same word. The small arrows on the round plugs must meet. Push until no gap is left.",
+  "Set the screen loosely in the opening. It must not fall, and the shifter must move freely. Lay the cameras on a towel on the passenger seat."
  ],
  "reconnect": [
-  "Keep the ignition off and the key away. Leave the clamp alone until the restoration procedure is in hand.",
-  "Confirm every required plug, switch, warning light circuit and ground is restored. Clear the battery area of tools.",
-  "Find the exact clamp torque and tightening sequence in Nissan service information. Never estimate by feel.",
-  "After reconnection, follow Nissan's power window initialization and anti-reverse checks. Keep hands clear of the glass.",
-  "If the connection is loose, damaged or uncertain, leave the car off and get qualified help."
+  "Check that every plug is back in and no tools or bare wires are left behind. The car stays off, with the key away from it.",
+  "Put on safety glasses. Take the cover off the minus clamp. Push the clamp fully down onto its post, with the sensor clear.",
+  "Tighten the same nut with the 10 mm socket. Nissan’s sheets say 5 N·m, which is only a light pull. The clamp must not turn by hand.",
+  "Close the hood. Sit in the driver’s seat and turn the ignition on, engine off. Let the screen start and look for new warning lights.",
+  "Try one touch on the driver’s window, the switch marked A. If it will not close by itself, open it past halfway, hold the switch up until it shuts, and keep holding for more than three seconds. Then check the other windows."
  ],
  "function": [
-  "First, clear the passenger seat. When you switch on, the gauge air bag light should go out after about seven seconds. The separate passenger air bag off light should stay lit. Stop if either check fails.",
-  "Check warning lights first. Use only the documented decoder profile. Compare low-volume sound at each corner, A M and F M, navigation, steering controls, voice and calls.",
-  "Turn off wireless audio and projection. Test a known data cable directly at the receiver, then at each factory port. Record charging separately. Verify data on both ports.",
-  "With the vehicle secured in Park, switch off and open the driver's door. Compare radio shutdown with the original. Write down each difference.",
-  "At ignition on the gauge air bag warning should light for about seven seconds, then go out. With the passenger seat clear and empty, its separate air bag off light should stay lit. Stop for abnormal lights and get service."
+  "Check the air bag lights first. The red person with a ball goes out after about 7 seconds, while the belt sign may stay on. With the seat empty, the passenger light stays on.",
+  "Answer the questions on the new screen. For the car, pick the small box’s name, then Nissan, then Altima, also called Teana. For the camera, pick Normal reverse.",
+  "Go through your list. Test the radio, every speaker, the wheel buttons, a call and your phone. Listen for the chime and the turn signal.",
+  "Test Reverse twice, once with music on. Trunk closed, parking brake on, wheels chocked, nobody behind. Hold the foot brake, shift to R, and the backup picture appears by itself.",
+  "Do not drive without a backup picture. If it stays black, open Settings, Display, Reverse Camera and choose Normal reverse. An air bag light in the gauges also means no driving."
  ],
  "activation": [
-  "Get the actual camera app working while the cameras are still loose. Keep these tests short.",
-  "In a short parked session, open the panoramic or three sixty degree app. Use the supplied activation instructions and connect to a trusted network if needed.",
-  "If activation is requested, record only what Joying needs. Turn off while you wait for support. Keep codes and QR images private.",
-  "After activation, open each raw camera feed. Save a private record of the app version, available camera profiles and target layouts.",
-  "All four feeds must be live before any permanent mounting. Loose cameras cannot produce a usable bird's-eye view."
+  "Reconnect the battery. Turn the ignition on, engine off. Then connect the screen to Wi-Fi or to your phone’s hotspot.",
+  "Tell the screen about the new cameras. Open Settings, Display, Reverse Camera. Set Camera Configuration to AVM 360, the format to AHD 1080P25 and the power supply to Often power on.",
+  "Open the app called Bird View. Your cameras show right away. Red words only mean that the app is not unlocked yet.",
+  "Make the square code for Joying. Tap the gear, then System Settings, then Scan code activation. Confirm, and take a photo of the code.",
+  "Send the photo to Joying and nobody else. Ask for the 4-digit setup code too. A person has to answer, so write in the evening, Sunday to Thursday."
  ],
  "lens": [
-  "Here's how to identify a camera without anyone else. Keep all four safely within reach and stay in park.",
-  "In Park, parking brake set and engine off, choose LEFT. Hold the card in front of just the loose left lens without touching it.",
-  "Check that only the expected image darkens and returns promptly when uncovered. Repeat for RIGHT, FRONT and REAR.",
-  "Place a small labeled card in view. Check which way each live image moves. Record any swapped, frozen or inverted feed. Switch off.",
-  "All four labels agree with what you see. If a plug needs changing, isolate power first, then restore it using the full checklist."
+  "Open the page with four small pictures. In Bird View tap the gear, then DVR. The car stays in P with the parking brake on.",
+  "Cover one lens after the other. Only the picture with that name may go dark. Do front, rear, left and right.",
+  "Swap two cables if the names are mixed up. Do the battery steps first. Then swap the two plugs at the harness and cover the lenses again.",
+  "Turn a picture that is back to front. Hold big letters before the front, left and right lens. If they read backward, tap the gear, Image Adjustment and Mirror.",
+  "Wiggle every plug and watch for 20 minutes. The pictures must stay steady. A bad cable is easy to change now and hard to reach later."
  ],
  "reverse": [
-  "This is a stationary test. Read the entire procedure first. Put the phone away before selecting a gear.",
-  "Close the trunk. Clear the entire area. In Park with parking brake set, wheels chocked and engine off, from off press ignition once without pressing the brake for on. Stay seated. Put the phone away.",
-  "Hold the foot brake firmly. At a full stop select reverse only if permitted. Look for the rear picture without touching the screen. Keep braking until back in Park. If Park fails, stay seated, keep both brakes applied and call for help.",
-  "Repeat from music and a side view if available. Check again after a fresh startup. Return to Park and switch off before leaving the seat. Never override the shift lock.",
-  "A loose camera proves switching only. Before driving require a stable, timely live rear view of the actual area behind the car. Restore the factory setup if this fails."
+  "Make sure the car cannot roll. Level ground, parking brake on, both chocks at one wheel. Trunk closed, nobody behind the car, engine off.",
+  "Hold the foot brake and shift to R. The new rear picture must fill the screen by itself. Do not touch the screen.",
+  "Cover the rear camera with your hand. It lies beside you on the passenger seat. The picture must go dark, so you know it is the new one.",
+  "Go back to P and test it again. Try it with music and a map on. Then switch the car off and on and do it once more.",
+  "Go on only when it works every time. The old camera came up by itself, so the car sends the signal. If nothing shows, the setting must say AVM 360."
  ],
  "length": [
-  "A cable can be long enough, but its plug may still be too big. Check both before removing trim.",
-  "While everything is intact, trace four candidate routes with string against the service diagrams. Include the connector bodies, bends, trunk and door movement, slack and access for service.",
-  "Confirm the documented firewall and door passages, protected attachment points and keep-out areas. Compare each string with its labeled cable. Stop for any unknown passage.",
-  "Set window positions as Nissan specifies. Isolate power completely before disconnecting cameras. Mark each disconnected end and keep it clean and dry.",
-  "Do not enter trim or route cables until every path has a documented plan. Recheck actual clearances as panels open. Never disturb air bag paths, restraints, pedals or factory sensor wiring."
+  "Tape each camera up for a first look. Front low in the grille, rear above the plate, sides at the mirrors. Lead the loose cables through open windows.",
+  "Mark the good spots, then take the cameras down. You want mostly ground and only a thin strip of your car. Put nothing on the front badge.",
+  "Lay a string along the rear path. From the plate down the driver’s side: trunk hinge, back seat, door sills, middle of the dash. Never the roof, it holds air bags.",
+  "Measure the other three the same way. Front past the hood latch, sides past the door hinge, then footwell. Each cable needs a foot and a half more than its string.",
+  "Open the trunk and slide both front seats back. For round cameras lower the front windows too. Then do the battery steps, and only then unplug the cameras and long cables."
  ],
  "front": [
-  "Face the grille. Find the Nissan emblem and the S R badge. Leave the bumper intact.",
-  "Find the center emblem, lower opening and bumper. Treat the radar area and its surroundings as protected.",
-  "The front plate bracket holds a license plate. Its screws are not verified camera mounts. Camera and standard bumper covers differ.",
-  "Check for wiring, cooling airflow, sharp edges, moving parts and a sealed route into the cabin.",
-  "Without a verified mount and passage, leave the grille and bumper intact. Never drill near a sensor."
+  "Put nothing on or beside the front badge. The sensor for the automatic brakes sits behind it. Joying’s videos show a camera there, but on other cars.",
+  "Look at the plate holder below the badge. If none is there, two small dimples mark its place. Its upper edge almost touches the badge, so a camera could only sit lower.",
+  "Lift off the black cover behind the grille. Twelve push clips hold it, six at the back and six at the front. Raise each center first, then pull.",
+  "Follow the thin hood cable with a light. It goes from the latch through a rubber plug into the driver’s footwell. The camera cable would take the same way.",
+  "Stop here until Joying has answered. Put the cover back with all twelve clips. Drill nothing and leave the bumper on. A shop can fit this one camera."
  ],
  "rear": [
-  "Stand behind the parked car. Find the factory lens above the plate, beside the trunk opener.",
-  "Keep the lens, release and lamps clear. Do not cover the rear corner radar or bumper sensors, even with clear tape.",
-  "Look up at the liner on the underside of the open trunk lid. Compare it to the matching trim and clip diagram.",
-  "Check the hinge area for pinch points. A safe route needs clearance through the entire arc of the lid.",
-  "If the entry, seal or cable slack is unconfirmed, leave the liner and wiring untouched."
+  "Take the lining off the trunk lid. Pull ten push pins, two rubber bumpers and the pull cup. Unhook the glow handle, then slide the lining down.",
+  "Push out the plate light on the passenger side. Press its catch from inside the lid. Pass the camera’s plug in through that hole, so you drill nothing.",
+  "Tie the cable along the driver’s side hinge arm. Every 4 inches to the factory wires, loose at both ends. Raise and lower the lid ten times, but never let it latch.",
+  "Lead it behind the felt to the back seat. Take out the lower clip of the driver’s side felt and pull the felt back. Keep hands and cable off the two steel rods.",
+  "Bring it out beside the back seat. Pull two levers under the front edge, lift the cushion, then fold the backrest with the trunk knob. Keep the cable behind every belt."
  ],
  "door": [
-  "Find the inner handle, pull cup and window switch panel. Compare the driver and passenger controls separately.",
-  "Check the required glass position before isolating power. Never try to move a power window with the battery disconnected.",
-  "The door contains a side impact pressure sensor. Find its position and the wiring precautions in the service manual.",
-  "Check the trim drawing for the correct side and package. Preserve the water shield and its seal. Keep the lower drain holes open.",
-  "Keep the door assembled until you can verify the release sequence, sensor precautions and cable path."
+  "Skip this with stick-on cameras. Only round side cameras need the door panel off. Do one front door first, with its window down and the battery off.",
+  "Take out two hidden 10 mm screws. One is behind the inside handle, the other in the pull pocket. Each sits under a small cover.",
+  "Pull the bottom edge toward you. About twelve clips let go one by one. Work up both sides, then lift the panel off the window ledge.",
+  "Unhook two cables and the switch plug. Hold the panel close to the door and take a photo first. The driver’s door may have more than one plug.",
+  "Leave the yellow plug alone. It belongs to the side air bag sensor, high at the front edge. The black sheet stays stuck down too."
  ],
  "boot": [
-  "With the front door open, look between its hinge edge and the body.",
-  "Follow the rubber sleeve visually from the door to the body. Leave both sealing lips seated.",
-  "Check the vehicle diagram for a connector block. An intact sleeve does not prove there is room for an extra cable.",
-  "Check the proposed path against the hinge, door check, glass travel and side impact wiring. Protect the water shield.",
-  "Never pierce the sleeve or push a tool through a connector. Stop without an approved passage."
+  "Lift the plates along the door sills. Pull near each clip toward the seat with a small twist, then lift. Pull the rubber door seal off along that edge.",
+  "Take off the side trim left of the pedals. Turn out one plastic fastener by hand. Then pull the trim toward the pedals until its two catches let go.",
+  "Open the way to the middle of the car. Lift the floor piece at the steering column, two clips. Pull the console’s side panel out at its middle, then toward the back seat.",
+  "Lay the rear cable along the factory wires. Go below and behind the yellow air bag plug between the doors. Then behind the hood and fuel door cables, under the carpet edge.",
+  "Never cut the door’s rubber sleeve or drill there. The air bag signal runs through it. Look for a rubber disc a few inches below and ask Joying for the way in."
  ],
  "mirror": [
-  "At the front corner of the door, distinguish the outside mirror from the blind spot light inside the cabin.",
-  "The standard S R mirror and factory surround camera mirror are different assemblies. Do not assume a spare opening.",
-  "Check the glass adjustment range and manual folding arc separately. This trim does not use a mirror turn repeater.",
-  "Check how the proposed cable would enter the door while protecting the seals, window and blind spot indicator.",
-  "Do not pry the glass or drill the housing without the matching procedure and template."
+  "Skip this with stick-on cameras. A round camera sits in the black underside of the mirror. The battery is off and the door panel is off.",
+  "Pull the corner cover into the cabin. Unplug the blind spot light on it, then the white mirror plug below. Leave the yellow plug beside it alone.",
+  "Tape the mirror on, then undo three bolts. The 10 mm bolts are inside the door, one high and two low. Hold the mirror when the last one comes out.",
+  "Cut the hole only with Joying’s size. Work on a table with the painted cap off. Look behind your mark for wires, and try the cutter on scrap first.",
+  "Push the camera in and refit the mirror. Its cable goes out beside the factory cable. Fold the mirror five times, and the cable must stay loose."
  ],
  "fix": [
-  "Check the view before making any permanent change. Use secure, removable fixtures while the car stays parked.",
-  "With power isolated, secure the temporary mounts. Reconnect all four cameras, the harness and display. Restore switches, seals and panels. Check latches and cable slack.",
-  "With ignition off, match the target count and pattern to the app. Center each cloth as shown. Use the specified reference edges and gaps, compare both sides and flatten folds.",
-  "Clear the area. Follow the power restoration checklist. In Park, engine off, verify windows, locks, mirrors and both door indicators. Stop for tension or binding. Check orientation, coverage and markers in all feeds. Switch off before adjustments.",
-  "If a view or marker is missing, stay with temporary mounts. Never drive with loose fixtures or temporary wiring."
+  "Join every cable again, at both ends. The battery is still off. Same word to same word, at the camera and behind the screen. Then tape every joint.",
+  "Tape the loose cameras onto your marks. The rear one sits above the plate on the passenger side, clear of the trunk button and both plate lights.",
+  "Reconnect the battery and open the four pictures. Each one should show mostly ground. The left and right pictures should look like twins.",
+  "Lay a broom on the ground as a guide. It must look level in the picture. If it leans, turn the camera and not the settings.",
+  "Move the doors, the mirrors and the trunk lid. No cable may pull tight or rub. Never drive while a camera is only taped."
  ],
  "permanent": [
-  "Review the four candidate areas from outside the car.",
-  "Keep the front radar area clear. Leave the original rear lens, plate, trunk release and parking sensors unobstructed.",
-  "At both mirrors, confirm the glass and housing can move freely. Verify cable slack at each hinge.",
-  "Check the actual bracket, seal and template against both sides of the panel. A clear test picture does not prove a safe mount.",
-  "An example camera position is never a drill mark. Stop if any template, clearance or sealing detail is missing."
+  "Clean each spot with an alcohol wipe. Let it dry. Work at 60 degrees or warmer, because tape does not hold on cold or dirty paint.",
+  "Press each stick-on camera down hard. Then leave it alone and keep the car dry for 24 hours. That is Nissan’s rule for its own stick-on parts.",
+  "Hang the rear camera on the plate screw. Put its bracket under the top screw on the passenger side, lens toward the middle. No new hole, and the old camera stays.",
+  "Seal the cable at the plate light. Press soft butyl putty around it and click the light back in. Any notch goes into the light’s plastic, never into the car.",
+  "Test with a garden hose the next day. Shut the lid and run water over the lights for 30 seconds. Then open it and feel inside with dry paper."
  ],
  "close": [
-  "Check the dashboard, doors and trunk against your original photos.",
-  "Match the original dash screws and clips to your record. Check that the hazard switch, passenger indicator and vents stay clear.",
-  "At each door, verify water shield seals, lower drains, latch travel and sensor wiring against the service instructions.",
-  "At the trunk, check the liner, latch, release and hinge clearance. Use the documented reassembly order and fastener values.",
-  "Stop for a missing clip, trapped wire, loose panel or blocked exit. Never force trim into place."
+  "Test all pictures and Reverse once more. Use the same safe test as before. If all is good, open the trunk, do the battery steps and cut the tie ends flat.",
+  "Put the trunk lining and the felt back. Hook the glow handle in first. With the lid open, push the latch shut with a screwdriver. The handle must open it.",
+  "Put the back seat and the floor trim back. Lock the backrest, lead the buckles through their slots, click the cushion’s corners down. Then press on the sill plates and rubber door seal.",
+  "Put a door panel back if one is off. Press the black sheet down, then plugs, cables, window ledge, clips, two screws. Try the lock and both handles before shutting the door.",
+  "Close the dash last. Take every tool out and fold spare cable flat, away from the fan. Then the four bolts and the winged cover, as before."
  ],
  "mounted": [
-  "Now test the actual rear view, with the camera secured and the trunk closed.",
-  "In Park, follow the power restoration checklist, including window resets. Check both air bag lights as in the radio and controls check. Both side blind-spot indicators should light briefly at ignition on. Check handles, locks, mirrors, windows and trunk release.",
-  "Watch for binding or cable tension during window and mirror movement. Verify all four live views, including the direction each camera faces. Turn off before placing a target.",
-  "With the area clear, repeat the parked reverse test. Confirm a centered, usable live rear image. Recheck after a fresh startup. Switch off and remove the target.",
-  "Stop for any fault, frozen view, blocked lens or loss of the automatic rear picture. Keep the car parked."
+  "Reconnect the battery and watch the lights. The air bag light goes out after about 7 seconds. The two blind spot lights glow for a few seconds too.",
+  "Open every door from inside and outside. Then try the locks, windows, mirrors and the trunk button. If one touch fails on a window, reset it as before.",
+  "Open the four pictures again. Each one must be steady, level and show its own side of the car.",
+  "Test Reverse with a box behind the car. Put the box on the driver’s side and shut the trunk. In R it must show on the left of the screen.",
+  "Start the engine and read the gauges. No warning light and no front sensor message may stay on. Take chocks and box away, then drive slowly to the setup place."
  ],
  "space": [
-  "Look around the parked car with both mirrors unfolded. The shaded area shows where to inspect, without setting a distance.",
-  "Find a level, evenly lit site with clearance in front, behind and beside both doors.",
-  "Check the kit requirements for floor clearance, tire pressure and vehicle loading. Body width excludes the mirrors.",
-  "Confirm the exact calibration profile in the receiver before planning any target locations.",
-  "If the profile or required clearances are missing, do not start calibration."
+  "Find flat ground of about 33 by 20 feet. The car and the cloths alone cover 26 by 15 feet. No car, pole or bin may stand close to them.",
+  "Pick a dry, cloudy morning. The app needs even light. Sun on one side, hard shadows, puddles and wind all upset it.",
+  "Park straight and set the parking brake. Front wheels straight, mirrors out, trunk empty, doors closed. Wipe all four lenses.",
+  "Lay out what you need. You need the cloths, a tape with centimeters, eight full water bottles, a pen, paper and Joying’s 4-digit code.",
+  "Keep the battery from running low. Lay the cloths and measure with the car off. For the app let the engine run, in P and only outdoors."
  ],
  "mats": [
-  "Compare the two supplier prints. The panels shown here are samples, not a placement plan.",
-  "One has a checkerboard center. The other has a plain center. The outer dimensions alone cannot identify a match.",
-  "The kit excludes the cloth. Confirm the print, quantity, orientation and measuring points with your installed software profile.",
-  "Check for folds, uneven ground, shadows or obstructions in any camera view.",
-  "A product drawing cannot set the spacing. Leave the settings unchanged until the matching instructions are available."
+  "Open the setup page with Joying’s code. It shows pictures of seven cloth sets. Choose the one that looks like yours.",
+  "Lay one long cloth in front, one behind. The long side runs along the bumper. Leave the same small gap at both ends, about 8 inches.",
+  "Center both cloths on the car. Measure from each front tire to the cloth’s corner on its side. Both numbers must match. Do the same at the back.",
+  "Measure both diagonals between the cloths. Front left to rear right, then front right to rear left. If both match, the cloths lie straight.",
+  "Pull out every fold and add the bottles. Put them on the edges, never on a black square. Every square must lie flat and in even light."
  ],
  "dimensions": [
-  "Start with the car's outer edges. Nissan measures the body without mirrors and the length without the front plate bracket.",
-  "The wheelbase runs between the axles. It does not measure the distance between the camera lenses.",
-  "Use the units and both arrow endpoints shown by the installed calibration profile.",
-  "Record the actual values twice and compare them before entering any number.",
-  "Never substitute the car's published dimensions for measurements between targets or camera lenses."
+  "Measure from the front cloth to the back cloth. Write every number down in centimeters. The app takes this one as the length of the car.",
+  "Measure the gaps at the nose and tail. Go from the front cloth to the front bumper, then from the back cloth to the back bumper.",
+  "Measure from mirror to mirror. The app takes that as the width. Then measure from a side camera straight forward to the nose.",
+  "Measure how high each camera sits. Go from the ground straight up to the middle of the lens. Do this for all four.",
+  "Measure everything a second time. Both numbers must match within 1 centimeter. One wrong number can spoil the whole view from above."
  ],
  "corners": [
-  "The sample grid shows why every required intersection must be visible. It does not give a tapping order.",
-  "Match the selected feed to the correct side of the parked car. Check for shadows or folds across the pattern.",
-  "Check the target orientation, corner order and exact intersections in the instructions for that software version.",
-  "If a corner is hidden or distorted, check the physical setup and the lens view before changing anything.",
-  "Do not guess a corner or save an alignment from an example picture."
+  "Check the four pictures first. Each camera must see its whole cloth, without shadow or glare. Sit inside with all doors closed.",
+  "Type in your numbers and start the search. Read each number back once, and fill every box with a red star. The search takes about half a minute.",
+  "Look at the eight crosses in each picture. Every cross must sit exactly on a corner of a black square.",
+  "Move a cross that is off. Choose its number and tap the four arrows. The enlarged picture shows when it sits right. Save after each camera.",
+  "Set all crosses by hand after two failures. First look for a shadow, a fold or a wrong number. By hand it takes 15 to 30 minutes."
  ],
  "seams": [
-  "A seam is where two camera pictures meet. The straight stripe is a visual check, not a calibration target.",
-  "With the car stationary, compare a continuous line on the ground across each image boundary.",
-  "Look for a jump, double image or missing section. Check the individual views against the actual surroundings.",
-  "Compare all four views again after restarting. Follow the kit's validation procedure for any discrepancy.",
-  "If a view is missing, reversed or misleading, keep the car parked. Never rely on the stitched view alone."
+  "Look at all four corners of the car. Lines on the cloths must run straight from one picture into the next. None may jump or double.",
+  "Confirm it, or run the setup again. A big jump means a wrong number or a crooked camera. Use fine tuning only for a last small step.",
+  "Switch the car off and on, then look again. The view from above must look the same as before. If it does not, save it once more.",
+  "Save a copy on a USB stick. The settings can export all numbers. After a reset you load them back and need no cloths.",
+  "Look around the car yourself every time. A wall or a person can look bent or vanish where two pictures meet."
  ],
  "checkdrive": [
-  "Keep the car parked for this entire final review. Compare each result with the notes you made at the beginning.",
-  "Check the cabin, pedals, vents, hood, trunk, fasteners and all latches. In Park outdoors, check warning lights, hazards, windows, locks, mirrors, side indicators and every recorded radio and U S B function.",
-  "Verify shutdown at the driver's door. After a fresh start, check saved settings and the overhead image. Return to Park and switch off. Repeat the engine-off reverse test from a fresh power-up, music and a side view.",
-  "Return to Park and switch off. Remove loose items, tape and tools. Check the area yourself. Keep the brake set and remove chocks only when all checks pass and you are ready to leave.",
-  "Stay parked for a missing rear view, safety warning, unreliable latch, leak, loose part, blocked control or electrical problem. Use troubleshooting or factory restoration."
+  "Go through your list from the first step. Test the sound, the wheel buttons, a call, the lights and the hazard button. Everything must work as it did then.",
+  "Press every pedal and pull both releases. The hood and the fuel door must open as before. Buckle each back seat belt once.",
+  "Test Reverse one last time. Trunk closed, nobody behind the car, foot on the brake. The new rear picture must show within about two seconds.",
+  "Take away tape, tools and chocks. Look under the seats and in the trunk too. Then drive slowly around the block and listen for rattles.",
+  "Feel for water after the first rain. Check the trunk and the front carpet. If something is damp, take the battery clamp off and find the leak first."
  ],
  "fault": [
-  "Stop at the first failed check. Separate a simple connection problem from anything that may have damaged the car.",
-  "Smoke, heat, repeated blown fuses, damaged wiring, leaks or an air bag warning require a stop. Switch off if safe. Leave the car for a hazardous condition and get appropriate help. Do not reapply power.",
-  "Charging alone cannot confirm data. Check the direct lead and the adapter. For sound or control problems check the decoder profile. For a missing view check activation and camera labels.",
-  "If manual rear view works but automatic switching fails, verify the specified reverse source on the diagram. Isolate power before touching any plug. Do not tap unknown wires or bypass a fuse.",
-  "Do not drive until safety functions work. For an unresolved fault, arrange qualified diagnosis or transport. Never erase safety codes as a test."
+  "Switch off and step away if it smokes. Call for help if you see fire. An air bag light that stays on in the gauges means no driving.",
+  "Check the blue fuse if nothing starts. Do the battery steps, then pull it from the black socket. If its metal strip is whole, refit it and push every plug in.",
+  "Check the camera setting if Reverse stays black. Use Normal reverse, or AVM 360 once the four cameras are in. Then do the battery steps and check the yellow plug.",
+  "Check the car choice for wrong wheel buttons. Open Settings, Common, Model and pick the name on the small box’s label. The white switch must stand at CAN.",
+  "Unplug the new harness from the car. Do the battery steps first. If the fault goes away, send Joying a photo and a short video."
  ],
  "restore": [
-  "A return to the factory setup needs the original radio, plugs, fasteners and photos.",
-  "Start with the fault record. If wiring is damaged or a safety system has a fault, arrange qualified service.",
-  "Verify the isolation procedure and both waits before touching wiring. Match each factory plug to its original socket record.",
-  "After power loss the factory rear guide lines can be wrong. Keep parked. Follow Nissan's correction procedure only when safe.",
-  "Keep the vehicle parked until all original safety functions and the rear view have been verified."
+  "Do the battery steps again. Both waits of 3 minutes count here too. Have the old radio, its cover, the four bolts and your photos ready.",
+  "Take the new parts out. Lift off the cover and undo the bolts. If the screen hides one, unclip it and hold it, then slide it all out and unplug the harness and both adapters.",
+  "Plug the old radio in by number. If you moved its metal side brackets, screw them back on first. Push each plug into the socket with the same number.",
+  "Slide the radio in and start four bolts. Turn all four in by hand first, then snug. Press the old cover down until both ends snap in.",
+  "Put the battery clamp back and test. Follow the steps under Reconnect the battery. Check both air bag lights, the sound and Reverse before you drive."
  ],
  "tool-socket": [
-  "A socket has two ends. The fastener fits one end, and the ratchet fits the other.",
-  "Choose a ten millimeter socket for the radio fasteners Metra identifies. Confirm actual fit first.",
-  "Match the ratchet, extension and socket drive sizes. A quarter-inch drive is one option.",
-  "Seat both joints and check that the socket sits squarely and reaches the lower fasteners.",
-  "Do not use socket size as a torque value. Check other fasteners individually."
+  "Click the extension onto the ratchet. Then push the 10 mm socket onto the end. This set fits the radio bolts and the battery nut.",
+  "Push the socket fully over the bolt. It must sit straight and not wobble. A crooked socket slips and damages the head.",
+  "Set the small lever for the direction. The lever is on the back of the ratchet. Left loosens, right tightens.",
+  "Pull slowly with one hand. Hold the socket with your other hand, so the ratchet cannot jump against the glass.",
+  "Take another socket if it slips. The right one says 10 mm on its side. An inch size that looks close is wrong."
  ],
  "tool-bits": [
-  "Choose your tool by the shape of the fastener and the type of trim clip.",
-  "Choose a smooth plastic trim lever. Locate the clip and release direction from the correct drawing.",
-  "Use a fork tool only for a clip designed for it. Support the panel near the retainer.",
-  "Match the screwdriver to the actual head. The tip should seat fully without rocking.",
-  "Stop when plastic bends or the driver slips. Get the correct tool and spare retainers first."
+  "Use plastic tools on all trim. Metal leaves marks. The screwdriver is only for screws.",
+  "Lift an edge with the hooked tool. Then slide the thin flat tool into the gap, close to the clip or lock.",
+  "Move along in small steps. Free one clip, then go to the next. Never pull on the far end of the trim.",
+  "Lift push pins with the forked tool. Raise the small round center first. Then slide the fork under the pin and lift it straight out.",
+  "Choose a Phillips tip that fills the cross. It must not wobble. Push firmly while you turn."
  ],
  "tool-torque": [
-  "Torque means the twisting force used to tighten a fastener. Check the number and the unit together.",
-  "Write down each exact torque and unit from the correct service or kit page. Keep battery, dash and mirror entries distinct.",
-  "Choose a wrench whose calibrated range includes that value. Match the drive and socket.",
-  "Read the units again before setting the tool. Follow the wrench instructions for final tightening.",
-  "Never substitute foot-pounds for inch-pounds. An example from another assembly cannot set your wrench."
+  "Use it only for the battery nut. It clicks when the nut is tight enough. Pulling harder can damage the clamp.",
+  "Get a small one in inch-pounds. A big wrench for wheel nuts starts far too high.",
+  "Set it to 44 inch-pounds. That is Nissan’s 5 N·m, a light pull. Never mix it up with foot-pounds.",
+  "Pull slowly until it clicks. Then stop. One click is enough.",
+  "Tighten by feel without this wrench. Use the short ratchet and a light pull. The clamp must not turn by hand."
  ],
  "tool-safegear": [
-  "Give yourself a safe place to work and a stable place to rest each part.",
-  "Prepare wheel chocks, glasses, light, a timer and a nonconductive clamp cover and restraint.",
-  "Use soft towels and a secure padded rest that can support the radio alone. Keep pedals, air bag areas and exits clear.",
-  "Bring labels, a marker, insulated caps, separate trays, a phone and the service instructions.",
-  "If the parts need a second pair of hands to stay supported, stop until you have a stable setup."
+  "Wear safety glasses at the battery. Take off rings and watches too. Wear the glasses again when you pull clips.",
+  "Put both chocks at one wheel. One goes in front of it, the other behind it. Then the car cannot roll.",
+  "Cover the loose battery clamp. Pull a dry rubber glove over it and tie it back with the strap.",
+  "Use two thick towels. One protects the shifter and console. The other is for the old radio and the new screen.",
+  "Give every job its own bag. Write the name on it. Then no bolt or clip gets lost."
  ],
  "tool-measurekit": [
-  "Prepare these supplies before you lay out the camera targets.",
-  "Pack string, two metric tapes, an inspection mirror, cable labels and a clean lens cloth.",
-  "Use a card to identify one camera at a time. Bring secure temporary fixtures, chalk, soft targets and removable tape.",
-  "Check the specified cloth count, sizes, target pattern and working space. Confirm you can reach each reference with your tapes.",
-  "Keep tape and chalk off the printed targets."
+  "Buy these only for the camera job. The screen needs none of them. Wait until the new screen works.",
+  "Get string and a 25-foot tape. The string shows how long a cable must be. The tape must show centimeters, because the app asks for them.",
+  "Get painter’s tape and alcohol wipes. The tape holds a camera for a test. The wipes clean the paint before a camera is stuck on.",
+  "Get cable ties and cloth tape. Nissan ties its own cables every 4 to 5 inches. Cloth tape stops them from rattling.",
+  "Buy the floor cloths last. The new screen shows the patterns it knows. Full water bottles hold the cloths flat."
  ],
  "tool-holdtools": [
-  "Leave the cutting tools aside until you know exactly how the camera mounts.",
-  "Compare the supplied mount and exact template to the real surface and clearance behind it.",
-  "Verify protection, cable retention, grommets, seals and corrosion treatment for the material.",
-  "Try the temporary mount and test coverage first. Verify the entire cable route and all sensors.",
-  "Never drill a connector, radar area or unverified panel. The lens diameter cannot specify a cutter."
+  "Leave your drill in its box. Stick-on camera holders need no hole. Joying shows them for the side cameras in its newest video.",
+  "Ask Joying for the stick-on side holders. They sit on the door, just below the mirror. A thin strip hides the cable.",
+  "Ask for the front and rear holders. Get a photo of both on a 2025 Altima before you fix anything.",
+  "Wait for the exact hole size. Round cameras need a hole, and some kits bring their own cutter. Drill nothing before Joying sends the size.",
+  "Never drill near the front badge. A sensor for the automatic brakes sits behind it. Leave the grille, the bumpers and the doors whole too."
+ ],
+ "refit": [
+  "Switch the car off. The first test passed, so the screen can go in for good. To unplug anything, do the battery steps again first.",
+  "Look behind the screen with a light. Lay the cables to both sides, away from the fan. No wire may be pinched or bent sharply.",
+  "Put in the four bolts from your bag. Start all by hand, then snug them evenly. If the screen is in the way, unclip it and hold it, never let it hang on its cable.",
+  "Press the new winged cover down. It goes in from above, behind the screen, with its clips pointing down. Push until it sits flat all around.",
+  "Test Reverse once more. Use the same safe test as before. When the backup picture comes up by itself, take the chocks away and you can drive."
  ]
 }

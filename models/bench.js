@@ -62,7 +62,7 @@ export function makeBench(T, id) {
     const soft=new Set([rubber,seam]);
     stage.traverse(o=>{
       const m=o.material;
-      if(!m?.isMeshStandardMaterial||m.transparent||m===glass||m.map||used.has(m)) return;
+      if(!m?.isMeshStandardMaterial||m.transparent||m===glass||m.map||used.has(m)||m.userData.plain) return;
       used.add(m);
       const kind=id==='avm'?'molded':m.userData.felt?'felt':soft.has(m)?'grip':m.metalness>.6?'turned':'molded';
       // v26: realistic shading shows relief plainly, so molded plastic keeps only a fine texture.
@@ -790,6 +790,8 @@ export function makeBench(T, id) {
           markGrey=plastic(0xb4b7ba,.5), bootOrange=plastic(0xe0641c,.68), strapYellow=plastic(0xe7bf2c,.58),
           core=plastic(0x3c4043,.56,.55), floor=plastic(0x060607,1), rodBlack=plastic(0x15161a,.36,.5);
     felt.userData.felt=true;
+    // Smooth moulded surfaces. The shared grain reads as leather this close.
+    for(const m of [lidBlack,caseBlack,bootOrange,capRed,sensorBody,milky,paint,shellPaint])m.userData.plain=m.userData.nativeFinish=true;
     const glowMat=(depthTest=true)=>new T.MeshBasicMaterial({color:0x5fe0bd,transparent:true,opacity:0,depthWrite:false,depthTest,toneMapped:false});
     const B=(p,m,w,h,d,x,y,z,r=.03,rx=0,ry=0,rz=0)=>box(p,m,w,h,d,x,y,z,r,rx,ry,rz);
     const lathe=(p,m,pts,n,x,y,z,rx=0,ry=0,rz=0)=>
@@ -889,10 +891,13 @@ export function makeBench(T, id) {
     B(car,seal,15.2,.1,.12,0,3.57,-6.13,.04);
     B(car,shellPaint,15.8,6.6,.12,0,.2,-6.26,.03);
     B(car,glass,15.0,.04,2.95,0,4.33,-8.28,.02,.4715);
+    // Windshield pillars and the front edge of the roof, so the glass is held.
+    for(const s of [-1,1])B(car,shellPaint,.5,.16,3.2,7.45*s,4.36,-8.3,.06,.4715);
+    B(car,shellPaint,15.4,.3,.7,0,5.07,-9.85,.12,.2);
     // Brake booster, master cylinder and its fluid reservoir (inboard of the
     // battery's rear corner, LDI3652 item 5).
-    round(car,blackBolt,1.15,1.45,3.0,.25,-5.42,half,0,0,1.15,48);
-    round(car,alu,.3,1.3,3.0,.52,-4.1,half,0,0,.26,24);
+    round(car,blackBolt,1.15,1.0,3.0,.25,-5.68,half,0,0,1.15,48);
+    round(car,alu,.3,1.75,3.0,.52,-4.325,half,0,0,.26,24);
     B(car,milky,.82,.95,1.0,3.0,1.48,-4.1,.12);
     round(car,blackBolt,.31,.2,3.0,2.05,-4.1,0,0,0,.29,28);
     B(car,ppGrey,.08,.5,.7,3.42,1.3,-4.1,.02);
@@ -1010,17 +1015,18 @@ export function makeBench(T, id) {
     // Sealed lid (no vent caps, manual p.468) with recessed corner pockets
     // for the posts on the inboard edge: + toward the front, - toward the rear.
     // The - pocket is wider: the clamp ears and nut sit on its near side.
-    B(batteryCase,lidBlack,1.17,.34,1.56,5.29,1.69,-1.77,.04);
-    B(batteryCase,lidBlack,.975,.34,.86,5.3875,1.69,-2.98,.04);
-    B(batteryCase,lidBlack,.58,.34,.70,4.415,1.69,BZ,.04);
-    B(batteryCase,lidBlack,.775,.18,.86,4.5125,1.61,-2.98,.03);
+    // The slab beside the pockets is one piece, so the label lies flat on it.
+    B(batteryCase,lidBlack,.975,.34,2.42,5.3875,1.69,BZ,.04);
+    B(batteryCase,lidBlack,.21,.34,1.32,4.81,1.69,-1.65,.04);
+    B(batteryCase,lidBlack,.58,.34,.50,4.415,1.69,-2.1,.04);
+    B(batteryCase,lidBlack,.785,.18,1.08,4.5175,1.61,-2.87,.03);
     B(batteryCase,lidBlack,.58,.18,.86,4.415,1.61,-1.42,.03);
     B(batteryCase,caseBlack,1.77,.02,2.44,BX,1.53,BZ,.01);
-    B(batteryCase,lidBlack,1.15,.03,1.53,5.29,1.865,-1.775,.012);
-    B(batteryCase,lidBlack,.955,.03,.79,5.3875,1.865,-2.97,.012);
+    B(batteryCase,lidBlack,.92,.03,2.36,5.3875,1.865,BZ,.012);
     // Molded polarity marks beside each pocket (manual p.457/469).
     const markGroup=group(car,5.12,1.86,NZ); pick(markGroup,'Negative polarity mark');
-    B(markGroup,markGrey,.05,.03,.2,0,.012,0,.01);
+    const minusInk=markGrey.clone(); minusInk.emissive.set(0x2fd8b0); minusInk.emissiveIntensity=0;
+    B(markGroup,minusInk,.05,.03,.2,0,.022,0,.01);
     B(car,markGrey,.05,.03,.2,4.98,1.872,PZ,.01);
     B(car,markGrey,.2,.03,.05,4.98,1.872,PZ,.01);
     // Six caution pictograms on the lid (manual p.467).
@@ -1078,8 +1084,10 @@ export function makeBench(T, id) {
     const clamp=group(car,NX,seat,NZ); pick(clamp,'Negative battery clamp');
     clamp.name='Negative terminal and attached current sensor';
     const gap=.3;
-    mesh(clamp,reuse('bay:ring',()=>new T.LatheGeometry([[.16,0],[.166,.012],[.166,.168],[.16,.18],[.096,.18],[.09,.168],[.09,.012],[.096,0],[.16,0]].map(v=>new T.Vector2(...v)),44,half+gap,2*pi-2*gap)),terminal);
-    for(const s of [-1,1])B(clamp,terminal,.31,.18,.045,.235,.09,.0495*s,.012);
+    // The clamp metal can be lit on its own when the voice names it.
+    const clampMetal=terminal.clone(); clampMetal.emissive.set(0x2fd8b0); clampMetal.emissiveIntensity=0;
+    mesh(clamp,reuse('bay:ring',()=>new T.LatheGeometry([[.16,0],[.166,.012],[.166,.168],[.16,.18],[.096,.18],[.09,.168],[.09,.012],[.096,0],[.16,0]].map(v=>new T.Vector2(...v)),44,half+gap,2*pi-2*gap)),clampMetal);
+    for(const s of [-1,1])B(clamp,clampMetal,.31,.18,.045,.235,.09,.0495*s,.012);
     round(clamp,zincBolt,.03,.255,.3,.09,.0475,half,0,0,.03,16);
     hexPart(clamp,zincBolt,.1,.045,.3,.09,-.0945,half,0,0);
     const nut=group(clamp,.3,.09,.109); pick(nut,'Negative clamp pinch nut');
@@ -1088,7 +1096,7 @@ export function makeBench(T, id) {
     for(let i=0;i<3;i++)sleeve(clamp,satin,.032,.026,.012,.3,.09,.146+i*.012,half,0,12);
     // Tongue over the far edge with the sensor's stud and nut, then the
     // sensor body lying fore-aft, its connector on top at the rear end.
-    B(clamp,terminal,.4,.035,.17,-.3,.09,0,.012);
+    B(clamp,clampMetal,.4,.035,.17,-.3,.09,0,.012);
     round(clamp,zincBolt,.028,.14,-.27,.17,0,0,0,0,.028,12);
     hexPart(clamp,zincBolt,.12,.06,-.27,.15,0);
     const currentSensor=pick(group(clamp),'Battery current sensor and connector');
@@ -1138,13 +1146,55 @@ export function makeBench(T, id) {
     flexible(.055,[[NX-.62,seat-.04,NZ-.57],[3.72,1.45,-3.85],[3.58,.8,-3.9],[3.5,0,-3.75],[3.45,-.9,-3.5]]);
     flexible(.022,[[NX-.64,seat+.24,NZ-.38],[3.75,2.08,-3.6],[3.6,1.9,-3.72],[3.52,1.2,-3.7],[3.48,.4,-3.62]]);
     // Insulating boot and restraint strap, fitted once the clamp is clear.
+    const real=id==='off'||id==='reconnect';
     const cover=group(clamp); pick(cover,'Insulating terminal cover');
-    B(cover,bootOrange,.66,.3,.5,.1,.12,0,.12);
-    B(cover,bootOrange,.42,.08,.34,.14,.3,0,.04);
-    const restraint=group(clamp); pick(restraint,'Clamp restraint strap');
-    mesh(restraint,reuse('bay:strap',()=>new T.TorusGeometry(.36,.03,8,36)),strapYellow,.1,.12,0,half,0,0);
-    B(restraint,strapYellow,.07,.7,.12,-.27,-.22,.2,.02,0,0,.25);
-    B(restraint,blackBolt,.12,.1,.14,-.25,.14,.22,.02);
+    // A soft open-bottomed boot: body, rolled lip, neck over the tongue and
+    // three grip ribs. The clamp sits inside it.
+    B(cover,bootOrange,.72,.33,.58,.08,.115,.02,.13);
+    B(cover,bootOrange,.78,.07,.64,.08,-.03,.02,.034);
+    B(cover,bootOrange,.25,.27,.31,-.335,.135,0,.06);
+    for(let i=-1;i<=1;i++)B(cover,bootOrange,.05,.035,.36,.08+.14*i,.285,.02,.017);
+    const restraint=group(real?car:clamp); pick(restraint,'Clamp restraint strap');
+    let wrap=null;
+    if(real){
+      // Hook-and-loop strap. It runs once round the covered clamp and the
+      // wiring behind the battery. The draw range winds it on and off.
+      const w=.36,top=.335,low=-.29,r=.13,path=[],across=[];
+      // Short even pieces, so the bends look smooth and it winds on steadily.
+      const lay=(y,z,a)=>{
+        const p=path[path.length-1],q=p?Math.max(1,Math.round(Math.hypot(y-p[0],z-p[1])/.02)):1;
+        for(let j=1;j<q;j++){path.push([p[0]+(y-p[0])*j/q,p[1]+(z-p[1])*j/q]);across.push(a);}
+        path.push([y,z]);across.push(a);
+      };
+      const corner=(z,y,a0,R=r)=>{for(let k=0;k<=12;k++){const a=a0+k*half/12;lay(y+R*Math.sin(a),z+R*Math.cos(a),a);}};
+      corner(.02+w-r,top-r,0);corner(.02-w+r,top-r,half);corner(.02-w+r,low+r,pi);corner(.02+w-r,low+r,3*half);
+      // The loose end lies flat over its own start.
+      corner(.02+w-r,top-r,0,r+.03);lay(top+.03,.02+w-r-.1,half);
+      const P=[],I=[],hw=.075,th=.014;
+      path.forEach(([y,z],k)=>{
+        const a=across[k],ny=Math.sin(a),nz=Math.cos(a);
+        for(const [sx,sn] of [[-1,1],[1,1],[1,-1],[-1,-1]])P.push(.08+sx*hw,y+sn*th*ny,z+sn*th*nz);
+        if(k)for(let j=0;j<4;j++){const p0=4*(k-1)+j,p1=4*(k-1)+(j+1)%4,q0=p0+4,q1=p1+4;I.push(p0,q0,p1,p1,q0,q1);}
+      });
+      const e=4*(path.length-1);I.push(0,1,2,0,2,3,e,e+2,e+1,e,e+3,e+2);
+      const g=new T.BufferGeometry();
+      g.setAttribute('position',new T.Float32BufferAttribute(P,3));
+      g.setAttribute('uv',new T.Float32BufferAttribute(P.flatMap((v,k)=>k%3?[]:[v,P[k+1]]),2));
+      g.setIndex(I);
+      const flat=g.toNonIndexed();flat.computeVertexNormals();
+      const strapMat=strapYellow.clone();strapMat.side=T.DoubleSide;
+      const band=mesh(restraint,flat,strapMat);moving.add(band);
+      const n=24*(path.length-1);
+      wrap=u=>{restraint.visible=u>.01;flat.setDrawRange(0,u<1?24*Math.round(u*n/24):Infinity);};
+    }else{
+      mesh(restraint,reuse('bay:strap',()=>new T.TorusGeometry(.36,.03,8,36)),strapYellow,.1,.12,0,half,0,0);
+    }
+    if(real){
+      // Engine-room wiring along the back of the battery. Context only.
+      const rear=pick(group(car),'Engine-room wiring · illustration');
+      ribbed(rear,loom,.082,[[6.9,-1.2,-5.5],[6.72,.1,-5.3],[6.4,.85,-4.95],[5.95,1.2,-4.6],[5.2,1.38,-4.34],[4.5,1.4,-4.26],[4.06,1.18,-4.3],[3.86,.5,-4.38],[3.82,-.7,-4.2]],.05,.11);
+      for(const [x,y,z] of [[5.6,1.27,-4.44]])B(rear,pp,.09,.24,.24,x,y,z,.03,0,.25,.2);
+    }
     // Spare boot and strap waiting on the fuse box lid.
     const kit=group(car,7.1,1.68,-1.05);
     B(kit,bootOrange,.66,.3,.5,0,.15,0,.12);
@@ -1263,7 +1313,7 @@ export function makeBench(T, id) {
         // its leader inside the actual panned view, even at high zoom.
         const tall=-2*ndc.copy(c.b).applyMatrix4(camera.matrixWorldInverse).z*span;
         if(tall<=0)continue;
-        c.k=Math.min(2.6,Math.min(target,.94*cw/c.ratio)*tall/(.31*ch));
+        c.k=Math.min(2.6*(c.size||1),Math.min(target*(c.size||1),.94*cw/c.ratio)*tall/(.31*ch));
         c.shift.set(0,0,0);
         toFull(ndc.copy(c.b).project(camera),camera);
         if(Math.abs(ndc.z)>=1)continue;
@@ -1353,7 +1403,7 @@ export function makeBench(T, id) {
     callout('Air cleaner','',car,[5.6,1.7,2.86],[3.6,5.0,4.2],['wide']);
     callout('Hood support rod','Slot on the passenger side (manual p. 201)',car,rodMid.toArray(),[rodMid.x+1.4,rodMid.y+1.6,rodMid.z+.6],['wide'],'rod');
     callout('Cooling fan, behind the radiator','Can start even with the ignition OFF',car,[.9,.55,4.9],[-.6,4.2,4.6],['fan']);
-    if(!park){
+    if(id==='minus'){
       callout('Current sensor','Shape varies',clamp,[-.62,.12,-.02],[-.85,.4,-.95],['battery','clamp']);
       callout('Negative clamp nut','Confirm tool fit',clamp,[.3,.09,.14],[.925,-.24,.19],['clamp']);
       callout('Battery hold-down','Leave in place',car,[6.06,.42,BZ],[6.4,.31,-3.75],['battery'],'tray');
@@ -1380,13 +1430,14 @@ export function makeBench(T, id) {
     // ---- A 10 mm socket on a 1/4-in ratchet (the torque wrench when
     // reconnecting) along the pinch-bolt axis, from the front of the car.
     const holder=group(clamp,.3,.09,.41),drive=group(holder),arm=group(holder);
+    pick(drive,'10 mm socket');
     const socket=driveSocket(drive);
     socket.rotation.x=-half;
     socket.scale.set(.2026,.276,.2026);
     socket.position.z=-.066;
     box(drive,satin,.064,.064,.07,0,0,-.03,.006);
     const body=id==='reconnect'?torqueWrench(arm,3.4,-half):ratchet(arm,2.2);
-    body.scale.setScalar(id==='reconnect'?.78:.585);
+    body.scale.setScalar(id==='reconnect'?.74:.585);
     const lean=-.35;
 
     // ---- Focus targets (studio terminal cues and lesson beats).
@@ -1398,12 +1449,135 @@ export function makeBench(T, id) {
       target(8,plus,'Keep covered',0,2.16,0);
       target(3,nut,'Clamp nut',0,0,.03);
     }
-    if(id==='off'){
-      target(1,nut,'Clamp nut',0,0,.03);
-      target(2,clamp,'Clamp body',0,.18,0);
-      target(3,car,'Negative post',NX,1.96,NZ);
+    // Off and reconnect: the steps on Nissan's own install sheets (1WX32 pages
+    // 6 and 20). Everything below runs on beats, five equal parts, so a new
+    // recording of the voice never moves the action away from its line.
+    let timer=null,turnCue=null,moveCue=null,gapCue=null,nutRing=null,loose=null;
+    const tags={};
+    if(real){
+      kit.visible=false;
+      const cueInk=glowMat(false);
+      const flat=(p,outline,holes=[])=>{
+        const s=new T.Shape(outline.map(v=>new T.Vector2(...v)));
+        const o=mesh(p,new T.ShapeGeometry(s),cueInk);o.renderOrder=7;o.name='Direction';o.material.side=T.DoubleSide;return o;
+      };
+      // A curved arrow beside the tool head, on the side the handle never uses.
+      turnCue=group(clamp,.3,.09,.5);turnCue.userData.pickIgnore=true;
+      {
+        const a0=1.62,a1=3.95,r0=.31,r1=.375,head=.32,pts=[];
+        const right=id==='reconnect',from=right?a1:a0,to=right?a0:a1,dir=right?-1:1;
+        const neck=to-dir*head;
+        for(let k=0;k<=20;k++){const a=from+(neck-from)*k/20;pts.push([r1*Math.cos(a),r1*Math.sin(a)]);}
+        const m=(r0+r1)/2,w=.1;
+        pts.push([(m+w)*Math.cos(neck),(m+w)*Math.sin(neck)],[m*Math.cos(to),m*Math.sin(to)],[(m-w)*Math.cos(neck),(m-w)*Math.sin(neck)]);
+        for(let k=20;k>=0;k--){const a=from+(neck-from)*k/20;pts.push([r0*Math.cos(a),r0*Math.sin(a)]);}
+        flat(turnCue,pts);
+      }
+      const nutRingAt=group(clamp,.3,.09,.14);nutRingAt.userData.pickIgnore=true;
+      nutRing=mesh(nutRingAt,new T.TorusGeometry(.125,.011,8,44),glowMat(false));nutRing.name='Clamp nut ring';nutRing.renderOrder=7;
+      const straight=[[-.03,-.2],[.03,-.2],[.03,.04],[.1,.04],[0,.2],[-.1,.04],[-.03,.04]];
+      moveCue=group(car);moveCue.userData.pickIgnore=true;flat(moveCue,straight);
+      gapCue=group(car);gapCue.userData.pickIgnore=true;
+      flat(gapCue,[[-.42,0],[-.3,.075],[-.3,.022],[.3,.022],[.3,.075],[.42,0],[.3,-.075],[.3,-.022],[-.3,-.022],[-.3,-.075]]);
+      // Loose tools left on the bay, taken away before the clamp goes back on.
+      if(id==='reconnect'){
+        loose=[];
+        const add=(label,at,build)=>{const g=group(car,...at);pick(g,label);build(g);loose.push({g,at});return g;};
+        add('Ratchet',[7.12,1.705,-.42],g=>{
+          const r=group(g,0,.33,0,-half+.13,.16,-.1);ratchet(r,2.2).scale.setScalar(.585);
+          const s=group(r,0,0,-.066);const so=driveSocket(s);so.rotation.x=-half;so.scale.set(.2026,.276,.2026);
+        });
+        add('Forgotten screwdriver',[6.66,1.66,-1.25],g=>{
+          const d=group(g,0,.12,0,half,0,.02);
+          round(d,capRed,.12,.95,0,.42,0,0,0,0,.1,24);
+          for(let k=0;k<6;k++)B(d,ridgeRed,.03,.7,.03,.112*Math.cos(k*pi/3),.42,.112*Math.sin(k*pi/3),.012,0,-k*pi/3,0);
+          round(d,terminal,.035,1.0,0,-.5,0,0,0,0,.035,16);
+        });
+      }
+      // Work light: a soft second lamp from the raised hood. No shadow of its own.
+      const lamp=new T.DirectionalLight(0xfff3e4,.95);lamp.position.set(3.2,6.2,4.8);stage.add(lamp);
+      // The three-minute timer: a guide element at a fixed place on screen.
+      if(id==='off'&&typeof document!=='undefined'){
+        timer=group(stage,-2.16,.2,.7);timer.userData.pickIgnore=true;
+        const plate=document.createElement('canvas');plate.width=plate.height=512;
+        const ctx=plate.getContext('2d'),map=new T.CanvasTexture(plate);
+        map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;
+        const skin=m=>{const c=m.clone();c.depthTest=false;return c;};
+        const put=(o,n)=>{o.renderOrder=n;o.name='Timer';o.castShadow=false;return o;};
+        put(cyl(timer,skin(gun),1.07,.12,0,0,0,72,half),20);
+        put(cyl(timer,skin(ink),1.0,.03,0,0,.06,72,half),21);
+        put(mesh(timer,new T.CircleGeometry(.985,72),new T.MeshBasicMaterial({map,transparent:true,depthTest:false,depthWrite:false,toneMapped:false}),0,0,.085),22);
+        const notes=['Car off, doors closed','Before you unplug a wire'].map(str=>{
+          const tag=decal(timer,2.62,.4,(c,W,H)=>{
+            c.fillStyle='rgba(12,16,20,.94)';rounded(c,2,2,W-4,H-4,60);c.fill();
+            c.strokeStyle='rgba(111,232,203,.75)';c.lineWidth=4;c.stroke();
+            c.fillStyle='#f3f7f7';c.font='600 60px "DM Sans Var","DM Sans",Arial,sans-serif';c.textAlign='center';c.textBaseline='middle';
+            c.fillText(str,W/2,H/2+3,W-60);
+          },0,-1.3,.09,0,0,0,null,256);
+          if(tag){tag.material.depthTest=false;put(tag,23);}
+          return tag;
+        });
+        // Same corner of the picture, facing the viewer, however the view is
+        // turned or zoomed. Units are the lesson's opening frame, 4.85 high
+        // and at least 7.35 wide.
+        const hud=new T.Matrix4(),place=new T.Matrix4();
+        for(const o of timer.children){
+          o.frustumCulled=false;
+          o.onBeforeRender=(r,s,camera)=>{
+            const d=6,u=2*d*Math.tan(camera.fov*pi/360)/camera.zoom/Math.max(4.85,7.35/camera.aspect),k=1.045*u*timer.scale.x;
+            hud.makeScale(k,k,k).setPosition(-2.32*u,.17*u,-d);
+            o.matrixWorld.copy(camera.matrixWorld).multiply(hud).multiply(place.compose(o.position,o.quaternion,o.scale));
+          };
+        }
+        let shown='';
+        timer.set=(size,left,turn)=>{
+          timer.visible=size>.35;timer.scale.setScalar(Math.max(.001,.94*(.6+.4*size)));
+          if(!timer.visible)return;
+          const s=Math.max(0,Math.min(180,Math.ceil(left*36)*5)),key=turn+'/'+s;
+          notes.forEach((n,i)=>{if(n)n.visible=i===turn-1;});
+          if(key===shown)return;shown=key;
+          const done=s===0,C=256;
+          ctx.clearRect(0,0,512,512);
+          const bg=ctx.createRadialGradient(C,190,30,C,C,256);bg.addColorStop(0,'#1d252b');bg.addColorStop(1,'#0b0f13');
+          ctx.fillStyle=bg;ctx.beginPath();ctx.arc(C,C,254,0,2*pi);ctx.fill();
+          ctx.lineWidth=17;ctx.lineCap='butt';
+          for(let k=0;k<36;k++){
+            const a=-half+(k+.5)*2*pi/36,on=done||k<36*(1-s/180);
+            ctx.strokeStyle=on?'#5fe6c2':'#333d45';
+            ctx.beginPath();ctx.arc(C,C,225,a-.062,a+.062);ctx.stroke();
+          }
+          ctx.textAlign='center';ctx.textBaseline='middle';
+          ctx.fillStyle='#ffd27a';ctx.font='700 47px "DM Sans Var",Arial,sans-serif';ctx.fillText('WAIT 3 MIN',C,136);
+          ctx.fillStyle=done?'#7ff0d0':'#ffffff';ctx.font='700 150px "DM Sans Var",Arial,sans-serif';
+          ctx.fillText(Math.floor(s/60)+':'+String(s%60).padStart(2,'0'),C,262);
+          ctx.fillStyle='#b9c6cc';ctx.font='600 42px "DM Sans Var",Arial,sans-serif';
+          if(done){
+            ctx.strokeStyle='#5fe6c2';ctx.lineWidth=15;ctx.lineCap=ctx.lineJoin='round';
+            ctx.beginPath();ctx.moveTo(C-32,378);ctx.lineTo(C-8,402);ctx.lineTo(C+38,350);ctx.stroke();
+          }else{
+            ctx.fillText(turn+' of 2',C-(s<180?26:0),376);
+            // Fast-forward marks: the picture runs quicker than the wait.
+            if(s<180)for(const x of [44,66]){ctx.beginPath();ctx.moveTo(C+x,360);ctx.lineTo(C+x+20,376);ctx.lineTo(C+x,392);ctx.closePath();ctx.fill();}
+          }
+          map.needsUpdate=true;
+        };
+      }
+      const tag=(name,show,size,...args)=>{callout(...args,['steps']);const c=callouts.at(-1);c.show=show;c.size=size;return c;};
+      const between=(a,b,c,d)=>B0=>soften(B0,a,b)*(1-soften(B0,c,d));
+      const spot=[BX,1.95,BZ];
+      for(const c of callouts)c.show=()=>0;
+      if(id==='off'){
+        tag('battery',between(1.46,1.51,1.66,1.71),1,'12 V battery','Driver’s side, behind the air cleaner',car,spot,[BX+.6,6.4,BZ-.6]);
+        tag('cleaner',between(1.46,1.51,1.66,1.71),1,'Air cleaner','',car,[5.6,1.7,2.86],[2.2,3.4,4.6]);
+        tag('flap',between(1.74,1.78,1.86,1.9),.92,'Shield flap, if fitted','Confirm on your car',car,[5.0,2.87,.42],[4.4,2.3,2.2]);
+        tag('tray',between(1.74,1.78,1.86,1.9),.92,'Hold-down: leave alone','Confirm on your car',car,[6.06,.42,BZ],[7.3,.3,-2.3]);
+        tag('sensor',between(1.88,1.92,2.3,2.36),.92,'Sensor: leave alone','Shape: confirm on your car',clamp,[-.62,.12,.25],[-.95,-.2,1.5]);
+        tag('nut',between(2.03,2.07,2.3,2.36),1.15,'10 mm nut','Minus clamp only',clamp,[.3,.09,.13],[-.05,-.15,.75]);
+        tag('plus',between(2.46,2.52,2.96,3.0),.92,'Plus side','Keep tools away',car,[NX+.1,2.16,PZ-.22],[NX+1.2,2.0,PZ+.05]);
+      }else{
+        tag('torque',between(2.37,2.43,2.88,2.94),1.35,'5 N·m','Only a light pull',clamp,[.36,-.04,.45],[1.05,-.15,1.45]);
+      }
     }
-    if(id==='reconnect')target(2,clamp,'Negative clamp',0,.18,0);
 
     // ---- Staged views: open hood, battery, clamp (decimetre focus point,
     // scale in world units per decimetre, turn and tilt in radians).
@@ -1417,9 +1591,24 @@ export function makeBench(T, id) {
     const knots={
       park:[[0,'wide'],[22.65,'wide'],[26.5,'battery']],
       minus:[[0,'wide'],[1.3,'wide'],[3.1,'battery'],[11.9,'battery'],[13.2,'fan'],[14.4,'fan'],[15.9,'battery']],
-      off:[[0,'wide'],[1.6,'wide'],[5.0,'battery'],[9.4,'battery'],[12.4,'clamp'],[19.3,'clamp'],[20.8,'aside'],[28.0,'aside'],[30.0,'battery']],
-      reconnect:[[0,'wide'],[2.0,'wide'],[5.4,'battery'],[18.6,'battery'],[20.3,'aside'],[22.0,'aside'],[23.6,'clamp'],[29.9,'clamp'],[31.2,'battery'],[32.2,'battery'],[34.0,'wide']]
+      // Beats, not seconds: 0 to 5.
+      off:[[0,'wait'],[1.18,'wait'],[1.39,'wide'],[1.67,'wide'],[1.78,'battery'],[1.84,'battery'],[1.93,'mark'],[2.02,'mark'],[2.12,'nut'],[2.36,'nut'],[2.48,'swing'],[3.0,'swing'],[3.1,'lift'],[3.3,'lift'],[3.46,'aside'],[4.0,'aside'],[4.14,'gap']],
+      reconnect:[[0,'wide'],[.08,'wide'],[.3,'check'],[1.0,'check'],[1.12,'aside'],[1.42,'aside'],[1.6,'lift'],[2.0,'lift'],[2.12,'nut'],[2.27,'nut'],[2.4,'swing'],[3.0,'swing'],[3.09,'hood'],[3.2,'hood'],[3.43,'shut']]
     }[id];
+    if(real)Object.assign(views,{
+      wait:{f:[-1.8,3.7,1.4],s:.33,yaw:-.44,pitch:.08,g:'wide'},
+      wide:{f:[.6,3.9,-.4],s:.35,yaw:-.4,pitch:.36,g:'wide'},
+      hood:{f:[.2,4.1,2.4],s:.37,yaw:-.44,pitch:.27,g:'wide'},
+      shut:{f:[.3,3.5,1.6],s:.385,yaw:-.44,pitch:.07,g:'wide'},
+      check:{f:[5.55,1.75,-2.25],s:1.0,yaw:-.5,pitch:.86,g:'battery'},
+      battery:{f:[5.0,1.7,-1.9],s:1.2,yaw:-.86,pitch:.82,g:'battery'},
+      mark:{f:[4.62,1.85,-2.95],s:3.1,yaw:-.5,pitch:.86,g:'clamp'},
+      nut:{f:[4.72,1.87,-2.85],s:4.5,yaw:-.34,pitch:.8,g:'clamp'},
+      swing:{f:[4.7,1.95,-2.42],s:2.75,yaw:-.3,pitch:.78,g:'clamp'},
+      lift:{f:[4.4,2.05,-3.1],s:2.9,yaw:-.5,pitch:.72,g:'clamp'},
+      aside:{f:[4.5,1.85,-3.6],s:2.7,yaw:-.62,pitch:.82,g:'clamp'},
+      gap:{f:[4.02,1.85,-3.55],s:2.35,yaw:-.45,pitch:.84,g:'clamp'}
+    });
     function mixView(a,b,u){
       const s=a.s*Math.pow(b.s/a.s,u);
       const w=Math.abs(b.s-a.s)<1e-6?u:(1-a.s/s)/(1-a.s/b.s);
@@ -1435,7 +1624,125 @@ export function makeBench(T, id) {
     }
     const qTurn=new T.Quaternion(),eFace=new T.Euler(0,0,0,'YXZ');
     let hoodParts=null;
+    // Off and reconnect. t runs 0 to 1 over five equal beats.
+    const PARK=[.05,-.19,-1.18],LIFT=.52;
+    const face3=new T.Euler(-9*pi/180,6*pi/180,0,'YXZ');
+    function setHood(alpha){
+      if(!hoodParts){
+        hoodParts=[];
+        hood.traverse(o=>{if(!o.isMesh)return;o.material=o.material.clone();if(o.material.clearcoat>.9)o.material.envMapIntensity=.5;hoodParts.push(o);});
+      }
+      hood.visible=rod.visible=alpha>0;
+      for(const o of hoodParts){
+        // The raised hood would shade the whole battery corner.
+        o.castShadow=false;
+        const m=o.material,fading=alpha>0&&alpha<1;
+        m.opacity=alpha;
+        if(m.transparent!==fading){m.transparent=fading;m.depthWrite=!fading;m.needsUpdate=true;}
+      }
+    }
+    function poseSteps(t,inspect){
+      const back=id==='reconnect',b=inspect?NaN:t*5;
+      const go=(a,c)=>inspect?0:soften(b,a,c),during=(a,c,d,e)=>go(a,c)*(1-go(d,e));
+      const v=inspect?mixView(views.lift,views.aside,soften(t,.2,.7)):viewAt(b);
+      if(inspect)v.s=2.1;
+      bay.rotation.set(v.pitch,0,0,'YXZ');
+      turn.rotation.set(0,v.yaw,0);
+      car.scale.setScalar(v.s);
+      car.position.set(-v.f[0]*v.s,-v.f[1]*v.s,-v.f[2]*v.s);
+      // Clamp: straight up off the post, back towards the windshield, down.
+      let up,away,cap,tie,loosen=1;
+      if(inspect){up=soften(t,.08,.3);away=soften(t,.3,.6);cap=soften(t,.6,.8);tie=soften(t,.8,.98);}
+      else if(back){tie=1-go(1.1,1.26);cap=1-go(1.24,1.44);away=1-go(1.44,1.68);up=1-go(1.68,1.9);}
+      else{up=go(3.08,3.27);away=go(3.27,3.5);cap=go(3.5,3.72);tie=go(3.72,3.93);loosen=0;}
+      // Tool: down in front of the nut, then straight onto it.
+      const ready=back?during(2.1,2.27,2.86,2.98):during(2.24,2.44,2.9,2.99);
+      const fly=soften(ready,0,.72),seated=soften(ready,.72,1),far=1-fly;
+      holder.visible=!inspect&&ready>.002;
+      holder.scale.setScalar(1);
+      const L0=back?-1.0:-1.01,L1=back?-.5:-.3,strokes=back?3:4;
+      let lean3=back?L1:L0;
+      if(!inspect){
+        const run=Math.max(0,Math.min(strokes,back?(b-2.33)*strokes/.47:(b-2.5)*strokes/.38)),n=Math.min(strokes-1,Math.floor(run)),w=run-n;
+        const pull=soften(w,.04,.58),ret=n<strokes-1?soften(w,.64,.98):0;
+        const k=pull-ret;
+        lean3=back?L1+(L0-L1)*k:L0+(L1-L0)*k;
+        loosen=back?(b>=3?0:1-(n+pull)/strokes):(n+pull)/strokes;
+        turnCue.visible=run>.02&&run<strokes;
+        const cue=turnCue.visible?.55+.45*(pull-soften(w,.6,.8)):0;
+        turnCue.children[0].material.opacity=Math.max(cue,.95*Math.max(during(3.1,3.14,3.24,3.28)*(back?0:1),during(1.7,1.74,1.86,1.9)*(back?1:0),during(4.1,4.2,4.98,5)*(back?0:1)));
+      }else turnCue.visible=false;
+      const turned=(L1-L0)*strokes*loosen;
+      arm.rotation.z=lean3;
+      drive.rotation.z=turned;
+      nut.rotation.z=pi/6+turned;
+      nut.position.z=.109+.026*loosen;
+      holder.position.set(.3+(back?.2:2.1)*far*far,.09+1.25*far,.41+.026*loosen+.16*(1-seated));
+      const dx=PARK[0]*away,dy=LIFT*up*(1-soften(away,.55,1))+PARK[1]*soften(away,.55,1),dz=PARK[2]*away;
+      clamp.position.set(NX+dx,seat+dy,NZ+dz);
+      for(const bend of flex)bend(dx,dy,dz);
+      cover.visible=cap>.002;
+      const off3=1-cap;
+      cover.position.set(1.5*off3*off3,1.6*off3,.35*off3*off3);
+      restraint.position.set(NX+PARK[0],seat+PARK[1],NZ+PARK[2]);
+      wrap(tie);
+      // Named parts light up as the voice reaches them.
+      const lit=back?0:during(1.8,1.87,1.985,2.0);
+      minusInk.emissiveIntensity=.95*lit;
+      clampMetal.emissiveIntensity=.42*Math.max(lit,back?during(1.86,1.92,1.97,2.0):0);
+      traceGlow.opacity=.95*lit;
+      markRing.visible=lit>.01;
+      trace.visible=lit>.01&&go(1.86,1.94)>0;
+      trace.geometry.setDrawRange(0,72*Math.ceil(40*go(1.86,1.95)));
+      postRing.visible=false;
+      labelGlow.opacity=0;labelCue.visible=false;fanGlow.opacity=0;fanCue.visible=false;
+      // Direction arrows face the viewer.
+      eFace.copy(face3);clock.quaternion.setFromEuler(eFace);clock.visible=false;
+      qTurn.copy(bay.quaternion).multiply(turn.quaternion).invert().multiply(clock.quaternion);
+      const lifting=back?0:during(3.1,3.14,3.24,3.28),lowering=back?during(1.7,1.74,1.86,1.9):0;
+      moveCue.visible=lifting+lowering>.01;
+      moveCue.position.set(NX+.6,seat+dy+.3,NZ+dz-.05);
+      moveCue.quaternion.copy(qTurn);
+      if(lowering>0)moveCue.rotateZ(pi);
+      gapCue.visible=!back&&during(4.1,4.2,4.98,5)>.01;
+      gapCue.position.set(NX+.02,1.98,NZ-.42);
+      gapCue.rotation.set(-half,0,half);
+      if(timer){
+        const first=1-go(1.0,1.05),second=go(4.0,4.05);
+        timer.quaternion.setFromEuler(face3);
+        if(inspect)timer.set(0,1,1);
+        else if(b<2)timer.set(first,1-Math.max(0,Math.min(1,(b-.16)/.7)),1);
+        else timer.set(second,1-Math.max(0,Math.min(1,(b-4.24)/.62)),2);
+      }
+      if(loose)loose.forEach(({g,at:[x,y,z]},i)=>{
+        const o=go(.52+.16*i,.74+.16*i);
+        g.visible=!inspect&&b<.99&&o<.999;
+        g.position.set(x+3.4*o*o*o,y+4.2*o,z+1.2*o);
+      });
+      nutRing.visible=!back&&during(2.02,2.06,2.28,2.34)>.01;
+      nutRing.material.opacity=back?0:.95*during(2.02,2.06,2.28,2.34);
+      flap.rotation.x=2.72*(back?1-go(3.05,3.17):inspect?1:go(1.41,1.5));
+      // Disconnect: the release pops the hood, it stays down for the first wait,
+      // then it opens and the rod holds it. Reconnect: the same, backwards.
+      const POP=1.7*pi/180;
+      const stow=back?go(3.11,3.19):1-go(1.38,1.45),lower=go(3.18,3.37),drop=go(3.39,3.42);
+      hood.rotation.set(-(back?OPEN+(HELD-OPEN)*lower+(CLOSED-HELD)*drop:CLOSED+POP*go(.08,.1)+(OPEN-CLOSED-POP)*go(1.24,1.4)),0,0);
+      rod.quaternion.slerpQuaternions(propped,stowed,stow);
+      setHood(inspect?0:soften(v.g.wide||0,.06,.84));
+      for(const c of callouts){
+        const w=inspect?0:c.show(b),on=w>.02;
+        c.on=on;
+        c.card.visible=c.stem.visible=c.dot.visible=on;
+        c.card.quaternion.copy(qTurn);
+        c.card.scale.setScalar(.31/v.s);
+        c.stem.scale.x=c.stem.scale.z=.0085/v.s;
+        c.dot.scale.setScalar(.022/v.s);
+        c.line.opacity=.85*w;
+        if(c.tag)c.tag.material.opacity=w;
+      }
+    }
     pose=(t,inspect)=>{
+      if(real)return poseSteps(t,inspect);
       const back=id==='reconnect',minus=id==='minus';
       const sec=inspect?NaN:talking()?seconds:t*END;
       const timed=Number.isFinite(sec);
@@ -2092,8 +2399,8 @@ export function makeBench(T, id) {
       target(1,four,'Rear lead',.55,delta(1)+.198,.02);
       target(2,four,'Driver side',.55,delta(2)+.198,.02);
     }
-    const direction=showKit?null:card(four,['LEFT · DRIVER SIDE   |   RIGHT · PASSENGER SIDE'],3.15,.30,.08,-1.55,.16,768);
-    const mismatch=showKit?null:card(four,['STOP IF A VIEW DOES NOT MATCH'],2.92,.34,.04,-1.55,.16,512);
+    const direction=null;
+    const mismatch=null;
     // A separate tagging example shows one continuous, disconnected extension.
     // Keep the plug faces turned away: these silhouettes establish no pinout,
     // physical keying, cable length or color-to-channel assignment.
@@ -2109,7 +2416,7 @@ export function makeBench(T, id) {
         mesh(end,reuse('loose-label-boot',()=>turnedGeo([[.066,-.17],[.068,-.13],[.102,-.055],[.117,.025],[.117,.17],[.105,.184],[0,.184]],40)),boot);
         for(let j=0;j<3;j++)sleeve(end,jacket,.078+.007*j,.062,.014,0,-.124+.028*j,0);
       }
-      const heading=card(demo,['DISCONNECTED LEAD EXAMPLE'],3.26,.27,0,-.99,.032,640);
+      const heading=null;
       if(heading)heading.userData.pickIgnore=true;
       const flags=[-1,1].map((s,i)=>{
         const anchor=pick(group(demo,s*1.51,.49,.045),i?'LEFT tag at second end':'LEFT tag at first end');
@@ -2453,7 +2760,6 @@ export function makeBench(T, id) {
       const socket=group(holder,-2.55,0,0,pi); pick(socket,'Drive socket');
       socket.scale.setScalar(.9);
       driveSocket(socket,true);
-      text(stage,'CHECK UNITS',2.056,.441,1.15,-1.55,.83,sea);
       target(1,wrench,'Wrench scale',.115,1.81,0);
       target(2,socket,'Drive socket',.41,.46,0);
       target(3,wrench,'Scale pointer',.12,2.15,0);
@@ -2703,7 +3009,6 @@ export function makeBench(T, id) {
     sleeve(roll,core,.26,.22,.25,0,0,0,0,0,40);
     const card=group(stage,-.848,1.004,-.414,.051,-.204,.072); pick(card,'Opaque camera test card');
     box(card,slate,1.846,1.112,.045,0,0,0,.021);
-    text(card,'CARD',1.279,.418,0,0,.03,null,frost);
     target(1,tapes[0].tape,'Metric tape',.523,0,.051);
     target(2,card,'Opaque card',-.542,.303,.025);
     target(3,tapes[0].hook,'Tape hook',0,-.059,.144);

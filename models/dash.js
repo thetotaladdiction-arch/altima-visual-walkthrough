@@ -120,14 +120,28 @@ function makeWindowDemo(T){
     const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
     return {map,c:canvas.getContext('2d'),w,h};
   };
-  const glass=texture(640,448);
-  const tint=glass.c.createLinearGradient(0,0,185,448);
-  for(const [n,color] of [[0,'#bfebf7'],[.26,'#799eaf'],[.68,'#3f6274'],[1,'#1c3443']])tint.addColorStop(n,color);
-  glass.c.fillStyle=tint;glass.c.fillRect(0,0,640,448);
-  glass.c.fillStyle='rgba(238,250,255,.17)';
-  glass.c.transform(1,0,-.65,1,0,0);
-  for(const [x,w] of [[285,100],[401,23],[640,51]])glass.c.fillRect(x,0,w,448);
-  const shader=ink(0xffffff);shader.map=glass.map;
+  // A parked car: the garage wall outside never moves, only the glass does.
+  const outside=texture(640,448);
+  {
+    const c=outside.c,wall=c.createLinearGradient(0,0,0,448);
+    wall.addColorStop(0,'#cfd6d6');wall.addColorStop(1,'#a7b0b1');
+    c.fillStyle=wall;c.fillRect(0,0,640,448);
+    c.strokeStyle='rgba(84,96,99,.42)';c.lineWidth=4;
+    for(let row=0;row<8;row++){
+      const y=row*58+6;c.beginPath();c.moveTo(0,y);c.lineTo(640,y);c.stroke();
+      for(let x=row%2?64:0;x<700;x+=128){c.beginPath();c.moveTo(x,y);c.lineTo(x,y+58);c.stroke();}
+    }
+    c.fillStyle='#5b6a70';c.fillRect(392,250,190,14);c.fillRect(410,264,10,30);c.fillRect(554,264,10,30);
+    for(const [x,w,h,k] of [[408,44,62,'#b9502f'],[462,38,84,'#33617a'],[510,52,48,'#d3a53a']]){c.fillStyle=k;c.fillRect(x,250-h,w,h);}
+    outside.map.needsUpdate=true;
+    const back=ink(0xffffff);back.map=outside.map;
+    mesh(frame,new T.PlaneGeometry(1.80,1.22),back,0,0,.0135);
+  }
+  const glass=texture(64,448);
+  const tint=glass.c.createLinearGradient(0,0,0,448);
+  for(const [n,color] of [[0,'rgba(58,104,124,.60)'],[1,'rgba(24,52,68,.80)']])tint.addColorStop(n,color);
+  glass.c.fillStyle=tint;glass.c.fillRect(0,0,64,448);
+  const shader=ink(0xffffff);shader.map=glass.map;shader.transparent=true;shader.depthWrite=false;
   const sheet=mesh(pane,new T.PlaneGeometry(1.71,1.16),shader,0,0,.016);
   const upper=plate(pane,mint,0,.58,.024,1.713,.027,.012,.009,.003);
   plate(frame,nylon,0,-.635,.053,2.04,.112,.132,.045,.014);
@@ -139,12 +153,12 @@ function makeWindowDemo(T){
   flat.map=legend.map;flat.transparent=true;flat.depthWrite=false;
   identifyPart(mesh(root,new T.PlaneGeometry(5.14,1.044),flat,0,-.967,.03),false);
   const lines=[
-    ['Only if AUTO close fails','Ignition ON · Keep opening clear'],
-    ['Push down','Open more than halfway'],
-    ['Pull up and hold','Keep clear until fully closed'],
-    ['Keep holding up','Over 3 seconds after closing'],
-    ['Release the switch','Then check AUTO operation'],
-    ['Check AUTO down','Second detent, then release']
+    ['Press all the way down','The window opens by itself'],
+    ['Pull all the way up','It should close by itself'],
+    ['Will not close by itself?','Open it more than halfway'],
+    ['Hold the switch up','Keep hands clear of the glass'],
+    ['Keep holding','More than 3 seconds after it shuts'],
+    ['Let go','Then test one touch again']
   ];
   let prior=-1;
   function show(i){
@@ -158,32 +172,33 @@ function makeWindowDemo(T){
     map.needsUpdate=true;
   }
   function windowDemo(progress){
-    // At normal speed cue 3 runs from 21.8061 to 30.2190. Keep the switch
-    // raised continuously for four seconds AFTER the simulated full closure.
-    // Use a separate second-detent tap only for the automatic operation check.
-    const s=Math.max(0,Math.min(1,progress))*8.4129;
+    // One touch down and up first. Then the reset: open past halfway, hold the
+    // switch up until the glass shuts, and keep holding. Runs on the beat.
+    const s=Math.max(0,Math.min(1,progress));
     const ease=(a,b)=>{const u=Math.min(1,Math.max(0,(s-a)/(b-a)));return u*u*(3-2*u)};
-    const down=ease(.95,1.10)-ease(1.83,1.98);
-    const up=ease(2,2.15)-ease(7.12,7.29);
-    const check=ease(7.55,7.69)-ease(7.76,7.9);
-    const open=.705*(ease(1.1,1.83)-ease(2.15,3.12))+ease(7.69,8.38);
-    rocker.rotation.z=.208*(up-down)-.276*check;
-    cue.visible=up+down+check>.15;
-    cue.rotation.z=up>.15?0:Math.PI;
-    cue.position.y=.425+.43*(up-down-check);
-    marks.visible=s>=.95&&s<2.15;
+    const tapDown=ease(.03,.055)-ease(.085,.11),tapUp=ease(.17,.195)-ease(.225,.25);
+    const down=ease(.33,.355)-ease(.43,.455);
+    const up=ease(.475,.50)-ease(.86,.885);
+    const open=.9*(ease(.055,.15)-ease(.195,.29))+.72*(ease(.355,.43)-ease(.50,.60));
+    rocker.rotation.z=.208*(up-down)+.276*(tapUp-tapDown);
+    const lift=up+tapUp,press=down+tapDown;
+    cue.visible=lift+press>.15;
+    cue.rotation.z=lift>.15?0:Math.PI;
+    cue.position.y=.425+.43*(lift-press);
+    marks.visible=s>=.32&&s<.50;
     sheet.scale.y=Math.max(.001,1-open);
     sheet.position.y=-.58*open;
-    glass.map.repeat.y=1-open;glass.map.offset.y=open;
     upper.position.y=.58-1.16*open;
     pane.visible=open<.998;
-    show(s<.95?0:s<2?1:s<3.12?2:s<7.12?3:s<7.55?4:5);
+    show(s<.16?0:s<.31?1:s<.465?2:s<.60?3:s<.86?4:5);
   }
   windowDemo(0);
   return {root,windowDemo};
 }
 
-export function makeDash(THREE,lesson='look',receiverMaker=null) {
+// job: the in-car lessons in models/cabin-jobs.js. They need an open pocket the
+// radio can really slide out of, and drive the parts returned as `rig`.
+export function makeDash(THREE,lesson='look',receiverMaker=null,job=false) {
   if(lesson==='window')return makeWindowDemo(THREE);
   const T = THREE, PI = Math.PI;
   function group(parent, name, x=0, y=0, z=0) {
@@ -500,7 +515,7 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
   const mirror=(half)=>[...half,...half.slice().reverse().map(([x,y,r])=>[-x,y,r])];
   // The radio sits in a pocket in the top of the panel, under the trim panel.
   // Open a section beside each bracket only for the labeled tool cutaway.
-  const pocket=lesson==='screws'?272:228;
+  const pocket=job?250:lesson==='screws'?272:228;
   slab(body,mirror([[pocket,12,6],[pocket,91,3],[420,91,19],[420,-56,20],[251,-121,60],[232,-220,21],[204,-236,17]]),
     charcoal,-19,186,14,7);
   for(const s of [-1,1])
@@ -510,14 +525,14 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
   // continuous dark shoulder, including under the two narrow panel ends.
   for(const s of [-1,1]){
     fin(body,[[-17,100.4,1.2],[-11.8,100.4,1.7],[-5,98.6,1.5],[2.4,92.5,1.4],
-      [2.4,85,1.8],[-17,85,1.4]],charcoal,211,305.5*s,1.8,.55);
+      [2.4,85,1.8],[-17,85,1.4]],charcoal,job?145:211,(job?338.5:305.5)*s,1.8,.55);
   }
   partLabel="Center dash trim";
-  const sweep=mirror([[414,65,10],[414,22,4],[341,13,20],[312,4,16],[225,-70,30],[185,-80,12]]);
+  const sweep=mirror([...(job?[[228,34,6],[249,56,8],[258,65,3]]:[]),[414,65,10],[414,22,4],[341,13,20],[312,4,16],[225,-70,30],[185,-80,12]]);
   slab(body,sweep,dark,-3,30,6,3);
-  const trim=mirror([[412,80,8],[412,33,4],[328,18,21],[219,-63,29],[175,-70,12]]);
+  const trim=mirror([...(job?[[228,35,6],[249,58,8],[262,80,3]]:[]),[412,80,8],[412,33,4],[328,18,21],[219,-63,29],[175,-70,12]]);
   slab(body,trim,aluminum,1,20,6,2);
-  const bezel=profile(mirror([[412,92,5],[412,40,4],[320,24,20],[215,-56,30],[176,-61,15]]),7);
+  const bezel=profile(mirror([...(job?[[228,37,6],[249,60,8],[266,92,3]]:[]),[412,92,5],[412,40,4],[320,24,20],[215,-56,30],[176,-61,15]]),7);
   const opening=mirror([[223,28,7],[185,-17,12],[157,-30,14]]);
   bezel.holes.push(profile(opening,10));
   // Black centre bezel; the silver comes from the trim lines around it (photos).
@@ -714,8 +729,10 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
 
   partLabel=null;
   // Narrow ledge and housing behind the face, shown without fictitious mounts.
+  if(!job){
   slab(body,mirror([[202,68,6],[164,35,7]]),dark,10,24,5,1);
   slab(body,mirror([[199,67,7],[162,37,8]]),aluminum,11,10,5,.6);
+  }
   // Pocket under the trim panel: dark floor, a top plate towards the
   // windshield and the frame tabs the four radio bolts thread into.
   block(body,0,14,-14,2*pocket,4,118,dark,2,.5);
@@ -732,6 +749,7 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
   // right lower, right upper, left upper). Metra gives no order.
   const boltSeats=[[-1,'lower'],[1,'lower'],[1,'upper'],[-1,'upper']].map(([s,kind])=>kind==='upper'?
     {side:s,kind,at:new T.Vector3(206*s,117,-72),axis:UP.clone()}:
+    job?{side:s,kind,at:new T.Vector3(226*s,71,-46),axis:new T.Vector3(.05*s,.09,1).normalize()}:
     {side:s,kind,at:new T.Vector3(185*s,80,-64),axis:outward(s)});
   // A flat plate whose front face sits at `at` (less `back`) facing `axis`.
   function plate(g,at,axis,w,h,t,mat,back=0){
@@ -742,7 +760,7 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
     return m;
   }
   partLabel="Radio mounting frame · example";
-  for(const s of [-1,1]){
+  for(const s of job?[]:[-1,1]){
     block(body,s*211,109,-60,24,8,26,frameSteel,1,.4);
     block(body,s*221,103,-58,15,20,30,frameSteel,1,.4);
     const seat=boltSeats.find(b=>b.side===s&&b.kind==='lower');
@@ -766,8 +784,11 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
   const capBase=group(capBody,'Shoulders beside the screen');
   const SEAM=101,CREST=170,NOTCH=197,SHOULDER=201,SKIN=3.2;
   // Side profiles [z,y,fillet] from the front edge, over the top, to the back edge.
-  const shoulderSide=[[-15,SEAM],[-29,164,5],[-37,CREST,8],[-118,167,40],[-151,161,9],[-157,SEAM]];
-  const screenSide=[[-38,SEAM],[-45.5,163,4],[-50,CREST,5],[-118,167,40],[-151,161,9],[-157,SEAM]];
+  // job: the back edge ends flush at the lip of the dash top, so the panel can
+  // really lift straight up without passing through the pad above it.
+  const capBack=job?[[-104,168,30],[-131,167,3],[-134,SEAM]]:[[-118,167,40],[-151,161,9],[-157,SEAM]];
+  const shoulderSide=[[-15,SEAM],[-29,164,5],[-37,CREST,8],...capBack];
+  const screenSide=[[-38,SEAM],[-45.5,163,4],[-50,CREST,5],...capBack];
   function sidePath(points,n=40){
     const p=new T.Path();
     p.moveTo(...points[0]);
@@ -830,6 +851,19 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
     const wall=[[s*NOTCH,screenCut],[s*SHOULDER,shoulderCut]];
     panelShell(capBase,s>0?rows:rows.reverse());
     panelShell(capBase,s>0?wall:wall.reverse());
+    // job: the thin front edge beside the screen, down to the silver strip.
+    if(job){
+      const low=[[199.5,24],[212,28],[225,36.5],[237,46.5],[247,58],[256,72],[264,91]],xe=Math.min(264,foot),front=[];
+      for(let i=0;i<=16;i++){
+        const x=199.5+(xe-199.5)*i/16;let k=0;while(k<low.length-2&&x>low[k+1][0])k++;
+        const [xa,ya]=low[k],[xb,yb]=low[k+1],y0=Math.min(91,ya+(yb-ya)*(x-xa)/(xb-xa));
+        front.push([s*x,[[-15,SEAM+.4],[-9,SEAM],[-4,99],[-1.2,95.5],[-.2,Math.max(y0,91)-.01],[.6,(y0+91)/2],[1,y0]]]);
+      }
+      const back=front.map(([x,cut])=>[x,cut.map(([z,y])=>[z-2.6,y-(z<-3?2.6:0)])]);
+      if(s<0){front.reverse();back.reverse();}
+      skin(capBase,front,coverEdge,false);skin(capBase,back,capField,true);
+      skin(capBase,front.map(([x,cut],i)=>[x,[cut.at(-1),back[i][1].at(-1)]]),coverEdge,false);
+    }
   }
   // The panel highlight covers the entire shell. A bright line along the
   // join could be mistaken for a specified tool insertion point.
@@ -932,7 +966,8 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
   // Rear plugs stay latched to the radio until the bench step.
   partLabel="Rear connector · example";
   const plugs=[[-58,58,62,28,plugWhite],[22,54,44,24,plugGray],[94,62,16,16,graphite]];
-  for(const [x,y,w,h,m] of plugs){
+  // The in-car jobs draw the five real plugs themselves (models/cabin-parts.js).
+  for(const [x,y,w,h,m] of job?[]:plugs){
     block(mount,x,y,-128,w+10,h+8,5,dark,2,.5);
     block(mount,x,y,-131,w,h,20,m,3,.8);
     block(mount,x,y+h/2+1.5,-134,Math.min(16,w*.4),3,10,m,1,.3);
@@ -1406,7 +1441,7 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
     bake(cabin);
     cabin.traverse(m=>{m.updateMatrix();m.matrixAutoUpdate=false});
   }
-  if(['look','baseline','size','kit','cover','screws','plugs','checkdrive','restore','trial','close','function'].includes(lesson))installCabin();
+  if(job||['look','baseline','size','kit','cover','screws','plugs','checkdrive','restore','trial','close','function'].includes(lesson))installCabin();
   // A knob can span different finishes and both merged and single meshes.
   // Keep its entire visible surface selectable as one physical control.
   model.traverse(o=>{
@@ -2291,7 +2326,41 @@ export function makeDash(THREE,lesson='look',receiverMaker=null) {
     lesson==='size'?[paper]:
     lesson==='cover'?[cap,panelTool]:
     lesson==='screws'?[wrench,rest]:null;
-  return {root,update,study,focus,walkFocus,setAspect,detail,kitView,kitStudy,sightline,plugView,frameParts};
+  // First power-up after the battery goes back on: everything dark, ignition
+  // on (gauges and warning lamps light), then the new screen starts. Beat driven.
+  let splash=null;
+  function startDemo(u) {
+    u=clamp(u);
+    const on=u>=.22;
+    update('function',0,on?1.5+(u-.22)/.42*7:0);
+    if(!ctx)return;
+    if(!splash){
+      const at=group(sample,'Example start-up picture',0,0,2.3),ground=light(0x05080d),glow=light(0x8fe9ff),words=doc.createElement('canvas');
+      words.width=1024;words.height=160;
+      const c=words.getContext('2d');c.textAlign='center';c.textBaseline='middle';
+      c.font='600 92px "DM Sans Var",Arial,sans-serif';c.fillStyle='#e8f4fb';c.fillText('Starting',512,84);
+      const text=light(0xffffff);text.map=printMap(words);
+      for(const m of [ground,glow,text]){m.transparent=true;m.depthWrite=false;}
+      mesh(at,new T.PlaneGeometry(460,272),ground,0,0,0);
+      const ring=mesh(at,new T.RingGeometry(31,37,64,1,0,4.7),glow,0,22,.4);
+      mesh(at,new T.PlaneGeometry(230,36),text,0,-48,.4);
+      at.children.forEach((m,i)=>{m.renderOrder=i?3:2;});
+      splash={at,ring,mats:[ground,glow,text]};
+    }
+    const shown=on?1-ease((u-.72)/.1):0;
+    splash.at.visible=shown>.002;
+    splash.ring.rotation.z=-u*26;
+    splash.mats[0].opacity=shown;
+    splash.mats[1].opacity=splash.mats[2].opacity=Math.min(shown,ease((u-.27)/.07));
+  }
+  const rig=job?{model,factory,body,stock,cap,capBody,capArm,capBase,mount,shroud,bay,recess,paper,comparison,sample,harness,rest,
+    displayRest,stockDeck,kitDeck,stackedFrame,wrench,drive,ratchet,panelTool,bolts,boltSeats,boltMats,cabin,vent,panel,sliders,powered,concept,
+    HOOD,SEAM,pocket,indicator,amber,hoodMats,repeats,plugExits,
+    mats:{rubber,charcoal,graphite,satin,aluminum,chrome,piano,plastic,glass,dark,cavity,zinc,bracketSteel,frameSteel,boltZinc,plugWhite,plugGray,
+      toolChrome,toolGrip,toolNylon,cardboard,towel,coverEdge,capField},
+    mirror,profile,block,slab,fin,round,turned,arc,plate,mesh,paint,light,batch,identifyPart,fade,glow,halos,surround,vent,
+    lamp(on,srs){instruments?.(on,on&&srs);indicator.color.setHex(on?0xffffff:0x3a3c40);amber.color.setHex(on?0xffbb47:0x4a4640);powered.visible=false;}}:null;
+  return {root,update,study,focus,walkFocus,setAspect,detail,kitView,kitStudy,sightline,plugView,frameParts,startDemo,rig};
 }
 
 
@@ -2479,12 +2548,12 @@ function addWheel(T,parent,scalable) {
     c.beginPath();c.arc(92,52,22,0,tau);c.fill();
   });
   const srsInk=new T.MeshBasicMaterial({map:srs,transparent:true,depthWrite:false,color:0x2a2b30});
-  partLabel="Air bag warning light · example";
+  partLabel="Instrument cluster";
   // A flush dead-front lens in the black face, like the lamps in the photo
   // (was a 17-unit box standing out of the face above the display).
   plate(dash,[[945,386],[967,386],[967,406],[945,406]],41.2,1,.3,black,2);
   const srsLamp=add(dash,new T.PlaneGeometry(17,17),srsInk,956,396,41.6);
-  srsLamp.name='Air bag warning light';
+  srsLamp.name='Air bag warning light';srsLamp.visible=false; // its place is not proven, so nothing is drawn there
   // v27: scales as in the owner's cluster photo: tachometer 0-8 (x1000) with
   // half-step ticks and a red band from 6.5; speedometer 0-140 mph in 20s
   // with 5 mph ticks and an inner km/h scale; small coolant (C-H) and fuel

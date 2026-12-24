@@ -3,16 +3,13 @@
 This repository is the published site. The owner's private working notes are not here, and must never be added.
 
 - Privacy: never commit VINs, email addresses, phone numbers, mail or message links, dealer listings, order or stock numbers, credentials, or real photos. Scan every file, including the text inside PDFs, before each push.
-- Art: bespoke, physically based automotive models with realistic light and shadow, procedural Three.js scenes, and original vector details. No photos, photo textures or placeholders. Keep pan and zoom available throughout, with simultaneous rotation on 3D models and scalable diagrams.
-- Accuracy: match the owner's 2025 Nissan Altima SR AWD (black paint, black interior with orange stitching, factory 8-inch radio, no Around View, no ProPILOT). Illustrations are not verified physical fit. Never state a fit, wiring or pinout that the maker has not confirmed in writing.
-- Structure: keep lesson ids, exactly three actions per step, the safety gates, and prep kept separate from the start of the installation. Keep previous and next together, the upper-left control returning to the overview, inline help, and the separate Steps and Tool library pages.
-- Narration timing: `voice/timing.json` and `narration.json` drive the 3D motion. Change them together or not at all.
-- Before publishing, test phone portrait and landscape, the expanded view, zoom, step navigation and the reassembly checks.
+- The car: 2025 Nissan Altima SR AWD 2.5 L, black paint, black interior with orange stitching, factory 8-inch radio, six speakers, one rear camera. No Around View, no ProPILOT.
+- The plan: first the 13.3-inch screen, and the factory backup camera must keep working. Later one complete four-camera kit. From then on Reverse must show the new rear camera by itself. Never let the car drive without a backup picture.
+- Accuracy: every step, picture and motion must match evidence for this exact car or carry "Confirm on your car". Never state a fit, a wiring or a pinout that the maker has not confirmed in writing. Never draw a guessed clip, pry point, plug or cable path as a fact.
+- Text: every lesson has exactly five lines. A line is one short action and at most two plain sentences. One idea per sentence, no jargon, no long dashes. Screen, voice and PDF use the same words: change the master text, then make all three again.
+- Pictures: original 3D and drawings only, realistic light and shadow, no photos. `GUIDE.views` in `content.js` says which moment of which scene a line shows. The picture must show what the line tells you to do.
+- Control: turn, zoom and move work at the same time, without a mode switch. Previous and Next stay together at the bottom. The upper left always goes back one level.
+- Safety lines stay: both battery waits of 3 minutes, yellow and orange air bag plugs left alone, no driving without a backup picture or with an air bag light, nothing on or beside the front badge, no cutting or drilling before Joying gives the size.
+- Voice: `voice/lines.json` must equal `narration.json`, and `voice/timing.json` drives the motion. Change them together or not at all.
+- Before publishing: run the release check, test phone portrait and landscape, the full screen view, turning and zooming, every page, and have changed pictures checked by someone who did not make them.
 - Commits use a GitHub no-reply email address, never a personal one.
-
-## Standing accuracy review for every release
-
-- Review the entire project even when the owner points out a single example. Verify the dashboard, exterior, tools, illustrated actions, spoken cues, safety notes, printable guides, and offline copy together. Keep earliest steps in Prep and start installation at screen removal. Preserve the verification gate on direct links and Resume.
-- Use the 2025 car evidence before drawing an action. Check the named source for what is visible, the point of view, how parts meet, and any movement. If the source only establishes the component or count, show that limited fact. Never animate a guessed clip, fastening sequence, pry point, connector assignment, target placement, or cable path as established. Use identification-only guidance for unresolved work. Keep private evidence out of public files.
-- Before publishing, independently check changed renders against the evidence. Inspect both sides of each operation and the first, contact, release and last frames. Check tool clearance, front and rear lettering, moving parts, sightlines and callouts. Review narrow and wide phone layouts, zoom, pan, Back, Next, Prep and resume. Check that rendered documents, narration, help and shopping advice preserve the same safety limits. Record the evidence and open questions in the local handoff.
-

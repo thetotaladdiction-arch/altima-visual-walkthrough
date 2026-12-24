@@ -351,6 +351,7 @@ export function makeSurvey(T,root,id) {
     const sk=sketch(),w=letter(sk,text,0,size/2,size,{align:.5,weight});
     if(plate)mesh(holder,plateGeo(w+size*1.3,size*2.25,size*.55),plate);
     mesh(holder,sk.build(),ink,0,.0011,0);
+    for(const o of holder.children)o.visible=false; // no painted signs on the ground
     holder.visible=false;
     return holder;
   }
@@ -492,17 +493,15 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
   const LAYOUT=[
     {name:'Front example cloth',long:true,x:0,z:3.6,yaw:0,nudge:[.23,.2]},
     {name:'Rear example cloth',long:true,x:0,z:-3.6,yaw:pi,nudge:[-.23,-.2]},
-    {name:'Left example cloth',long:false,x:2.05,z:0,yaw:half,nudge:[.16,.22]},
-    {name:'Right example cloth',long:false,x:-2.05,z:0,yaw:-half,nudge:[-.16,-.22]}
-  ];
+  ]; // two long cloths, one in front and one behind, as in the steps
   function makeCloth(spec){
     const len=spec.long?4.4:1.6,wid=1.2;
     const holder=group(g,spec.name,spec.x,0,spec.z);holder.rotation.y=spec.yaw;
     const base=mesh(holder,sketch().rect(-len/2,-wid/2,len/2,wid/2).build(true),cloth,0,.0012,0);
     const print=sketch();
     if(spec.long){
-      for(const s of [-1,1])print.rect(s*1.1,-.5,s*2.1,.5);
-      for(const s of [-1,1])print.rect(-.005,s*.545,.005,s*.6);
+      for(const s of [-1,1])print.rect(Math.min(s*1.1,s*2.1),-.5,Math.max(s*1.1,s*2.1),.5); // both black squares face up
+      for(const s of [-1,1])print.rect(-.005,Math.min(s*.545,s*.6),.005,Math.max(s*.545,s*.6));
     }
     for(let i=0;i<7;i++)for(let j=0;j<5;j++)if((i+j)%2===0)print.rect(-.7+i*.2,-.5+j*.2,-.5+i*.2,-.3+j*.2);
     const printed=mesh(holder,print.build(true),printedCloth,0,.0024,0);
