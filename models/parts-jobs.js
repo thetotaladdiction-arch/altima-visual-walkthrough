@@ -1,9 +1,9 @@
 // Lessons with the new parts on the table and at the plugs:
 // layout, kit, computer, mount, main, antenna, usb.
 // Everything follows from progress alone: five equal beats, t = progress * 5.
-import {joyingParts,SCREEN_ON_FRAME,BOX_Z} from './joying.js?v=61';
-import {makeParts} from './cabin-parts.js?v=61';
-import {makeHand} from './hand.js?v=61';
+import {joyingParts,SCREEN_ON_FRAME,BOX_Z} from './joying.js?v=62';
+import {makeParts} from './cabin-parts.js?v=62';
+import {makeHand} from './hand.js?v=62';
 const PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const ease=(a,b,t)=>{const r=clamp((t-a)/(b-a));return r*r*(3-2*r);};
 const mix=(a,b,f)=>a+(b-a)*f;
@@ -223,15 +223,12 @@ export async function makePartsJob(T,id,makeDash){
     put(u.wide,[x-322,12,z+178,0,-1.42]);put(u.small,[x-316,10,z+236,0,-1.72]);put(u.case,[x-168,8.2,z+206,0,-PI/2]);
     put(u.power,[x-22,8.2,z+190,0,1.5]);put(u.yellow,[x-26,7,z+240,0,1.28]);put(u.blue,[x-78,2.4,z+272,0,1.1]);u.lay({floor:0});
   }
-  function coil(c,r,turns,phase=0){const v=[];const n=Math.round(turns*7);for(let i=0;i<=n;i++){const a=phase+i/n*turns*PI*2;v.push(V(c[0]+Math.cos(a)*(r-i*.35),2.4+(i/n)*4.6*turns,c[1]+Math.sin(a)*(r-i*.35)));}return v;}
   function smallParts(parent){
     const s={},g=J.group(parent);s.g=g;
     s.screws=J.group(g,'Small screws');for(let i=0;i<8;i++){const q=J.screw();put(q,[44+(i%4)*13+(i>3?5:0),2.9,166+(i>3?13:0)+(i%3)*2,PI/2,0,i]);s.screws.add(q);}
     s.gps=J.gps();g.add(s.gps);put(s.gps.userData.puck,[72,6.6,236,0,.2]);put(s.gps.userData.plug,[118,4.7,282,0,.5]);s.gps.userData.lay({floor:0});
     s.strips=[];['Wi-Fi antenna','Wi-Fi antenna','4G antenna','4G antenna'].forEach((n,i)=>{const a=J.smaLead(n);g.add(a);put(a.userData.bar,[288,2.7,166+i*21,0,PI]);put(a.userData.plug,[182,4.7,168+i*21,0,-1.5]);a.userData.lay({floor:0,slack:.3});s.strips.push(a);});
     s.mic=J.mic();g.add(s.mic);put(s.mic.userData.head,[166,11,262,0,.3]);put(s.mic.userData.plug,[190,4.2,300,0,.9]);s.mic.userData.tape.visible=false;s.mic.userData.lay({floor:0});
-    s.usb=[0,1].map(i=>{const a=J.usbLead('USB cable'),x=252+i*76,z=283;g.add(a);put(a.userData.plug,[x-14,4.4,z+46,0,-.35+i*.2]);put(a.userData.end,[x+22,5.2,z+38,0,.42]);
-      a.userData.lead.userData.run([...J.drape(J.tail(a.userData.plug,a),J.tail(a.userData.end,a),{floor:0,r:2.3,via:coil([x,z-4],24,2.2,2.2)})]);return a;});
     return s;
   }
   function kitSet(){
@@ -254,11 +251,11 @@ export async function makePartsJob(T,id,makeDash){
   jobs.layout=()=>{
     const k=kitSet(),L={screen:lamp(k.screen),box:lamp(k.boxSet),frame:lamp(k.frame),cover:lamp(k.cover),harness:lamp(k.harness)};
     const carts=carton();put(carts,[40,-5,-520,0,.1]);bench.add(carts);
-    const bits=[[k.small.screws],[k.small.gps,...k.small.strips],[k.small.mic],k.small.usb].map(g=>lamp(g));
+    const bits=[[k.small.screws],[k.small.gps,...k.small.strips],[k.small.mic]].map(g=>lamp(g));
     const N=[note('Screen',spot(k.screen,0,40,0),{dy:-46}),note('Radio box',spot(k.box,30,25,-60),{dy:-50}),note('Fan',spot(k.box,-29,26,-36),{dx:-70,dy:-40}),
       note('Frame',spot(k.frame,0,72,0),{dy:-40}),note('Winged cover',spot(k.cover,0,52,-60),{dy:-44}),
       note('To your car',spot(k.harness.userData.wide,0,14,4),{dy:-46}),note('To the radio box',spot(k.harness.userData.power,0,8,4),{dy:-46}),
-      note('Screws',spot(k.small.g,66,6,174),{dy:-44}),note('Antennas',spot(k.small.g,286,6,196),{dy:-54}),note('Microphone',spot(k.small.mic.userData.head,0,5,0),{dy:-50}),note('USB cables',spot(k.small.g,290,10,280),{dy:-48})];
+      note('Screws',spot(k.small.g,66,6,174),{dy:-44}),note('Antennas',spot(k.small.g,286,6,196),{dy:-54}),note('Microphone',spot(k.small.mic.userData.head,0,5,0),{dy:-50})];
     const order=[k.boxSet,k.cover,k.frame,k.screen,k.harness,k.small.g],base=order.map(o=>o.position.y);
     // A light that runs along the harness from the car end to the box end.
     const run=k.harness.userData,stops=[[run.wide,run.small,run.trunks[0],run.trunks[1]],[run.case],[run.trunks[2],run.trunks[3],run.power,run.yellow]].map(g=>lamp(g));
@@ -272,10 +269,10 @@ export async function makePartsJob(T,id,makeDash){
       k.frame.position.y=base[2]+34*Math.sin(PI*clamp((t-2.12)/.36))+(1-ease(.32,.52,t))**2*150*(t<.6);k.frame.rotation.set(-PI/2+.42*Math.sin(PI*clamp((t-2.12)/.36)),0,.02+.2*turn(2.12,2.48));
       k.cover.position.y=base[1]+26*Math.sin(PI*clamp((t-2.62)/.34))+(1-ease(.2,.4,t))**2*150*(t<.6);k.cover.rotation.y=-.05+.4*turn(2.62,2.96);
       stops[0](pulse(t,3.12,3.48));stops[1](pulse(t,3.4,3.7));stops[2](pulse(t,3.62,3.98));
-      bits.forEach((b,i)=>b(pulse(t,4.12+i*.2,4.36+i*.2)));
+      bits.forEach((b,i)=>b(pulse(t,4.08+i*.29,4.39+i*.29)));
       N[0](show(t,1.12,1.48));N[1](show(t,1.64,1.98));N[2](show(t,1.7,1.98));N[3](show(t,2.12,2.46));N[4](show(t,2.64,2.97));
       N[5](show(t,3.14,3.96));N[6](show(t,3.3,3.96));
-      for(let i=0;i<4;i++)N[7+i](show(t,4.12+i*.2,4.36+i*.2));
+      for(let i=0;i<bits.length;i++)N[7+i](show(t,4.08+i*.29,4.39+i*.29));
     }};
   };
 

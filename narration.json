@@ -4,7 +4,7 @@
   "Find two knobs and a CAMERA button. The 8-inch radio has a round knob on each side. The word CAMERA is in the row of buttons below.",
   "Look just below the screen. You should see two air vents. Between them are the hazard button with its red triangle and the passenger air bag light.",
   "Check the window sticker or equipment list. It should say SR, all-wheel drive and six speakers, with no Bose. Then take a straight photo of your dash.",
-  "Order nothing if your radio is different. A 7-inch or 12.3-inch screen, or Bose sound, needs other parts. Send Joying the photo first."
+  "Pause if your radio is different. A 7-inch or 12.3-inch screen, or Bose sound, needs different parts. Check the fit before opening the dash."
  ],
  "baseline": [
   "Turn the ignition on, engine off. Press START once without touching the brake. The air bag light in the gauges goes out after about 7 seconds.",
@@ -25,21 +25,21 @@
   "Cut both pages out and join them. Tape them edge to edge at the dashed lines. The paper is now as big as the new screen, 310 by 192 millimeters.",
   "Hold it in front of the old screen. Sit in the driver’s seat with the car off. Center the paper and keep both lower edges level.",
   "Check what it covers. You should see the road, the gauges and the passenger air bag light. You should reach the vents, hazard button and heater knobs.",
-  "Take the paper away. Never drive with it or mark holes with it. If it covers something you need, ask Joying before you order."
+  "Take the paper away. Never drive with it or mark holes with it. If it blocks a control, a warning light or your view, stop before fitting."
  ],
  "layout": [
   "Lay everything on a towel. Do this on a table, before you touch the car. Keep the box and all the bags.",
   "Find the screen and the radio box. The screen is a thin piece of black glass. The radio box is silver metal with a fan on top and a flat cable.",
   "Find the two black plastic parts. One is the frame that holds the screen. The other has a wing on each side and covers the gap behind it.",
   "Find the harness with its small box. It is a bundle of wires with plugs. It joins your car to the radio box, so nothing gets cut.",
-  "Count the small parts. Look for screws, metal brackets, antennas, a microphone and two USB cables. Photograph anything missing or bent and write to Joying the same day."
+  "Check the small parts. Compare the screws, brackets, antennas and microphone with your packing list. Joying says there is no USB extension cable."
  ],
  "computer": [
   "Look for two car harnesses. Some kits hold two that look the same. The wrong one can blow a fuse.",
   "Read the label on every white plug. Yours is the one for the factory 8-inch screen. A label with 7 inch or only a year is not enough.",
-  "Ask Joying about the labels and the camera. Send photos of the plugs and the small box. Ask if they fit your car and how many volts the backup camera gets.",
-  "Find three small helpers. Look for a gray antenna adapter with a blue wire, a round yellow camera plug and a square USB adapter.",
-  "Put the other harness far away. Write NO on its bag. Start only after Joying said yes to yours."
+  "Check the harness against the order. Joying matched the dash photos. Verify the actual plug labels and factory camera power before connecting anything.",
+  "Check the adapters. Look for the antenna adapter and the factory camera plug. The front USB adapter may vary.",
+  "Put any spare harness aside. Mark its bag clearly. Stop if the plugs or camera power are uncertain."
  ],
  "tools": [
   "Lay out the tools for the dash. You need plastic trim tools, a 10 mm socket, a ratchet, a short extension, a Phillips screwdriver and a flashlight.",
@@ -57,7 +57,7 @@
  ],
  "kit": [
   "Hold the new cover next to the old one. The old one is the black piece behind your screen. The outer edge and both ends must match, but the middle can be taller.",
-  "Ask Joying what holds the radio box. It must never hang on its flat cable. Get a photo, and ask if it needs the metal side brackets of your old radio.",
+  "Check the frame photos from Joying. Follow the mounting instructions for your kit. The radio box must never hang from the flat cable.",
   "Measure the radio box with its plugs. Write down how deep it is with the plugs in. You will compare it with the hole in the dash.",
   "Look for the socket marked AVM360. It is white, on the back of the radio box, and the four cameras need it later. Photograph all names on the back.",
   "Keep every part as it came. Do not cut, drill or glue anything. Joying only takes back parts that are unchanged."
@@ -133,8 +133,8 @@
   "Lay the GPS piece flat behind the screen. The magnet side goes down, under the place of the cover. Keep every wire away from the windshield pillars."
  ],
  "usb": [
-  "Connect the car’s own front ports. Click the square adapter onto the car’s black plug. Push its other end into a USB port on the radio box.",
-  "Add one USB cable for the glove box. Your phone can use it if a front port stays dead. Let the end drop into the glove box from above, and force nothing.",
+  "Check the front USB adapter. Connect it only if both ends match. Test the front ports separately.",
+  "Skip this route without an extension. If you have a compatible USB lead, use only a clear path to the glove box. Never force it.",
   "Plug in the small microphone. Its socket is marked MIC. Wrap tape once around the base of the plug, then clip the microphone near the gauges.",
   "Tape bare wire ends and tidy the cables. Nothing may touch the pedals, the shifter, the steering column or the fan. Tie nothing to a yellow or orange plug.",
   "Set the screen loosely in the opening. It must not fall, and the shifter must move freely. If it wobbles, start two of the four bolts by hand."
@@ -186,7 +186,7 @@
   "Hold the foot brake and shift to R. The new rear picture must fill the screen by itself. Do not touch the screen.",
   "Cover the rear camera with your hand. It lies beside you on the passenger seat. The picture must go dark, so you know it is the new one.",
   "Go back to P and test it again. Try it with music and a map on. Then switch the car off and on and do it once more.",
-  "Go on only when it works every time. The old camera came up by itself, so the car sends the signal. If nothing shows, the setting must say AVM 360."
+  "Go on only when it works every time. If the new view fails, check AVM 360 and ask Joying to identify the reverse signal. Never guess a wire."
  ],
  "length": [
   "Tape each camera up for a first look. Front low in the grille, rear above the plate, sides at the mirrors. Lead the loose cables through open windows.",

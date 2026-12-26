@@ -327,9 +327,9 @@ function destroy(scene){
  materials.forEach(m=>{Object.values(m).forEach(v=>{if(v?.isTexture)textures.add(v)});m.dispose()});
  geometries.forEach(g=>g.dispose());textures.forEach(t=>t.dispose());
 }
-const sedanModule=()=>import('./models/sedan.js?v=61');
-const dashModule=()=>import('./models/dash.js?v=61');
-const pickerModule=()=>import('./models/pick.js?v=61');
+const sedanModule=()=>import('./models/sedan.js?v=62');
+const dashModule=()=>import('./models/dash.js?v=62');
+const pickerModule=()=>import('./models/pick.js?v=62');
 export async function buildModel(host,lessonId,valid=()=>true){
  const locationOnly=locationSubjects.has(lessonId),ground=false;
  const id=lessonId,job=jobIds.has(lessonId)||partIds.has(lessonId);
@@ -337,11 +337,11 @@ export async function buildModel(host,lessonId,valid=()=>true){
  const car=ground||carIds.has(id)&&!detailIds.has(id)&&!testIds.has(id),dash=job||dashIds.has(id);
  const cabin=locationOnly||job?null:cabinScenes[id];
  const cabinModule=cabin?await dashModule():null;
- const benchModule=()=>import('./models/bench.js?v=61');
+ const benchModule=()=>import('./models/bench.js?v=62');
  const importContextCar=async()=> (await sedanModule()).makeSedan(T);
- const detailsModule=()=>import('./models/detail.js?v=61');
+ const detailsModule=()=>import('./models/detail.js?v=62');
  const [lib,{createPicker}]=await Promise.all([
-  ground?sedanModule():detailIds.has(id)?detailsModule():testIds.has(id)?import('./models/cameras.js?v=61'):car?sedanModule():dash?dashModule():benchModule(),
+  ground?sedanModule():detailIds.has(id)?detailsModule():testIds.has(id)?import('./models/cameras.js?v=62'):car?sedanModule():dash?dashModule():benchModule(),
   pickerModule()
  ]);
  const dashRefit=id==='close'&&host.closest('.studio')?.dataset.refit==='dash';
@@ -357,13 +357,13 @@ export async function buildModel(host,lessonId,valid=()=>true){
  studioLights(scene,car);renderer.toneMappingExposure=1.05;
  // The camera jig and brushed case are lit by the same softboxes as the cabin.
  if(id==='avm'){scene.environmentIntensity=.94;renderer.toneMappingExposure=1.01}
- const survey=car && !ground && id!=="home"?await import('./models/survey.js?v=61'):null;
+ const survey=car && !ground && id!=="home"?await import('./models/survey.js?v=62'):null;
  if(!active()){destroy(scene);return}
  const rail=rails[id]||survey?.surveyRail?.(id);
 
  const receiverMaker=dash&&!job&&['kit','mount','trial','checkdrive'].includes(id)?(await benchModule()).makeBench:null;
  if(!active()){destroy(scene);return}
- const model=partIds.has(lessonId)?await (await import('./models/parts-jobs.js?v=61')).makePartsJob(T,lessonId,lib.makeDash):job?await (await import('./models/cabin-jobs.js?v=61')).makeCabinJob(T,lessonId,lib.makeDash):ground?{root:lib.makeSedan(T)}:detailIds.has(id)?lib.makeDetail(T,id,locationOnly,id==='rear'?(await sedanModule()).makeTrunkBadges:null):testIds.has(id)?lib.makeCameras(T,id):car?{root:lib.makeSedan(T)}:dash?lib.makeDash(T,id,receiverMaker):lib.makeBench(T,id);
+ const model=partIds.has(lessonId)?await (await import('./models/parts-jobs.js?v=62')).makePartsJob(T,lessonId,lib.makeDash):job?await (await import('./models/cabin-jobs.js?v=62')).makeCabinJob(T,lessonId,lib.makeDash):ground?{root:lib.makeSedan(T)}:detailIds.has(id)?lib.makeDetail(T,id,locationOnly,id==='rear'?(await sedanModule()).makeTrunkBadges:null):testIds.has(id)?lib.makeCameras(T,id):car?{root:lib.makeSedan(T)}:dash?lib.makeDash(T,id,receiverMaker):lib.makeBench(T,id);
  const removal=cabinModule?.makeDash(T,id);
  if(removal){dress(removal.root,false);scene.add(removal.root)}
  scene.add(model.root);const glow=dash?null:softShadow(scene,car);

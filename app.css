@@ -1,6 +1,6 @@
 /* Altima SR guide, version 61.
    Black cabin. Orange thread means sewn (done). Teal means now. The red triangle means stop. */
-@font-face{font-family:"DM Sans Var";src:url("DMSansVar.ttf?v=61") format("truetype");font-weight:100 1000;font-style:normal;font-display:swap}
+@font-face{font-family:"DM Sans Var";src:url("DMSansVar.ttf?v=62") format("truetype");font-weight:100 1000;font-style:normal;font-display:swap}
 :root{
  color-scheme:dark;
  --black:#07080a;--cabin:#0f1013;--panel:#16171b;--raise:#212328;
@@ -639,3 +639,90 @@ input:focus,textarea:focus{outline:2px solid var(--teal);outline-offset:-1px}
  .veil{background:rgba(3,4,5,.42)}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+
+/* One shopping list, shared with My tools */
+.buy .bundle h2,.supply h2,.buy .mat h2{font-size:clamp(20px,4vw,24px);line-height:1.22;letter-spacing:-.02em}
+.buy .bundle h2{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 14px}
+.bundle strong{color:var(--teal);font-variant-numeric:tabular-nums}
+.buy .bundle p,.supply p,.buy .mat p{font-size:16px;line-height:1.45;color:var(--soft);margin:8px 0 12px}
+.buy .goods{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.buy .good{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto;position:relative;border-radius:18px}
+.buy .good .pic{position:absolute;top:12px;left:10px;width:clamp(74px,20vw,94px);height:64px;background:none;pointer-events:none}
+.buy .good .pic img{object-fit:contain;border-radius:10px;transform:none}
+.buy .good .txt{padding:14px 16px 10px;grid-template-rows:auto 1fr auto;gap:5px 8px}
+.buy .good .txt h2,.buy .good .txt p{padding-left:clamp(76px,21vw,100px)}
+.buy .good h2,.buy .cost{font-size:18px}
+.buy .good p{min-height:38px;font-size:15px;line-height:1.35}
+.buy .act{margin-top:5px}
+.buy .buylink,.buy .own{font-size:15px;gap:7px;min-height:46px}
+.buy .buylink{padding:0 12px;margin-left:0}
+.buy .good:first-child .buylink{background:var(--teal);color:var(--onteal)}
+.buy .good:first-child .buylink .i{color:inherit}
+.buy .mat{margin-top:12px;padding:14px 16px 10px;border:1px solid var(--hair2);border-radius:18px}
+.buy .mat h2{font-size:19px}
+.buy .mat p{font-size:15px;margin:6px 0}
+.buy .mat p+p{color:var(--soft)}
+.buy .mat .buylink{white-space:normal;text-align:left;line-height:1.25}
+.buy .fine{font-size:14.5px}
+.buy .ask{margin-bottom:8px}
+.supply{margin:30px 0 20px}
+.supply ul{list-style:none;padding:0;margin:0}
+.supply li{display:flex;align-items:stretch;border-top:1px solid var(--hair)}
+.supply li:last-child{border-bottom:1px solid var(--hair)}
+.supply li button{flex:0 0 46px;display:flex;align-items:center;justify-content:flex-start}
+.supply li a{flex:1;min-width:0;display:flex;align-items:center;gap:8px;justify-content:space-between;padding:13px 0;min-height:54px;line-height:1.32;text-align:left}
+.supply li a span{flex:1;min-width:0;overflow-wrap:anywhere}
+.supply b,.supply small{display:block}
+.supply b{font-size:16.5px;font-weight:590}
+.supply small{font-size:14.5px;color:var(--soft);margin-top:4px}
+.supply a em{font-style:normal;font-size:15px;font-variant-numeric:tabular-nums}
+.supply li a .i{flex:none;width:18px;height:18px;color:var(--teal)}
+.supply button[aria-checked=true]+a b{color:var(--soft);text-decoration:line-through}
+@media(hover:hover){.supply li a:hover b{color:var(--teal)}.buy .buylink:hover{filter:brightness(1.1)}}
+@media(max-width:360px),(orientation:landscape) and (max-width:720px){
+ .buy .good .txt{padding:12px 12px 7px}
+ .buy .good .pic{width:60px;height:54px;left:6px}
+ .buy .good .txt h2,.buy .good .txt p{padding-left:60px}
+ .buy .buylink,.buy .own{gap:5px;font-size:14.5px}
+ .buy .buylink{padding:0 9px}
+ .buy .mat{padding:12px}
+ .supply li a{gap:5px}
+}
+@media(orientation:landscape) and (max-height:560px){
+ .buy .buyhead h1{font-size:clamp(25px,4vw,36px)}
+ .buy .buyhead p{margin-top:6px;font-size:15px}
+}
+@media(min-width:1140px) and (min-height:561px){
+ .buy .goods{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .buy .good .pic{position:static;width:100%;height:125px;align-self:start}
+ .buy .good .pic img{padding:8px 12px 0}
+ .buy .good .txt h2,.buy .good .txt p{padding-left:0}
+ .buy .good{grid-template-rows:125px 1fr}
+ .buy .flow{padding-top:clamp(30px,6vh,75px)}
+}
+
+.buyhead .jumpShop{display:flex;align-items:center;flex-wrap:wrap;gap:0 16px;margin-top:4px}
+.jumpShop button{display:flex;align-items:center;color:var(--teal);min-height:44px;font-weight:570;font-size:15px;letter-spacing:-.012em}
+.buy .bundle .do{display:inline-flex;align-items:center;gap:9px;text-align:left;line-height:1.25;color:var(--teal);font-size:16px;min-height:46px;margin:0 0 6px;padding:0}
+.buy .bundle .do .i{width:19px;height:19px;flex:none}
+.buy .bundle p{margin-bottom:2px}
+.buy [data-target]{scroll-margin-top:16px;outline:none}
+@media(hover:hover){.jumpShop button:hover,.bundle .do:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}}
+@media(max-width:899px) and (min-height:561px),(orientation:portrait) and (max-width:899px){
+ .screen.buy>.dock{position:static;background:var(--black)}
+ .buy [data-target]{scroll-margin-top:calc(var(--safeT) + 66px)}
+ .buy .flow{padding-top:10px}
+ .buy .buyhead p{margin-top:7px}
+ .buy .buyhead h1{font-size:34px}
+ .buy .jumpShop{gap:0 12px}
+ .buy .jumpShop button{font-size:14.5px}
+}
+@media(orientation:landscape) and (max-height:560px){
+ .buyhead .jumpShop{gap:0 12px}
+ .jumpShop button{font-size:14px}
+ .buyhead{overflow:auto;max-height:calc(100% - var(--safeT) - 50px);padding-top:0}
+}
+@media(min-width:900px) and (min-height:561px){.buyhead .jumpShop{margin-top:12px;gap:0 20px}.jumpShop button{font-size:16px}}
+.jumpShop button{min-width:46px;justify-content:center}.buy .delivery{font-size:15px;color:var(--soft);line-height:1.42;margin:12px 0}.buy .bundle .fine{font-size:14px;line-height:1.33;margin:5px 0}.buy .mat .buylink{color:var(--teal)}
+

@@ -5,7 +5,7 @@
    8 shared pieces  9 home  10 job  11 player  12 sheet  13 buy  14 finish  15 more pages  16 start */
 
 /* ================= 1. HELPERS ================= */
-const V='?v=61';
+const V='?v=62';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
 const beside=matchMedia('(orientation:landscape) and (max-height:560px),(min-width:900px) and (min-height:561px)'); // words beside the picture
@@ -106,6 +106,10 @@ if(firstRun){
  for(const [k,test] of Object.entries({trim:/trim/i,socket:/socket/i,phillips:/phillips/i})){const t=TOOLS.find(x=>test.test(x.name));if(t&&mine.includes(k))state.have[slug(t.name)]=true}
  state.extra=[{name:'Drill',have:mine.includes('drill')}];
  save();
+}
+if(!state.shop62){
+ for(const [name,targets] of Object.entries({"Phillips screwdriver and flashlight":[2,3],"Bendy magnet stick and small bags":[16,17],"Two thick towels, painter’s tape, marker, ruler":[9,10,15,11],"Safety glasses, dry rubber glove, strap, two wheel chocks":[5,6,7,8],"Small torque wrench in inch-pounds":[4]}))if(state.have[slug(name)])for(const n of targets)state.have[slug(TOOLS[n].name)]=true;
+ state.shop62=true;save();
 }
 const tickCount=(key,n)=>(state.ticks[key]||[]).slice(0,n).filter(Boolean).length;
 const count=g=>g.id==='buy'?[BUY.products.filter(p=>state.own[p.id]).length,BUY.products.length]:[g.steps.filter(s=>state.done[s.id]).length,g.steps.length];
@@ -811,25 +815,42 @@ ACTS.shut=()=>sheet.shut();
 /* ================= 13. BUY ================= */
 const rowHtml=x=>{const t=`<span><b>${esc(x.name)}</b><small>${esc(x.text||'')}</small></span>`;return x.url?`<li><a href="${esc(x.url)}" rel="noreferrer">${t}${ico('out')}</a></li>`:LESSON[x.lesson]?`<li><a href="${hashOf(x.lesson)}">${t}${ico('go')}</a></li>`:`<li><div>${t}</div></li>`};
 function buyPage(){
+ const [screen,kit]=BUY.products,mat=BUY.mat;
+ const owned=p=>`<button class="own" role="checkbox" aria-label="${esc(p.name)} ordered" aria-checked="${!!state.own[p.id]}" data-own="${p.id}" data-key="o-${p.id}"><span class="box">${CHECK}</span>Ordered</button>`;
+ const shop=(x,i)=>{
+  const k=slug(x.name);
+  return `<li><button role="checkbox" aria-label="Have ${esc(x.name)}" aria-checked="${!!state.have[k]}" data-supply="${k}" data-key="s-${k}"><span class="box">${CHECK}</span></button><a href="${esc(x.url)}" data-key="shop-${k}" rel="noreferrer"><span><b>${esc(x.name)}</b><small>${esc(x.text)}</small></span>${x.price?`<em>$${x.price.toFixed(2)}</em>`:''}${ico('out')}</a></li>`
+ };
  const el=make(`<section class="screen buy" aria-label="${esc(BUY.title)}">${barHtml(BUY.title)}
-  <div class="buyhead"><h1 data-focus tabindex="-1">${esc(BUY.title)}</h1><p>${esc(BUY.lead)}</p></div>
+  <div class="buyhead"><h1 data-focus tabindex="-1">${esc(BUY.title)}</h1><p>${esc(BUY.lead)}</p><nav class="jumpShop" aria-label="Shopping list"><button data-shop="mat">Mats</button><button data-shop="screen">Screen tools</button><button data-shop="camera">Camera supplies</button></nav></div>
   <div class="flow scroll">
-   <div class="goods">${BUY.products.map((p,i)=>`${i?`<p class="tie" aria-hidden="true"><i></i></p>`:''}<article class="good"><div class="pic"><img src="posters/h/buy-${p.id}.webp${V}" alt="" width="960" height="640"></div>
-    <div class="txt"><h2>${txt(p.name)}</h2><span class="cost">$${esc(p.price)}</span><p>${txt(p.model+'. '+p.has)}</p>
-    <div class="act"><a class="buylink" href="${esc(p.url)}" rel="noreferrer" data-key="b-${p.id}">View on ${/joying/.test(p.url)?'Joying':'the shop'}${ico('out')}</a>
-    <button class="own" role="checkbox" aria-checked="${!!state.own[p.id]}" data-own="${p.id}" data-key="o-${p.id}"><span class="box">${CHECK}</span>Ordered</button></div></div></article>`).join('')}</div>
-   <p class="fine">${esc(BUY.priceNote)}</p>
-   <section class="ask">${ico('phone')}<div><p>${esc(BUY.ask)}</p><button class="do" data-act="copy" data-key="copy">${ico('copy')}<span>Copy the message</span></button></div></section>
-   <div class="folds">${foldHtml('message','Read the message',`<p class="msg">${esc(BUY.message).replace(/\n/g,'<br>')}</p>`)}${BUY.folds.map(f=>foldHtml(f.id,f.title,`${f.text?`<p>${esc(f.text)}</p>`:''}<ul class="lines">${(f.items||[]).map(rowHtml).join('')}</ul>${f.id==='tools'?linkHtml(['Open my tick list','#tools']):''}${(f.links||[]).map(linkHtml).join('')}`)).join('')}</div>
+   <div class="bundle"><h2>Screen + four cameras <strong>$${screen.price+kit.price}</strong></h2><p>${esc(BUY.order)}</p><p class="fine">${esc(BUY.priceNote)}</p><button class="do" data-act="copy" data-key="copy">${ico('copy')}<span>Copy Altima order note</span></button></div>
+   <div class="goods">${BUY.products.map(p=>`<article class="good"><div class="pic"><img src="posters/h/buy-${p.id}.webp${V}" alt="" width="960" height="640"></div>
+    <div class="txt"><h2>${esc(p.name)}</h2><span class="cost">$${esc(p.price)}</span><p>${esc(p.model+'. '+p.has)}</p>
+    <div class="act"><a class="buylink" href="${esc(p.url)}" rel="noreferrer" data-key="b-${p.id}">${esc(p.action)}${ico('out')}</a>
+    ${owned(p)}</div></div></article>`).join('')}</div>
+   <section class="mat" tabindex="-1" data-target="mat"><h2>${esc(mat.name)}</h2><p>${esc(mat.text)}</p><p>${esc(mat.detail)}</p>
+    <div class="act"><a class="buylink" data-key="b-mats" href="${esc(mat.url)}" rel="noreferrer">Compare L-023${ico('out')}</a>${owned({...mat,id:'mats'})}</div></section>
+   <p class="delivery">${esc(BUY.delivery)}</p>
+   <div class="folds">${foldHtml('message','Read order note',`<p class="msg">${esc(BUY.ask)}<br><br>${esc(BUY.message).replace(/\n/g,'<br>')}</p>`)}</div>
+   ${BUY.groups.map((group,i)=>`<section class="supply" tabindex="-1" data-target="${i===0?'screen':i===3?'camera':i}"><h2>${esc(group.name)}</h2><p>${esc(group.lead)}</p>
+    <ul>${TOOLS.filter(x=>x.group===i).map(shop).join('')}</ul>
+    ${i===2?`<p>${esc(BUY.home)}</p>${linkHtml(['Print screen template','Paper-Screen.pdf'+V])}`:i===3?`<p>${esc(BUY.cameraPrep)}</p>`:''}</section>`).join('')}
+   <div class="folds">${BUY.folds.filter(f=>f.id!=='tools').map(f=>foldHtml(f.id,f.title,`${f.text?`<p>${esc(f.text)}</p>`:''}<ul class="lines">${(f.items||[]).map(rowHtml).join('')}</ul>${(f.links||[]).map(linkHtml).join('')}`)).join('')}</div>
   </div>
   <div class="dock">${goHtml('Next: '+JOBS[0].name.toLowerCase(),'#'+JOBS[0].id)}</div></section>`);
- const tie=()=>$('.tie',el)?.classList.toggle('sewn',!!state.own[BUY.products[0].id]);tie();
- el.addEventListener('click',e=>{const b=e.target.closest('[data-own]');if(!b)return;const on=!state.own[b.dataset.own];state.own[b.dataset.own]=on;state.begun=true;save();b.setAttribute('aria-checked',on);tie();if(on)say('Ordered')});
- return {el,name:BUY.title,start(){rise($$('.buyhead>*,.good,.fine,.ask,.fold',el),{y:18,gap:50,delay:120})},
+ el.addEventListener('click',e=>{
+  const to=e.target.closest('[data-shop]');if(to){const section=$('[data-target='+to.dataset.shop+']',el);section.focus({preventScroll:true});section.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});return}
+  const b=e.target.closest('[data-own],[data-supply]');if(!b)return;
+  const {own,supply}=b.dataset,list=own?state.own:state.have,k=own||supply,on=!list[k];
+  list[k]=on;if(own)state.begun=true;save();b.setAttribute('aria-checked',on);
+  if(on&&own)say('Ordered')
+ });
+ return {el,name:BUY.title,start(){rise($$('.buyhead>*,.bundle,.good',el),{y:12,gap:32,delay:65})},
   acts:{async copy(b){
-   const ok=await copyText(BUY.message),s=$('span',b);s.textContent=ok?'Copied. Paste it in your email.':'Open the message below and copy it.';say(s.textContent);b.classList.toggle('good1',ok);
-   if(!ok){const f=$('[data-key=f-message]',el);if(f.getAttribute('aria-expanded')!=='true')fold(f,true)}
-   setTimeout(()=>{if(b.isConnected){s.textContent='Copy the message';b.classList.remove('good1')}},5000);
+   const ok=await copyText(BUY.message),s=$('span',b);s.textContent=ok?'Copied. Paste into your order.':'Open the note below to copy it.';say(s.textContent);b.classList.toggle('good1',ok);
+   if(!ok){const f=$('[data-key=f-message]',el);if(f.getAttribute('aria-expanded')!=='true')fold(f,true);f.scrollIntoView({block:'center'})}
+   setTimeout(()=>{if(b.isConnected){s.textContent='Copy Altima order note';b.classList.remove('good1')}},5000);
   }}};
 }
 

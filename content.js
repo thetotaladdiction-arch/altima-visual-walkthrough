@@ -1,6 +1,6 @@
 // Written by compose.cjs from the master text. Edit the master, not this file.
 const GUIDE={
- "version": 61,
+ "version": 62,
  "car": "Altima SR · 2025 AWD 2.5 L",
  "jobs": [
   {
@@ -8,7 +8,7 @@ const GUIDE={
    "n": 2,
    "name": "Get ready",
    "sub": "Space, tools, battery off",
-   "time": "Do 1 and 2 before you order, 3 when the box arrives, 4 on the day.",
+   "time": "Start with 1 and 2 now. Do 3 when the kit arrives and 4 on installation day.",
    "steps": [
     {
      "id": "p1",
@@ -86,8 +86,8 @@ const GUIDE={
    "sub": "Start here. Plan a full day",
    "time": "A shop quoted 4 to 6 hours.",
    "ticks": [
-    "Joying said yes to the harness and the camera volts",
-    "Joying showed me what holds the radio box",
+    "I checked the harness and verified the camera power requirements",
+    "I know how the receiver mounts and where all four bolts go",
     "All parts and tools are here",
     "The battery clamp is off and covered"
    ],
@@ -165,9 +165,9 @@ const GUIDE={
    "id": "cameras",
    "n": 4,
    "name": "Add the cameras",
-   "sub": "Later. Needs Joying’s answers",
+   "sub": "After the screen passes its tests",
    "time": "A shop quoted 2 to 3 days. Keep them free.",
-   "note": "Not ready yet. Joying still has to say where the front camera goes, how the side cables get into the car, and the hole size for round cameras. Until then drill nothing and open no door panel. Steps 1 and 2 work without that, but put the old camera’s round yellow plug back before you drive.",
+   "note": "You can test the kit before mounting it. Drill nothing and leave door panels closed until you verify the front mount, door cable paths and any cutout size. Keep the working rear view until the new one passes its test.",
    "ticks": [
     "The new screen passed every test",
     "Joying’s camera guide is here",
@@ -262,96 +262,243 @@ const GUIDE={
   "n": 1,
   "name": "Buy",
   "title": "What to buy",
-  "lead": "Two orders. The screen comes first, the cameras can wait.",
+  "lead": "One Joying order. Install the screen first.",
   "products": [
    {
     "id": "screen",
-    "name": "13.3-inch screen kit",
+    "name": "13.3-inch screen",
     "model": "Joying JY-UTS23N12",
-    "has": "Comes with the radio box, frame and plug-in harness.",
+    "has": "60 Hz. Request the matched Altima frame and harness.",
     "price": 612,
-    "url": "https://www.joyingauto.com/13-3-inch-qualcomm-android-car-radio-with-coaxial-output-and-96khz-24bit-audio.html"
+    "url": "https://www.joyingauto.com/universal-car-radio/single-din-car-stereo/13-3-inch-qualcomm-android-car-radio-with-coaxial-output-and-96khz-24bit-audio.html",
+    "action": "Shop on Joying"
    },
    {
     "id": "cams",
-    "name": "Four-camera kit",
-    "model": "Joying, Sony 1080p",
-    "has": "Four cameras with their harness and the app unlock.",
+    "name": "360° camera kit",
+    "model": "Front, rear, left and right",
+    "has": "Includes camera harness and activation.",
     "price": 110,
-    "url": "https://www.joyingauto.com/a-complete-set-of-360-camera-with-4pcs-monitors-1080p-sony-imx307-sensor.html"
+    "url": "https://www.joyingauto.com/a-complete-set-of-360-camera-with-4pcs-monitors-1080p-sony-imx307-sensor.html",
+    "action": "Kit details"
    }
   ],
-  "priceNote": "Sale prices seen on December 24, 2026, without shipping and tax. The cart shows the real price.",
-  "ask": "Before you pay, check your radio and try the paper screen. Both are in Get ready, steps 1 and 2. Then send Joying straight photos of your dash and wait for clear answers to the five questions.",
-  "message": "Hello. I want to order the JY-UTS23N12 13.3-inch screen for a US 2025 Nissan Altima SR, all-wheel drive, 2.5L. It has the factory 8-inch radio with two knobs and a CAMERA button (Nissan number 2591A-9HF0D), six speakers, no Bose and one backup camera. My dash photos are attached. Please answer before you ship:\n1. Do the frame and the harness match my photos? Please send a photo of both, with the label on the harness.\n2. What holds the radio box in the dash? Are metal brackets in the kit, or do I move the two side brackets over from my old radio? Where do the four factory bolts go? Please send a photo of the parts put together.\n3. Which name is on the small box of the harness, and what do I choose under Can-box, Series and Type? Please set the small white switch on the front of the radio box to CAN before you ship.\n4. Which socket takes the yellow factory camera plug, and how many volts does your harness give that camera? A kit for the 2020 Altima feeds it 6 volts.\n5. Are the antenna adapter, the USB adapter for the front ports and the microphone in the box? Which wire of the harness does the thin blue antenna wire join?\nThank you.",
+  "priceNote": "Listed in USD before tax and shipping. Check the matched frame, harness and total at checkout. Mats and tools are separate.",
+  "ask": "Joying matched the frame and harness to your dash photos. Use this note on the universal listing.",
+  "message": "JY-UTS23N12 for US 2025 Nissan Altima SR AWD 2.5L, factory 8-inch two-knob radio with CAMERA button, non-Bose, single backup camera. Include the Altima frame and plug-in harness matched to my photos, plus one complete 360 kit with harness and activation. I will install the screen first. Please send the promised frame photos and fitting instructions before shipping, including bolt locations, factory camera supply in volts and the reverse-trigger wiring reference.",
   "folds": [
    {
     "id": "tools",
     "title": "My tools",
-    "text": "You already own a drill. The screen does not need it.",
+    "text": "Select what you have. Your list stays on this device.",
     "items": [
      {
       "name": "Plastic trim tools",
-      "text": "One hooked and two thin flat ones lift the cover without marks.",
-      "lesson": "tool-bits"
+      "text": "Pittsburgh 64126 · 5 pieces with thin and hooked tips",
+      "url": "https://www.harborfreight.com/trim-and-molding-tool-set-5-piece-64126.html",
+      "lesson": "tool-bits",
+      "price": 8.99,
+      "group": 0
      },
      {
       "name": "10 mm socket, ratchet, short extension",
-      "text": "For the four radio bolts and the battery nut.",
-      "lesson": "tool-socket"
+      "text": "Pittsburgh 63460 · ¼-in drive set, 2 and 4 in extensions included",
+      "url": "https://www.harborfreight.com/14-in-drive-metric-socket-set-21-piece-63460.html",
+      "lesson": "tool-socket",
+      "price": 16.99,
+      "group": 0
      },
      {
-      "name": "Phillips screwdriver and flashlight",
-      "text": "For the screws in the kit and for the dark gaps.",
-      "lesson": "tool-bits"
+      "name": "Phillips screwdrivers",
+      "text": "Pittsburgh 61344 · #0, #1, #2 and flat tips. Match the screws.",
+      "url": "https://www.harborfreight.com/hand-tools/tool-sets/screwdriver-sets/assorted/cushion-grip-screwdriver-set-12-piece-61344.html",
+      "lesson": "tool-bits",
+      "price": 7.99,
+      "group": 0
      },
      {
-      "name": "Bendy magnet stick and small bags",
-      "text": "Catch a dropped bolt and pull a USB cable to the glove box.",
-      "lesson": "screws"
+      "name": "Headlamp or flashlight",
+      "text": "Luminar 70768 · 100 lumens, batteries included",
+      "url": "https://www.harborfreight.com/100-lumen-swivel-lens-led-headlamp-70768.html",
+      "lesson": "tool-bits",
+      "price": 3.99,
+      "group": 0
      },
      {
-      "name": "Two thick towels, painter’s tape, marker, ruler",
-      "text": "Protect the dash, number the plugs and measure the opening.",
-      "lesson": "tool-safegear"
+      "name": "Inch-pound torque wrench",
+      "text": "Pittsburgh Pro 63881 · Borrow or buy. Use only with the correct Nissan spec in range.",
+      "url": "https://www.harborfreight.com/14-in-drive-20-to-200-in-lb-click-torque-wrench-63881.html",
+      "lesson": "tool-torque",
+      "price": 17.99,
+      "group": 0
      },
      {
-      "name": "Safety glasses, dry rubber glove, strap, two wheel chocks",
-      "text": "For the battery and the Reverse test.",
-      "lesson": "tool-safegear"
+      "name": "Two rubber wheel chocks",
+      "text": "Haul-Master 96479 · Add 2 singles at $7.49 each.",
+      "url": "https://www.harborfreight.com/solid-rubber-wheel-chock-96479.html",
+      "lesson": "tool-safegear",
+      "price": 14.98,
+      "group": 1
      },
      {
-      "name": "Small torque wrench in inch-pounds",
-      "text": "Nice to have for the battery nut.",
-      "lesson": "tool-torque"
+      "name": "Clear safety glasses",
+      "text": "Western Safety 99762",
+      "url": "https://www.harborfreight.com/safety/vision-protection/safety-glasses/safety-glasses-clear-99762.html",
+      "lesson": "tool-safegear",
+      "price": 2.99,
+      "group": 1
      },
      {
-      "name": "Later, for the cameras",
-      "text": "String, a 25-foot tape with centimeters, alcohol wipes, cable ties, cloth tape, a pull strip and a forked trim tool.",
-      "lesson": "tool-measurekit"
+      "name": "Nylon retaining strap",
+      "text": "Storehouse 69074 · 10 in hook-and-loop ties to secure the loose lead",
+      "url": "https://www.harborfreight.com/10-in-hook-and-loop-cable-ties-20-pack-69074.html",
+      "lesson": "tool-safegear",
+      "price": 6.99,
+      "group": 1
+     },
+     {
+      "name": "Dry rubber glove",
+      "text": "Hardy 64183 · Cover the disconnected clamp only. No live work.",
+      "url": "https://www.harborfreight.com/Latex-Cleaning-Gloves-2-Pair-LargeX-Large-64183.html",
+      "lesson": "tool-safegear",
+      "price": 2.99,
+      "group": 1
+     },
+     {
+      "name": "Two thick towels",
+      "text": "Threshold Spa Plush · Use clean towels from home or add 2.",
+      "url": "https://www.target.com/p/-/A-88230147",
+      "lesson": "tool-safegear",
+      "group": 1
+     },
+     {
+      "name": "Painter’s tape",
+      "text": "ScotchBlue Original · Protect trim and label plugs.",
+      "url": "https://www.target.com/p/-/A-13805472",
+      "lesson": "tool-safegear",
+      "group": 1
+     },
+     {
+      "name": "Metric ruler",
+      "text": "Enday flexible 30 cm ruler · Check the 100 mm print bars.",
+      "url": "https://www.target.com/p/-/A-88620130",
+      "lesson": "size",
+      "group": 2
+     },
+     {
+      "name": "Paper scissors",
+      "text": "up&up 8 in · For the printed template only",
+      "url": "https://www.target.com/p/-/A-14788023",
+      "lesson": "size",
+      "price": 1.99,
+      "group": 2
+     },
+     {
+      "name": "Letter paper",
+      "text": "up&up 8½ × 11 in · Use your own if available.",
+      "url": "https://www.target.com/p/-/A-75001545",
+      "lesson": "size",
+      "group": 2
+     },
+     {
+      "name": "Wooden toothpick",
+      "text": "up&up round wooden picks · For the small selector switch",
+      "url": "https://www.target.com/p/-/A-21464728",
+      "lesson": "mount",
+      "price": 3.39,
+      "group": 2
+     },
+     {
+      "name": "Fine marker",
+      "text": "Black Sharpie · Label the tape and screw bags.",
+      "url": "https://www.target.com/p/-/A-14790195",
+      "lesson": "plugs",
+      "group": 2
+     },
+     {
+      "name": "Resealable bags",
+      "text": "up&up quart storage bags · Keep each set of fasteners separate.",
+      "url": "https://www.target.com/p/-/A-14730775",
+      "lesson": "screws",
+      "group": 2
+     },
+     {
+      "name": "Magnetic pickup · optional",
+      "text": "Gordon 94614 · 19 in flexible pickup for dropped bolts",
+      "url": "https://www.harborfreight.com/flexible-magnetic-pickup-tool-94614.html",
+      "lesson": "screws",
+      "price": 9.99,
+      "group": 2
+     },
+     {
+      "name": "Electrical tape",
+      "text": "STIKTEK 63239 · ¾ in. Keep painter’s tape for labels only.",
+      "url": "https://www.harborfreight.com/electrical/electrician-s-tools/electrical-tape/60-ft-x-34-in-industrial-grade-electrical-tape-63239.html",
+      "lesson": "usb",
+      "price": 1.99,
+      "group": 2
+     },
+     {
+      "name": "Metric tape measure",
+      "text": "Crescent Lufkin L625CME-02 · 8 m / 26 ft",
+      "url": "https://www.homedepot.com/p/327511591",
+      "lesson": "tool-measurekit",
+      "group": 3
+     },
+     {
+      "name": "String for centering",
+      "text": "Everbilt 70077 · Cotton twine or string from home",
+      "url": "https://www.homedepot.com/p/300019713",
+      "lesson": "tool-measurekit",
+      "group": 3
+     },
+     {
+      "name": "Alcohol wipes",
+      "text": "Walgreens 70% · Only on surfaces approved for this cleaner.",
+      "url": "https://www.walgreens.com/store/c/walgreens-70-isopropyl-alcohol-wipes/ID=prod6167018-product",
+      "lesson": "tool-measurekit",
+      "group": 3
+     },
+     {
+      "name": "Cable ties",
+      "text": "Storehouse 34635 · 8 in nylon ties",
+      "url": "https://www.harborfreight.com/electrical/electrician-s-tools/cable-management/8-inch-black-cable-ties-pack-of-100-34635.html",
+      "lesson": "tool-measurekit",
+      "group": 3
+     },
+     {
+      "name": "Interior harness tape",
+      "text": "tesa 51608 · Cabin use only",
+      "url": "https://sierramadrecollection.com/products/wire-harness-tape-tesa-51608-25-m-x-19-mm-roll-51608-00001-00",
+      "lesson": "tool-measurekit",
+      "group": 3
+     },
+     {
+      "name": "Nylon fish tape · optional",
+      "text": "Ideal 31-075 · Borrow if needed for an approved route.",
+      "url": "https://www.lowes.com/pd/IDEAL-50-Feet-Nylon-Fish-tape/5016092647",
+      "lesson": "tool-measurekit",
+      "group": 3
+     },
+     {
+      "name": "USB stick · optional",
+      "text": "SanDisk Cruzer Blade 16 GB · For calibration export if supported",
+      "url": "https://oempcworld.com/products/sandisk-cruzer-blade-16gb-sdcz50-016g-b35-usb-2-0-flash-drive",
+      "lesson": "seams",
+      "group": 3
      }
     ],
     "links": []
    },
    {
     "id": "extras",
-    "title": "Extras you may need",
-    "text": "Buy these only when the reason beside them comes true.",
+    "title": "Only if a part is missing",
+    "text": "Check the delivered kit first. Do not order a second frame or a Connects2 interface by default.",
     "items": [
      {
-      "name": "Nissan repair manual, one day",
-      "text": "35 dollars. It is the place to look up how tight the radio bolts go.",
-      "url": "https://www.nissan-techinfo.com/?tab=subscriptions"
-     },
-     {
       "name": "Metra 40-NI13 antenna adapter",
-      "text": "If the gray plug does not click into the adapter from Joying.",
+      "text": "Compare both plugs first. This is a candidate if the supplied antenna adapter does not match.",
       "url": "https://www.metraonline.com/part/40-NI13"
-     },
-     {
-      "name": "Metra 99-7637 frame",
-      "text": "If nothing in the Joying kit takes the four bolts. Ask Joying first.",
-      "url": "https://www.metraonline.com/product/99-7637"
      },
      {
       "name": "Spare 15 amp fuse",
@@ -360,14 +507,7 @@ const GUIDE={
      },
      {
       "name": "Longer screen cable, 1 meter",
-      "text": "If the radio box must sit farther away. Ask Joying.",
-      "url": "https://www.joyingauto.com/13-3-inch-qualcomm-android-car-radio-with-coaxial-output-and-96khz-24bit-audio.html"
-     },
-     {
-      "name": "Floor cloths",
-      "text": "About 60 dollars for a set, for the last camera step. Buy them after the new screen shows the patterns it knows.",
-      "url": "https://smarty-trend.com/en/calibration-cloth-for-installing-the-360-surround-view-system",
-      "lesson": "mats"
+      "text": "Only if the approved mounting position needs it. Request the matching cable from Joying."
      }
     ],
     "links": [
@@ -378,25 +518,21 @@ const GUIDE={
      [
       "Metra drawing of this dash",
       "https://metraonline.nyc3.digitaloceanspaces.com/system-assets/485be005b594047a9a6ad2b7e1ad47cfe5f274557e4276e8c61a9843c78dbc6e.pdf#page=2"
+     ],
+     [
+      "Nissan service information for torque specs",
+      "https://www.nissan-techinfo.com/?tab=subscriptions"
      ]
     ]
    },
    {
     "id": "returns",
-    "title": "Returns",
-    "text": "Ask Joying first and keep every part unchanged.",
+    "title": "Delivery & returns",
+    "text": "Request activation on arrival. Test all four views within 30 days of signed delivery, before modifying anything.",
     "items": [
      {
-      "name": "Before it ships",
-      "text": "Joying can send photos of your frame and harness and wait for your yes. If they do not match, it offers a full refund."
-     },
-     {
-      "name": "After it arrives",
-      "text": "You have about 30 days. A test or a careful trial fit that shows a problem is a reason to send it back."
-     },
-     {
-      "name": "If you change your mind",
-      "text": "You pay for the return shipping."
+      "name": "Direct orders from Joying",
+      "text": "For direct Joying orders, keep the original packaging and return items in their received condition. Contact support for return instructions. You pay return shipping."
      }
     ],
     "links": [
@@ -408,40 +544,68 @@ const GUIDE={
    },
    {
     "id": "joying",
-    "title": "What Joying said",
-    "text": "Answers so far, seen on December 24, 2026.",
+    "title": "Joying’s fit information",
+    "text": "Updated December 25, 2026. Check the delivered parts against the photos.",
     "items": [
      {
-      "name": "Fit",
-      "text": "The screen is already in one US 2025 Altima. Joying has no test report for the SR with all-wheel drive, so your own trial fit decides."
+      "name": "Frame and harness",
+      "text": "Joying matched the dash photos and promised frame photos and fitting instructions before shipping. Check the mount and four bolt positions."
      },
      {
-      "name": "Harness",
-      "text": "It plugs in without cutting. The wheel buttons, the parking sounds and the factory backup camera keep working."
+      "name": "Controls and USB",
+      "text": "Joying expects most steering buttons to work. Test both front ports. No USB extension cable is included."
      },
      {
-      "name": "USB",
-      "text": "The radio box has three USB ports on its back for your phone. Joying is not sure that both front ports of the car will work."
+      "name": "Reverse",
+      "text": "The factory camera is for screen-only use. With the 360 kit connected, use its new rear camera. The factory camera voltage and exact trigger wire were not specified."
      },
      {
-      "name": "Cameras",
-      "text": "With all four connected, the new rear picture shows by itself in R."
-     },
-     {
-      "name": "Not answered yet",
-      "text": "What holds the radio box, where the four bolts go, how many volts the backup camera gets, a drawing of the harness, and the guide for the cameras."
+      "name": "Calibration",
+      "text": "Joying specified sedan mats without naming an exact layout."
      }
     ],
-    "links": [
-     [
-      "Joying screen page",
-      "https://www.joyingauto.com/13-3-inch-qualcomm-android-car-radio-with-coaxial-output-and-96khz-24bit-audio.html"
-     ],
-     [
-      "Joying camera page",
-      "https://www.joyingauto.com/a-complete-set-of-360-camera-with-4pcs-monitors-1080p-sony-imx307-sensor.html"
-     ]
+    "links": []
+   },
+   {
+    "id": "fit",
+    "title": "Before you fit the screen",
+    "text": "Verify the mount, harness and camera power before connecting. With the 360 kit disconnected, test the original camera in Normal reverse. Never drive without a working rear view.",
+    "items": [
+     {
+      "name": "When the cameras are installed",
+      "text": "Use AVM 360 and AHD 1080P25. Test while parked. Reverse must automatically show the new rear view alone."
+     }
     ]
+   }
+  ],
+  "order": "Under Optional accessories, select “A complete set of 360 camera” once. Skip the separate cameras.",
+  "mat": {
+   "name": "Sedan calibration mats",
+   "model": "SMARTY Trend L-023",
+   "url": "https://smarty-trend.com/en/calibration-cloth-for-installing-the-360-surround-view-system",
+   "text": "Required and sold separately. L-023 is one option to compare. Match the print, size and count to your Joying app before ordering.",
+   "detail": "The two-strip layout uses two 4.4 × 1.2 m cloths with black end squares. The seller also lists shorter cloths."
+  },
+  "delivery": "Request activation on arrival. Test all four views within 30 days of signed delivery, before modifying anything.",
+  "fit": "Verify the mount, harness and camera power before connecting. With the 360 kit disconnected, test the original camera in Normal reverse. Never drive without a working rear view.",
+  "home": "Gather your phone and cable, car key, paper and pen, and a padded box for the original radio. Print the screen template at actual size. Both test bars must measure 100 mm.",
+  "cameraPrep": "Bring eight full water bottles to hold the mats, a broom, clean cloths, a large printed sign and paper towels. Use the existing holder only if it fits. Check the actual camera mounts and cable routes before buying any cutter, sealant or extra hardware.",
+  "groups": [
+   {
+    "name": "Screen tools",
+    "lead": "Tick what you have. Tap any item to open the exact product."
+   },
+   {
+    "name": "Safety & protection",
+    "lead": "For the battery, trim and parked Reverse test. No drill or cutting tools for the screen."
+   },
+   {
+    "name": "Measure & organize",
+    "lead": "Use what you already have. A magnetic pickup is optional."
+   },
+   {
+    "name": "Camera supplies",
+    "lead": "For the second install. Use the kit instructions for mounts, sealing and cable protection. You already have a drill. Match any cutter to the actual mounts."
    }
   ]
  },
@@ -476,8 +640,8 @@ const GUIDE={
      "how": "It should say SR, all-wheel drive and six speakers, with no Bose. Then take a straight photo of your dash."
     },
     {
-     "do": "Order nothing if your radio is different.",
-     "how": "A 7-inch or 12.3-inch screen, or Bose sound, needs other parts. Send Joying the photo first."
+     "do": "Pause if your radio is different.",
+     "how": "A 7-inch or 12.3-inch screen, or Bose sound, needs different parts. Check the fit before opening the dash."
     }
    ],
    "tip": "If there is an SOS button up by the map lights, never press it as a test.",
@@ -486,19 +650,19 @@ const GUIDE={
      "name": "Window sticker or equipment list",
      "why": "Shows the trim, the speakers and the radio.",
      "lesson": "",
-     "when": "Before you order · At home"
+     "when": "Before fitting · At home"
     },
     {
      "name": "Phone",
      "why": "Takes the straight dash photo that Joying needs.",
      "lesson": "",
-     "when": "Before you order · Driver’s seat"
+     "when": "Before fitting · Driver’s seat"
     }
    ],
    "decision": [
     "Two knobs, a CAMERA button, six speakers and no Bose.",
     "A 7-inch or 12.3-inch screen, or the word Bose on a speaker.",
-    "Do not order yet. Send Joying your dash photo and wait for the answer.",
+    "Keep the dash closed. Check which frame and harness fit your radio.",
     "kit"
    ],
    "sources": [
@@ -679,7 +843,7 @@ const GUIDE={
     },
     {
      "do": "Take the paper away.",
-     "how": "Never drive with it or mark holes with it. If it covers something you need, ask Joying before you order."
+     "how": "Never drive with it or mark holes with it. If it blocks a control, a warning light or your view, stop before fitting."
     }
    ],
    "tip": "Do not leave the white paper on the dash, because its reflection can disturb the camera behind the windshield.",
@@ -688,7 +852,7 @@ const GUIDE={
      "name": "Paper screen",
      "why": "Shows how much of the dash the new screen covers.",
      "lesson": "",
-     "when": "Before you order · Printed at home"
+     "when": "Before fitting · Printed at home"
     },
     {
      "name": "Ruler, scissors and tape",
@@ -700,7 +864,7 @@ const GUIDE={
    "decision": [
     "You see the road and all lights, and you reach every control.",
     "The paper hides a light or blocks a control you use.",
-    "Send Joying a photo of it and ask before you order.",
+    "Keep the dash closed. Resolve the obstruction before fitting the screen.",
     "kit"
    ],
    "sources": [
@@ -746,12 +910,12 @@ const GUIDE={
      "how": "It is a bundle of wires with plugs. It joins your car to the radio box, so nothing gets cut."
     },
     {
-     "do": "Count the small parts.",
-     "how": "Look for screws, metal brackets, antennas, a microphone and two USB cables. Photograph anything missing or bent and write to Joying the same day.",
+     "do": "Check the small parts.",
+     "how": "Compare the screws, brackets, antennas and microphone with your packing list. Joying says there is no USB extension cable.",
      "confirm": "what is in your box"
     }
    ],
-   "tip": "You have about 30 days to send unchanged parts back, so open the box on the day it arrives.",
+   "tip": "Check the actual packing list. Keep the box and photograph any missing or damaged item on arrival.",
    "tools": [
     {
      "name": "Towel",
@@ -804,20 +968,20 @@ const GUIDE={
      "confirm": "label on your harness"
     },
     {
-     "do": "Ask Joying about the labels and the camera.",
-     "how": "Send photos of the plugs and the small box. Ask if they fit your car and how many volts the backup camera gets."
+     "do": "Check the harness against the order.",
+     "how": "Joying matched the dash photos. Verify the actual plug labels and factory camera power before connecting anything."
     },
     {
-     "do": "Find three small helpers.",
-     "how": "Look for a gray antenna adapter with a blue wire, a round yellow camera plug and a square USB adapter.",
+     "do": "Check the adapters.",
+     "how": "Look for the antenna adapter and the factory camera plug. The front USB adapter may vary.",
      "confirm": "all three are in your box"
     },
     {
-     "do": "Put the other harness far away.",
-     "how": "Write NO on its bag. Start only after Joying said yes to yours."
+     "do": "Put any spare harness aside.",
+     "how": "Mark its bag clearly. Stop if the plugs or camera power are uncertain."
     }
    ],
-   "tip": "On a 2019 Altima SR the right label had 8寸 on it, which means 8 inch.",
+   "tip": "A matching dash photo helps identify the kit. It cannot establish the camera supply voltage.",
    "tools": [
     {
      "name": "Phone",
@@ -833,9 +997,9 @@ const GUIDE={
     }
    ],
    "decision": [
-    "Joying said yes to your labels, and the camera gets about 6 volts.",
-    "No clear answer, a label with 7 inch, or 12 volts for the camera.",
-    "Plug nothing into the car. Look for a small block marked 6V on the harness, and ask Joying again.",
+    "Plug labels and camera power match the documented requirements.",
+    "The wrong screen size, an unidentified plug or unknown camera power.",
+    "Leave the radio unplugged. Verify the harness and power specification. Never apply a guessed voltage.",
     "kit"
    ],
    "sources": [
@@ -858,10 +1022,6 @@ const GUIDE={
     [
      "Nissan parts drawings, 2025 Altima SR",
      "https://parts.nissanusa.com/v-2025-nissan-altima--sr--2-5l-l4-gas/electrical--antenna-and-radio"
-    ],
-    [
-     "Sheet of another kit: 6 volts for the camera",
-     "https://cruxinterfacing.com/wp-content/uploads/2025/09/SWRNS-63FC_09172025-2.pdf"
     ]
    ]
   },
@@ -1022,8 +1182,8 @@ const GUIDE={
      "confirm": "new cover matches the old one"
     },
     {
-     "do": "Ask Joying what holds the radio box.",
-     "how": "It must never hang on its flat cable. Get a photo, and ask if it needs the metal side brackets of your old radio.",
+     "do": "Check the frame photos from Joying.",
+     "how": "Follow the mounting instructions for your kit. The radio box must never hang from the flat cable.",
      "confirm": "what holds the radio box"
     },
     {
@@ -1057,7 +1217,7 @@ const GUIDE={
    "decision": [
     "The covers match, Joying showed you what holds the box, and the AVM360 socket is there.",
     "No photo of what holds the box, no AVM360 socket, or a cover with other ends.",
-    "Do not open the dash. Write to Joying first.",
+    "Keep the dash closed until you have the correct frame, mounting details and AVM360 socket.",
     "layout"
    ],
    "sources": [
@@ -1706,8 +1866,8 @@ const GUIDE={
      "when": "Before you plug in · On your phone"
     },
     {
-     "name": "Joying’s two answers",
-     "why": "Yes to the label, and about 6 volts for the backup camera.",
+     "name": "Harness and camera specifications",
+     "why": "Match the plug labels and check the camera supply. Do not guess a voltage.",
      "lesson": "computer",
      "when": "Before you plug in · On your phone"
     }
@@ -1821,14 +1981,14 @@ const GUIDE={
    "title": "Bring USB to your phone",
    "lines": [
     {
-     "do": "Connect the car’s own front ports.",
-     "how": "Click the square adapter onto the car’s black plug. Push its other end into a USB port on the radio box.",
+     "do": "Check the front USB adapter.",
+     "how": "Connect it only if both ends match. Test the front ports separately.",
      "confirm": "adapter is in your kit"
     },
     {
-     "do": "Add one USB cable for the glove box.",
-     "how": "Your phone can use it if a front port stays dead. Let the end drop into the glove box from above, and force nothing.",
-     "confirm": "path to the glove box"
+     "do": "Skip this route without an extension.",
+     "how": "If you have a compatible USB lead, use only a clear path to the glove box. Never force it.",
+     "confirm": "compatible lead and clear route"
     },
     {
      "do": "Plug in the small microphone.",
@@ -1843,16 +2003,16 @@ const GUIDE={
      "how": "It must not fall, and the shifter must move freely. If it wobbles, start two of the four bolts by hand."
     }
    ],
-   "tip": "Wireless CarPlay and Android Auto need no cable at all.",
+   "tip": "The extension shown is optional. Joying does not include one. Test both front ports separately.",
    "tools": [
     {
-     "name": "Two USB cables from the kit",
-     "why": "One of them carries your phone.",
+     "name": "USB extension, optional",
+     "why": "Joying says no extension is included. Use a compatible data lead only if needed.",
      "lesson": "layout",
      "when": "While the dash is open · Back of the radio box"
     },
     {
-     "name": "Square USB adapter",
+     "name": "Front USB adapter, if supplied",
      "why": "For the two front ports. Joying is not sure that both will work.",
      "lesson": "computer",
      "when": "While the dash is open · Black car plug"
@@ -1871,9 +2031,9 @@ const GUIDE={
     }
    ],
    "decision": [
-    "The front ports are joined, no bare wire is left, and no cable touches a moving part.",
-    "The cable does not drop into the glove box.",
-    "Do not force it. Roll it up behind the screen and use the front ports, or no cable at all.",
+    "Any USB leads are secure and clear of moving parts.",
+    "An adapter does not fit or the route is blocked.",
+    "Skip the optional connection. Secure unused leads and check wireless phone pairing.",
     "function"
    ],
    "sources": [
@@ -1921,7 +2081,7 @@ const GUIDE={
      "how": "It belongs to the old backup camera. Put tape over its metal tip and leave it behind the screen."
     }
    ],
-   "tip": "If you need the car in between, put the round yellow plug back with the battery off, choose Normal reverse and CVBS N, bolt the screen in and test Reverse.",
+   "tip": "To restore the factory view, follow the battery safety steps, disconnect AVM360 and reconnect the factory camera. Secure the receiver, restore power and test Normal reverse while parked.",
    "tools": [
     {
      "name": "Hooked trim tool",
@@ -2359,7 +2519,7 @@ const GUIDE={
     },
     {
      "do": "Go on only when it works every time.",
-     "how": "The old camera came up by itself, so the car sends the signal. If nothing shows, the setting must say AVM 360.",
+     "how": "If the new view fails, check AVM 360 and ask Joying to identify the reverse signal. Never guess a wire.",
      "stop": true
     }
    ],
@@ -2375,7 +2535,7 @@ const GUIDE={
    "decision": [
     "The new rear picture comes up every time and goes away after R.",
     "The screen stays as it was, or it is black with only lines on it.",
-    "Check that the setting says AVM 360. If it does, do the battery steps and push the white plug in again. Still nothing? Ask Joying before you go on.",
+    "Stay parked. Check AVM 360 and the rear input. If automatic switching fails, verify the trigger with Joying before any wiring work.",
     "activation"
    ],
    "sources": [
@@ -3308,7 +3468,7 @@ const GUIDE={
    "tools": [
     {
      "name": "Floor cloths",
-     "why": "Buy the set that looks like a picture in your app.",
+     "why": "Use sedan mats that match the app’s print, dimensions and count.",
      "lesson": "tool-measurekit",
      "when": "After you saw the pictures · On the ground"
     },
@@ -3575,7 +3735,7 @@ const GUIDE={
    "decision": [
     "The rear picture shows by itself, nothing rattles and no warning light stays on.",
     "The rear picture is late or black, or a warning light stays on.",
-    "Do not drive. Do the battery steps and check the plugs, or go back to the old camera with its round yellow plug, Normal reverse and CVBS N.",
+    "Do not drive. Follow the battery safety steps. Disconnect AVM360 before restoring the factory camera. Reassemble and test Normal reverse while parked.",
     "fault"
    ],
    "sources": [

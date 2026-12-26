@@ -4,7 +4,7 @@ This repository is the published site. The owner's private working notes are not
 
 - Privacy: never commit VINs, email addresses, phone numbers, mail or message links, dealer listings, order or stock numbers, credentials, or real photos. Scan every file, including the text inside PDFs, before each push.
 - The car: 2025 Nissan Altima SR AWD 2.5 L, black paint, black interior with orange stitching, factory 8-inch radio, six speakers, one rear camera. No Around View, no ProPILOT.
-- The plan: first the 13.3-inch screen, and the factory backup camera must keep working. Later one complete four-camera kit. From then on Reverse must show the new rear camera by itself. Never let the car drive without a backup picture.
+- Buy the 13.3-inch screen and one complete four-camera kit together. Sedan calibration mats are separate and must match the calibration app. Install the screen first with the factory backup camera working. After installing the camera kit, Reverse must show the new rear camera by itself. Never drive without a backup picture.
 - Accuracy: every step, picture and motion must match evidence for this exact car or carry "Confirm on your car". Never state a fit, a wiring or a pinout that the maker has not confirmed in writing. Never draw a guessed clip, pry point, plug or cable path as a fact.
 - Text: every lesson has exactly five lines. A line is one short action and at most two plain sentences. One idea per sentence, no jargon, no long dashes. Screen, voice and PDF use the same words: change the master text, then make all three again.
 - Pictures: original 3D and drawings only, realistic light and shadow, no photos. `GUIDE.views` in `content.js` says which moment of which scene a line shows. The picture must show what the line tells you to do.
