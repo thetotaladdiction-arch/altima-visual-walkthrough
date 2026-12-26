@@ -1,6 +1,6 @@
 /* Altima SR guide, version 61.
    Black cabin. Orange thread means sewn (done). Teal means now. The red triangle means stop. */
-@font-face{font-family:"DM Sans Var";src:url("DMSansVar.ttf?v=62") format("truetype");font-weight:100 1000;font-style:normal;font-display:swap}
+@font-face{font-family:"DM Sans Var";src:url("DMSansVar.ttf?v=63") format("truetype");font-weight:100 1000;font-style:normal;font-display:swap}
 :root{
  color-scheme:dark;
  --black:#07080a;--cabin:#0f1013;--panel:#16171b;--raise:#212328;
@@ -726,3 +726,5 @@ input:focus,textarea:focus{outline:2px solid var(--teal);outline-offset:-1px}
 @media(min-width:900px) and (min-height:561px){.buyhead .jumpShop{margin-top:12px;gap:0 20px}.jumpShop button{font-size:16px}}
 .jumpShop button{min-width:46px;justify-content:center}.buy .delivery{font-size:15px;color:var(--soft);line-height:1.42;margin:12px 0}.buy .bundle .fine{font-size:14px;line-height:1.33;margin:5px 0}.buy .mat .buylink{color:var(--teal)}
 
+
+.buy .matChoice{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 10px;font-size:16px;line-height:1.4;font-weight:600;margin:8px 0}.buy .matChoice strong{margin-left:auto}.buy .mat .buylink .i{color:inherit}.buy .mat .matCheck{color:#ffce85;font-size:14px;font-weight:600;margin:9px 0 5px}.buy .mat .buylink{background:var(--teal);color:#041b1a;font-weight:650}

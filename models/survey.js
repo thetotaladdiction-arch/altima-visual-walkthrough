@@ -4,7 +4,7 @@
 // 1,852 mm, wheelbase 2,825 mm, track 1,595 mm. Width with mirrors is not
 // published, so no number is ever printed for it. The four cloths are an
 // EXAMPLE of the usual two-long, two-short layout drawn with the proposed
-// L-023 print sizes. Joying has not supplied a matched profile or placement,
+// VseeKan Auto 3D 4Cloth example dimensions. Joying has not supplied a matched profile or placement,
 // so every gap, position and pattern stays illustrative and is labelled so.
 // Rail entries: seconds, azimuth, elevation, target XYZ, min frame height, width.
 const overview=[74,29,0,.61,0,4.35,6.97];
@@ -39,9 +39,9 @@ const shots={
     [26.4,...layout],[30.55,...layout],[33.2,...frontMat],[35.17,...frontMat],[41,...layout]
   ],
   mats:[
-    [0,...layout],[5.96,...layout],[9.9,...frontMat],[16.8,...frontMat],
-    [20.86,...layout],[25,...layout],[29.1,90,79,0,.1,2.85,5.84,4.26],
-    [33.6,...frontMat],[35.25,...frontMat],[40,...layout],[47.5,...layout]
+    [0,...layout],[5.96,...layout],[10.2,...layout],[13.2,...layout],[21.32,...layout],
+    [26.55,...layout],[28.6,84,71,-1.19,.08,3.55,2.60,4.55],[29.9,84,71,-1.19,.08,3.55,2.60,4.55],
+    [33.55,...layout],[47.5,...layout]
   ],
   dimensions:[
     [0,...overview],[5.7,90,44,.832,.3,.0275,3.54,5.66],
@@ -51,9 +51,9 @@ const shots={
     [37.73,0,62,0,.2,.85,7.2,7.4],[42.4,0,62,0,.2,.85,7.2,7.4]
   ],
   corners:[
-    [0,...layout],[4.94,...frontMat],[10.76,...frontMat],[13.55,90,86,-1.1,.1,3.57,1.64,2.13],
-    [17.65,90,86,-1.1,.1,3.57,1.64,2.13],[19.02,90,86,1.1,.1,3.57,1.64,2.13],
-    [22.38,90,86,1.1,.1,3.57,1.64,2.13],[25.1,...layout],[29.35,...layout],[36,...overview]
+    [0,...layout],[4.94,...frontMat],[10.76,...frontMat],[13.55,90,86,-1.3,.1,3.57,1.64,2.13],
+    [17.65,90,86,-1.3,.1,3.57,1.64,2.13],[19.02,90,86,1.3,.1,3.57,1.64,2.13],
+    [22.38,90,86,1.3,.1,3.57,1.64,2.13],[25.1,...layout],[29.35,...layout],[36,...overview]
   ],
   seams:[
     [0,...layout],[8.64,...layout],[12.1,90,83,0,.19,0,5.53,7.11],
@@ -488,19 +488,24 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
   }
 
   // Example cloths, positions illustrative. Lengths run along local X so one
-  // roller serves every piece. Long: 4.4 x 1.2 m, two 1 m squares, a 7 x 5
+  // roller serves every piece. Long: 4.4 x 1.2 m, two 60 cm squares, a 7 x 5
   // checker of 20 cm cells and centre ticks. Short: 1.6 x 1.2 m, 7 x 5 checker.
+  // The first illustrated preset puts the short cloths by the front doors.
+  // Visual reference only. Enter distances from the matching app diagram.
+  const sideCenter=.90;
   const LAYOUT=[
     {name:'Front example cloth',long:true,x:0,z:3.6,yaw:0,nudge:[.23,.2]},
     {name:'Rear example cloth',long:true,x:0,z:-3.6,yaw:pi,nudge:[-.23,-.2]},
-  ]; // two long cloths, one in front and one behind, as in the steps
+    {name:'Left example cloth',long:false,x:2.05,z:sideCenter,yaw:half,nudge:[.16,.22]},
+    {name:'Right example cloth',long:false,x:-2.05,z:sideCenter,yaw:-half,nudge:[-.16,-.22]}
+  ];
   function makeCloth(spec){
     const len=spec.long?4.4:1.6,wid=1.2;
     const holder=group(g,spec.name,spec.x,0,spec.z);holder.rotation.y=spec.yaw;
     const base=mesh(holder,sketch().rect(-len/2,-wid/2,len/2,wid/2).build(true),cloth,0,.0012,0);
     const print=sketch();
     if(spec.long){
-      for(const s of [-1,1])print.rect(Math.min(s*1.1,s*2.1),-.5,Math.max(s*1.1,s*2.1),.5); // both black squares face up
+      for(const s of [-1,1])print.rect(Math.min(s*1.3,s*1.9),-.3,Math.max(s*1.3,s*1.9),.3); // both black squares face up
       for(const s of [-1,1])print.rect(-.005,Math.min(s*.545,s*.6),.005,Math.max(s*.545,s*.6));
     }
     for(let i=0;i<7;i++)for(let j=0;j<5;j++)if((i+j)%2===0)print.rect(-.7+i*.2,-.5+j*.2,-.5+i*.2,-.3+j*.2);
@@ -508,7 +513,7 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
     const binding=mesh(holder,sketch().outline(-len/2+.003,-wid/2+.003,len/2-.003,wid/2-.003,.006).build(true),hem,0,.0018,0);
     const guide=sketch(),hw=.0075;
     guide.outline(-len/2-.035,-wid/2-.035,len/2+.035,wid/2+.035,hw).outline(-.718,-.518,.718,.518,hw);
-    if(spec.long)for(const s of [-1,1])guide.outline(Math.min(s*1.082,s*2.118),-.518,Math.max(s*1.082,s*2.118),.518,hw);
+    if(spec.long)for(const s of [-1,1])guide.outline(Math.min(s*1.282,s*1.918),-.318,Math.max(s*1.282,s*1.918),.318,hw);
     const outline=mesh(holder,guide.build(),teal,0,.003,0);outline.visible=false;outline.userData.pickIgnore=true;
     const roll=group(holder,'Cloth roll');
     cyl(roll,cloth,0,0,0,1,wid+.008,'z');
@@ -541,7 +546,7 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
   if(cloths.length)cloths.forEach(c=>{c.lay(1);c.place(1);});
   const clothTags=['fix','space','mats'].includes(id)?cloths.map(({spec})=>spec.long?
     tag(g,'EXAMPLE CLOTH 4.4 × 1.2 m',2.5,spec.z,.085,{plate:caution,ink:slate}):
-    tag(g,'EXAMPLE CLOTH 1.6 × 1.2 m',spec.x*1.45,0,.085,{plate:caution,ink:slate})):[];
+    tag(g,'EXAMPLE CLOTH 1.6 × 1.2 m',spec.x*1.45,spec.z,.085,{plate:caution,ink:slate})):[];
   // Floor rectangle [x1,z1,x2,z2] of an example cloth, whichever way it turns.
   const turned=yaw=>Math.abs(Math.sin(yaw))>.5;
   const span=({long,x,z,yaw})=>{
@@ -692,7 +697,7 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
       for(const c of LAYOUT){
         const {long,x,z,yaw}=c,[x1,z1,x2,z2]=span(c);
         art.outline(x1*k,z1*k,x2*k,z2*k,.0007);
-        if(long)for(const s of [-1,1])art.rect((x+s*1.1)*k,(z-.5)*k,(x+s*2.1)*k,(z+.5)*k);
+        if(long)for(const s of [-1,1])art.rect((x+s*1.6-.3)*k,(z-.3)*k,(x+s*1.6+.3)*k,(z+.3)*k);
         for(let i=0;i<7;i++)for(let j=0;j<5;j++)if((i+j)%2===0){
           const u=-.7+i*.2,w=-.5+j*.2;
           if(turned(yaw))art.rect((x+w)*k,(z+u)*k,(x+w+.2)*k,(z+u+.2)*k);
@@ -944,14 +949,14 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
       if(i===1)cue(8.64,10.39,c.holder,'Remove the cloths',0,.06,0);
     });
   }
-  const deploy={fix:[18.48,.45,2.9,22.6,24.6],space:[25.9,.5,2.9,30.3,31.7],mats:[5.97,.55,3.5,20.86,24.26]}[id];
+  const deploy={fix:[18.48,.45,2.9,22.6,24.6],space:[25.9,.5,2.9,30.3,31.7],mats:[5.66,.86,2.45,13.05,15.8]}[id];
   if(deploy){
     const [t0,step,dur,a0,a1]=deploy;
     for(const [i,c] of cloths.entries()){
       steps.push((p,study)=>{
         // The mats inspection replays the narration clock, so the cloths
         // are down and centred before any comparison marks appear.
-        const timed=!study||id==='mats',s=study?mix(5,48,p):seconds,go=t0+i*step;
+        const timed=!study||id==='mats',s=study?mix(0,34.07,p):seconds,go=t0+i*step;
         c.lay(timed?ease(s,go,go+dur):ease(p,.14+i*.05,.62+i*.05),
           timed?ease(s,go-1.1,go-.1):ease(p,.09+i*.05,.14+i*.05));
         c.place(timed?ease(s,a0,a1):ease(p,.68,.86));
@@ -959,7 +964,7 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
     }
     if(id==='mats'){
       cue(10,14.72,cloths[0].holder,'Example cloth',-.04,.04,.54);
-      cue(22.87,27.1,centreline,'Center reference',0,0,3.6);
+      cue(13.35,18,centreline,'Center reference',0,0,3.6);
     }
     if(id==='space')cue(31.7,34.54,cloths[0].holder,'Example centerline',0,.02,.62);
     if(id==='fix')cue(23.02,24.61,cloths[0].holder,'Match the center',0,.02,.62);
@@ -1029,10 +1034,10 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
     const gapLines=sketch(),inner=.6;
     for(const s of [-1,1]){
       dims(gapLines,-.3,s*CAR.end,-.3,s*(3.6-inner),.0055,.06);
-      dims(gapLines,s*CAR.half,-s*.35,s*(2.05-inner),-s*.35,.0055,.06);
+      dims(gapLines,s*CAR.half,sideCenter-.35,s*(2.05-inner),sideCenter-.35,.0055,.06);
     }
     const gapArrows=mesh(g,gapLines.build(),caution,0,.0045,0);
-    const gaps=[[.12,2.725],[.12,-2.725],[1.19,.12],[-1.19,-.12]].map(([x,z])=>
+    const gaps=[[.12,2.725],[.12,-2.725],[1.19,sideCenter+.12],[-1.19,sideCenter+.12]].map(([x,z])=>
       tag(g,'GAP ?',x,z,.09,{plate:caution,ink:slate}));
     gaps.push(tag(g,'GAP SIZES: ONLY FROM YOUR APP',2.98,0,.1,{plate:caution,ink:slate}));
     const still=tag(g,'CAR STAYS STILL',1.3,-1.385,.085);
@@ -1062,7 +1067,7 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
     for(const c of LAYOUT)foot.outline(...span(c),.011,.16);
     const footprint=mesh(g,foot.build(),caution,0,.0005,0);
     const exTag=tag(g,"EXAMPLE LAYOUT · YOUR APP'S DIAGRAM DECIDES",-2.98,0,.1,{plate:caution,ink:slate});
-    // 2. Print sizes of the proposed L-023 cloth.
+    // 2. Print sizes of the example VseeKan four-piece set.
     // Measured on the cloth itself (its own frame, yaw 0), so the arrows
     // and the tape stay true while it is still being nudged into place.
     const front=cloths[0].holder,size=sketch();
@@ -1072,25 +1077,19 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
     for(const z of [-.6,.6])size.seg(-2.24,z,-2.54,z,.003,0);
     const sizeLines=mesh(front,size.build(),teal,0,.0045,0);
     const lengthTag=tag(front,'4.4 m',0,1.1,.12),widthTag=tag(front,'1.2 m',-2.76,0,.12);
-    const square=rule(1.116,4.1,half,1.2);
-    front.add(square.frame);square.frame.position.set(1.116,0,.5);
+    const square=rule(1.316,3.9,half,.6);
+    front.add(square.frame);square.frame.position.set(1.316,0,.3);
     const cell=sketch();dims(cell,.5,.56,.7,.56,.004,.04);
     const cellLines=mesh(front,cell.build(),teal,0,.0045,0);
-    const squareTag=tag(g,'SQUARE 1 m · CELL 20 cm',2.62,3.6,.085);
-    cue(16.8,20.86,squareTag,'Black-square size');
-    // 3. Centre on the axis, then compare the same named distances both sides.
-    const refs=sketch();
-    for(const s of [-1,1])refs.dash(s*CAR.half,CAR.end+.05,s*CAR.half,4.5,.0045,.12,.05);
-    const sideLines=mesh(g,refs.build(),chalk,0,.0004,0);
-    const ab=sketch();
-    for(const s of [-1,1]){dims(ab,s*.62,CAR.end,s*.62,3,.0055,.06);dims(ab,s*CAR.half,4.34,s*2.2,4.34,.0055,.06);}
-    const abLines=mesh(g,ab.build(),teal,0,.0045,0);
-    const letters=[];
-    for(const s of [-1,1]){letters.push(tag(g,'B',s*.62+.17*s,2.73,.11,{plate:teal,ink:slate}),tag(g,'A',s*1.56,4.56,.11,{plate:teal,ink:slate}));}
-    const sameTag=tag(g,'LEFT = RIGHT  ·  A = A  ·  B = B',-2.5,2.85,.1,{plate:teal,ink:slate});
-    cue(28.92,30.53,letters[1],'Compare this side');
-    cue(30.54,32.25,letters[3],'Compare the other side');
-    // 4. A fold flattened and tape kept on the white margin.
+    const squareTag=tag(g,'EXAMPLE · 60 cm SQUARE',2.62,3.6,.085);
+    cue(11,12.5,front,'Example end square',1.6,.01,0);
+    // Compare the same wheel landmark to each near cloth corner in a pair.
+    const cornersByAxle=[1,-1].map(direction=>{
+      const pair=sketch(),z=direction>0?CAR.front:CAR.rear;
+      for(const side of [-1,1])dims(pair,side*CAR.half,z,side*2.2,direction*3,.019,.095);
+      return mesh(g,pair.build(),direction>0?teal:caution,0,.009,0);
+    });
+    // Straighten the fold, then weight only the white margin.
     const fold=group(cloths[0].holder,'Fold');
     {
       const geo=new T.BufferGeometry(),w=.05,h=1;
@@ -1098,36 +1097,56 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
       geo.setIndex([0,1,4,0,4,3,1,2,5,1,5,4]);geo.computeVertexNormals();
       mesh(fold,geo,cloth,-.9,.0012,0);
     }
-    const holdDown=sketch();
-    for(const sx of [-1,1])for(const sz of [-1,1]){
-      const x=sx*2.2,z=3.6+sz*.6;holdDown.seg(x-sx*.07,z-sz*.07,x+sx*.05,z+sz*.05,.024,0);
+    // The printed corners stay unobstructed. Each long cloth has four weights.
+    const bottleShape=new T.LatheGeometry([[0,0],[.022,0],[.032,.003],[.034,.012],[.033,.036],[.032,.044],[.033,.05],[.032,.117],[.034,.13],[.032,.146],[.028,.156],[.014,.173],[.013,.181],[0,.181]].map(([r,y])=>new T.Vector2(r,y)),32);
+    const water=material(0x87c9df,.19,.06),caps=material(0x196393,.38,.06);
+    const bottles=[],diagonals=[],readings=sketch(),lengthLine=sketch();
+    for(const s of [-1,1]){
+      const cross=sketch();
+      cross.dash(s*2.2,4.2,-s*2.2,-4.2,.016,.115,.055);
+      for(const end of [-1,1]){
+        const x=end*s*2.2,z=end*4.2;
+        const pin=ring(g,s<0?teal:caution,x,.012,z,.080,.014);
+        pin.userData.pickLabel='Matching outside corner';
+        diagonals.push({o:pin,side:s});
+      }
+      diagonals.push({o:mesh(g,cross.build(),s<0?teal:caution,0,.008,0),side:s});
+      dims(readings,0,s*CAR.end,0,s*3,.018,.09);
+      for(const end of [-1,1])for(const side of [-1,1]){
+        const bottle=group(g,'Water bottle',side*2.117,0,s*3.6+end*.52);
+        bottle.userData.pickLabel='Water bottle on the white edge';
+        mesh(bottle,bottleShape,water,0,0,0);
+        for(const y of [.025,.039,.122,.135])ring(bottle,ivory,0,y,0,.033,.0017);
+        cyl(bottle,caps,0,.188,0,.0157,.016);
+        cyl(bottle,ivory,0,.083,0,.0337,.045);
+        cyl(bottle,blueTape,0,.094,0,.034,.014);
+        bottles.push(bottle);
+      }
     }
-    const holds=mesh(g,holdDown.build(true),maskTape,0,.0032,0);
-    const offPrint=tag(g,'TAPE ON THE WHITE MARGIN ONLY',2.62,3.6,.085);
+    dims(lengthLine,-1.233,-3,-1.233,3,.012,.1);
+    const separation=mesh(g,lengthLine.build(),teal,0,.008,0);
+    const gapCheck=mesh(g,readings.build(),teal,0,.008,0);
     // 5. Unknown gaps stop the job; the drawing is never a measurement.
     const unknown=[];
     for(const s of [-1,1])unknown.push(tag(g,'GAP ?',s*.62,2.73,.1,{plate:caution,ink:slate}));
     const never=tag(g,'EXAMPLE ONLY · DO NOT MEASURE FROM THIS DRAWING',-2.98,0,.1,{plate:caution,ink:slate});
     steps.push((p,study)=>{
-      // Inspection keeps the module's reversed scrub: the start of the
-      // slider shows the finished layout, the end shows the first step.
-      const s=study?mix(5,48,p):seconds;
-      show(footprint,study?0:pulse(s,.4,1.2,11,12.4));
-      vis(exTag,study?0:pulse(s,1,1.8,11,12));
-      const sz=pulse(s,10.1,10.8,16.5,17.1);show(sizeLines,sz);vis(lengthTag,sz);vis(widthTag,sz);
-      square(pulse(s,17,18.4,20.3,21.3));square.frame.visible=s>16.6&&s<21.7;
-      const sq=pulse(s,17.2,17.9,20.4,21);show(cellLines,sq);vis(squareTag,sq);
-      show(centreline,ease(s,20.9,21.6));
-      const r=pulse(s,24.4,25.2,32,32.6);show(sideLines,r);show(abLines,r);
-      for(const t of letters)vis(t,r);
-      vis(sameTag,pulse(s,28.9,29.6,32,32.6));
-      // The crease exists only once the cloth is down, until it is smoothed.
-      fold.scale.y=.032*(1-ease(s,32.4,33.8));fold.visible=s>8.9&&s<33.8;
-      const hd=ease(s,34,34.6);show(holds,hd);vis(offPrint,pulse(s,33.9,34.5,37.4,38));
-      zones.show(study?0:pulse(s,35.4,36.4,40.9,41.6));
-      const q=pulse(s,43.2,43.9,50.2,50.8);for(const t of unknown)vis(t,q);
-      vis(never,pulse(s,47.9,48.6,51,52));
-      for(const t of clothTags)vis(t,pulse(s,12,12.8,16.4,17)+pulse(s,43.2,43.9,47.8,48.4));
+      // Play in the order of the spoken lines. Marker locations are examples only.
+      const s=study?mix(0,34.07,p):seconds;
+      show(footprint,s<9.1);vis(exTag,0);
+      const sz=pulse(s,10,10.4,12.35,13.1);
+      show(sizeLines,sz);vis(lengthTag,sz);vis(widthTag,sz);
+      square(pulse(s,10.1,11.25,12.2,12.9));square.frame.visible=s>10.1&&s<12.9;
+      show(cellLines,0);vis(squareTag,0);
+      show(centreline,pulse(s,12.5,13,21,21.3));
+      show(cornersByAxle[0],s>=15.8&&s<21.3);show(cornersByAxle[1],s>=18.6&&s<21.3);
+      show(separation,s>13&&s<16.3);show(gapCheck,(s>10&&s<13)||(s>16.4&&s<21.3));
+      for(const t of [never,...unknown,...clothTags])vis(t,0);
+      for(const d of diagonals)show(d.o,s>=(d.side<0?21.32:23.68)&&s<26.52);
+      fold.scale.y=.032*(1-ease(s,26.65,28.26));fold.visible=s>9.9&&s<28.26;
+      bottles.forEach((b,i)=>{const t=28.32+.54*i; b.visible=s>=t;
+        b.position.y=.002+.25*(1-ease(s,t,t+.47));});
+      zones.show(0);
     });
   }
 

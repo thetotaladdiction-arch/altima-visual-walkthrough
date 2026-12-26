@@ -1,9 +1,9 @@
 // Lessons with the new parts on the table and at the plugs:
 // layout, kit, computer, mount, main, antenna, usb.
 // Everything follows from progress alone: five equal beats, t = progress * 5.
-import {joyingParts,SCREEN_ON_FRAME,BOX_Z} from './joying.js?v=62';
-import {makeParts} from './cabin-parts.js?v=62';
-import {makeHand} from './hand.js?v=62';
+import {joyingParts,SCREEN_ON_FRAME,BOX_Z} from './joying.js?v=63';
+import {makeParts} from './cabin-parts.js?v=63';
+import {makeHand} from './hand.js?v=63';
 const PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const ease=(a,b,t)=>{const r=clamp((t-a)/(b-a));return r*r*(3-2*r);};
 const mix=(a,b,f)=>a+(b-a)*f;

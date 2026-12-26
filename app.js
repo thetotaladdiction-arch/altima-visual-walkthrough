@@ -5,7 +5,7 @@
    8 shared pieces  9 home  10 job  11 player  12 sheet  13 buy  14 finish  15 more pages  16 start */
 
 /* ================= 1. HELPERS ================= */
-const V='?v=62';
+const V='?v=63';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
 const beside=matchMedia('(orientation:landscape) and (max-height:560px),(min-width:900px) and (min-height:561px)'); // words beside the picture
@@ -829,8 +829,8 @@ function buyPage(){
     <div class="txt"><h2>${esc(p.name)}</h2><span class="cost">$${esc(p.price)}</span><p>${esc(p.model+'. '+p.has)}</p>
     <div class="act"><a class="buylink" href="${esc(p.url)}" rel="noreferrer" data-key="b-${p.id}">${esc(p.action)}${ico('out')}</a>
     ${owned(p)}</div></div></article>`).join('')}</div>
-   <section class="mat" tabindex="-1" data-target="mat"><h2>${esc(mat.name)}</h2><p>${esc(mat.text)}</p><p>${esc(mat.detail)}</p>
-    <div class="act"><a class="buylink" data-key="b-mats" href="${esc(mat.url)}" rel="noreferrer">Compare L-023${ico('out')}</a>${owned({...mat,id:'mats'})}</div></section>
+   <section class="mat" tabindex="-1" data-target="mat"><h2>${esc(mat.name)}</h2><div class="matChoice"><span>${esc(mat.model)}</span><strong>${esc(mat.price)}</strong></div><p>${esc(mat.text)}</p><p>${esc(mat.detail)}</p><p class="matCheck">${esc(mat.status)} · Sold separately</p>
+    <div class="act"><a class="buylink" data-key="b-mats" href="${esc(mat.url)}" rel="noreferrer">${esc(mat.action)}${ico('out')}</a>${owned({...mat,id:'mats'})}</div></section>
    <p class="delivery">${esc(BUY.delivery)}</p>
    <div class="folds">${foldHtml('message','Read order note',`<p class="msg">${esc(BUY.ask)}<br><br>${esc(BUY.message).replace(/\n/g,'<br>')}</p>`)}</div>
    ${BUY.groups.map((group,i)=>`<section class="supply" tabindex="-1" data-target="${i===0?'screen':i===3?'camera':i}"><h2>${esc(group.name)}</h2><p>${esc(group.lead)}</p>

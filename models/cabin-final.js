@@ -1,6 +1,6 @@
 // The four in-car lessons with the new unit: trial, function, refit, restore.
 // Same rule as cabin-jobs.js: every pose comes from progress alone.
-import {makeNew} from './cabin-new.js?v=62';
+import {makeNew} from './cabin-new.js?v=63';
 export async function finalLessons(ctx,id){
   const {T,r,K,V,PI,S,L,mix,pulse,clamp,ease,note,coverPose,radioPose,seatBolt,onBolt,undo,plugPose,plugFree,cables,radioPlugs,tags,REST}=ctx;
   const {model,bolts,boltSeats,stock,cap,wrench}=r,N=makeNew(T,r,K);
@@ -222,7 +222,7 @@ export async function finalLessons(ctx,id){
     restore:async()=>{
       N.deepen();
       const leftHold=N.hand('edge',-1,N.lean);
-      const {makeBench}=await import('./bench.js?v=62');
+      const {makeBench}=await import('./bench.js?v=63');
       const battery=[makeBench(T,'off'),makeBench(T,'reconnect')];
       for(const b of battery){ctx.dash.root.add(b.root);b.root.visible=false;}
       function clamp3(i,t){for(const b of battery)b.root.visible=false;const b=battery[i];if(t===null)return;b.root.visible=true;b.update(i?'reconnect':'off',t);}

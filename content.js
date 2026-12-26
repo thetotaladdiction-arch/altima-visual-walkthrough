@@ -1,6 +1,6 @@
 // Written by compose.cjs from the master text. Edit the master, not this file.
 const GUIDE={
- "version": 62,
+ "version": 63,
  "car": "Altima SR · 2025 AWD 2.5 L",
  "jobs": [
   {
@@ -284,8 +284,8 @@ const GUIDE={
    }
   ],
   "priceNote": "Listed in USD before tax and shipping. Check the matched frame, harness and total at checkout. Mats and tools are separate.",
-  "ask": "Joying matched the frame and harness to your dash photos. Use this note on the universal listing.",
-  "message": "JY-UTS23N12 for US 2025 Nissan Altima SR AWD 2.5L, factory 8-inch two-knob radio with CAMERA button, non-Bose, single backup camera. Include the Altima frame and plug-in harness matched to my photos, plus one complete 360 kit with harness and activation. I will install the screen first. Please send the promised frame photos and fitting instructions before shipping, including bolt locations, factory camera supply in volts and the reverse-trigger wiring reference.",
+  "ask": "Send this before ordering to confirm the mats. Include it with your Joying order.",
+  "message": "US 2025 Altima SR AWD 2.5L, factory 8-inch two-knob radio, CAMERA button, non-Bose, one rear camera. JY-UTS23N12 with the matched frame and plug-in harness, plus one 360 kit with harness and activation. Screen first. Does my firmware support VseeKan Auto 3D 4Cloth with 60 cm end squares, checked centers, two 4.4 × 1.2 m mats and two 1.6 × 1.2 m side mats? Please send the preset diagram, front and rear spacing, frame photos, bolt locations, fitting instructions, factory camera volts and reverse-trigger wiring before shipping.",
   "folds": [
    {
     "id": "tools",
@@ -561,10 +561,15 @@ const GUIDE={
      },
      {
       "name": "Calibration",
-      "text": "Joying specified sedan mats without naming an exact layout."
+      "text": "Joying specified sedan mats, sold separately. This set resembles the small-square layout in its demo. Confirm the print on your receiver version. Never choose by picture number alone."
      }
     ],
-    "links": []
+    "links": [
+     [
+      "Joying’s layout menu",
+      "https://www.youtube.com/watch?v=Ezh44it_B5g&t=151s"
+     ]
+    ]
    },
    {
     "id": "fit",
@@ -581,10 +586,13 @@ const GUIDE={
   "order": "Under Optional accessories, select “A complete set of 360 camera” once. Skip the separate cameras.",
   "mat": {
    "name": "Sedan calibration mats",
-   "model": "SMARTY Trend L-023",
-   "url": "https://smarty-trend.com/en/calibration-cloth-for-installing-the-360-surround-view-system",
-   "text": "Required and sold separately. L-023 is one option to compare. Match the print, size and count to your Joying app before ordering.",
-   "detail": "The two-strip layout uses two 4.4 × 1.2 m cloths with black end squares. The seller also lists shorter cloths."
+   "model": "VseeKan · Auto 3D 4Cloth",
+   "price": "$47.49",
+   "url": "https://www.aliexpress.us/item/3256808214633387.html",
+   "text": "Choose one “Auto 3D 4Cloth” set. The page may open on “Manual 2D 2Cloth”.",
+   "detail": "Two 4.4 × 1.2 m mats, two 1.6 × 1.2 m side mats and 60 cm black end squares. Check this pattern with Joying before paying for mats.",
+   "action": "Shop mats",
+   "status": "Check fit first"
   },
   "delivery": "Request activation on arrival. Test all four views within 30 days of signed delivery, before modifying anything.",
   "fit": "Verify the mount, harness and camera power before connecting. With the 360 kit disconnected, test the original camera in Normal reverse. Never drive without a working rear view.",
@@ -2393,7 +2401,7 @@ const GUIDE={
      "how": "Ask for the 4-digit setup code too. A person has to answer, so write in the evening, Sunday to Thursday."
     }
    ],
-   "tip": "Go on testing while you wait, and when the code comes, take a photo of the cloth pictures before you order cloths.",
+   "tip": "Compare the selected pattern with the mats before unfolding them. If Joying has not confirmed the layout yet, send them a photo of the setup menu.",
    "tools": [
     {
      "name": "Phone",
@@ -3442,13 +3450,13 @@ const GUIDE={
    "lines": [
     {
      "do": "Open the setup page with Joying’s code.",
-     "how": "It shows pictures of seven cloth sets. Choose the one that looks like yours.",
-     "confirm": "pictures in your app"
+     "how": "Match the number, size and pattern of the mats to the picture in your app.",
+     "confirm": "the exact layout for your receiver"
     },
     {
-     "do": "Lay one long cloth in front, one behind.",
-     "how": "The long side runs along the bumper. Leave the same small gap at both ends, about 8 inches.",
-     "confirm": "the gap Joying wants"
+     "do": "Place the long mats across the front and rear.",
+     "how": "Check each bumper gap separately. For the four-piece set, place the side mats as shown in Joying’s diagram.",
+     "confirm": "the front and rear gaps"
     },
     {
      "do": "Center both cloths on the car.",
@@ -3463,14 +3471,14 @@ const GUIDE={
      "how": "Put them on the edges, never on a black square. Every square must lie flat and in even light."
     }
    ],
-   "hold": "Joying still has to confirm which cloth picture and which gap belong to your kit.",
-   "tip": "If your picture also shows two short cloths, they lie beside the front doors, the same on both sides.",
+   "hold": "Confirm the print, target sizes and bumper gaps with Joying for your receiver.",
+   "tip": "The four-piece example has two checkerboard side mats. Follow your app for their positions. Never take spacing from the animation.",
    "tools": [
     {
      "name": "Floor cloths",
      "why": "Use sedan mats that match the app’s print, dimensions and count.",
      "lesson": "tool-measurekit",
-     "when": "After you saw the pictures · On the ground"
+     "when": "Before setup · On the ground"
     },
     {
      "name": "Eight full water bottles",
@@ -3501,12 +3509,12 @@ const GUIDE={
      "https://www.youtube.com/watch?v=6anpJAK6E9g&t=996s"
     ],
     [
-     "Installer video: about 8 inches from the car",
-     "https://www.youtube.com/watch?v=UiLbRLkk3io"
+     "Joying demo · separate front and rear measurements",
+     "https://www.youtube.com/watch?v=Ezh44it_B5g&t=443s"
     ],
     [
-     "Floor cloths, sizes",
-     "https://smarty-trend.com/en/calibration-cloth-for-installing-the-360-surround-view-system"
+     "VseeKan Auto 3D 4Cloth · example print",
+     "https://www.aliexpress.us/item/3256808214633387.html"
     ]
    ]
   },
@@ -4166,8 +4174,8 @@ const GUIDE={
    "title": "Supplies for the cameras",
    "lines": [
     {
-     "do": "Buy these only for the camera job.",
-     "how": "The screen needs none of them. Wait until the new screen works."
+     "do": "Set aside the camera supplies.",
+     "how": "You can order them with the screen. Use them when you fit the four cameras."
     },
     {
      "do": "Get string and a 25-foot tape.",
@@ -4182,8 +4190,8 @@ const GUIDE={
      "how": "Nissan ties its own cables every 4 to 5 inches. Cloth tape stops them from rattling."
     },
     {
-     "do": "Buy the floor cloths last.",
-     "how": "The new screen shows the patterns it knows. Full water bottles hold the cloths flat."
+     "do": "Check the mat pattern before ordering.",
+     "how": "Match Joying’s layout and measurements. Full water bottles hold the cloths flat."
     }
    ],
    "tip": "A thin bendy pull strip helps you bring a cable through the trunk and under the carpet edge.",
@@ -4215,8 +4223,8 @@ const GUIDE={
    ],
    "decision": [
     "The new screen works and you are ready for the cameras.",
-    "You are about to buy cloths before you saw the patterns.",
-    "Wait until the new screen shows them.",
+    "The mat seller shows a different target size or pattern.",
+    "Ask Joying for the preset diagram and compare all four pieces before buying.",
     "length"
    ],
    "sources": [
@@ -4225,8 +4233,8 @@ const GUIDE={
      "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/X/S/1XS39.PDF#page=12"
     ],
     [
-     "Floor cloths at SMARTY Trend",
-     "https://smarty-trend.com/en/calibration-cloth-for-installing-the-360-surround-view-system"
+     "VseeKan Auto 3D 4Cloth · example print",
+     "https://www.aliexpress.us/item/3256808214633387.html"
     ],
     [
      "Joying camera page",
@@ -4540,15 +4548,15 @@ const GUIDE={
    "space 4 5"
   ],
   "mats": [
-   "mats 0 1",
-   "mats 1 2",
-   "mats 3 4",
-   "mats 2 3",
-   "mats 4 5"
+   "mats 0 1 wide",
+   "mats 1 2 wide",
+   "mats 2 3 wide",
+   "mats 3 4 wide",
+   "mats 4 5 wide"
   ],
   "dimensions": [
-   "mats 3 4",
-   "mats 2.6 3",
+   "mats 2.08 2.38 wide",
+   "mats 2.47 2.95 wide",
    "front .3 .55 wide",
    "fix .5 1",
    "dimensions 2 4"

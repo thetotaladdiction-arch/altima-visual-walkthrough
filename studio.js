@@ -57,14 +57,14 @@ function equipment(root,id){
    for(const sign of [-1,1]){
      const pad=new T.Group();pad.position.set(0,.025,sign*3.6);root.add(pad);
      pad.add(bar(0,0,0,4.4,.02,1.2,0xfafbfa));
-     for(let edge of [-1,1])pad.add(bar(1.6*edge,.017,0,1,.01,1,0x182b3c));
+     for(let edge of [-1,1])pad.add(bar(1.6*edge,.017,0,.6,.01,.6,0x182b3c));
      for(let i=0;i<7;i++)for(let j=0;j<5;j++)if((i+j)%2===0)pad.add(bar((i-3)*.2,.017,(j-2)*.2,.2,.01,.2,0x182b3c));
      mats.push(pad);
    }
  }
  const marks=[];
  if(id==='corners'){
-   for(const x of [-1.10,1.10])for(const z of [3.10,4.10]){
+   for(const x of [-1.30,1.30])for(const z of [3.30,3.90]){
      const m=mesh(new T.RingGeometry(.107,.15,40),ink(0x00c7ab),[x,.063,z]);m.rotation.x=-Math.PI/2;marks.push(m);
    }
  }
@@ -327,9 +327,9 @@ function destroy(scene){
  materials.forEach(m=>{Object.values(m).forEach(v=>{if(v?.isTexture)textures.add(v)});m.dispose()});
  geometries.forEach(g=>g.dispose());textures.forEach(t=>t.dispose());
 }
-const sedanModule=()=>import('./models/sedan.js?v=62');
-const dashModule=()=>import('./models/dash.js?v=62');
-const pickerModule=()=>import('./models/pick.js?v=62');
+const sedanModule=()=>import('./models/sedan.js?v=63');
+const dashModule=()=>import('./models/dash.js?v=63');
+const pickerModule=()=>import('./models/pick.js?v=63');
 export async function buildModel(host,lessonId,valid=()=>true){
  const locationOnly=locationSubjects.has(lessonId),ground=false;
  const id=lessonId,job=jobIds.has(lessonId)||partIds.has(lessonId);
@@ -337,11 +337,11 @@ export async function buildModel(host,lessonId,valid=()=>true){
  const car=ground||carIds.has(id)&&!detailIds.has(id)&&!testIds.has(id),dash=job||dashIds.has(id);
  const cabin=locationOnly||job?null:cabinScenes[id];
  const cabinModule=cabin?await dashModule():null;
- const benchModule=()=>import('./models/bench.js?v=62');
+ const benchModule=()=>import('./models/bench.js?v=63');
  const importContextCar=async()=> (await sedanModule()).makeSedan(T);
- const detailsModule=()=>import('./models/detail.js?v=62');
+ const detailsModule=()=>import('./models/detail.js?v=63');
  const [lib,{createPicker}]=await Promise.all([
-  ground?sedanModule():detailIds.has(id)?detailsModule():testIds.has(id)?import('./models/cameras.js?v=62'):car?sedanModule():dash?dashModule():benchModule(),
+  ground?sedanModule():detailIds.has(id)?detailsModule():testIds.has(id)?import('./models/cameras.js?v=63'):car?sedanModule():dash?dashModule():benchModule(),
   pickerModule()
  ]);
  const dashRefit=id==='close'&&host.closest('.studio')?.dataset.refit==='dash';
@@ -357,13 +357,13 @@ export async function buildModel(host,lessonId,valid=()=>true){
  studioLights(scene,car);renderer.toneMappingExposure=1.05;
  // The camera jig and brushed case are lit by the same softboxes as the cabin.
  if(id==='avm'){scene.environmentIntensity=.94;renderer.toneMappingExposure=1.01}
- const survey=car && !ground && id!=="home"?await import('./models/survey.js?v=62'):null;
+ const survey=car && !ground && id!=="home"?await import('./models/survey.js?v=63'):null;
  if(!active()){destroy(scene);return}
  const rail=rails[id]||survey?.surveyRail?.(id);
 
  const receiverMaker=dash&&!job&&['kit','mount','trial','checkdrive'].includes(id)?(await benchModule()).makeBench:null;
  if(!active()){destroy(scene);return}
- const model=partIds.has(lessonId)?await (await import('./models/parts-jobs.js?v=62')).makePartsJob(T,lessonId,lib.makeDash):job?await (await import('./models/cabin-jobs.js?v=62')).makeCabinJob(T,lessonId,lib.makeDash):ground?{root:lib.makeSedan(T)}:detailIds.has(id)?lib.makeDetail(T,id,locationOnly,id==='rear'?(await sedanModule()).makeTrunkBadges:null):testIds.has(id)?lib.makeCameras(T,id):car?{root:lib.makeSedan(T)}:dash?lib.makeDash(T,id,receiverMaker):lib.makeBench(T,id);
+ const model=partIds.has(lessonId)?await (await import('./models/parts-jobs.js?v=63')).makePartsJob(T,lessonId,lib.makeDash):job?await (await import('./models/cabin-jobs.js?v=63')).makeCabinJob(T,lessonId,lib.makeDash):ground?{root:lib.makeSedan(T)}:detailIds.has(id)?lib.makeDetail(T,id,locationOnly,id==='rear'?(await sedanModule()).makeTrunkBadges:null):testIds.has(id)?lib.makeCameras(T,id):car?{root:lib.makeSedan(T)}:dash?lib.makeDash(T,id,receiverMaker):lib.makeBench(T,id);
  const removal=cabinModule?.makeDash(T,id);
  if(removal){dress(removal.root,false);scene.add(removal.root)}
  scene.add(model.root);const glow=dash?null:softShadow(scene,car);
@@ -1564,7 +1564,7 @@ function createGroundStudy(T, root, id) {
     };
   }
   // Separate sloped study panel, never a cloth on the floor. Draw the
-  // SMARTY Trend 12627 print and the 12625 plain-centre photo independently.
+  // small and large end-square examples as two distinct prints.
   // The alternate is a visual comparison only. No user-selectable points.
   const prints=id==='mats';
   const board=face(study,1.91,.41,0,pi*.36);
@@ -1580,7 +1580,7 @@ function createGroundStudy(T, root, id) {
     round(6,6,w-12,h-12,48,gradient);
     c.fillStyle='#e7ffff';c.textAlign='center';c.textBaseline='middle';
     c.font='600 99px Arial,sans-serif';
-    c.fillText(prints?'L-023   /   Compare prints':'L-023   /   Check visibility',1024,94);
+    c.fillText(prints?'Compare end squares':'Check target visibility',1024,94);
     const grid=(x,y,d)=>{
       c.fillStyle='#0a1018';
       for(let row=0;row<5;row++)for(let col=row%2;col<7;col+=2)
@@ -1591,11 +1591,8 @@ function createGroundStudy(T, root, id) {
         const x=cx-440,y=252;
         c.fillStyle='#f6fafc';c.fillRect(x,y,880,240);
         c.fillStyle='#0a1018';
-        for(const dx of [20,660])c.fillRect(x+dx,y+20,200,200);
-        if(cx===530){
-          grid(x+300,y+20,40);
-          for(const dy of [0,224])c.fillRect(cx-2,y+dy,4,16);
-        }else for(const dy of [16,216])c.fillRect(cx-6,y+dy,12,8);
+        const side=cx===530?120:200;for(const center of [120,760])c.fillRect(x+center-side/2,y+(240-side)/2,side,side);
+        grid(x+300,y+20,40);
       }else{
         c.fillStyle='#f6fafc';c.fillRect(cx-306,171,612,452);
         grid(cx-280,197,80);
