@@ -78,58 +78,313 @@ export function makeScreens(T){
       c.fillStyle='#fff';c.beginPath();c.moveTo(640,470);c.lineTo(690,440);c.lineTo(690,500);c.fill();c.fillRect(628,440,9,60);rr(c,792,436,18,68,5);c.fill();rr(c,824,436,18,68,5);c.fill();
       c.beginPath();c.moveTo(1000,470);c.lineTo(950,440);c.lineTo(950,500);c.fill();c.fillRect(1003,440,9,60);
       for(let i=0;i<46;i++){const h=10+44*Math.abs(Math.sin(i*1.9)*Math.cos(i*.7));c.fillStyle='#ffffff2c';c.fillRect(540+i*12.2,590-h/2,6,h);}}),
-    reverse:()=>texture('reverse',street),
+    reverse:(withBox=false)=>texture(withBox?'reverse-box':'reverse',c=>street(c,withBox)),
     road:()=>texture('road',ahead),
   };
-  // The view ahead through the windshield, softly lit.
-  function ahead(c){
-    const hz=392,vx=560;
-    let g=c.createLinearGradient(0,0,0,hz);g.addColorStop(0,'#a9c0d2');g.addColorStop(.75,'#dbe4e8');g.addColorStop(1,'#f1efe6');c.fillStyle=g;c.fillRect(0,0,W,H);
-    for(let k=0;k<3;k++)for(let i=0;i<60;i++){const x=i*21-20+k*7,near=Math.abs(x-vx)/620,h=(16+near*150)*(1-.24*k)*(.7+.4*Math.abs(Math.sin(i*2.1+k*1.3)));c.fillStyle=['#8fa18f','#75907a','#5b7a63'][k];c.beginPath();c.ellipse(x,hz-h*.36,17+near*22,h*.66,0,0,7);c.fill();}
-    g=c.createLinearGradient(0,hz,0,H);g.addColorStop(0,'#a5b28b');g.addColorStop(1,'#7f9368');c.fillStyle=g;c.fillRect(0,hz,W,H-hz);
-    const lane=(l,r0,a)=>{c.beginPath();c.moveTo(vx+l[0],hz);c.lineTo(vx+r0[0],hz);c.lineTo(vx+r0[1],H);c.lineTo(vx+l[1],H);c.closePath();c.fillStyle=a;c.fill();};
-    lane([-20,-900],[26,760],'#d3d1ca');const rd=c.createLinearGradient(0,hz,0,H);rd.addColorStop(0,'#a2a5a7');rd.addColorStop(1,'#6d7174');lane([-14,-760],[18,620],rd);
-    c.fillStyle='#efe6c0';for(let i=0;i<7;i++){const a=(i+.1)/7,b=(i+.6)/7,y0=hz+a*a*(H-hz),y1=hz+b*b*(H-hz),X=y=>vx+2-(y-hz)*.26;c.beginPath();c.moveTo(X(y0)-1-3*a,y0);c.lineTo(X(y0)+1+3*a,y0);c.lineTo(X(y1)+2+8*b,y1);c.lineTo(X(y1)-2-8*b,y1);c.fill();}
+  function renderNeighborhood(c, rear, W, H) {
+    const center = rear ? W * .506 : W * .477;
+    const horizon = H * (rear ? .326 : .588);
+    const pavement = H - horizon;
+    let seed = rear ? 95127 : 49801;
+    const random = () => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+    const box = (x, y, w, h, color) => {
+      c.fillStyle = color;
+      c.fillRect(x, y, w, h);
+    };
+    const oval = (x, y, rx, ry, color) => {
+      c.fillStyle = color;
+      c.beginPath();
+      c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+      c.fill();
+    };
+    const polygon = (points, color) => {
+      c.beginPath();
+      c.moveTo(...points[0]);
+      for (const point of points.slice(1)) c.lineTo(...point);
+      c.closePath();
+      c.fillStyle = color;
+      c.fill();
+    };
+    const line = (x, y, bx, by, color, width = 1) => {
+      c.beginPath();
+      c.moveTo(x, y);
+      c.lineTo(bx, by);
+      c.strokeStyle = color;
+      c.lineWidth = width;
+      c.stroke();
+    };
+    const gradient = (x, y, bx, by, stops) => {
+      const paint = c.createLinearGradient(x, y, bx, by);
+      for (const [at, color] of stops) paint.addColorStop(at, color);
+      return paint;
+    };
+    const shadow = (x, y, rx, ry, color) => {
+      c.save();
+      c.translate(x, y);
+      c.scale(1, ry / rx);
+      const paint = c.createRadialGradient(0, 0, 0, 0, 0, rx);
+      paint.addColorStop(0, color);
+      paint.addColorStop(1, '#00000000');
+      oval(0, 0, rx, rx, paint);
+      c.restore();
+    };
+    const roadEdge = (side, depth) => center + side * (17 + (rear ? 790 : 930) * depth) + depth * depth * (rear ? 7 : -142);
+    const ribbon = (side, inner, outer, color) => {
+      const edge = (depth, offset) => [roadEdge(side, depth) + side * offset * (.06 + depth), horizon + pavement * depth];
+      polygon([edge(0, inner), edge(.45, inner), edge(1, inner), edge(1, outer), edge(.45, outer), edge(0, outer)], color);
+    };
+  
+    // Clear daylight, soft cloud layers, then trees receding in the haze.
+    box(0, 0, W, H, gradient(0, 0, 0, horizon, [[0, '#7299b2'], [.6, '#adc4cf'], [1, '#dce1d8']]));
+    for (let n = 0; n < 24; n++) {
+      const x = 30 + random() * W;
+      const y = horizon * (.08 + .61 * random());
+      shadow(x, y, 70 + 230 * random(), 6 + 17 * random(), '#fcfbf260');
+    }
+    box(0, horizon, W, H - horizon, gradient(0, horizon, 0, H, [[0, '#82906c'], [.58, '#65754b'], [1, '#45563c']]));
+    for (let n = 0; n < 3200; n++) {
+      const x = random() * W;
+      const y = horizon + random() * pavement;
+      const scale = .6 + (y - horizon) / pavement * 3.4;
+      box(x, y, scale * (1 + random()), scale * .63, n % 2 ? '#d9ca8f24' : '#172d2338');
+    }
+    function tree(x, y, size, distant) {
+      const width = size * .46;
+      const palette = distant
+        ? ['#829385', '#abba9c', '#788b78']
+        : ['#344f43', '#577052', '#718361', '#8e9768', '#496454'];
+      if (!distant) shadow(x + size * .23, y, width * 1.55, size * .09, '#1d292b92');
+      polygon([[x - size * .025, y], [x - size * .013, y - size * .64], [x + size * .017, y - size * .67], [x + size * .025, y]], distant ? '#869087' : '#515248');
+      for (let n = 0; n < (distant ? 22 : 108); n++) {
+        const angle = random() * Math.PI * 2;
+        const radius = Math.sqrt(random());
+        const dx = Math.cos(angle) * width * radius;
+        const dy = Math.sin(angle) * size * .41 * radius;
+        const leaf = size * ((distant ? .053 : .024) + random() * .09);
+        const color = palette[(n + (dx < 0 ? 1 : 0)) % palette.length];
+        oval(x + dx, y - size * .58 + dy, leaf, leaf * (.57 + random() * .29), color);
+      }
+    }
+    for (let x = -25; x < W + 30; x += 23 + random() * 18) {
+      tree(x, horizon + 3, 24 + random() * 48, true);
+    }
+  
+    // Lawn margins, curb face, textured road and worn, unmeasured road paint.
+    for (const side of [-1, 1]) {
+      ribbon(side, 11, 156, gradient(0, horizon, 0, H, [[0, '#b7b5a7'], [1, '#888c81']]));
+      ribbon(side, 0, 22, gradient(0, horizon, 0, H, [[0, '#bbb9ae'], [1, '#a9a598']]));
+      ribbon(side, -4, 7, '#4e555baa');
+      for (let i = 1; i < 13; i++) {
+        const depth = (i / 12) ** 2.5;
+        const edge = roadEdge(side, depth);
+        const y = horizon + depth * pavement;
+        line(edge + side * (14 * depth + 2), y, edge + side * (140 * depth + 9), y + 2.1 * depth, '#51575483', .55 + depth * 1.6);
+      }
+    }
+    const road = gradient(0, horizon, 0, H, [[0, '#959b9a'], [.34, '#777d7c'], [1, '#454d53']]);
+    const roadShape = [[roadEdge(-1, 0), horizon], [roadEdge(1, 0), horizon], [roadEdge(1, .45), horizon + pavement * .45], [roadEdge(1, 1), H], [roadEdge(-1, 1), H], [roadEdge(-1, .45), horizon + pavement * .45]];
+    c.save();
+    polygon(roadShape, road);
+    c.clip();
+    shadow(center - 230, H * .7, 435, pavement * .58, '#abc6ce37');
+    shadow(center + 470, H * .73, 430, pavement * .36, '#1a272e74');
+    for (let i = 0; i < 11500; i++) {
+      const x = random() * W;
+      const depth = random();
+      const y = horizon + depth * pavement;
+      const scale = .32 + depth * 2.25;
+      box(x, y, scale * (.65 + 1.1 * random()), scale * (.33 + .27 * random()), i % 3 ? '#deddd33a' : '#1d272b68');
+    }
+    for (const side of [-1, 1]) {
+      const x = center + side * 84;
+      c.beginPath();
+      c.moveTo(x + side * 133, H);
+      c.bezierCurveTo(x + side * 114, H * .79, center + side * 44, H * .6, center + side * 25, horizon + 48);
+      c.strokeStyle = '#2b363b55';
+      c.lineWidth = 1.6;
+      c.stroke();
+    }
+    for (let n = 0; n < 8; n++) {
+      const a = (n / 8 + .028) ** 2;
+      const b = (n / 8 + .094) ** 2;
+      const at = depth => center + depth * depth * (rear ? 7 : -142);
+      const width = depth => (rear ? 1.2 : .75) + depth * 5;
+      polygon([[at(a) - width(a), horizon + pavement * a], [at(a) + width(a), horizon + pavement * a],
+        [at(b) + width(b), horizon + pavement * b], [at(b) - width(b), horizon + pavement * b]], '#e5e2d1ba');
+    }
+    c.restore();
+  
+    // Facades have separate sunward planes, roof courses and inset frames.
+    function house(x, y, w, h, face, side, roof, flip) {
+      const sideX = flip * w * .29;
+      const end = flip < 0 ? x : x + w;
+      const cornice = y - h;
+      const roofY = cornice - h * .56;
+      shadow(x + w * .55, y + 3, w * .64, h * .13, '#2631269e');
+      polygon([[end, y], [end + sideX, y - h * .11], [end + sideX, cornice - h * .17], [end, cornice]], side);
+      box(x, cornice, w, h, gradient(x, cornice, x + w, y, [[0, face], [1, side]]));
+      polygon([[x - .07 * w, cornice], [x + w * .49, roofY], [x + w * 1.06, cornice]], roof);
+      polygon([[x + w * .49, roofY], [x + w * .54 + sideX, roofY - h * .12], [end + sideX, cornice - h * .19], [flip < 0 ? x - .07 * w : x + w * 1.06, cornice]], '#4d5150');
+      for (let k = 1; k <= 11; k++) {
+        const depth = k / 11;
+        const tileY = roofY + depth * (cornice - roofY);
+        line(x + w * (.49 - .56 * depth), tileY, x + w * (.49 + .57 * depth), tileY, k % 2 ? '#aab4b43b' : '#222a2a49', .55 + w / 255);
+      }
+      box(x - .045 * w, cornice, w * 1.09, h * .044, '#d4d0be');
+      box(x, cornice + h * .041, w, h * .036, '#3b443f6a');
+      for (let k = 2; k < 14; k++) line(x + 1, cornice + k * h / 14, x + w - 1, cornice + k * h / 14, '#4c524841', .6);
+      const view = gradient(0, cornice, 0, y, [[0, '#8ea6af'], [.51, '#496572'], [1, '#2b464d']]);
+      for (const u of [.13, .63]) {
+        const left = x + u * w;
+        const top = cornice + h * .21;
+        const tall = h * .36;
+        const wide = w * .23;
+        box(left + 2, top + 2, wide, tall, '#26383db0');
+        box(left, top, wide, tall, '#d5d2c4');
+        box(left + 2, top + 2, wide - 4, tall - 4, view);
+        line(left + wide * .48, top + 1, left + wide * .48, top + tall - 1, '#dadbd0', Math.max(1, w * .009));
+        line(left + 1, top + tall * .55, left + wide - 1, top + tall * .55, '#c6cbc4', Math.max(1, w * .006));
+        line(left - 2, top + tall, left + wide + 2, top + tall, '#e2ddcc', Math.max(1, w * .016));
+      }
+      box(x + w * .405, y - h * .44, w * .157, h * .44, '#4a5350');
+      box(x + w * .424, y - h * .41, w * .123, h * .41, '#71766b');
+      oval(x + w * .523, y - h * .19, Math.max(1, w * .010), Math.max(1, w * .012), '#ccc6a4');
+      line(x - 1, y, x + w + 2, y, '#646a60', Math.max(1, w * .012));
+    }
+    house(center - 231, horizon + 25, 125, 68, '#d1cbbb', '#aead9f', '#666f70', -1);
+    house(center + 98, horizon + 19, 101, 57, '#c1c8c1', '#a1aaa3', '#646968', 1);
+    house(center - 573, horizon + 90, 224, 121, '#d1c0ac', '#aa9d8d', '#59605e', -1);
+    house(center + 326, horizon + 86, 219, 116, '#b7b7a9', '#95998e', '#61665e', 1);
+    for (const [offset, depth, size] of [[-305, 41, 121], [257, 51, 168], [-139, 14, 68], [500, 102, 226], [-606, 132, 246]]) {
+      tree(center + offset, horizon + depth, size, false);
+    }
+  
+    if (rear) {
+      // Stable left/right landmarks only. These are part of the illustration.
+      c.save();
+      c.translate(W * .724, horizon + pavement * .31);
+      shadow(4, 35, 118, 26, '#14222ad1');
+      for (const x of [-76, 59]) {
+        oval(x, 25, 17, 24, '#182023');
+        oval(x + 2, 24, 11, 14, '#525b60');
+        oval(x + 2, 24, 6, 8, '#252f34');
+      }
+      const paint = gradient(-94, -41, 95, 31, [[0, '#53292a'], [.28, '#89504a'], [.54, '#b87265'], [.75, '#7c443d'], [1, '#4d2726']]);
+      c.beginPath();
+      c.moveTo(-94, 11);
+      c.quadraticCurveTo(-95, -21, -69, -36);
+      c.lineTo(-39, -64);
+      c.quadraticCurveTo(-9, -76, 49, -60);
+      c.lineTo(76, -38);
+      c.quadraticCurveTo(102, -33, 96, 19);
+      c.quadraticCurveTo(61, 36, -75, 29);
+      c.quadraticCurveTo(-92, 25, -94, 11);
+      c.fillStyle = paint;
+      c.fill();
+      polygon([[-62, -36], [-37, -60], [-3, -63], [-7, -35]], '#2a3d44');
+      polygon([[0, -63], [45, -57], [66, -37], [-2, -35]], gradient(0, -63, 0, -32, [[0, '#9bb0b2'], [1, '#2e4852']]));
+      line(-92, -3, 85, -17, '#eed2b472', 3);
+      line(-70, 21, 65, 16, '#4e312f', 3);
+      box(-85, -8, 20, 9, '#e0d7b9');
+      box(73, -23, 16, 8, '#9b4539');
+      box(-45, -23, 12, 3, '#3c2e2e');
+      box(3, -27, 11, 3, '#3c2e2e');
+      c.restore();
+  
+      c.save();
+      c.translate(W * .224, horizon + pavement * .39);
+      shadow(8, 43, 49, 12, '#17252dcb');
+      polygon([[-25, -38], [26, -42], [21, 38], [-18, 38]], gradient(-25, 0, 27, 7, [[0, '#293e40'], [.52, '#51676a'], [1, '#293c41']]));
+      oval(-16, 39, 6, 8, '#1a2427');
+      oval(16, 39, 6, 8, '#1a2427');
+      polygon([[-29, -45], [17, -51], [30, -46], [27, -36], [-27, -33]], '#607474');
+      line(-19, -29, -15, 32, '#9cafaa5c', 2);
+      c.restore();
+    }
   }
-  // The picture behind the car: a quiet street in late light, seen low over
-  // the bumper through a wide lens, with the usual distance lines.
-  function street(c){
-    const hz=214,vx=596;
-    let g=c.createLinearGradient(0,0,0,hz);g.addColorStop(0,'#7fa9cf');g.addColorStop(.7,'#c4d7e4');g.addColorStop(1,'#ecebe0');c.fillStyle=g;c.fillRect(0,0,W,hz+4);
-    for(let i=0;i<9;i++){const x=(i*173)%W,y=36+(i*47)%90;const q=c.createRadialGradient(x,y,4,x,y,90);q.addColorStop(0,'#ffffff80');q.addColorStop(1,'#ffffff00');c.fillStyle=q;c.save();c.translate(x,y);c.scale(2.1,.4);c.translate(-x,-y);c.fillRect(x-90,y-90,180,180);c.restore();}
-    // Far trees and houses along both sides.
-    for(let k=0;k<3;k++)for(let i=0;i<44;i++){const x=i*28-10+k*9,near=Math.abs(x-vx)/600,h=(18+near*78)*(1-.2*k)*(0.75+.35*Math.abs(Math.sin(i*2.3+k)));
-      c.fillStyle=['#6f8a72','#54755b','#3f6149'][k];c.beginPath();c.ellipse(x,hz-h*.32,24+near*20,h*.62,0,0,7);c.fill();}
-    const house=(x,w,h,wall,roof,s)=>{const y=hz+8+Math.abs(x+w/2-vx)*.05;c.fillStyle=wall;c.fillRect(x,y-h,w,h);
-      c.fillStyle=roof;c.beginPath();c.moveTo(x-12,y-h);c.lineTo(x+w*.5,y-h*1.62);c.lineTo(x+w+12,y-h);c.fill();
-      c.fillStyle='#ffffffd8';for(let i=0;i<2;i++){c.fillRect(x+w*(.14+.5*i),y-h*.76,w*.2,h*.3);}c.fillStyle='#4c6377';for(let i=0;i<2;i++)c.fillRect(x+w*(.16+.5*i),y-h*.73,w*.16,h*.24);
-      c.fillStyle='#e7e3da';c.fillRect(x+w*(s?.1:.52),y-h*.38,w*.36,h*.38);c.strokeStyle='#bdb8ae';c.lineWidth=1.5;for(let i=1;i<4;i++){c.beginPath();c.moveTo(x+w*(s?.1:.52),y-h*.38+i*h*.095);c.lineTo(x+w*(s?.46:.88),y-h*.38+i*h*.095);c.stroke();}};
-    house(20,226,104,'#d9c9b2','#6d5a50',0);house(286,128,62,'#c9d3d6','#59646d',1);house(774,134,64,'#e2d8c4','#7a5f52',0);house(944,226,108,'#c7b8a4','#54595f',1);
-    // Ground: lawns, sidewalks and the road.
-    g=c.createLinearGradient(0,hz,0,H);g.addColorStop(0,'#8ea56f');g.addColorStop(1,'#5f7d46');c.fillStyle=g;c.fillRect(0,hz+6,W,H-hz);
-    const lane=(l,r,a)=>{c.beginPath();c.moveTo(vx+l[0],hz+6);c.lineTo(vx+r[0],hz+6);c.lineTo(vx+r[1],H);c.lineTo(vx+l[1],H);c.closePath();c.fillStyle=a;c.fill();};
-    lane([-62,-1020],[62,1020],'#c9c7c0');
-    const road=c.createLinearGradient(0,hz,0,H);road.addColorStop(0,'#8c8f91');road.addColorStop(.35,'#6c6f72');road.addColorStop(1,'#53565a');lane([-46,-780],[46,780],road);
-    c.save();c.beginPath();c.moveTo(vx-46,hz+6);c.lineTo(vx+46,hz+6);c.lineTo(vx+780,H);c.lineTo(vx-780,H);c.clip();
-    for(let i=0;i<2600;i++){const y=hz+8+((i*7919)%1000)/1000*(H-hz),k=(y-hz)/(H-hz),x=((i*104729)%1000)/1000*W;c.fillStyle=i%2?'rgba(255,255,255,'+.05*k+')':'rgba(0,0,0,'+.08*k+')';c.fillRect(x,y,1+3*k,1+1.4*k);}
-    c.strokeStyle='#3c3f4266';c.lineWidth=3;c.beginPath();c.moveTo(vx+120,H);c.bezierCurveTo(vx+90,500,vx+130,400,vx+38,300);c.stroke();c.restore();
-    c.fillStyle='#e9e6da';for(let i=0;i<7;i++){const a=(i+.15)/7,b=(i+.62)/7,y0=hz+6+a*a*(H-hz),y1=hz+6+b*b*(H-hz);c.beginPath();c.moveTo(vx-1-3*a,y0);c.lineTo(vx+1+3*a,y0);c.lineTo(vx+2+10*b,y1);c.lineTo(vx-2-10*b,y1);c.fill();}
-    // A parked car on the right, a trash bin on the left, soft shadows.
-    c.fillStyle='#00000040';c.beginPath();c.ellipse(858,372,118,16,0,0,7);c.fill();
-    c.fillStyle='#8d2f33';rr(c,758,292,204,70,20);c.fill();c.fillStyle='#7a282c';c.beginPath();c.moveTo(790,296);c.quadraticCurveTo(806,244,836,242);c.lineTo(896,242);c.quadraticCurveTo(924,246,936,296);c.fill();
-    c.fillStyle='#25323c';c.beginPath();c.moveTo(804,292);c.quadraticCurveTo(816,254,840,252);c.lineTo(892,252);c.quadraticCurveTo(914,256,922,292);c.fill();
-    c.fillStyle='#ffe9b8';for(const x of [772,930]){rr(c,x,310,22,14,5);c.fill();}c.fillStyle='#1a1c1f';rr(c,790,330,140,16,6);c.fill();for(const x of [776,914]){c.beginPath();c.roundRect(x,346,30,28,8);c.fill();}
-    c.fillStyle='#00000038';c.beginPath();c.ellipse(262,404,54,9,0,0,7);c.fill();c.fillStyle='#3c5f56';c.beginPath();c.moveTo(222,300);c.lineTo(300,300);c.lineTo(292,402);c.lineTo(232,402);c.fill();c.fillStyle='#4b776c';rr(c,216,288,90,18,7);c.fill();
-    // Bumper edge at the bottom, as every rear camera shows it.
-    c.fillStyle='#0b0c0e';c.beginPath();c.moveTo(0,H);c.lineTo(0,636);c.quadraticCurveTo(W/2,578,W,636);c.lineTo(W,H);c.fill();
-    c.strokeStyle='#ffffff30';c.lineWidth=3;c.beginPath();c.moveTo(0,637);c.quadraticCurveTo(W/2,579,W,637);c.stroke();
-    // Width lines with red, yellow and green distance marks.
-    const X=(s,y)=>vx+s*(92+(y-hz)*.99),seg=(s,a,b,col)=>{c.strokeStyle='#00000066';c.lineWidth=13;c.beginPath();c.moveTo(X(s,a),a);c.lineTo(X(s,b),b);c.stroke();c.strokeStyle=col;c.lineWidth=8;c.stroke();};
-    c.lineCap='round';
-    for(const s of [-1,1]){seg(s,300,372,'#4bd65f');seg(s,384,470,'#ffd23c');seg(s,482,584,'#ff4238');}
-    const rung=(y,col,w)=>{for(const s of [-1,1]){c.strokeStyle='#00000066';c.lineWidth=13;c.beginPath();c.moveTo(X(s,y),y);c.lineTo(X(s,y)-s*w,y);c.stroke();c.strokeStyle=col;c.lineWidth=8;c.stroke();}};
-    rung(300,'#4bd65f',44);rung(384,'#ffd23c',58);rung(482,'#ff4238',92);
-    const v=c.createRadialGradient(W/2,H/2,H*.5,W/2,H/2,W*.62);v.addColorStop(0,'#0000');v.addColorStop(1,'#00000066');c.fillStyle=v;c.fillRect(0,0,W,H);
+  function drawTestBox(c, width, height) {
+    const fill = (points, color) => {
+      c.fillStyle = color;
+      c.beginPath();
+      c.moveTo(...points[0]);
+      for (const point of points.slice(1)) c.lineTo(...point);
+      c.closePath();
+      c.fill();
+    };
+    const paint = (x, y, bx, by, light, dark) => {
+      const color = c.createLinearGradient(x, y, bx, by);
+      color.addColorStop(0, light);
+      color.addColorStop(1, dark);
+      return color;
+    };
+    c.save();
+    c.translate(width * .342, height * .815);
+    c.save();
+    c.translate(16, 1);
+    c.rotate(-.12);
+    c.scale(1, .23);
+    const shadow = c.createRadialGradient(0, 0, 9, 0, 0, 100);
+    shadow.addColorStop(0, '#0b1419cf');
+    shadow.addColorStop(.57, '#101b22a0');
+    shadow.addColorStop(1, '#101b2200');
+    c.fillStyle = shadow;
+    c.beginPath();
+    c.ellipse(0, 0, 100, 100, 0, 0, Math.PI * 2);
+    c.fill();
+    c.restore();
+    const front = [[-66, -98], [57, -86], [57, 6], [-66, -5]];
+    const side = [[57, -86], [92, -109], [92, -23], [57, 6]];
+    const top = [[-66, -98], [-29, -122], [92, -109], [57, -86]];
+    fill(front, paint(-74, -99, 65, 24, '#cea16a', '#a37849'));
+    fill(side, paint(52, -91, 97, 9, '#a37647', '#6b482d'));
+    fill(top, paint(-55, -135, 76, -80, '#e0b882', '#bd935c'));
+    fill([[-47, -110], [76, -98], [70, -93], [-52, -105]], '#795c42');
+    fill([[-53, -113], [81, -100], [74, -95], [-59, -107]], '#b99768c9');
+    fill([[-66, -97], [57, -86], [57, -84], [-66, -95]], '#ebc28d9b');
+    fill([[56, -86], [59, -87], [59, 4], [56, 6]], '#704d2e84');
+    fill([[-66, -8], [57, 2], [57, 6], [-66, -5]], '#704d2eb0');
+    c.save();
+    c.beginPath();
+    c.moveTo(...front[0]);
+    for (const point of front.slice(1)) c.lineTo(...point);
+    c.closePath();
+    c.clip();
+    for (let i = 0; i < 420; i++) {
+      const x = -65 + (i * 313 % 433) / 433 * 122;
+      const y = -98 + (i * 173 % 439) / 439 * 104;
+      c.fillStyle = i % 3 ? '#573a2828' : '#ffdf992c';
+      c.fillRect(x, y, 1.2 + i % 3 * .7, .65);
+    }
+    c.restore();
+    c.restore();
+  }
+  function ahead(c){ renderNeighborhood(c, false, W, H); }
+  function street(c, withBox=false){
+    renderNeighborhood(c, true, W, H);
+    if(withBox)drawTestBox(c,W,H);
+    const shade=c.createRadialGradient(W*.5,H*.46,H*.29,W*.5,H*.46,W*.61);
+    shade.addColorStop(0,'#00000000');shade.addColorStop(1,'#131d2559');
+    c.fillStyle=shade;c.fillRect(0,0,W,H);
+    const bumper=c.createLinearGradient(0,610,0,H);
+    bumper.addColorStop(0,'#58656a');bumper.addColorStop(.28,'#262e35');bumper.addColorStop(1,'#0b1216');
+    c.beginPath();c.moveTo(0,H);c.lineTo(0,637);c.quadraticCurveTo(W*.5,592,W,637);c.lineTo(W,H);
+    c.closePath();c.fillStyle=bumper;c.fill();
+    c.beginPath();c.moveTo(0,637);c.quadraticCurveTo(W*.5,592,W,637);c.strokeStyle='#c8d7d178';c.lineWidth=2;c.stroke();
+    // No distances or measured image boundary are implied by these guide lines.
+    c.lineCap="round";
+    for (const [from,to,color,rung] of [[302,374,"#65dc78",40],[386,462,"#ffdb5e",56],[477,582,"#ff6654",87]]) {
+      for (const side of [-1,1]) {
+        const x=y=>W*.506+side*(94+(y-214)*.92);
+        c.beginPath();c.moveTo(x(from)-side*rung,from);c.lineTo(x(from),from);c.lineTo(x(to),to);
+        c.lineJoin="round";c.strokeStyle="#172325c7";c.lineWidth=15;c.stroke();
+        c.strokeStyle=color;c.lineWidth=8;c.stroke();
+      }
+    }
+    rr(c,24,23,447,59,15);c.fillStyle='#142127dd';c.fill();
+    type(c,'ILLUSTRATIVE REAR VIEW',45,55,30,'#f4f7f4',700);
   }
   return {pages,W,H};
 }

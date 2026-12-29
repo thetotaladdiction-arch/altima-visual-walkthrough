@@ -5,7 +5,7 @@
    8 shared pieces  9 home  10 job  11 player  12 sheet  13 buy  14 finish  15 more pages  16 start */
 
 /* ================= 1. HELPERS ================= */
-const V='?v=64';
+const V='?v=65';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
 const beside=matchMedia('(orientation:landscape) and (max-height:560px),(min-width:900px) and (min-height:561px)'); // words beside the picture
@@ -349,7 +349,7 @@ function partHtml(raw){
 }
 function live3d(view,{onLive=()=>{},onFlat=()=>{},fits=()=>true}={}){
  const host=$('.model-render',view),img=$('.poster',view),tag=$('.part',view);
- let serial=0,model=null,canvas=null,done=()=>{},wait=Promise.resolve();
+ let serial=0,model=null,retiring=null,canvas=null,done=()=>{},wait=Promise.resolve();
  function name(){
   let lit=canvas?.dataset.focusPart||'';
   if(lit&&!fits(lit)){model.focusCue(null);delete canvas.dataset.focusPart;lit=''}
@@ -369,14 +369,25 @@ function live3d(view,{onLive=()=>{},onFlat=()=>{},fits=()=>true}={}){
  const eye=new MutationObserver(name),eye2=new MutationObserver(()=>{ringKey='';rings()});
  const lost=e=>{e.preventDefault();view.classList.remove('lit')};
  const found=()=>{model?.control('recover');view.classList.add('lit')};
- function drop(){
+ function detach(){
   eye.disconnect();eye2.disconnect();ringOn=null;canvas?.removeEventListener('webglcontextlost',lost);canvas?.removeEventListener('webglcontextrestored',found);
-  model?.dispose();model=canvas=null;name();
+  model=canvas=null;name();
+ }
+ function drop(){
+  const previous=model||retiring;
+  retiring=null;detach();previous?.dispose();
  }
  async function open(id,first){
   const mine=++serial;done();wait=new Promise(r=>done=r);
   img.dataset.old=`posters/${id}.jpg${V}`;img.src=poster(id);view.classList.remove('flat');
-  if(model){const lit=view.classList.contains('lit');view.classList.remove('lit');if(lit&&!calm.matches)await sleep(210);if(mine!==serial)return;drop()}
+  if(model){
+   const lit=view.classList.contains('lit');
+   // The old canvas can fade out, but playback and controls now target the new scene.
+   retiring=model;detach();view.classList.remove('lit');
+   if(lit&&!calm.matches)await sleep(210);
+   if(mine!==serial)return;
+  }
+  if(retiring)drop();
   try{
    const lib=await getEngine();if(mine!==serial)return;
    const m=await lib.buildModel(host,id,()=>mine===serial);
@@ -399,21 +410,28 @@ function live3d(view,{onLive=()=>{},onFlat=()=>{},fits=()=>true}={}){
 /* ================= 7. FLAT PICTURES =================
    Drawings, and the still when there is no 3D, move like the models: drag moves, pinch or wheel zooms, a twist turns, all at once. */
 function pad(box,img,moved=()=>{},most=12){
- let z=1,x=0,y=0,a=0,pair=null,tap=null,lastTap=0,twist=0;const f=new Map();
+ let z=1,x=0,y=0,a=0,pair=null,tap=null,lastTap=0,twist=0,frame=0;const f=new Map();
  const base=()=>{const w=box.clientWidth,h=box.clientHeight,k=(img.naturalWidth||3)/(img.naturalHeight||2),W=img.classList.contains('poster')?Math.max(w,h*k):Math.min(w,h*k);return [w,h,W,W/k]};
+ let dimensions=base();
+ function boundPan(){
+  const [w,h,W,H]=dimensions,mx=W*z/2+w*.3,my=H*z/2+h*.3;
+  x=clamp(x,-mx,mx);y=clamp(y,-my,my);
+ }
  function paint(){
-  const [w,h,W,H]=base(),mx=W*z/2+w*.3,my=H*z/2+h*.3;x=clamp(x,-mx,mx);y=clamp(y,-my,my);
+  frame=0;dimensions=base();boundPan();
+  const [,,W,H]=dimensions;
   // real size, not a scaled copy, so line work stays sharp however far you zoom
   Object.assign(img.style,{position:'absolute',left:'50%',top:'50%',width:W*z+'px',height:H*z+'px',maxWidth:'none',transform:`translate(-50%,-50%) translate(${x}px,${y}px) rotate(${a}rad)`});
   box.dataset.zoom=z.toFixed(2);moved(Math.abs(z-1)>.004||Math.abs(x)+Math.abs(y)>2||Math.abs(a)>.004);
  }
+ function redraw(){if(!frame)frame=requestAnimationFrame(paint)}
  function move(r,da,px,py,dx=0,dy=0){
   const nz=clamp(z*r,.6,most);r=nz/z;const c=Math.cos(da),s=Math.sin(da),u=x-px,v=y-py;
-  x=px+(u*c-v*s)*r+dx;y=py+(u*s+v*c)*r+dy;a+=da;z=nz;paint();
+  x=px+(u*c-v*s)*r+dx;y=py+(u*s+v*c)*r+dy;a+=da;z=nz;boundPan();redraw();
  }
  const at=e=>{const r=box.getBoundingClientRect();return [e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2]};
  const two=()=>{const [p,q]=[...f.values()];return {d:Math.max(1,Math.hypot(q[0]-p[0],q[1]-p[1])),x:(p[0]+q[0])/2,y:(p[1]+q[1])/2,a:Math.atan2(q[1]-p[1],q[0]-p[0])}};
- const reset=()=>{z=1;x=y=a=0;paint()};
+ const reset=()=>{z=1;x=y=a=0;cancelAnimationFrame(frame);paint()};
  const on={
   pointerdown(e){if(f.size>1||e.button>2||e.target.closest('button,a'))return;box.setPointerCapture(e.pointerId);f.set(e.pointerId,at(e));tap=f.size===1?at(e):null;if(f.size===2){pair=two();twist=0}},
   pointermove(e){
@@ -429,8 +447,12 @@ function pad(box,img,moved=()=>{},most=12){
  };
  on.pointercancel=on.lostpointercapture=on.pointerup;
  for(const k in on)box.addEventListener(k,on[k],k==='wheel'?{passive:false}:undefined);
- const size=new ResizeObserver(paint);size.observe(box);img.addEventListener('load',paint);paint();
- return {reset,zoom:r=>move(r,0,0,0),stop(){size.disconnect();for(const k in on)box.removeEventListener(k,on[k]);img.removeAttribute('style')}};
+ const size=new ResizeObserver(redraw);size.observe(box);img.addEventListener('load',redraw);paint();
+ return {reset,zoom:r=>move(r,0,0,0),stop(){
+  size.disconnect();img.removeEventListener('load',redraw);cancelAnimationFrame(frame);
+  for(const k in on)box.removeEventListener(k,on[k]);
+  img.removeAttribute('style');
+ }};
 }
 
 /* ================= 8. SHARED PIECES ================= */
@@ -617,7 +639,10 @@ function playPage(r,place){
   const f=t/total,s=Math.floor(t+.02);
   sewed.style.clipPath=`inset(0 ${100-100*f}% 0 0)`;run.style.setProperty('--f',f);knob.style.setProperty('--p',f*100);
   if(s!==lastSecond){lastSecond=s;clock.textContent=mmss(t);range.setAttribute('aria-valuetext',`${spoken(t)} of ${spoken(total)}, instruction ${n+1}`)}
-  if(!dragging)range.value=t;
+  if(!dragging){
+   const thumb=Math.min(+range.max,Math.round(t*10)/10);
+   if(range.valueAsNumber!==thumb)range.valueAsNumber=thumb;
+  }
   draw();
  }
  function buttons(){

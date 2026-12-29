@@ -256,8 +256,13 @@ function init(){
  if(renderer)return;
  renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:"default",preserveDrawingBuffer:false});
  edgeSamples=sampleCount();
- renderer.domElement.addEventListener('webglcontextlost',()=>{lost=true;});
- renderer.domElement.addEventListener('webglcontextrestored',()=>{lost=false;try{edgeSamples=sampleCount();const prev=environment;environment=captureStudio();prev.dispose()}catch{}});
+ renderer.domElement.addEventListener('webglcontextlost',event=>{event.preventDefault();lost=true;});
+ renderer.domElement.addEventListener('webglcontextrestored',()=>{
+  lost=false;edgeSamples=sampleCount();
+  try{const prev=environment;environment=captureStudio();prev?.dispose()}catch(error){
+   console.warn('Could not refresh studio reflections',error.message);
+  }
+ });
  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;
  try{environment=captureStudio();return}catch(e){console.warn("Using ambient reflections",e.message)}
@@ -327,21 +332,22 @@ function destroy(scene){
  materials.forEach(m=>{Object.values(m).forEach(v=>{if(v?.isTexture)textures.add(v)});m.dispose()});
  geometries.forEach(g=>g.dispose());textures.forEach(t=>t.dispose());
 }
-const sedanModule=()=>import('./models/sedan.js?v=64');
-const dashModule=()=>import('./models/dash.js?v=64');
-const pickerModule=()=>import('./models/pick.js?v=64');
+const sedanModule=()=>import('./models/sedan.js?v=65');
+const dashModule=()=>import('./models/dash.js?v=65');
+const pickerModule=()=>import('./models/pick.js?v=65');
 export async function buildModel(host,lessonId,valid=()=>true){
+ const viewId=lessonId,leftTarget=lessonId==="mounted";if(leftTarget)lessonId="refit";
  const locationOnly=locationSubjects.has(lessonId),ground=false;
  const id=lessonId,job=jobIds.has(lessonId)||partIds.has(lessonId);
  const active=()=>valid()&&host.isConnected;
  const car=ground||carIds.has(id)&&!detailIds.has(id)&&!testIds.has(id),dash=job||dashIds.has(id);
  const cabin=locationOnly||job?null:cabinScenes[id];
  const cabinModule=cabin?await dashModule():null;
- const benchModule=()=>import('./models/bench.js?v=64');
+ const benchModule=()=>import('./models/bench.js?v=65');
  const importContextCar=async()=> (await sedanModule()).makeSedan(T);
- const detailsModule=()=>import('./models/detail.js?v=64');
+ const detailsModule=()=>import('./models/detail.js?v=65');
  const [lib,{createPicker}]=await Promise.all([
-  ground?sedanModule():detailIds.has(id)?detailsModule():testIds.has(id)?import('./models/cameras.js?v=64'):car?sedanModule():dash?dashModule():benchModule(),
+  ground?sedanModule():detailIds.has(id)?detailsModule():testIds.has(id)?import('./models/cameras.js?v=65'):car?sedanModule():dash?dashModule():benchModule(),
   pickerModule()
  ]);
  const dashRefit=id==='close'&&host.closest('.studio')?.dataset.refit==='dash';
@@ -357,13 +363,13 @@ export async function buildModel(host,lessonId,valid=()=>true){
  studioLights(scene,car);renderer.toneMappingExposure=1.05;
  // The camera jig and brushed case are lit by the same softboxes as the cabin.
  if(id==='avm'){scene.environmentIntensity=.94;renderer.toneMappingExposure=1.01}
- const survey=car && !ground && id!=="home"?await import('./models/survey.js?v=64'):null;
+ const survey=car && !ground && id!=="home"?await import('./models/survey.js?v=65'):null;
  if(!active()){destroy(scene);return}
  const rail=rails[id]||survey?.surveyRail?.(id);
 
  const receiverMaker=dash&&!job&&['kit','mount','trial','checkdrive'].includes(id)?(await benchModule()).makeBench:null;
  if(!active()){destroy(scene);return}
- const model=partIds.has(lessonId)?await (await import('./models/parts-jobs.js?v=64')).makePartsJob(T,lessonId,lib.makeDash):job?await (await import('./models/cabin-jobs.js?v=64')).makeCabinJob(T,lessonId,lib.makeDash):ground?{root:lib.makeSedan(T)}:detailIds.has(id)?lib.makeDetail(T,id,locationOnly,id==='rear'?(await sedanModule()).makeTrunkBadges:null):testIds.has(id)?lib.makeCameras(T,id):car?{root:lib.makeSedan(T)}:dash?lib.makeDash(T,id,receiverMaker):lib.makeBench(T,id);
+ const model=partIds.has(lessonId)?await (await import('./models/parts-jobs.js?v=65')).makePartsJob(T,lessonId,lib.makeDash):job?await (await import('./models/cabin-jobs.js?v=65')).makeCabinJob(T,lessonId,lib.makeDash,leftTarget):ground?{root:lib.makeSedan(T)}:detailIds.has(id)?lib.makeDetail(T,id,locationOnly,id==='rear'?(await sedanModule()).makeTrunkBadges:null):testIds.has(id)?lib.makeCameras(T,id):car?{root:lib.makeSedan(T)}:dash?lib.makeDash(T,id,receiverMaker):lib.makeBench(T,id);
  const removal=cabinModule?.makeDash(T,id);
  if(removal){dress(removal.root,false);scene.add(removal.root)}
  scene.add(model.root);const glow=dash?null:softShadow(scene,car);
@@ -497,7 +503,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
  // Keep authored close-ups of the cabin. Free-standing models, including
  // inserted examples, get a second constraint on their entire silhouette.
  const stage=host.closest('.studio'),badge=stage?.querySelector?.('.model-flag');
- const projection=new T.Matrix4(),clip=new T.Matrix4(),instance=new T.Matrix4();
+ const projection=new T.Matrix4(),clip=new T.Matrix4(),instance=new T.Matrix4(),instanceProjection=new T.Matrix4();
  let margins,layoutKey,framingX=0,framingY=0,framingScale=1;
  function usableFrame(){
   const state=[wpx,hpx,host.className,stage?.className,badge?.textContent,inspecting].join('|');
@@ -601,9 +607,14 @@ export async function buildModel(host,lessonId,valid=()=>true){
     clip.copy(camera.projectionMatrix);extend(x-dx,y-dy,z);extend(x+dx,y+dy,z);
     return;
    }
-   for(let j=0;j<(o.isInstancedMesh?o.count:1);j++){
-    clip.multiplyMatrices(projection,o.matrixWorld);
-    if(o.isInstancedMesh){o.getMatrixAt(j,instance);clip.multiply(instance)}
+   const projected=clip.multiplyMatrices(projection,o.matrixWorld);
+   if(o.isInstancedMesh){
+    instanceProjection.copy(projected);
+    for(let j=0;j<o.count;j++){
+     o.getMatrixAt(j,instance);clip.multiplyMatrices(instanceProjection,instance);
+     for(let i=0;i<8;i++)extend(i&1?max.x:min.x,i&2?max.y:min.y,i&4?max.z:min.z);
+    }
+   }else{
     for(let i=0;i<8;i++)extend(i&1?max.x:min.x,i&2?max.y:min.y,i&4?max.z:min.z);
    }
    });
@@ -694,7 +705,6 @@ export async function buildModel(host,lessonId,valid=()=>true){
   const frameStart=performance.now();
   const ratio=drawRatio();
   if(wpx&&hpx&&renderer.getPixelRatio()!==ratio)renderer.setDrawingBufferSize(wpx,hpx,ratio);
-  model.setAspect?.(camera.aspect);
   groundStudy?.(p);
   const zone=focusZone();
   const partProgress=Math.min(1,5*p-Math.min(4,Math.floor(5*p)));
@@ -799,7 +809,8 @@ export async function buildModel(host,lessonId,valid=()=>true){
   // Depth precision stays stable on phones even in a very tall viewport.
   const near=Math.max(.055,d*.14),far=d+66;
   if(near!==camera.near||far!==camera.far){camera.near=near;camera.far=far;camera.updateProjectionMatrix()}
-  grip.hidden=!activeFocus&&!(Math.abs(tx)+Math.abs(ty)+Math.abs(az)+Math.abs(el)+pan3.length()>.001||Math.abs(zoom-1)>.001);
+  const hideGrip=!activeFocus&&!(Math.abs(tx)+Math.abs(ty)+Math.abs(az)+Math.abs(el)+pan3.length()>.001||Math.abs(zoom-1)>.001);
+  if(grip.hidden!==hideGrip)grip.hidden=hideGrip;
   if(camera.view?.enabled)camera.clearViewOffset();
   camera.position.set(x+d*Math.sin(phi)*Math.cos(alpha),y+d*Math.sin(alpha),z+d*Math.cos(phi)*Math.cos(alpha));
   camera.lookAt(x,y,z);camera.updateMatrixWorld();
@@ -835,13 +846,13 @@ export async function buildModel(host,lessonId,valid=()=>true){
   renderer.render(scene,camera);
   // The in-car jobs put their one or two part names on the moving parts.
   if(job)model.notes?.(host,camera,inspecting||Math.abs(az)>40||Math.abs(el)>34);
-  sampleBudget(frameStart,performance.now()-frameStart);
   // The walkthrough's reticle assumes the authored line of sight.
   // After a manual turn it could otherwise point through an opaque panel.
   const authoredAngle=Math.abs(az%360)<.01&&Math.abs(el)<.01;
   const at=authoredAngle&&!activeFocus&&push>.025?mark.point.clone().project(camera):null;
-  marker.hidden=!at||(id==='reverse'&&['Rear camera view','Side camera view','Music screen'].includes(mark.label))||Math.abs(at.x)>.97||Math.abs(at.y)>.97||Math.abs(at.z)>1;
-  if(!marker.hidden){
+  const hideMarker=!at||(id==='reverse'&&['Rear camera view','Side camera view','Music screen'].includes(mark.label))||Math.abs(at.x)>.97||Math.abs(at.y)>.97||Math.abs(at.z)>1;
+  if(marker.hidden!==hideMarker)marker.hidden=hideMarker;
+  if(!hideMarker){
    const W=host.clientWidth,H=host.clientHeight;
    const left=(at.x+1)*W/2,top=(1-at.y)*H/2;
    if(label.textContent!==mark.label)label.textContent=mark.label;
@@ -850,53 +861,89 @@ export async function buildModel(host,lessonId,valid=()=>true){
    marker.classList.toggle('above',top>H*.49);
    placeSpot(safe,left,top,W,H);
   }else if(badge?.style)badge.style.translate='';
+  return true;
  }
- const qualityTiers=[1,.925,.85];
- let tick,restoreTimer,tier=0,full=1,prevDraw=0,workAverage=0,slowFrames=0,fastFrames=0,wpx=0,hpx=0;
+ const qualityTiers=[1,.9,.82];
+ let tick=0,restoreTimer=0,tier=0,full=1,wpx=0,hpx=0;
+ let cadence=16.67,prior=0,stable=0;
+ let lastPresent=null,lateFrames=0,fastFrames=0,qualityChangedAt=0;
  function drawRatio(){
-  const floor=Math.min(full,Math.max(edgeSamples>1?1.5:2,window.devicePixelRatio||1));
+  const floor=Math.min(full,edgeSamples>1?1.25:1.5);
   return Math.max(floor,full*qualityTiers[tier]);
  }
- // Measure scene update and rendering work instead of treating low display
- // refresh or widely spaced input events as slow rendering.
- function sampleBudget(start,work){
-  const continuous=prevDraw>0&&start-prevDraw<100;
-  prevDraw=start;
-  workAverage=continuous?workAverage*.8+work*.2:work;
-  slowFrames=continuous&&workAverage>17?slowFrames+1:0;
-  fastFrames=continuous&&workAverage<8?fastFrames+1:0;
-  if(slowFrames>=8&&tier<qualityTiers.length-1){tier++;slowFrames=fastFrames=0}
-  if(fastFrames>=45&&tier>0){tier--;slowFrames=fastFrames=0}
-  clearTimeout(restoreTimer);
-  if(tier>0)restoreTimer=setTimeout(()=>{
-   if(dead||lost||!host.isConnected)return;
-   tier=slowFrames=fastFrames=prevDraw=0;
-   redraw();
-  },220);
+ function resetPacing(){
+  lastPresent=null;lateFrames=fastFrames=0;qualityChangedAt=0;
+  clearTimeout(restoreTimer);restoreTimer=0;
  }
- function redraw(){dirty=true;cancelAnimationFrame(tick);tick=requestAnimationFrame(draw)}
+ function sampleBudget(stamp,interval){
+  // Consecutive presented frames capture missed refreshes, including GPU
+  // stalls that do not appear in the Javascript time spent submitting draws.
+  const continuous=interval>0&&interval<200;
+  // A browser can cap a background display or a phone in low power mode at 30 Hz.
+  // Only treat a sustained, very even cadence as a native refresh limit.
+  const fixed=interval>18&&interval<35&&(Math.abs(interval-20)<.7||Math.abs(interval-33.333)<.7);
+  stable=fixed&&Math.abs(prior-interval)<1?stable+1:0;prior=interval;
+  if(stable>=6)cadence=interval<25?20:33.333;
+  else if(interval>0&&interval<18)cadence=16.67;
+  lateFrames=continuous?(interval>cadence*1.17?lateFrames+2:Math.max(0,lateFrames-1)):0;
+  fastFrames=continuous&&interval<cadence*1.08?fastFrames+1:0;
+  if(stamp-qualityChangedAt>=350){
+   if(lateFrames>=16&&tier<qualityTiers.length-1){
+    tier++;qualityChangedAt=stamp;lateFrames=fastFrames=0;
+   }else if(fastFrames>=60&&tier>0){
+    tier--;qualityChangedAt=stamp;lateFrames=fastFrames=0;
+   }
+  }
+  clearTimeout(restoreTimer);
+  restoreTimer=tier>0?setTimeout(()=>{
+   if(dead||lost||!active())return;
+   tier=0;resetPacing();redraw();
+  },240):0;
+ }
+ function present(stamp=document.timeline?.currentTime){
+  // Playback already runs in a frame callback. Keep its first draw in that
+  // frame and combine any overlapping gesture or focus redraw with it.
+  if(!dirty||dead||lost||!active())return;
+  if(stamp!=null&&stamp===lastPresent){redraw();return}
+  if(tick){cancelAnimationFrame(tick);tick=0}
+  const previous=lastPresent;
+  if(draw()&&stamp!=null){
+   lastPresent=stamp;
+   sampleBudget(stamp,previous==null?0:stamp-previous);
+  }
+ }
+ function redraw(){
+  dirty=true;
+  if(tick||dead||lost||!active())return;
+  tick=requestAnimationFrame(stamp=>{tick=0;present(stamp)});
+ }
+ function restoreContext(){
+  if(dead||!active()||canvas.parentNode!==host)return;
+  tier=0;resetPacing();shadowReady=false;wpx=hpx=0;resize();redraw();
+ }
  function resize(){
   if(dead||!active()||!host.clientWidth||!host.clientHeight)return;
   const w=host.clientWidth,h=host.clientHeight;
   // Supersample fine details on standard displays and use the device resolution on phones.
   const phone=Math.min(window.innerWidth,window.innerHeight)<650;
   // If the browser declines MSAA, give the compositor extra edge samples.
-  // Keep device resolution while dragging, up to the same allocation cap.
+  // This is the full-quality target. Motion can temporarily use a lower tier.
   const limit=Math.min(renderer.capabilities.maxTextureSize,phone?3840:4608);
   const budget=phone?6500000:8400000;
-  const ratio=Math.min(Math.max(edgeSamples>1?2:2.5,window.devicePixelRatio||1),3,limit/Math.max(w,h),Math.sqrt(budget/(w*h)));
+  const ratio=Math.min(Math.max(edgeSamples>1?2.35:2.65,window.devicePixelRatio||1),3,limit/Math.max(w,h),Math.sqrt(budget/(w*h)));
   if(w===wpx&&h===hpx&&full===ratio)return;
   if(wpx&&hpx){
    stopEase();
    if(fingers.size===2)pinch=measure();
    if(down&&fingers.has(down[4]))down=[...fingers.get(down[4]),az,el,down[4],true,down[6],false];
   }
-  wpx=w;hpx=h;full=ratio;tier=slowFrames=fastFrames=prevDraw=0;
-  renderer.setDrawingBufferSize(w,h,ratio);
+  wpx=w;hpx=h;full=ratio;tier=0;resetPacing();
+  if(!lost)renderer.setDrawingBufferSize(w,h,ratio);
 
-  camera.aspect=host.clientWidth/host.clientHeight;camera.updateProjectionMatrix();redraw();
+  camera.aspect=w/h;camera.updateProjectionMatrix();model.setAspect?.(camera.aspect);redraw();
  }
  const observer=new ResizeObserver(resize);observer.observe(host);
+ canvas.addEventListener('webglcontextrestored',restoreContext);
  function control(a){
   if(!['bright','studio','recover'].includes(a))releaseGuide(a!=='reset');
   if(a==='bright'||a==='studio'){
@@ -1115,7 +1162,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
   animate=document.createElement('button');animate.type='button';animate.className='srIdle';
   function orbitCar(t){
    if(dead||!host.isConnected)return;
-   if(lastFrame&&!document.hidden&&!lost&&!down&&!fingers.size){phase+=Math.min(60,t-lastFrame)/4550;dirty=true;draw()}
+   if(lastFrame&&!document.hidden&&!lost&&!down&&!fingers.size){phase+=Math.min(60,t-lastFrame)/4550;dirty=true;present(t)}
    lastFrame=t;motionFrame=requestAnimationFrame(orbitCar)
   }
   function run(on){
@@ -1139,12 +1186,12 @@ export async function buildModel(host,lessonId,valid=()=>true){
    for(const pose of benchIntro?[.072,.175]:[.11]){p=pose;dirty=true;draw()}
   }finally{
    renderer.setViewport(prior);p=spoken=0;dirty=true;
-   tier=slowFrames=fastFrames=prevDraw=0;
+   tier=0;resetPacing();
   }
  }
  draw();
- return {control,snapshot,focusCue,view:()=>({zoom,az,el,tx,ty,px:pan3.x,py:pan3.y,pz:pan3.z,lesson:lessonId,revision:35}),restoreView(v){
-  if(!v||(v.lesson&&v.lesson!==lessonId)||((locationOnly||id==='cover')&&v.revision!==35)||![v.zoom,v.az,v.el,v.tx,v.ty].every(Number.isFinite))return;
+ return {control,snapshot,focusCue,view:()=>({zoom,az,el,tx,ty,px:pan3.x,py:pan3.y,pz:pan3.z,lesson:viewId,revision:35}),restoreView(v){
+  if(!v||(v.lesson&&v.lesson!==viewId)||((locationOnly||id==='cover')&&v.revision!==35)||![v.zoom,v.az,v.el,v.tx,v.ty].every(Number.isFinite))return;
   stopEase();zoom=goal=clamp(v.zoom,.52,10);az=v.az;el=v.el;tx=v.tx;ty=v.ty;
   pan3.set(+v.px||0,+v.py||0,+v.pz||0);
   highRes();redraw()
@@ -1156,9 +1203,9 @@ export async function buildModel(host,lessonId,valid=()=>true){
    // A short last frame can fall inside the redraw tolerance. Always land on
    // the exact assembled or separated pose, including reverse playback.
    else if(!dirty&&(p===t||(t>0&&t<1&&Math.abs(p-t)<.00003)))return;
-   p=t;dirty=true;if(scrub)redraw();else draw()
+   p=t;dirty=true;if(scrub)redraw();else present()
   },resize,
- dispose(){dead=true;for(const o of host.querySelectorAll('.jobNotes'))o.remove();cancelAnimationFrame(motionFrame);clearTimeout(restoreTimer);observer.disconnect();cancelAnimationFrame(tick);stopEase();clearTimeout(detailTimer);fingers.clear();picker.dispose();delete canvas.dataset.picked;partLabel.remove();partStatus.remove();hand.remove();canvas.oncontextmenu=canvas.ondblclick=canvas.onwheel=canvas.onpointerdown=canvas.onpointermove=canvas.onpointerup=canvas.onkeydown=canvas.onlostpointercapture=canvas.onpointercancel=null;marker.remove();canvas.remove();destroy(scene);renderer.renderLists.dispose();}};
+ dispose(){dead=true;for(const o of host.querySelectorAll('.jobNotes'))o.remove();cancelAnimationFrame(motionFrame);resetPacing();observer.disconnect();canvas.removeEventListener('webglcontextrestored',restoreContext);cancelAnimationFrame(tick);stopEase();clearTimeout(detailTimer);fingers.clear();picker.dispose();delete canvas.dataset.picked;partLabel.remove();partStatus.remove();hand.remove();canvas.oncontextmenu=canvas.ondblclick=canvas.onwheel=canvas.onpointerdown=canvas.onpointermove=canvas.onpointerup=canvas.onkeydown=canvas.onlostpointercapture=canvas.onpointercancel=null;marker.remove();canvas.remove();destroy(scene);renderer.renderLists.dispose();}};
 }
 
 
@@ -1181,8 +1228,19 @@ function captureStudio(){
   [[2.4,-4,-.8],[13.4,8],[.12,.147,.19],0],
   [[-.5,8.5,.8],[9.2,7.2],[.64,.73,.92],-.06]
  ];
+ // Feathered studio diffusers give glass and clearcoat a soft reflection edge.
+ // The shared map is used only while building the environment, not in the live scene.
+ const edgeSize=64,falloff=new Uint8Array(edgeSize*edgeSize*4);
+ for(let y=0;y<edgeSize;y++)for(let x=0;x<edgeSize;x++){
+  const distance=Math.min(x,y,edgeSize-1-x,edgeSize-1-y);
+  const light=Math.round(255*smooth(0,4,distance));
+  const offset=(y*edgeSize+x)*4;
+  falloff.set([light,light,light,255],offset);
+ }
+ const diffuser=new T.DataTexture(falloff,edgeSize,edgeSize);
+ diffuser.magFilter=T.LinearFilter;diffuser.minFilter=T.LinearFilter;diffuser.needsUpdate=true;
  for(const [where,extent,rgb,roll] of rig){
-  const panel=new T.Mesh(new T.PlaneGeometry(...extent),new T.MeshBasicMaterial({color:new T.Color(...rgb),toneMapped:false,side:T.DoubleSide}));
+  const panel=new T.Mesh(new T.PlaneGeometry(...extent),new T.MeshBasicMaterial({color:new T.Color(...rgb),map:diffuser,toneMapped:false,side:T.DoubleSide}));
   panel.position.set(...where);panel.lookAt(0,0,0);panel.rotateZ(roll);studio.add(panel);
  }
  // v26: finer reflections for the shine on gloss trim, chrome and paint.
@@ -1232,7 +1290,8 @@ function dress(model,car){
     const p=new T.MeshPhysicalMaterial();
     T.MeshStandardMaterial.prototype.copy.call(p,m);
     p.defines={STANDARD:'',PHYSICAL:''};
-    Object.assign(p,{roughness:paint?.315:glass?.105:.23,metalness:paint?.62:glass?0:.26,clearcoat:paint?.78:.56,clearcoatRoughness:glass?.065:.115});
+    // Gloss plastic, glazing and lens surfaces are dielectrics; the paint retains its metallic base.
+    Object.assign(p,{roughness:paint?.315:glass?.105:.23,metalness:paint?.62:0,clearcoat:paint?.78:.56,clearcoatRoughness:glass?.065:.115});
     // v25: paint, glass and gloss trim stay smooth (the satin grain read as frost on them).
     p.userData.nativeFinish=true;
     paints.set(m,p);
@@ -1246,9 +1305,13 @@ function dress(model,car){
     mat.map.anisotropy=Math.min(maxAnisotropy,16);
     if(mat.map.isCanvasTexture){mat.map.generateMipmaps=true;mat.map.minFilter=T.LinearMipmapLinearFilter}
    }
-   if(mat.bumpMap?.generateMipmaps)mat.bumpMap.anisotropy=Math.min(maxAnisotropy,8);
-   if(!mat.isMeshStandardMaterial||mat.transparent||mat.userData.recess)continue;
-   if(mat.userData.nativeFinish||mat.map?.isDataTexture){inkFinish(mat);continue}
+   if(!mat.isMeshStandardMaterial)continue;
+   // Keep existing detail maps readable at raking angles without increasing texture sizes.
+   for(const map of [mat.bumpMap,mat.normalMap,mat.roughnessMap,mat.metalnessMap,mat.clearcoatNormalMap]){
+    if(map?.generateMipmaps)map.anisotropy=Math.min(maxAnisotropy,8);
+   }
+   if(mat.transparent||mat.userData.recess)continue;
+   if(mat.userData.nativeFinish||mat.map?.isDataTexture||mat.bumpMap||mat.normalMap){inkFinish(mat);continue}
    if(mat.map)continue;
    if(mat.onBeforeCompile!==T.Material.prototype.onBeforeCompile)continue;
    // v25: glossy parts (piano black, chrome, lenses) stay smooth.

@@ -26,7 +26,7 @@ const shots={
   ],
   fix:[
     [0,...overview],[4.2,61,18,1.021,.975,.66,1.15,1.75],
-    [7,74,7,1.023,.973,.67,.82,1.19],[9.93,54,21,.82,.87,1.03,2.32,2.98],
+    [4.4,67,17,1.02,.52,.67,1.92,2.38],[7,74,15,1.03,.52,.67,1.92,2.38],[9.93,54,21,.82,.60,1.03,2.32,2.98],
     // Hold both side and end targets through the center-alignment cue.
     [13.5,...overview],[18.48,...layout],[22.46,90,84,0,.14,0,6.38,10.98],[24.6,90,84,0,.14,0,6.38,10.98],
     [29.6,...layout],[33.1,...overview],[38.8,73,16,.85,.912,.75,1.84,2.91],
@@ -40,7 +40,7 @@ const shots={
   ],
   mats:[
     [0,...layout],[5.96,...layout],[10.2,...layout],[13.2,...layout],[21.32,...layout],
-    [26.55,...layout],[28.6,84,71,-1.19,.08,3.55,2.60,4.55],[29.9,84,71,-1.19,.08,3.55,2.60,4.55],
+    [26.55,...layout],[28.6,90,66,0,.13,0,6.55,11.18],[31.95,90,66,0,.13,0,6.55,11.18],
     [33.55,...layout],[47.5,...layout]
   ],
   dimensions:[
@@ -1120,9 +1120,11 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
         cyl(bottle,caps,0,.188,0,.0157,.016);
         cyl(bottle,ivory,0,.083,0,.0337,.045);
         cyl(bottle,blueTape,0,.094,0,.034,.014);
-        bottles.push(bottle);
+        const edge = ring(g, teal, bottle.position.x, .014, bottle.position.z, .061, .014);
+        bottles.push({bottle, edge});
       }
     }
+    cue(29.15,33.4,bottles[0].bottle,"Weights on white edges",0,.19,0);
     dims(lengthLine,-1.233,-3,-1.233,3,.012,.1);
     const separation=mesh(g,lengthLine.build(),teal,0,.008,0);
     const gapCheck=mesh(g,readings.build(),teal,0,.008,0);
@@ -1144,8 +1146,12 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
       for(const t of [never,...unknown,...clothTags])vis(t,0);
       for(const d of diagonals)show(d.o,s>=(d.side<0?21.32:23.68)&&s<26.52);
       fold.scale.y=.032*(1-ease(s,26.65,28.26));fold.visible=s>9.9&&s<28.26;
-      bottles.forEach((b,i)=>{const t=28.32+.54*i; b.visible=s>=t;
-        b.position.y=.002+.25*(1-ease(s,t,t+.47));});
+      bottles.forEach(({bottle, edge},i)=>{
+        const t=28.32+.54*i;
+        bottle.visible=s>=t;
+        bottle.position.y=.002+.25*(1-ease(s,t,t+.47));
+        edge.visible=s>=t+.47;
+      });
       zones.show(0);
     });
   }
@@ -1175,8 +1181,18 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
       head.scale.setScalar(side?.197:.234);
       cyl(head,navy,0,0,-.089,.139,.016,'z');
       if(!j) {
-        cue(3,6.69,head,'Loose kit example',0,.12,-.08);
-        cue(6.77,9.18,head,'Confirm on your car',0,0,.188);
+        const height = group(g,'Example camera height',loc[0]+.32,0,loc[2]);
+        const upper = box(height,mint,0,0,0,.14,.015,.017);
+        const rule = box(height,mint,0,.5,0,.018,1,.018);
+        box(height,mint,0,.015,0,.16,.016,.022);
+        cue(4.5,9.4,height,'Example height',0,.48,0);
+        steps.push((_p,study)=>{
+          const lensY=loc[1]+.071*(1-ease(seconds,3,7.47));
+          height.visible=!study&&seconds>=4.35&&seconds<9.8;
+          upper.position.y=lensY;
+          rule.scale.y=lensY;
+          rule.position.y=lensY*.5;
+        });
         cue(38.85,40.95,head,'Check for binding',0,.12,0);
       }
       steps.push((p,study)=>{
@@ -1230,6 +1246,8 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
         aligned.color.copy(gold.color).lerp(mint.color,ease(q,.92,1));
         cursor.position.set(xx,.081,zz);mark.position.set(xx,.063,zz);
         const found=study?0:pulse(seconds,8.1+j*.25,8.5+j*.25,10.4,10.9);
+        const showTargets=study||seconds>=10.8;
+        mark.visible=cursor.visible=showTargets;
         mark.material.color.copy(aligned.color);dot.material=aligned;
         for(const arm of arms)arm.material=aligned;
         const s=1+.22*Math.sin(pi*q)+.35*found;
@@ -1239,9 +1257,8 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
     const target=tag(g,'EXAMPLE TARGET · THE APP HIGHLIGHTS THE REAL ONE',-2.62,3.6,.085,{plate:caution,ink:slate});
     const auto=tag(g,'AUTOMATIC DETECTION (IF SUPPORTED)',2.62,3.6,.085);
     const sides=tag(g,'CHECK LEFT AND RIGHT AGAINST THE REAL CAR',-2.98,0,.085);
-    cue(.2,4.9,rays[0],'Picture point to ground point');
     steps.push((p,study)=>{
-      const r=study?ease(p,.3,.4):pulse(seconds,.3,1.1,4.6,5.3)+pulse(seconds,19.1,19.7,22,22.6);
+      const r=study?ease(p,.3,.4):pulse(seconds,19.1,19.7,22,22.6);
       for(const ray of rays)show(ray,r);
       vis(auto,study?0:pulse(seconds,8.1,8.7,10.6,11.2));
       vis(target,study?ease(p,.5,.6):pulse(seconds,10.8,11.4,13.4,14));

@@ -1404,8 +1404,8 @@ export function makeBench(T, id) {
     callout('Hood support rod','Slot on the passenger side (manual p. 201)',car,rodMid.toArray(),[rodMid.x+1.4,rodMid.y+1.6,rodMid.z+.6],['wide'],'rod');
     callout('Cooling fan, behind the radiator','Can start even with the ignition OFF',car,[.9,.55,4.9],[-.6,4.2,4.6],['fan']);
     if(id==='minus'){
-      callout('Current sensor','Shape varies',clamp,[-.62,.12,-.02],[-.85,.4,-.95],['battery','clamp']);
-      callout('Negative clamp nut','Confirm tool fit',clamp,[.3,.09,.14],[.925,-.24,.19],['clamp']);
+      callout('Current sensor','Shape varies',clamp,[-.62,.12,-.02],[-.85,.4,-.95],['battery','clamp'],'sensor');
+      callout('Clamp nut','10 mm socket',nut,[0,0,.033],[.57,-.19,.15],['clamp'],'clampNut');
       callout('Battery hold-down','Leave in place',car,[6.06,.42,BZ],[6.4,.31,-3.75],['battery'],'tray');
       callout('Shield flap','If fitted',car,[5.5,2.87,.58],[5.9,2.67,1.3],['battery'],'flap');
     }
@@ -1879,6 +1879,10 @@ export function makeBench(T, id) {
         let w=0;
         for(const k of c.views)w+=v.g[k]||0;
         if(inspect)w=c.views.includes('clamp')?1:0;
+        // During identification, name the pinch nut instead of the adjacent sensor.
+        const nutCue=minus&&!inspect&&t>=.4&&t<.6;
+        if(!inspect&&c.key==='clampNut')w=nutCue?1:0;
+        if(nutCue&&c.key==='sensor')w=0;
         if(c.key==='rod')w*=1-stow;
         if(c.key==='tray')w*=1-closeUp;
         if(c.key==='flap')w*=soften(unfolded,.99,1)*(1-closeUp);
@@ -2299,17 +2303,23 @@ export function makeBench(T, id) {
         box(wall,edgeSteel,.023,.77,.014,(-1.245+j*.163)*a,.195,.028,.005);
       }
     }
-    // No floating label plates. The lesson highlights the AVM360 opening
-    // optically. The diagram keeps the manufacturer port names available.
-    const mark=halo(panel,.579,.407,x(367),y(276)-.019,.245);
-    target(1,panel,'AVM360',x(367),y(276),.219);
-    target(2,panel,'Check the key',x(367),y(296),.21);
-    target(3,panel,'Verify the kit diagram',x(367),y(276),.219);
+    // The harness cue occupies .65–2.65 in the five-beat source. In the
+    // next cue the rear panel is orientation only: any marked port would
+    // imply a factory-camera assignment that needs Joying's wiring diagram.
+    const portGuide=group(panel);
+    portGuide.userData.pickIgnore=true;
+    const avmMark=halo(portGuide,.579,.407,x(367),y(276)-.019,.245);
+    const arMark=halo(portGuide,.475,.407,x(419.5),y(276)-.019,.245);
+    const arLabel=card(portGuide,['AR · leave empty'],1.42,.29,x(445),y(192),.27);
+    target(1,portGuide,'AVM360 socket',x(367),y(276),.219);
+    target(2,portGuide,'AVM360 socket',x(367),y(276),.219);
+    target(3,portGuide,'AR socket · leave empty',x(419.5),y(276),.219);
     pose=(t,inspect)=>{
-      // Shallow turntable pass. Keep the chassis intact and the AVM key
-      // facing the viewer. Nothing is plugged in during identification.
       stage.rotation.y=inspect?.29*soften(t,.01,.99):.095*Math.sin(pi*t);
-      mark.set(inspect?0:.8*soften(t,.115,.166)*(1-soften(t,.78,.84)));
+      portGuide.visible=!inspect&&t>=.13&&t<.53;
+      avmMark.set(.86*soften(t,.13,.16)*(1-soften(t,.4,.465)));
+      arMark.set(.84*soften(t,.407,.442)*(1-soften(t,.505,.53)));
+      if(arLabel) arLabel.visible=t>=.43&&t<.525;
     };
   } else if (['label','layout'].includes(id)) {
     // The kit inventory establishes two squared housings and two barrels.

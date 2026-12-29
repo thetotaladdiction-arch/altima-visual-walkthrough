@@ -1,6 +1,6 @@
 // Written by compose.cjs from the master text. Edit the master, not this file.
 const GUIDE={
- "version": 64,
+ "version": 65,
  "car": "Altima SR · 2025 AWD 2.5 L",
  "jobs": [
   {
@@ -167,11 +167,11 @@ const GUIDE={
    "name": "Add the cameras",
    "sub": "After the screen passes its tests",
    "time": "A shop quoted 2 to 3 days. Keep them free.",
-   "note": "You can test the kit before mounting it. Drill nothing and leave door panels closed until you verify the front mount, door cable paths and any cutout size. Keep the working rear view until the new one passes its test.",
+   "note": "Test the kit first. Drill nothing. Keep trim in place until you confirm the mounts, routes and 2025 Altima procedures. Never drive without a working rear view.",
    "ticks": [
     "The new screen passed every test",
-    "Joying’s camera guide is here",
-    "I know if my side cameras are stick-on or round",
+    "I have Joying’s guide for my kit",
+    "I have approved mounts and cable routes before fitting anything",
     "I have two or three free days and a dry, warm place"
    ],
    "steps": [
@@ -197,7 +197,7 @@ const GUIDE={
     {
      "id": "c3",
      "title": "Run the cables",
-     "sub": "Measure, front, rear, both doors",
+     "sub": "Check routes, mounts and clearances",
      "lessons": [
       "length",
       "front",
@@ -268,7 +268,7 @@ const GUIDE={
     "id": "screen",
     "name": "13.3-inch screen",
     "model": "Joying JY-UTS23N12",
-    "has": "Ask for the matched Altima frame and plug-in harness in writing.",
+    "has": "Joying matched the frame and plug-in harness to your dash photos. Include the order note below.",
     "price": 646,
     "url": "https://www.joyingauto.com/universal-car-radio/single-din-car-stereo/13-3-inch-qualcomm-android-car-radio-with-coaxial-output-and-96khz-24bit-audio.html",
     "action": "Shop on Joying"
@@ -284,8 +284,8 @@ const GUIDE={
    }
   ],
   "priceNote": "Listed Dec 29, 2026 in USD. Check the total at checkout. Tax, shipping, tools and mats are separate.",
-  "ask": "Before paying, get written cancellation and return terms for an unmodified fit test. Have Joying list the matched parts and hold shipment for photo approval.",
-  "message": "US 2025 Altima SR AWD 2.5L, 8-inch two-knob radio, CAMERA button, non-Bose, one rear camera. Please include the matched frame and plug-in harness for JY-UTS23N12 plus one complete 360 kit with harness and activation. Hold shipment for my approval of frame, harness and CAN decoder photos. Confirm cancellation if mismatched and returns after an unmodified fit test. Send mounting instructions, bolt locations, decoder profile, factory camera volts and reverse-trigger wiring. I’ll use the factory camera first. Does my firmware support VseeKan Auto 3D 4Cloth with 60 cm end squares, checkerboard centers, two 4.4 × 1.2 m and two 1.6 × 1.2 m mats? Please send the preset diagram and bumper gaps.",
+  "ask": "Paste this at checkout. Reply to Joying with your order number right away so they hold shipment for photo approval.",
+  "message": "US 2025 Altima SR AWD 2.5L, 8-inch two-knob radio, CAMERA button, non-Bose, one factory rear camera. Include the matched frame and plug-in harness for JY-UTS23N12, plus one complete 360 kit with harness and activation. As agreed, hold shipment until I approve photos of the frame, harness and CAN decoder. Please send fitting instructions, bolt locations, decoder profile, factory camera supply in volts and reverse-trigger wiring. I’ll use the factory camera first. Please send the sedan preset diagram and bumper gaps and check VseeKan Auto 3D 4Cloth with 60 cm squares, two 4.4 × 1.2 m mats and two 1.6 × 1.2 m mats.",
   "folds": [
    {
     "id": "tools",
@@ -528,11 +528,11 @@ const GUIDE={
    {
     "id": "returns",
     "title": "Delivery & returns",
-    "text": "Contact Joying before returning anything. Keep proof of delivery and photos of any problem.",
+    "text": "Joying agreed to cancel for a full refund before shipment if the parts do not match. They also accept a receiver return for fit or function problems found in a powered bench test or unmodified test fit.",
     "items": [
      {
       "name": "Direct orders from Joying",
-      "text": "The 30-day window starts at signed delivery. Keep the packaging and the items in their original condition. You pay return shipping."
+      "text": "Ask Joying before returning anything. Keep the parts in their original condition and save the packaging. You pay return shipping. The 30 days start when you sign for delivery."
      }
     ],
     "links": [
@@ -549,7 +549,7 @@ const GUIDE={
     "items": [
      {
       "name": "Frame and harness",
-      "text": "Joying matched the dashboard photos. Check the actual frame, four bolt positions, harness labels and decoder before fitting."
+      "text": "Joying promised the matched parts, frame photos and fitting instructions. Check the real bracket, bolt locations, harness and decoder before installation."
      },
      {
       "name": "Controls and USB",
@@ -1474,28 +1474,28 @@ const GUIDE={
      "how": "Cover the console too. Put painter’s tape on the dash along the cover, so no tool leaves a mark."
     },
     {
-     "do": "Lift one outer end a little.",
-     "how": "The cover is the black piece behind the screen. Use the hooked tool on its outer edge, away from the glass."
+     "do": "Find the outer edge of the cover.",
+     "how": "Match the removal drawing to the black cover behind the screen. Use a plastic tool only at a confirmed edge, away from the glass."
     },
     {
-     "do": "Free the lock at that end.",
-     "how": "Slide a thin flat plastic tool in beside the lock and lift. Then do the other end the same way."
+     "do": "Check both ends before lifting.",
+     "how": "If either end resists, shine a light into the gap. Stop until you can identify what still holds it."
     },
     {
-     "do": "Lift the middle straight up.",
-     "how": "The metal clips let go one by one. Never pry at the thin front edge next to the screen.",
-     "confirm": "three or four metal clips"
+     "do": "Lift the released cover clear.",
+     "how": "Follow the confirmed release direction. Protect the thin edge beside the glass.",
+     "confirm": "clip count and locations"
     },
     {
-     "do": "Set the cover aside and count its clips.",
-     "how": "If a metal clip is missing, find it in the gap with your light before you go on."
+     "do": "Check all four clips.",
+     "how": "Set the cover aside. If a clip is missing, check the gap behind the radio with your light before continuing."
     }
    ],
-   "tip": "The passenger air bag is under the dash top on the right, so pry only at the edge of this cover.",
+   "tip": "Keep the tool at the confirmed cover edge, clear of the passenger air bag area under the dash top.",
    "tools": [
     {
      "name": "Plastic trim tools",
-     "why": "The hooked one lifts the edge, the flat one frees the lock.",
+     "why": "Lift only at a confirmed outer edge.",
      "lesson": "tool-bits",
      "when": "Before you lift anything · Behind the screen"
     },
@@ -1513,9 +1513,9 @@ const GUIDE={
     }
    ],
    "decision": [
-    "The cover is off in one piece and every clip still sits on it.",
-    "Creaking, white plastic, or one end that will not rise.",
-    "Stop pulling. Find the lock at that end with a light and slide the flat tool in beside it again.",
+    "The cover is off in one piece and every clip is accounted for.",
+    "Creaking, white plastic, or an end that will not rise.",
+    "Stop. Check the drawing and identify the retainer before trying again.",
     "tool-bits"
    ],
    "sources": [
@@ -1545,23 +1545,23 @@ const GUIDE={
      "how": "The gap on each side hides two 10 mm bolts. One is high up, the other sits deeper."
     },
     {
-     "do": "Lay a cloth under each bolt.",
-     "how": "A dropped bolt lands on the cloth and not inside the dash. Keep the magnet on a stick ready."
+     "do": "Check the lower pair first.",
+     "how": "The inward angle of the brackets can hide them. Use the extension only if it clears the glass."
     },
     {
-     "do": "Undo the two lower bolts first.",
-     "how": "They face you. Use the short extension, so the ratchet cannot hit the glass, and turn left."
+     "do": "Support the radio and remove the bolts.",
+     "how": "Seat the socket squarely on each bolt. Follow the removal order for your brackets."
     },
     {
-     "do": "Undo the two upper bolts.",
-     "how": "They point straight up, so the socket goes on from above. Hold the radio while the last one comes out."
+     "do": "Keep holding the radio.",
+     "how": "Keep the chassis steady as the last bolt comes out. Stop if you cannot reach a bolt squarely."
     },
     {
      "do": "Put all four bolts in one bag.",
      "how": "Write radio on the bag. If one fell, find it now, before you move anything."
     }
    ],
-   "tip": "Metra’s drawing calls them screws, but they have 10 mm bolt heads.",
+   "tip": "Match all four bolt locations to the drawing. Stop if the hardware differs.",
    "tools": [
     {
      "name": "10 mm socket, ratchet, short extension",
@@ -1614,20 +1614,20 @@ const GUIDE={
    "lines": [
     {
      "do": "Slide the radio straight toward you.",
-     "how": "Hold the metal body, not the glass. It comes out about a hand width, with all its plugs still in."
+     "how": "Hold the metal body. Move it only far enough to reach the plugs, with slack in the wires."
     },
     {
-     "do": "Tip it face down onto the towel.",
-     "how": "Photograph the whole back. Then put a numbered piece of tape on every plug and its socket."
+     "do": "Set the radio on a padded support.",
+     "how": "Support the metal body and leave slack in the wires. Photograph and number each plug and socket."
     },
     {
-     "do": "Press each tab and pull the plug.",
-     "how": "Expect two white plugs, one gray, one pink and one black. Pull the plug body, never the wires.",
-     "confirm": "number and colors of plugs"
+     "do": "Release only the radio plugs you identified.",
+     "how": "Match each plug to your photo. Release its latch and pull on the plug body, without pulling the wires.",
+     "confirm": "plug layout and release type"
     },
     {
-     "do": "Stop if you cannot see a tab.",
-     "how": "Use more light and look on the other wide side. Leave yellow or orange plugs alone, they are for air bags.",
+     "do": "Stop if a plug resists.",
+     "how": "Check for a second lock or latch. Leave yellow or orange plugs and any air bag wiring alone.",
      "stop": true
     },
     {
@@ -1635,7 +1635,7 @@ const GUIDE={
      "how": "Add the old cover. Keep the four bolts out, and the metal side brackets too if Joying asked for them."
     }
    ],
-   "tip": "The label on the old radio should start with 2591A-9HF0, so read it before the new harness goes in.",
+   "tip": "Photograph the actual model label so Joying can match your radio to the harness.",
    "tools": [
     {
      "name": "Phone",
@@ -1657,9 +1657,9 @@ const GUIDE={
     }
    ],
    "decision": [
-    "All plugs are off, numbered and photographed, and no wire is stretched.",
-    "One side of the radio holds, or a plug will not move.",
-    "If a side holds, a bolt is still in. If a plug holds, its tab is not all the way down.",
+    "Every radio plug is off, numbered and photographed. The wires stayed slack.",
+    "The radio catches on one side or a plug will not move.",
+    "Stop and inspect the fasteners and plug lock. Get the correct instructions if you cannot identify the cause.",
     "screws"
    ],
    "sources": [
@@ -1685,30 +1685,30 @@ const GUIDE={
    "title": "Put the new screen together",
    "lines": [
     {
-     "do": "Measure the hole in the dash.",
-     "how": "Hold a ruler straight in to the first hard part. It must show at least an inch more than the radio box with plugs.",
+     "do": "Measure the space behind the dash.",
+     "how": "Compare the space with the box, plugs and cable bends. Check the clearance Joying calls for.",
      "confirm": "space behind the opening"
     },
     {
-     "do": "Slide the tiny white switch toward the card slot.",
-     "how": "It sits on the radio box’s front, and the slot side means CAN. If a metal plate covers it, unscrew the plate first.",
+     "do": "Check the CAN switch for your kit.",
+     "how": "With power off, use the position Joying specifies for your decoder. Stop if the switch or label differs.",
      "confirm": "the white switch on your box"
     },
     {
-     "do": "Lock the flat cable into the radio box.",
-     "how": "It fits one way only, and the lock at each end must close. Lead its free end through the slot in the frame."
+     "do": "Check the flat cable at the radio box.",
+     "how": "Follow Joying’s locking steps if the cable is loose. Guide its free end through the middle slot in the frame."
     },
     {
-     "do": "Fix the radio box as Joying showed you.",
-     "how": "The fan points up. Use only the screws Joying names, because a long one can damage the box inside.",
+     "do": "Secure the radio box to its support.",
+     "how": "Use the bracket and screws Joying specifies. Keep the fan clear and the box supported independently of the cable.",
      "confirm": "what holds the radio box"
     },
     {
-     "do": "Click the screen onto the frame.",
-     "how": "First plug the flat cable into the middle of its back. Then push near each of the four clips until it clicks."
+     "do": "Seat the screen on its frame.",
+     "how": "Connect the flat cable with power off. Hold the edges and engage the hooks as Joying shows."
     }
    ],
-   "tip": "Before the trial, peel the printed film off the new screen and any film off the radio box, because it traps heat.",
+   "tip": "Keep protective films in place during the unpowered trial unless Joying says to remove them. Clear any fan covering before power-up.",
    "tools": [
     {
      "name": "Ruler",
@@ -1724,21 +1724,21 @@ const GUIDE={
     },
     {
      "name": "Small Phillips screwdriver",
-     "why": "For the small screws of the radio box.",
+     "why": "Fits only the fasteners Joying specifies.",
      "lesson": "tool-bits",
      "when": "Before you start · On a table"
     },
     {
      "name": "Wooden toothpick",
-     "why": "Moves the tiny switch without damage.",
+     "why": "Use only if Joying’s instructions call for this tool.",
      "lesson": "",
      "when": "Before the frame goes on · Front of the radio box"
     }
    ],
    "decision": [
-    "The box is held by screws, the switch stands at CAN, and no corner of the screen lifts.",
-    "The hole is not deep enough, the box hangs on its flat cable, or one clip is loose.",
-    "Check the four clips again. For the hole or the box, stop and write to Joying. Never press the box against wires.",
+    "The box has its own support, the fan is clear and the screen is securely seated.",
+    "The box has no support, the cable takes any load or a hook does not engage.",
+    "Stop. Compare the parts with Joying’s instructions before moving on.",
     "kit"
    ],
    "sources": [
@@ -1765,27 +1765,27 @@ const GUIDE={
    "lines": [
     {
      "do": "Hold the new screen in the opening.",
-     "how": "The radio box end goes in first, fan up. Put in no bolt yet, and keep one hand on the screen."
+     "how": "Guide the box in first as Joying shows. Support both parts during the trial without fitting bolts."
     },
     {
-     "do": "Sit back, look and reach.",
-     "how": "You should see the road, the gauges and the words PASS AIR BAG. You should reach the hazard button, vents and heater knobs."
+     "do": "Check the view from your seat.",
+     "how": "See the road, gauges and PASS AIR BAG indicator. Reach the hazard switch, vents and climate controls."
     },
     {
      "do": "Look behind the screen with a light.",
-     "how": "The radio box sits in the hole of the old radio. Leave about an inch free above its fan.",
+     "how": "Use Joying’s clearance instructions. Make sure the fan, connectors and cables have room.",
      "confirm": "space above the radio box"
     },
     {
-     "do": "Move the four clips if something is hidden.",
-     "how": "They sit on the screen’s back with two tiny screws each. Clips lower on the screen make the screen sit higher."
+     "do": "Adjust the screen only as Joying allows.",
+     "how": "Use the approved clip positions. Stop if the screen still hides an indicator, blocks a control or limits your view."
     },
     {
-     "do": "Take it out and lay it down.",
-     "how": "Rest it face down on the towel. The back with the sockets must be easy to reach."
+     "do": "Remove and support the assembly.",
+     "how": "Rest it on a padded support with the sockets accessible. Keep weight off the glass and flat cable."
     }
    ],
-   "tip": "Take a photo from your own eye height, because the words PASS AIR BAG must be readable in it.",
+   "tip": "Take an eye-height photo showing the screen, passenger air bag indicator and hazard switch.",
    "tools": [
     {
      "name": "Flashlight",
@@ -1807,9 +1807,9 @@ const GUIDE={
     }
    ],
    "decision": [
-    "You see the road and every light, reach every control, and the box has room.",
-    "The screen hides the air bag light or a control, or the box touches something.",
-    "Move all four clips by the same number of holes. If that is not enough, change nothing else and send Joying a photo.",
+    "You can see the road and indicators, use every control, and the receiver has room.",
+    "The screen blocks a sight line or control, or the box touches something.",
+    "Stop. Show Joying the eye-height and clearance photos before changing the mount.",
     "mount"
    ],
    "sources": [
@@ -1843,21 +1843,21 @@ const GUIDE={
      "how": "Use only the one Joying said yes to. The battery is still off."
     },
     {
-     "do": "Click in both white car plugs.",
-     "how": "Push each one into its partner on the harness until it clicks. Then pull gently to check."
+     "do": "Match the factory plugs to the harness.",
+     "how": "Use Joying’s diagram to check each plug and its keyed mate. Stop if a match is unclear or needs force."
     },
     {
-     "do": "Join the round yellow plug.",
-     "how": "This one hangs on the new harness and carries the backup picture. It goes into the round yellow socket on the radio box’s back.",
-     "confirm": "yellow socket marked VIN"
+     "do": "Check the factory camera connection.",
+     "how": "Confirm the camera voltage and receiver input with Joying before connecting. Use only the identified lead.",
+     "confirm": "camera voltage, lead and input"
     },
     {
      "do": "Plug the harness into the radio box.",
-     "how": "It goes into the wide black socket at one end, the one with the blue fuse. The small box on the harness stays on."
+     "how": "Use the power socket identified in Joying’s diagram. Leave the decoder connected as supplied."
     },
     {
      "do": "Photograph the label on that small box.",
-     "how": "The screen asks for its name at the first start. If a plug does not fit, send Joying a photo and wait."
+     "how": "Use the label to match the decoder profile Joying gave you. If anything differs, leave the battery off."
     }
    ],
    "tools": [
@@ -1881,9 +1881,9 @@ const GUIDE={
     }
    ],
    "decision": [
-    "Both white plugs, the yellow plug and the big black plug are in and hold when you pull.",
-    "A plug needs force, or one of the white plugs has no partner.",
-    "Leave the battery off and send Joying a photo.",
+    "The confirmed harness and camera connections match the kit diagram, and all plugs seat without force.",
+    "A plug needs force, or a connector or camera voltage is unclear.",
+    "Leave the battery off. Send Joying photos and get the correct diagram.",
     "computer"
    ],
    "sources": [
@@ -2071,35 +2071,33 @@ const GUIDE={
      "how": "Both waits of 3 minutes count here too. Then lay towels over the shifter and the console."
     },
     {
-     "do": "Lift the winged cover off.",
-     "how": "Raise one outer end with the hooked tool, then the other. Then lift the middle straight up."
+     "do": "Remove the cover as verified.",
+     "how": "Use the removal steps you confirmed when fitting your screen. Stop if the cover differs."
     },
     {
-     "do": "Undo the four bolts and ease the screen out.",
-     "how": "If the screen hides a bolt, unclip it and keep holding it. Hold the radio box too, and leave all plugs in.",
-     "confirm": "bolt holes in your frame"
+     "do": "Support the screen and receiver.",
+     "how": "Use the verified fasteners for your frame. Keep both parts supported and leave the plugs in."
     },
     {
-     "do": "Push the camera harness into AVM360.",
-     "how": "Its white plug fits the white socket at the outer corner of the radio box’s back. Leave AR beside it empty.",
-     "confirm": "socket names on your box"
+     "do": "Match the harness to AVM360.",
+     "how": "With the battery isolated, check the port label and kit diagram before plugging in. Leave AR empty."
     },
     {
-     "do": "Pull out the round yellow plug.",
-     "how": "It belongs to the old backup camera. Put tape over its metal tip and leave it behind the screen."
+     "do": "Identify the factory camera feed.",
+     "how": "Use Joying’s Altima harness diagram. Leave plugs alone until it shows what to disconnect for AVM."
     }
    ],
-   "tip": "To restore the factory view, follow the battery safety steps, disconnect AVM360 and reconnect the factory camera. Secure the receiver, restore power and test Normal reverse while parked.",
+   "tip": "To restore the factory view, follow the battery steps and Joying’s harness diagram to disconnect AVM and restore the factory feed. Secure the receiver and test Normal reverse while parked.",
    "tools": [
     {
      "name": "Hooked trim tool",
-     "why": "Lifts the ends of the winged cover.",
+     "why": "Use only where your verified cover procedure calls for it.",
      "lesson": "tool-bits",
      "when": "After the battery steps · Behind the screen"
     },
     {
      "name": "10 mm socket, ratchet, short extension",
-     "why": "For the same four bolts as before.",
+     "why": "For fasteners confirmed for your own frame.",
      "lesson": "tool-socket",
      "when": "After the cover is off · Beside the screen"
     },
@@ -2108,18 +2106,12 @@ const GUIDE={
      "why": "Protect the shifter and the glass.",
      "lesson": "tool-safegear",
      "when": "Before you lift anything · Shifter and console"
-    },
-    {
-     "name": "Electrical tape",
-     "why": "Covers the metal tip of the yellow plug.",
-     "lesson": "tool-measurekit",
-     "when": "After you pull it out · Yellow plug"
     }
    ],
    "decision": [
-    "The white plug sits flush in AVM360 and holds when you pull lightly.",
-    "The plug stops halfway, or the name beside it says AR.",
-    "Take it out and read the names again. Never force it, and send Joying a photo if it does not fit.",
+    "The labels and connector match the wiring diagram supplied for your kit.",
+    "A connector or the factory camera feed is unclear.",
+    "Stop. Ask Joying to identify it on your harness before you disconnect or connect anything.",
     "kit"
    ],
    "sources": [
@@ -2134,10 +2126,6 @@ const GUIDE={
     [
      "Joying picture of the back of the box",
      "https://www.joyingauto.com/media/wysiwyg/Joying/website/JY-UTS23N12/13.3Inch%20Qualcomm%20Android%20Car%20Radio%20with%20Coaxial%20Output%20and%2096kHz%2024Bit%20Audio%20%2810%29.jpg"
-    ],
-    [
-     "Installer video: why the old camera is unplugged",
-     "https://www.youtube.com/watch?v=DHkEbAftQy8&t=572s"
     ],
     [
      "The battery steps",
@@ -2158,20 +2146,19 @@ const GUIDE={
      "how": "Write it on both ends. Left is the driver’s side, also when you stand in front of the car."
     },
     {
-     "do": "Wrap every thin bare wire in tape.",
-     "how": "Some leads have a thin white wire with a bare tip. Join it to nothing, and give each tip its own tape."
+     "do": "Check every loose wire.",
+     "how": "Use Joying’s wiring diagram. Isolate each confirmed unused lead on its own. Stop at any unidentified lead."
     },
     {
-     "do": "Join the leads, long cables and cameras.",
-     "how": "Same word to same word. The small arrows on the round plugs must meet. Push until no gap is left.",
-     "confirm": "arrows on your plugs"
+     "do": "Match the documented plugs.",
+     "how": "Join matching labels and align any key or arrow. Stop if the fit or label is unclear."
     },
     {
-     "do": "Set the screen loosely in the opening.",
-     "how": "It must not fall, and the shifter must move freely. Lay the cameras on a towel on the passenger seat."
+     "do": "Secure the screen for the test.",
+     "how": "Keep cables clear of all controls. Set the cameras on a towel on the passenger seat."
     }
    ],
-   "tip": "In Joying’s video front is black, rear is yellow, left is red and right is blue.",
+   "tip": "Make sure the labels on your kit agree with Joying’s wiring diagram before using power.",
    "tools": [
     {
      "name": "Painter’s tape and marker",
@@ -2181,7 +2168,7 @@ const GUIDE={
     },
     {
      "name": "Electrical tape",
-     "why": "Closes every bare wire tip.",
+     "why": "Insulates individual leads Joying identifies as unused.",
      "lesson": "tool-measurekit",
      "when": "Before the battery goes back on · At each plug"
     },
@@ -2193,9 +2180,9 @@ const GUIDE={
     }
    ],
    "decision": [
-    "Every cable has the same word at both ends, no gap shows at a plug and no wire tip is bare.",
-    "A plug will not go in, or two parts have different words.",
-    "Do not force it. Turn the plug until the arrows meet, or go back to the printed word.",
+    "Each plug matches the kit diagram and all leads are secured.",
+    "A plug does not fit, or a loose lead has no documented purpose.",
+    "Stop and check the diagram with Joying. Never force a plug or guess a wire.",
     "avm"
    ],
    "sources": [
@@ -2217,8 +2204,8 @@ const GUIDE={
    "title": "Reconnect the battery",
    "lines": [
     {
-     "do": "Check that every plug is back in and no tools or bare wires are left behind.",
-     "how": "The car stays off, with the key away from it."
+     "do": "Check the setup before restoring power.",
+     "how": "Support the screen and receiver. Check the required plugs and clear loose tools and bare wires."
     },
     {
      "do": "Put on safety glasses.",
@@ -2298,12 +2285,12 @@ const GUIDE={
    "lines": [
     {
      "do": "Check the air bag lights first.",
-     "how": "The red person with a ball goes out after about 7 seconds, while the belt sign may stay on. With the seat empty, the passenger light stays on.",
+     "how": "The air bag warning in the gauges should go out after about 7 seconds. The passenger OFF indicator stays lit with the seat empty.",
      "confirm": "place of the air bag sign"
     },
     {
      "do": "Answer the questions on the new screen.",
-     "how": "For the car, pick the small box’s name, then Nissan, then Altima, also called Teana. For the camera, pick Normal reverse.",
+     "how": "Use the Nissan profile Joying specifies for your decoder. Select Normal reverse with the factory camera.",
      "confirm": "the exact car choices"
     },
     {
@@ -2312,11 +2299,11 @@ const GUIDE={
     },
     {
      "do": "Test Reverse twice, once with music on.",
-     "how": "Trunk closed, parking brake on, wheels chocked, nobody behind. Hold the foot brake, shift to R, and the backup picture appears by itself."
+     "how": "Parking brake on, wheels chocked, trunk shut and nobody behind. Hold the foot brake and shift to R. The picture must appear by itself."
     },
     {
      "do": "Do not drive without a backup picture.",
-     "how": "If it stays black, open Settings, Display, Reverse Camera and choose Normal reverse. An air bag light in the gauges also means no driving.",
+     "how": "If the picture is missing, late or unclear, keep the car parked. Stop if the air bag warning stays on.",
      "stop": true,
      "confirm": "menu names on your screen"
     }
@@ -2343,9 +2330,9 @@ const GUIDE={
     }
    ],
    "decision": [
-    "Sound, buttons, phone and Reverse work. The rear doors have no speakers, so they stay silent.",
-    "Black in Reverse, a silent speaker, or no US radio stations.",
-    "For stations, set the radio zone to America under Settings, Common. For the rest, do the battery steps and check the plugs.",
+    "Sound, buttons and phone work. The factory rear picture appears by itself and stays clear.",
+    "Reverse video fails, an air bag warning stays on or a baseline function is missing.",
+    "Keep the car parked. Check the settings, then use the battery steps before touching the plugs.",
     "fault"
    ],
    "sources": [
@@ -2383,13 +2370,12 @@ const GUIDE={
      "how": "Turn the ignition on, engine off. Then connect the screen to Wi-Fi or to your phone’s hotspot."
     },
     {
-     "do": "Tell the screen about the new cameras.",
-     "how": "Open Settings, Display, Reverse Camera. Set Camera Configuration to AVM 360, the format to AHD 1080P25 and the power supply to Often power on.",
-     "confirm": "menu names on your screen"
+     "do": "Set up the new rear view.",
+     "how": "Use AVM 360 and AHD 1080P25. Confirm the power option with Joying for your kit."
     },
     {
-     "do": "Open the app called Bird View.",
-     "how": "Your cameras show right away. Red words only mean that the app is not unlocked yet."
+     "do": "Open Bird View.",
+     "how": "Look for four live feeds and an activation prompt. If you see a blank feed, check with Joying."
     },
     {
      "do": "Make the square code for Joying.",
@@ -2397,8 +2383,8 @@ const GUIDE={
      "confirm": "menu names on your screen"
     },
     {
-     "do": "Send the photo to Joying and nobody else.",
-     "how": "Ask for the 4-digit setup code too. A person has to answer, so write in the evening, Sunday to Thursday."
+     "do": "Send the code to Joying.",
+     "how": "Ask for activation and the setup code. Wait for their reply before testing the unlocked features."
     }
    ],
    "tip": "Compare the selected pattern with the mats before unfolding them. If Joying has not confirmed the layout yet, send them a photo of the setup menu.",
@@ -2454,19 +2440,19 @@ const GUIDE={
      "how": "Only the picture with that name may go dark. Do front, rear, left and right."
     },
     {
-     "do": "Swap two cables if the names are mixed up.",
-     "how": "Do the battery steps first. Then swap the two plugs at the harness and cover the lenses again."
+     "do": "Recheck the cable labels.",
+     "how": "If pictures are mixed up, follow the battery steps. Match the plugs to Joying’s diagram, then retest."
     },
     {
      "do": "Turn a picture that is back to front.",
      "how": "Hold big letters before the front, left and right lens. If they read backward, tap the gear, Image Adjustment and Mirror."
     },
     {
-     "do": "Wiggle every plug and watch for 20 minutes.",
-     "how": "The pictures must stay steady. A bad cable is easy to change now and hard to reach later."
+     "do": "Watch each picture for dropouts.",
+     "how": "If one flickers, switch off and follow the battery steps before touching the plugs."
     }
    ],
-   "tip": "Keep one front door open during long tests, because the car switches itself off when all doors stay shut.",
+   "tip": "Stop the test if accessory power shuts off or the battery runs low.",
    "tools": [
     {
      "name": "Page with big letters",
@@ -2483,8 +2469,8 @@ const GUIDE={
    ],
    "decision": [
     "Four steady pictures, each with the right name.",
-    "One picture is black or flickers, or all four show gray stripes.",
-    "For stripes choose AHD 1080P25 again. Otherwise do the battery steps and put that camera on another long cable. If the fault moves with it, the camera is bad.",
+    "One picture is missing, flickers or shows stripes.",
+    "Check the documented camera mode. Follow the battery steps before touching plugs, and ask Joying about any fault that remains.",
     "label"
    ],
    "sources": [
@@ -2514,24 +2500,24 @@ const GUIDE={
      "how": "Level ground, parking brake on, both chocks at one wheel. Trunk closed, nobody behind the car, engine off."
     },
     {
-     "do": "Hold the foot brake and shift to R.",
-     "how": "The new rear picture must fill the screen by itself. Do not touch the screen."
+     "do": "Hold the brake and shift to R.",
+     "how": "The new rear feed must come up by itself. In this test it shows what the loose camera sees."
     },
     {
-     "do": "Cover the rear camera with your hand.",
-     "how": "It lies beside you on the passenger seat. The picture must go dark, so you know it is the new one."
+     "do": "Have a helper cover the rear lens.",
+     "how": "Keep the foot brake down. Only the new rear feed should go dark."
     },
     {
      "do": "Go back to P and test it again.",
      "how": "Try it with music and a map on. Then switch the car off and on and do it once more."
     },
     {
-     "do": "Go on only when it works every time.",
-     "how": "If the new view fails, check AVM 360 and ask Joying to identify the reverse signal. Never guess a wire.",
+     "do": "Check that Reverse works every time.",
+     "how": "Keep the car parked if the feed fails. Ask Joying to confirm the trigger and how to restore the factory view.",
      "stop": true
     }
    ],
-   "tip": "After you leave R the screen may show the front camera for a few seconds, and that is normal.",
+   "tip": "If you cannot check the loose lens without moving from the driver’s position, use a helper. Keep the car parked if the automatic rear feed fails.",
    "tools": [
     {
      "name": "Two wheel chocks",
@@ -2569,47 +2555,45 @@ const GUIDE={
    "title": "Try the spots, then measure",
    "lines": [
     {
-     "do": "Tape each camera up for a first look.",
-     "how": "Front low in the grille, rear above the plate, sides at the mirrors. Lead the loose cables through open windows."
+     "do": "Check proposed mount areas.",
+     "how": "With the car parked, use only temporary spots Joying approves. Keep the badge and sensors clear."
     },
     {
-     "do": "Mark the good spots, then take the cameras down.",
-     "how": "You want mostly ground and only a thin strip of your car. Put nothing on the front badge."
+     "do": "Check each camera’s view.",
+     "how": "Look for mostly ground and a thin edge of the car. Remove temporary cameras after the test."
     },
     {
-     "do": "Trace the proposed rear route with string.",
-     "how": "Allow for the trunk hinge, back seat and sills. Keep away from air bags and confirm the route before opening trim.",
-     "confirm": "entry point and cable path"
+     "do": "Plan the cable lengths.",
+     "how": "Get the routes approved first. Use string to estimate each run without opening trim."
     },
     {
-     "do": "Compare each cable with its string.",
-     "how": "Allow extra length for moving parts and connectors. Stop if a route crosses a latch or pinches the cable.",
-     "confirm": "slack needed on each route"
+     "do": "Compare each cable length.",
+     "how": "Allow slack for approved moving joints and connectors. Ask Joying for a longer lead if needed."
     },
     {
-     "do": "Open the trunk and slide both front seats back.",
-     "how": "For round cameras lower the front windows too. Then do the battery steps, and only then unplug the cameras and long cables."
+     "do": "Stop before opening trim.",
+     "how": "Confirm the routes and procedures. Do the battery steps before disconnecting the test kit."
     }
    ],
-   "tip": "By our estimate the rear cable should be about 23 feet long, the front one 17 and each side 10.",
+   "tip": "Measure the actual approved paths in your car before deciding whether you need longer cables.",
    "tools": [
     {
      "name": "String and 25-foot tape",
-     "why": "Copy each path, then measure the string.",
+     "why": "Estimate the length once the cable path is approved.",
      "lesson": "tool-measurekit",
      "when": "Before you open any trim · Around the car"
     },
     {
      "name": "Painter’s tape",
-     "why": "Holds a camera for a first look and marks the spot.",
+     "why": "Mark an approved temporary test position.",
      "lesson": "tool-measurekit",
      "when": "Before you measure · At all four spots"
     }
    ],
    "decision": [
-    "Four spots are marked and every cable is longer than its string.",
+    "Each planned mount and route is documented, and the cables reach with slack.",
     "A cable is short, or a picture shows mostly car or sky.",
-    "Move the camera until the picture is right. Never cut or join a camera cable, ask Joying for a longer one with plugs.",
+    "Review the approved mount angle. Ask Joying for a compatible longer cable if needed.",
     "label"
    ],
    "sources": [
@@ -2651,57 +2635,43 @@ const GUIDE={
      "how": "The sensor for the automatic brakes sits behind it. Joying’s videos show a camera there, but on other cars."
     },
     {
-     "do": "Look at the plate holder below the badge.",
-     "how": "If none is there, two small dimples mark its place. Its upper edge almost touches the badge, so a camera could only sit lower.",
-     "confirm": "height and distance Joying accepts"
+     "do": "Identify the plate holder area.",
+     "how": "Keep the plate and front sensor clear. Ask Joying to approve the exact mounting point."
     },
     {
-     "do": "Lift off the black cover behind the grille.",
-     "how": "Twelve push clips hold it, six at the back and six at the front. Raise each center first, then pull."
+     "do": "Check the clearance from outside.",
+     "how": "Leave the grille and cover in place until Joying confirms the mount and route."
     },
     {
-     "do": "Follow the thin hood cable with a light.",
-     "how": "It goes from the latch through a rubber plug into the driver’s footwell. The camera cable would take the same way.",
-     "confirm": "room beside the hood cable"
+     "do": "Confirm the front cable entry.",
+     "how": "Ask for an approved opening and seal for this kit on the 2025 Altima. Leave existing grommets alone."
     },
     {
-     "do": "Stop here until Joying has answered.",
-     "how": "Put the cover back with all twelve clips. Drill nothing and leave the bumper on. A shop can fit this one camera.",
+     "do": "Drill nothing until the mount is confirmed.",
+     "how": "Leave the bumper and covers in place. Get help if Joying cannot confirm the mount or route.",
      "stop": true
     }
    ],
    "hold": "Joying still has to say where the front camera goes on this car and how its cable gets in.",
-   "tip": "The view from above needs all four cameras, so ask Joying if Reverse also works with only three.",
+   "tip": "Confirm the front mount and entry with Joying. Keep the badge, sensors and cooling openings clear.",
    "tools": [
     {
-     "name": "Forked trim tool",
-     "why": "Lifts the push clips without breaking them.",
-     "lesson": "tool-bits",
-     "when": "After the battery steps · Behind the grille"
-    },
-    {
      "name": "Flashlight",
-     "why": "Shows where the hood cable goes.",
+     "why": "Inspect the visible area with trim intact.",
      "lesson": "",
      "when": "With the cover off · Behind the grille"
     },
     {
      "name": "25-foot tape",
-     "why": "Tells Joying how high the plate holder sits.",
+     "why": "Record clearances for the proposed mount.",
      "lesson": "tool-measurekit",
      "when": "Before you ask Joying · Below the badge"
-    },
-    {
-     "name": "Nissan front plate holder",
-     "why": "Part 96210-9HF0B. Buy it only if your car has none and Joying accepts this spot.",
-     "lesson": "",
-     "when": "After Joying’s answer · Below the badge"
     }
    ],
    "decision": [
-    "The badge is free, and you know a spot and a way for the cable.",
-    "The only spot that is high enough sits right beside the badge.",
-    "Do not use it. Ask a Nissan dealer first, and go on with the rear camera.",
+    "The exact mount and cable entry are documented for this car and kit.",
+    "The mount or entry is still unclear, or a camera would obstruct a sensor.",
+    "Leave the car intact and ask for a confirmed mount and route.",
     "rear"
    ],
    "sources": [
@@ -2712,14 +2682,6 @@ const GUIDE={
     [
      "Nissan owner’s manual, front plate holder, page 533",
      "https://www.nissanusa.com/content/dam/Nissan/us/manuals-and-guides/altima/2025/2025-nissan-altima-owner-manual.pdf#page=533"
-    ],
-    [
-     "Filter maker’s sheet: the twelve clips, page 1",
-     "https://sdda.semadata.org/Standard/KN%20Engineering%20Inc/69-7085_inst.pdf#page=1"
-    ],
-    [
-     "Nissan sheet: the hood release cable inside, page 14",
-     "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/X/S/1XS39.PDF#page=14"
     ]
    ]
   },
@@ -2737,19 +2699,16 @@ const GUIDE={
      "confirm": "entry point and matching seal"
     },
     {
-     "do": "Check the hinge through its full travel.",
-     "how": "Follow the verified route. Leave slack at the moving joint. Stop if the cable pulls, rubs or gets pinched.",
-     "confirm": "hinge side and attachment points"
+     "do": "Check the hinge clearance.",
+     "how": "Use the verified route. Stop if a cable pulls, rubs or pinches anywhere in the lid’s travel."
     },
     {
-     "do": "Inspect the path behind the trunk lining.",
-     "how": "Keep the cable clear of both spring rods, sharp edges and moving hinges. Protect it where it passes through metal.",
-     "confirm": "safe path into the cabin"
+     "do": "Check the area behind the lining.",
+     "how": "Keep clear of hinges and sharp edges. Open trim only with the verified route and removal steps."
     },
     {
-     "do": "Check the passage beside the back seat.",
-     "how": "Avoid air bags, seat belts and seat latches. If the seat must come out, get the correct removal procedure first.",
-     "confirm": "seat attachments and restraint wiring"
+     "do": "Check the rear cabin passage.",
+     "how": "Leave seat belts, airbag wiring and latches clear. Confirm the service steps before removing a seat."
     }
    ],
    "tip": "Keep the plate, lamps and trunk release clear. Keep mounts and cables away from the rear bumper sensors.",
@@ -2813,53 +2772,39 @@ const GUIDE={
    "title": "Door panel, round cameras only",
    "lines": [
     {
-     "do": "Skip this with stick-on cameras.",
-     "how": "Only round side cameras need the door panel off. Do one front door first, with its window down and the battery off."
+     "do": "Identify which side cameras you have.",
+     "how": "Ask Joying whether your exact kit needs door access. Keep both panels closed until confirmed."
     },
     {
-     "do": "Take out two hidden 10 mm screws.",
-     "how": "One is behind the inside handle, the other in the pull pocket. Each sits under a small cover."
+     "do": "Get the 2025 door procedure.",
+     "how": "Confirm the retainers and removal sequence for this trim before lifting any cover."
     },
     {
-     "do": "Pull the bottom edge toward you.",
-     "how": "About twelve clips let go one by one. Work up both sides, then lift the panel off the window ledge.",
-     "confirm": "number of clips"
+     "do": "Find how the panel is supported.",
+     "how": "Use Nissan’s procedure and plan where you will support the panel before it comes free."
     },
     {
-     "do": "Unhook two cables and the switch plug.",
-     "how": "Hold the panel close to the door and take a photo first. The driver’s door may have more than one plug.",
-     "confirm": "plugs on the driver’s door"
+     "do": "Verify the door connections.",
+     "how": "Follow Nissan’s cable and plug instructions. Keep the panel supported and leave restraint wiring alone."
     },
     {
-     "do": "Leave the yellow plug alone.",
-     "how": "It belongs to the side air bag sensor, high at the front edge. The black sheet stays stuck down too."
+     "do": "Confirm the trim before continuing.",
+     "how": "Leave every yellow or orange plug alone. Keep the moisture barrier intact. Stop if the route is unclear."
     }
    ],
-   "tip": "The short screw goes behind the handle and the long one in the pocket, because swapping them ruins the thread.",
+   "tip": "A round camera and a stick-on camera may use different mounts or cable paths. Verify both for the kit in hand.",
    "tools": [
     {
-     "name": "10 mm socket and ratchet",
-     "why": "For the two hidden screws.",
-     "lesson": "tool-socket",
-     "when": "After the battery steps · Inside handle and pocket"
-    },
-    {
-     "name": "Flat trim tool",
-     "why": "Opens the covers and the lower edge of the panel.",
-     "lesson": "tool-bits",
-     "when": "Before and after the screws · Door panel"
-    },
-    {
      "name": "Phone",
-     "why": "Photo of the two cables before you unhook them.",
+     "why": "Record the door and trim before any verified work.",
      "lesson": "",
      "when": "Before you unhook anything · Back of the panel"
     }
    ],
    "decision": [
-    "The panel is off in one piece and every clip came with it.",
-    "The panel will not move, or a clip stayed in the door.",
-    "Stop pulling and look for one more screw with a light. Move a stuck clip back onto the panel.",
+    "The kit instructions and Nissan’s 2025 door procedure agree on access and clearances.",
+    "The panel, wiring or route differs from the instructions.",
+    "Leave the door intact and confirm the procedure before you continue.",
     "tool-bits"
    ],
    "sources": [
@@ -2885,90 +2830,44 @@ const GUIDE={
    "title": "From the door to the dash",
    "lines": [
     {
-     "do": "Lift the plates along the door sills.",
-     "how": "Pull near each clip toward the seat with a small twist, then lift. Pull the rubber door seal off along that edge.",
-     "confirm": "clips of the rear plate"
+     "do": "Identify the door sill area.",
+     "how": "Keep the sill trim and seals in place until you confirm the path and Nissan’s removal steps."
     },
     {
-     "do": "Take off the side trim left of the pedals.",
-     "how": "Turn out one plastic fastener by hand. Then pull the trim toward the pedals until its two catches let go."
+     "do": "Check around the pedals.",
+     "how": "Any approved route must stay clear of the pedals, steering and footwell airbag."
     },
     {
-     "do": "Open the way to the middle of the car.",
-     "how": "Lift the floor piece at the steering column, two clips. Pull the console’s side panel out at its middle, then toward the back seat.",
-     "confirm": "the way up to the radio"
+     "do": "Check the center console area.",
+     "how": "Confirm how cables can reach the receiver without blocking controls or getting trapped."
     },
     {
-     "do": "Lay the rear cable along the factory wires.",
-     "how": "Go below and behind the yellow air bag plug between the doors. Then behind the hood and fuel door cables, under the carpet edge.",
-     "confirm": "place of that yellow plug"
+     "do": "Confirm a rear cable path.",
+     "how": "Use a verified route for the 2025 Altima. Keep clear of restraint wiring, seat belts and latches."
     },
     {
-     "do": "Never cut the door’s rubber sleeve or drill there.",
-     "how": "The air bag signal runs through it. Look for a rubber disc a few inches below and ask Joying for the way in.",
-     "stop": true,
-     "confirm": "a spare hole in the post"
+     "do": "Never cut the door boot.",
+     "how": "Keep seals and sheet metal intact. Get the approved route before feeding a wire.",
+     "stop": true
     }
    ],
    "hold": "Joying still has to show how the side camera cables get into this car.",
-   "tip": "Leave the panels at your knees shut and every yellow or orange plug alone, because they belong to the air bags.",
+   "tip": "Leave airbag trim and restraint wiring alone. Have an installer verify any cable path you cannot document.",
    "tools": [
     {
-     "name": "Flat trim tool",
-     "why": "Helps at a clip that will not let go, and lifts the floor piece at the steering column.",
-     "lesson": "tool-bits",
-     "when": "After the battery steps · Door sill"
-    },
-    {
-     "name": "Cable ties and cloth tape",
-     "why": "Use verified attachment points away from moving parts and the drain tube. Keep clear of restraint wiring.",
-     "lesson": "tool-measurekit",
-     "when": "While you lay the cable · Sill and footwell"
-    },
-    {
-     "name": "Bendy pull strip",
-     "why": "Brings the cable up to the radio opening.",
-     "lesson": "tool-measurekit",
-     "when": "At the console · Below the dash"
-    },
-    {
      "name": "Flashlight",
-     "why": "Shows the way up to the radio and the metal below the sleeve.",
+     "why": "Inspect visible clearances with trim in place.",
      "lesson": "",
      "when": "Before you ask Joying · Hinge side of the door"
     }
    ],
    "decision": [
-    "Both pedals move freely and nothing touches the cable.",
-    "The carpet bulges at a pedal, or the hood release feels stiff.",
-    "Lay the cable flatter and farther forward, and keep it behind the hood release cable.",
+    "The route, entry and clearances are documented for this car and kit.",
+    "A path is unverified or passes near restraint parts or moving controls.",
+    "Stop before feeding a wire. Ask for a verified route and inspect the clearances first.",
     "length"
    ],
    "sources": [
-    [
-     "Nissan sheet: sill plate and side trim, page 6",
-     "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/X/S/1XS39.PDF#page=6"
-    ],
-    [
-     "Nissan sheet: behind the hood release cable, page 14",
-     "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/X/S/1XS39.PDF#page=14"
-    ],
-    [
-     "Nissan sheet: under the carpet to the console, page 12",
-     "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/W/Q/1WQ29.PDF#page=12"
-    ],
-    [
-     "Photo guide: the rubber sleeve in the hinge gap",
-     "https://www.paulstravelpictures.com/2019-2024-Nissan-Altima-Interior-Door-Panel-Removal-Guide/"
-    ],
-    [
-     "Nissan sheet: floor piece and side panel of the console, page 7",
-     "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/W/Q/1WQ29.PDF#page=7"
-    ],
-    [
-     "Nissan camera sheet for an older Altima: the yellow plug, page 12",
-     "https://www.nissan-techinfo.com/asistgc_1/diskdocs/1/t/v/1tv17.pdf#page=12"
-    ],
     [
      "Nissan owner’s manual, knee air bags, page 82",
      "https://www.nissanusa.com/content/dam/Nissan/us/manuals-and-guides/altima/2025/2025-nissan-altima-owner-manual.pdf#page=82"
@@ -2979,60 +2878,41 @@ const GUIDE={
    "title": "Mirror, round cameras only",
    "lines": [
     {
-     "do": "Skip this with stick-on cameras.",
-     "how": "A round camera sits in the black underside of the mirror. The battery is off and the door panel is off."
+     "do": "Identify the actual side camera mount.",
+     "how": "Compare your kit with Joying’s mount drawing and inspect the mirror from outside."
     },
     {
-     "do": "Pull the corner cover into the cabin.",
-     "how": "Unplug the blind spot light on it, then the white mirror plug below. Leave the yellow plug beside it alone."
+     "do": "Confirm the mirror procedure.",
+     "how": "Get Nissan’s 2025 removal steps if your approved mount needs the mirror off."
     },
     {
-     "do": "Tape the mirror on, then undo three bolts.",
-     "how": "The 10 mm bolts are inside the door, one high and two low. Hold the mirror when the last one comes out.",
-     "confirm": "number and size of bolts"
+     "do": "Plan how to support the mirror.",
+     "how": "Use Nissan’s procedure and keep the mirror supported before releasing any fasteners."
     },
     {
-     "do": "Cut the hole only with Joying’s size.",
-     "how": "Work on a table with the painted cap off. Look behind your mark for wires, and try the cutter on scrap first.",
+     "do": "Wait for Joying’s size and template.",
+     "how": "Confirm the location and clearance inside your exact mirror before cutting.",
      "stop": true
     },
     {
-     "do": "Push the camera in and refit the mirror.",
-     "how": "Its cable goes out beside the factory cable. Fold the mirror five times, and the cable must stay loose."
+     "do": "Verify folding clearance.",
+     "how": "Use only the documented mount and cable path. Check that the mirror moves freely after fitting."
     }
    ],
    "hold": "Round cameras only: Joying still has to send the hole size and a drawing.",
-   "tip": "The glass stays in, and the cap comes off at the seam between the painted part and the black part.",
+   "tip": "Confirm the bracket or template and the cable path for both sides before taking the mirror apart.",
    "tools": [
     {
-     "name": "10 mm socket, ratchet, extension",
-     "why": "For the three mirror bolts.",
-     "lesson": "tool-socket",
-     "when": "After both plugs are out · Inside the door"
-    },
-    {
-     "name": "Two flat trim tools",
-     "why": "Open the seam between cap and black part.",
-     "lesson": "tool-bits",
-     "when": "With the mirror off · On the table"
-    },
-    {
-     "name": "Painter’s tape",
-     "why": "Holds the mirror while both hands are inside.",
-     "lesson": "tool-measurekit",
-     "when": "Before the last bolt · Outside of the door"
-    },
-    {
      "name": "Safety glasses",
-     "why": "Plastic chips fly when you cut.",
+     "why": "For any cutting specified by an approved mount template.",
      "lesson": "tool-safegear",
      "when": "Before you cut · On the table"
     }
    ],
    "decision": [
-    "The camera sits tight, the mirror folds freely and both plugs are back in.",
-    "A wire, the glass motor or a thick rib sits behind your mark.",
-    "Do not cut there. Move the mark along the black underside and look again.",
+    "The mount, cable path and clearances are documented for this mirror.",
+    "A template or approved path is missing, or a wire or rib is in the way.",
+    "Stop. Get the approved mount and route before any cutting or routing.",
     "tool-holdtools"
    ],
    "sources": [
@@ -3058,38 +2938,37 @@ const GUIDE={
    "title": "Tape all four and look",
    "lines": [
     {
-     "do": "Join every cable again, at both ends.",
-     "how": "The battery is still off. Same word to same word, at the camera and behind the screen. Then tape every joint."
+     "do": "Connect the labeled plugs.",
+     "how": "Follow the battery steps and Joying’s diagram. Use the kit’s specified connector protection."
     },
     {
-     "do": "Check the temporary camera positions.",
-     "how": "Keep the plate, lamps, latch and factory camera clear. Keep mounts away from the bumper sensors.",
-     "confirm": "rear bracket and field of view"
+     "do": "Check the approved test spots.",
+     "how": "Keep the plate, lamps, latch, badge and sensors clear. Check mounts with Joying before fitting them."
     },
     {
      "do": "Reconnect the battery and open the four pictures.",
      "how": "Each one should show mostly ground. The left and right pictures should look like twins."
     },
     {
-     "do": "Lay a broom on the ground as a guide.",
-     "how": "It must look level in the picture. If it leans, turn the camera and not the settings."
+     "do": "Check the camera angles.",
+     "how": "Compare the ground line on the left and right feeds. Follow Joying’s aiming guide if one leans."
     },
     {
-     "do": "Move the doors, the mirrors and the trunk lid.",
-     "how": "No cable may pull tight or rub. Never drive while a camera is only taped."
+     "do": "Check all moving parts.",
+     "how": "Move doors, mirrors and the trunk through normal travel. Keep wires clear. Never drive on temporary mounts."
     }
    ],
-   "tip": "Shut both front doors while you look, and open a door without its panel with the outside handle.",
+   "tip": "Secure temporary cameras for parked tests only. Refit any door trim before closing a door if Nissan’s procedure calls for it.",
    "tools": [
     {
      "name": "Painter’s tape",
-     "why": "Holds the cameras for the test.",
+     "why": "Mark an approved test position.",
      "lesson": "tool-measurekit",
      "when": "Before the battery goes back on · At your marks"
     },
     {
      "name": "Cloth tape",
-     "why": "Closes every plug joint.",
+     "why": "Use only if specified for the verified connection.",
      "lesson": "tool-measurekit",
      "when": "After you join a plug · At each camera"
     },
@@ -3203,45 +3082,33 @@ const GUIDE={
    "title": "Close trunk, doors and dash",
    "lines": [
     {
-     "do": "Test all pictures and Reverse once more.",
-     "how": "Use the same safe test as before. If all is good, open the trunk, do the battery steps and cut the tie ends flat."
+     "do": "Retest all pictures and Reverse.",
+     "how": "Use the parked test. If the new rear view passes, follow the battery steps before closing trim."
     },
     {
-     "do": "Put the trunk lining and the felt back.",
-     "how": "Hook the glow handle in first. With the lid open, push the latch shut with a screwdriver. The handle must open it."
+     "do": "Restore the trunk lining.",
+     "how": "Follow Nissan’s steps. Keep the emergency release clear and test it with the lid open."
     },
     {
-     "do": "Put the back seat and the floor trim back.",
-     "how": "Lock the backrest, lead the buckles through their slots, click the cushion’s corners down. Then press on the sill plates and rubber door seal."
+     "do": "Restore the seat and floor trim.",
+     "how": "Use Nissan’s reassembly steps. Check the backrest, belts and latches work freely before driving."
     },
     {
-     "do": "Put a door panel back if one is off.",
-     "how": "Press the black sheet down, then plugs, cables, window ledge, clips, two screws. Try the lock and both handles before shutting the door."
+     "do": "Restore any removed door panels.",
+     "how": "Use the 2025 door procedure. Check each handle and lock before closing the door."
     },
     {
      "do": "Close the dash last.",
-     "how": "Take every tool out and fold spare cable flat, away from the fan. Then the four bolts and the winged cover, as before."
+     "how": "Follow the screen refit steps. Keep wires clear of controls and ensure the screen is secure."
     }
    ],
-   "tip": "Leave a foot and a half of each cable behind the screen, so the radio box can come out again.",
+   "tip": "Use the specified cable support and leave no loose wire or tools behind the trim.",
    "tools": [
     {
-     "name": "Flat screwdriver",
-     "why": "Pushes the latch shut for the handle test.",
-     "lesson": "tool-bits",
-     "when": "With the lid open · Trunk latch"
-    },
-    {
      "name": "10 mm socket, ratchet, short extension",
-     "why": "For the radio bolts and the door screws.",
+     "why": "For the receiver fasteners where the frame documentation specifies them.",
      "lesson": "tool-socket",
      "when": "After the cables are tied · Dash and doors"
-    },
-    {
-     "name": "Spare push pins",
-     "why": "Replace a cracked one. Nissan’s number is 01553-05933.",
-     "lesson": "",
-     "when": "While the lining goes up · Trunk lid"
     },
     {
      "name": "Flashlight",
@@ -3251,9 +3118,9 @@ const GUIDE={
     }
    ],
    "decision": [
-    "Panels sit flat, the back seat holds when you pull it, both pedals move freely, the glow handle opens the latch, and every door opens from inside and outside.",
-    "A panel stands off, or a handle feels loose.",
-    "Take that part off again and look for a trapped cable or a loose clip. Never press harder.",
+    "Trim sits flush, seats and belts latch, and the doors and trunk work normally.",
+    "A panel stands out, a latch sticks or a handle feels loose.",
+    "Stop and use Nissan’s reassembly steps to check the fit. Keep the car parked until these checks pass.",
     "door"
    ],
    "sources": [
@@ -3287,8 +3154,8 @@ const GUIDE={
    "title": "Test everything with power on",
    "lines": [
     {
-     "do": "Reconnect the battery and watch the lights.",
-     "how": "The air bag light goes out after about 7 seconds. The two blind spot lights glow for a few seconds too."
+     "do": "Restore power after reassembly.",
+     "how": "Check the dash warning lights against the owner’s manual before continuing."
     },
     {
      "do": "Open every door from inside and outside.",
@@ -3299,12 +3166,12 @@ const GUIDE={
      "how": "Each one must be steady, level and show its own side of the car."
     },
     {
-     "do": "Test Reverse with a box behind the car.",
-     "how": "Put the box on the driver’s side and shut the trunk. In R it must show on the left of the screen."
+     "do": "Check that the box appears on the left.",
+     "how": "With the car secured, place a box on the driver’s side behind it. Clear the area before shifting to R."
     },
     {
-     "do": "Start the engine and read the gauges.",
-     "how": "No warning light and no front sensor message may stay on. Take chocks and box away, then drive slowly to the setup place."
+     "do": "Check for warnings in Park.",
+     "how": "Follow the owner’s manual if a warning stays on. Check the mounts and rear view before you move the car."
     }
    ],
    "tip": "Test Reverse from a cold start and again after restarting. Stop if the rear view is delayed, reversed, blocked or missing, or a sensor warning appears.",
@@ -3329,9 +3196,9 @@ const GUIDE={
     }
    ],
    "decision": [
-    "Doors, windows and trunk work, the rear picture comes by itself and the box is on the left.",
-    "The box is on the right, a picture flickers or a warning light stays on.",
-    "For the box, switch Mirror for the rear camera. For the rest, do the battery steps and check the plugs you opened.",
+    "Doors, windows and trunk work, and the rear view shows the box on the left automatically.",
+    "The sides are reversed, a picture flickers or a warning stays on.",
+    "Keep the car parked. Check the documented rear image setting or ask Joying about the fault.",
     "lens"
    ],
    "sources": [
@@ -3361,8 +3228,8 @@ const GUIDE={
    "title": "Find a flat, bright place",
    "lines": [
     {
-     "do": "Find flat ground of about 33 by 20 feet.",
-     "how": "The car and the cloths alone cover 26 by 15 feet. No car, pole or bin may stand close to them."
+     "do": "Find a flat, open area.",
+     "how": "Leave enough room for the car, all mats and the gaps in the confirmed setup diagram."
     },
     {
      "do": "Pick a dry, cloudy morning.",
@@ -3377,11 +3244,11 @@ const GUIDE={
      "how": "You need the cloths, a tape with centimeters, eight full water bottles, a pen, paper and Joying’s 4-digit code."
     },
     {
-     "do": "Keep the battery from running low.",
-     "how": "Lay the cloths and measure with the car off. For the app let the engine run, in P and only outdoors."
+     "do": "Follow the app’s power instructions.",
+     "how": "Measure with the car off. If the engine must run during setup, stay in Park outdoors."
     }
    ],
-   "tip": "The four pictures and Reverse already work, so this job can wait for a day with good weather.",
+   "tip": "Set up the surround view once the four feeds and automatic rear view pass the parked tests.",
    "tools": [
     {
      "name": "25-foot tape with centimeters",
@@ -3504,25 +3371,24 @@ const GUIDE={
    "title": "Measure in centimeters",
    "lines": [
     {
-     "do": "Measure from the front cloth to the back cloth.",
-     "how": "Write every number down in centimeters. The app takes this one as the length of the car.",
-     "confirm": "the boxes in your app"
+     "do": "Measure the app’s length field.",
+     "how": "Use the exact two points shown for your preset. Write each measurement in centimeters."
     },
     {
-     "do": "Measure the gaps at the nose and tail.",
-     "how": "Go from the front cloth to the front bumper, then from the back cloth to the back bumper."
+     "do": "Measure both bumper gaps.",
+     "how": "Use the points named in the matching setup diagram and record each gap separately."
     },
     {
-     "do": "Measure from mirror to mirror.",
-     "how": "The app takes that as the width. Then measure from a side camera straight forward to the nose."
+     "do": "Check the app’s width field.",
+     "how": "Confirm where its width and side offset start and end. Measure only the fields it asks for."
     },
     {
-     "do": "Measure how high each camera sits.",
-     "how": "Go from the ground straight up to the middle of the lens. Do this for all four."
+     "do": "Check the camera height fields.",
+     "how": "If the app asks for height, use its diagram to find the point on each lens and measure from level ground."
     },
     {
-     "do": "Measure everything a second time.",
-     "how": "Both numbers must match within 1 centimeter. One wrong number can spoil the whole view from above."
+     "do": "Measure everything again.",
+     "how": "Compare the numbers. If they differ or a field is unclear, recheck it before using the app."
     }
    ],
    "tip": "If the app asks for the wheelbase, type 282.5, which is Nissan’s own number in centimeters.",
@@ -3569,24 +3435,23 @@ const GUIDE={
      "how": "Each camera must see its whole cloth, without shadow or glare. Sit inside with all doors closed."
     },
     {
-     "do": "Type in your numbers and start the search.",
-     "how": "Read each number back once, and fill every box with a red star. The search takes about half a minute.",
-     "confirm": "button names on your screen"
+     "do": "Enter the measurements.",
+     "how": "Read each required field back and start the search for your confirmed preset."
     },
     {
-     "do": "Look at the eight crosses in each picture.",
-     "how": "Every cross must sit exactly on a corner of a black square."
+     "do": "Check the selected targets.",
+     "how": "Each cross must sit on the printed corner shown in your app’s preset diagram."
     },
     {
-     "do": "Move a cross that is off.",
-     "how": "Choose its number and tap the four arrows. The enlarged picture shows when it sits right. Save after each camera."
+     "do": "Adjust a misplaced cross.",
+     "how": "Use the controls your app shows. Check the enlarged image and save the change if the app asks."
     },
     {
-     "do": "Set all crosses by hand after two failures.",
-     "how": "First look for a shadow, a fold or a wrong number. By hand it takes 15 to 30 minutes."
+     "do": "Use manual setup if needed.",
+     "how": "Check for folds, shadows and wrong numbers first. Follow Joying’s steps for your app if search keeps failing."
     }
    ],
-   "tip": "Go in the app’s own order, which is front, rear, left and right.",
+   "tip": "Use the camera and target order shown by the app for your preset.",
    "tools": [
     {
      "name": "Your sheet of numbers",
@@ -3602,9 +3467,9 @@ const GUIDE={
     }
    ],
    "decision": [
-    "Every cross sits on its corner in all four pictures.",
-    "The search fails, or one cross sits on the wrong square.",
-    "Look at the pictures before you change a number. A shadow, a fold or a dark thing beside a cloth is the usual cause.",
+    "Every marker sits on the printed corner the app shows for that camera.",
+    "The search fails, or a marker sits on the wrong corner.",
+    "Check mat placement, lighting and measurements. Use Joying’s help for any remaining mismatch.",
     "mats"
    ],
    "sources": [
@@ -3638,9 +3503,8 @@ const GUIDE={
      "how": "The view from above must look the same as before. If it does not, save it once more."
     },
     {
-     "do": "Save a copy on a USB stick.",
-     "how": "The settings can export all numbers. After a reset you load them back and need no cloths.",
-     "confirm": "place of the export button"
+     "do": "Save a copy if the app allows it.",
+     "how": "If your app has Export, use its steps and keep the backup with your setup notes."
     },
     {
      "do": "Look around the car yourself every time.",
@@ -3651,7 +3515,7 @@ const GUIDE={
    "tools": [
     {
      "name": "USB stick",
-     "why": "Keeps a copy of the setup.",
+     "why": "Optional if your app supports USB export.",
      "lesson": "",
      "when": "After you confirm · USB cable of the radio box"
     }
@@ -3690,15 +3554,15 @@ const GUIDE={
     },
     {
      "do": "Test Reverse one last time.",
-     "how": "Trunk closed, nobody behind the car, foot on the brake. The new rear picture must show within about two seconds."
+     "how": "With the car secured and clear behind, hold the brake. The new rear picture must come up by itself."
     },
     {
-     "do": "Take away tape, tools and chocks.",
-     "how": "Look under the seats and in the trunk too. Then drive slowly around the block and listen for rattles."
+     "do": "Clear the car before driving.",
+     "how": "Remove tools and chocks. Drive only after the rear view, mounts and all checks pass."
     },
     {
-     "do": "Feel for water after the first rain.",
-     "how": "Check the trunk and the front carpet. If something is damp, take the battery clamp off and find the leak first."
+     "do": "Check the trunk and carpet after rain.",
+     "how": "If you find dampness near a new cable entry, stop using the kit until the entry is checked."
     }
    ],
    "tip": "In a car wash, keep the high-pressure hose away from all four cameras.",
@@ -3723,9 +3587,9 @@ const GUIDE={
     }
    ],
    "decision": [
-    "The rear picture shows by itself, nothing rattles and no warning light stays on.",
-    "The rear picture is late or black, or a warning light stays on.",
-    "Do not drive. Follow the battery safety steps. Disconnect AVM360 before restoring the factory camera. Reassemble and test Normal reverse while parked.",
+    "The rear picture comes up by itself, mounts are secure, and no warning light stays on.",
+    "The rear picture is late or missing, or a warning stays on.",
+    "Keep the car parked. Follow the battery steps and Joying’s wiring diagram to restore and test Normal reverse if needed.",
     "fault"
    ],
    "sources": [
@@ -3836,15 +3700,15 @@ const GUIDE={
     },
     {
      "do": "Take the new parts out.",
-     "how": "Lift off the cover and undo the bolts. If the screen hides one, unclip it and hold it, then slide it all out and unplug the harness and both adapters."
+     "how": "Use the approved cover and bolt steps. Support both parts before removing or unplugging the new unit."
     },
     {
      "do": "Plug the old radio in by number.",
-     "how": "If you moved its metal side brackets, screw them back on first. Push each plug into the socket with the same number."
+     "how": "Restore any removed factory brackets first. Support the chassis and reconnect each plug using your photos and numbers."
     },
     {
      "do": "Slide the radio in and start four bolts.",
-     "how": "Turn all four in by hand first, then snug. Press the old cover down until both ends snap in."
+     "how": "Support the radio while starting each bolt by hand. Refit the cover once the fasteners are secure."
     },
     {
      "do": "Put the battery clamp back and test.",
@@ -4289,28 +4153,28 @@ const GUIDE={
    "lines": [
     {
      "do": "Switch the car off.",
-     "how": "The first test passed, so the screen can go in for good. To unplug anything, do the battery steps again first."
+     "how": "Close the dash only after the first test passes. Do the battery steps again before unplugging anything."
     },
     {
-     "do": "Look behind the screen with a light.",
-     "how": "Lay the cables to both sides, away from the fan. No wire may be pinched or bent sharply."
+     "do": "Check behind the screen with a light.",
+     "how": "Keep wires clear of the fan and frame. Check for pinches or sharp bends."
     },
     {
-     "do": "Put in the four bolts from your bag.",
-     "how": "Start all by hand, then snug them evenly. If the screen is in the way, unclip it and hold it, never let it hang on its cable.",
+     "do": "Secure the supported unit.",
+     "how": "Use the mounting points and fasteners specified for your frame. Start by hand and tighten as directed.",
      "confirm": "where your four bolts go"
     },
     {
-     "do": "Press the new winged cover down.",
-     "how": "It goes in from above, behind the screen, with its clips pointing down. Push until it sits flat all around.",
+     "do": "Fit the approved winged cover.",
+     "how": "Follow the kit’s clip instructions. From your seat, recheck the road, gauges, air bag indicator and controls.",
      "confirm": "new cover replaces the old one"
     },
     {
-     "do": "Test Reverse once more.",
-     "how": "Use the same safe test as before. When the backup picture comes up by itself, take the chocks away and you can drive."
+     "do": "Repeat the parked Reverse test.",
+     "how": "Check on the first cold start and again after restarting. The factory rear picture must appear promptly by itself and stay clear."
     }
    ],
-   "tip": "After a few days parked the screen starts slowly, so wait for the backup picture before you reverse.",
+   "tip": "Keep the car parked if the rear view is late, unclear or missing, or if the screen blocks a control or indicator.",
    "tools": [
     {
      "name": "10 mm socket, ratchet, short extension",
@@ -4338,9 +4202,9 @@ const GUIDE={
     }
    ],
    "decision": [
-    "The cover sits flat, nothing rattles, and Reverse shows the backup picture by itself.",
-    "The cover stands up at one end, or a wire is in the way.",
-    "Lift the cover again and move the wire. Do not press harder.",
+    "The cover sits flat, all controls and indicators are clear, and Reverse shows a clear picture by itself.",
+    "The cover will not sit flat, something is blocked or the Reverse check fails.",
+    "Keep the car parked. Follow the battery steps before checking anything behind the screen.",
     "function"
    ],
    "sources": [
@@ -4419,10 +4283,10 @@ const GUIDE={
   ],
   "avm": [
    "off 3 4",
-   "refit 3.95 3.05",
-   "restore 1.16 1.62",
-   "kit 3 4",
-   "main 2.95 2.1"
+   "refit 3.97 3.02",
+   "main 3.88 3.96",
+   "avm .65 2.65",
+   "avm 2.65 3.52"
   ],
   "label": [
    "label 0 2",
@@ -4433,10 +4297,10 @@ const GUIDE={
   ],
   "activation": [
    "reconnect 1 2",
-   "function 4.05 4.3",
-   "lens 0 1",
-   "lens 0 .6",
-   "lens .2 .6"
+   "activation 1.52 1.97 wide",
+   "activation 1.02 1.47",
+   "activation 2.04 2.43",
+   "activation 2.48 2.96"
   ],
   "lens": [
    null,
@@ -4447,10 +4311,10 @@ const GUIDE={
   ],
   "reverse": [
    "park 1 2.2",
-   "function 3 3.66",
-   "function 3.45 3.65",
-   "function 3.66 4",
-   "function 4.05 4.3"
+   "reverse 1.98 2.51",
+   "reverse 2.61 2.72",
+   "reverse 3.035 3.935",
+   "reverse 3.935 4.4"
   ],
   "length": [
    "fix 0 1",
@@ -4460,66 +4324,66 @@ const GUIDE={
    "rear 1 1.9"
   ],
   "front": [
-   "front .4 .75",
-   "front .5 .8",
-   "front 1 1.6",
-   "front 1.4 1.95",
-   "front 4 5"
+   "front .36 .74",
+   "front .74 .98",
+   "front .98 .30 wide",
+   "front .20 .52 wide",
+   "front .52 .07 wide"
   ],
   "rear": [
    "rear 1 2",
    "rear 2 3",
    "rear 3 4.2",
    "rear 1 1.5",
-   "boot 0 1"
+   "boot .96 .06"
   ],
   "door": [
-   "door 0 1",
-   "door 1 2",
-   "door 2 3.2",
-   "door 3.2 4",
-   "door 4 5"
+   "door 0 .8",
+   "door .8 .17",
+   "door .17 .91",
+   "door .91 .41",
+   "door .41 .03 wide"
   ],
   "boot": [
    "boot 0 1",
-   "usb 3.62 3.72",
-   "usb 3.62 3.74",
-   "boot 0 1",
-   "boot 3.6 5"
+   "usb 3.35 3.48",
+   "usb 3.49 3.61",
+   "boot 1 .1",
+   "boot .1 .97"
   ],
   "mirror": [
-   "mirror 0 1",
-   "mirror 1.5 1.8",
-   "mirror 3 3.9",
-   "mirror 4 5",
-   "mirror 2.5 3"
+   "mirror .01 .92",
+   "mirror .92 .24",
+   "mirror .24 .83",
+   "mirror .83 .23",
+   "mirror .23 .97"
   ],
   "fix": [
    "label 3 4",
    "rear 2 3",
    "lens 0 1",
-   "dimensions 0 1",
-   "mirror 2.5 3"
+   "lens 0 1",
+   "mirror .18 .92"
   ],
   "permanent": [
-   "fix .5 1",
+   "fix 1.1 1.86 wide",
    "permanent 0 1",
    "rear 2 3",
    "rear 2.5 3",
-   "rear 4.4 5"
+   "rear 1 2"
   ],
   "close": [
    "refit 4 5",
-   "rear 1 2",
-   "boot 0 1",
-   "door 4.2 2.2",
-   "refit 2 4"
+   "rear 1.8 .35",
+   "boot .94 .04",
+   "door .82 .12",
+   "refit 3.48 4.3"
   ],
   "mounted": [
    "function 0 1",
-   "boot 0 1",
+   "door .34 .94",
    "lens 0 1",
-   "refit 4 5",
+   "mounted 4.52 4.99",
    "function 0 .5"
   ],
   "space": [
@@ -4538,14 +4402,14 @@ const GUIDE={
   ],
   "dimensions": [
    "mats 2.08 2.38 wide",
-   "mats 2.47 2.95 wide",
+   "mats 1 1.45 wide",
    "front .3 .55 wide",
-   "fix .5 1",
+   "fix .82 .98 wide",
    "dimensions 2 4"
   ],
   "corners": [
    "corners 3.5 4.5",
-   "corners 0 1",
+   "corners 0 .7 wide",
    "corners 3.1 3.4",
    "corners 2.4 3.4",
    "corners 4.4 5"
@@ -4598,6 +4462,13 @@ const GUIDE={
    "tool-holdtools 0 1",
    "tool-holdtools 2 4",
    "front .4 .75"
+  ],
+  "trial": [
+   "",
+   "trial 1 1.999 wide",
+   "",
+   "",
+   ""
   ]
  }
 };

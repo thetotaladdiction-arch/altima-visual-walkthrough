@@ -55,7 +55,7 @@ export function makeParts(T,r){
   block(pocket,0,147,-136.5,560,46,4,mats.charcoal,1.5,.5);
   for(const x of [-168,-70,64,150])block(pocket,x,19,-40,3,9,170,mats.dark,1,.3);
   block(pocket,-8,27,-168,150,24,60,mats.dark,9,2).userData.hump=true;
-  const RAIL=[-112,0,112],railY=124;
+  const RAIL=[],railY=124; // only documented features on this panel
   const rail=group('Rail with three clip slots',pocket,'Rail with three clip slots');
   for(const x of RAIL)block(rail,x,railY-3,-111,40,6,44,M.black,1.5,.5);
   block(rail,0,railY-13,-133,300,24,4,M.black,1.5,.5);
@@ -80,7 +80,7 @@ export function makeParts(T,r){
 
   // ---- The cover: clips, end locks and the bend of its two ends ------------
   const coverClips=RAIL.map((x,i)=>{
-    const g=group('Metal clip '+(i+1),capBody,'Metal spring clip '+(i+1)+' of 3');
+    const g=group('Metal clip '+(i+1),capBody,'Retainer illustration');
     g.position.set(x,railY,-118);
     block(g,0,24,4.5,20,38,3,M.lock,1,.3);block(g,0,24,-1.5,20,38,3,M.lock,1,.3);
     for(const s of [-1,1])block(g,s*8.6,24,3,3,38,6,M.lock,.8,.3);

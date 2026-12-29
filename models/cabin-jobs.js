@@ -1,10 +1,10 @@
 // The in-car lessons: cover, screws, plugs, trial, function, refit, restore.
 // One pose per moment, computed from progress alone: five equal beats, so
 // playing, scrubbing and stepping back always give the same picture.
-import {makeParts} from './cabin-parts.js?v=64';
-import {makeHand} from './hand.js?v=64';
+import {makeParts} from './cabin-parts.js?v=65';
+import {makeHand} from './hand.js?v=65';
 
-export async function makeCabinJob(T,id,makeDash){
+export async function makeCabinJob(T,id,makeDash,leftTarget=false){
   const dash=makeDash(T,'job',null,true),r=dash.rig;
   dash.update('look',0,-1);
   const PI=Math.PI,rad=PI/180,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
@@ -16,7 +16,7 @@ export async function makeCabinJob(T,id,makeDash){
   const pulse=(a,b,c,d,t)=>S(a,b,t)*(1-S(c,d,t));
   const K=makeParts(T,r);
   const {model,cap,stock,wrench,drive,ratchet,bolts,boltSeats,HOOD}=r;
-  const ctx={T,r,K,dash,PI,rad,V,clamp,ease,S,L,mix,pulse};
+  const ctx={leftTarget,T,r,K,dash,PI,rad,V,clamp,ease,S,L,mix,pulse};
 
   // Everything that belongs to other lessons stays out of these scenes.
   for(const g of [r.harness,r.rest,r.displayRest,r.stockDeck,r.kitDeck,r.stackedFrame,r.panelTool,r.paper,r.comparison,r.shroud,r.bay,r.recess])g.visible=false;
@@ -168,45 +168,28 @@ export async function makeCabinJob(T,id,makeDash){
         for(const c of clipGlow.flat())c.emissiveIntensity=0;
         if(b===0){coverPose();note('Painter\u2019s tape',[-292,103,-60],pulse(.72,.78,.95,1,f),-10,-64);}
         if(b===1){
-          const inn=S(.24,.44,f),pry=S(.52,.82,f);
-          coverPose({right:2.4*inn+7*pry});hookAt(1,inn,pry,1-S(.04,.22,f));
-          note('Outer edge',[246,110+6*pry,-70],pulse(.3,.38,.92,1,f),58,62);
+          coverPose();
+          note('Rear cover',[246,110,-70],pulse(.06,.13,.86,.96,f),52,60);
         }
         if(b===2){
-          if(f<.56){
-            const inn=S(.04,.24,f),up=S(.28,.46,f);
-            coverPose({right:9.4+26*up});hookAt(1,1,1,S(.3,.42,f));flatAt(1,inn*(1-S(.46,.55,f)),-.5*S(.2,.3,f));
-            K.flat.visible=f<.545;
-            note('End lock',K.coverLocks[1].position.clone().add(V(0,4,12)),pulse(.2,.26,.46,.52,f),66,-66);
-          }else{
-            const g=L(.6,1,f),inn=S(.08,.3,g),fl=S(.34,.56,g),up=S(.6,.88,g);
-            coverPose({right:35.4,left:2.4*inn+7*S(.2,.4,g)+26*up});
-            hookAt(-1,inn,S(.2,.4,g),Math.max(1-S(0,.1,g),S(.7,.9,g)));flatAt(-1,fl,.5*S(.5,.6,g));
-          }
+          coverPose();
+          K.aim(V((f<.5?242:-257),338,22),V(f<.5?243:-263,105,-85),.46*pulse(.08,.20,.72,.92,f));
+          if(f<.49)note('Check the gap',[243,104,-86],pulse(.04,.1,.40,.48,f),46,62);
+          else note('Check the other end',[-263,104,-78],pulse(.64,.71,.9,.97,f),-42,66);
         }
         if(b===3){
-          // See-through while the clips let go, solid again for the lift.
-          const r1=20*S(.22,.28,f)+16*S(.34,.42,f),r3=22*S(.48,.55,f),up=S(.60,.82,f),show=S(.76,.96,f);
-          {const see=pulse(.06,.16,.56,.66,f);r.fade(r.hoodMats,1-.62*see);if(see>0)r.fade([r.hoodMats[1]],Math.max(.01,1-9*see));}
-          const both=1-S(.10,.4,f);
-          const lift=(r1+r3)/2+mix(0,120,up)+100*show,tilt=-Math.atan((r1-r3)/224)*(1-up)*(r1>0?1:0);
-          coverPose({left:35.4*both,right:35.4*both,lift,tilt,shift:-9*S(.68,.8,f)+30*show});
-          cap.rotation.x=-1.12*show;
-          note('Metal clips',K.coverClips[0].getWorldPosition(V()).multiplyScalar(100),pulse(.16,.24,.54,.6,f)+S(.9,.97,f),-20,-84);
-          note('End lock',K.coverLocks[1].getWorldPosition(V()).multiplyScalar(100),S(.9,.97,f),-6,70);
+          const rise=S(.19,.81,f);
+          coverPose({lift:245*rise,shift:-14*rise});
+          note('Lift after release',[0,128+245*rise,-93-14*rise],pulse(.13,.2,.69,.77,f),22,-66);
         }
         if(b===4){
-          // Over the screen, upside down onto the towel, then one clip after the other.
-          const m=S(0,.24,f),zT=206,yT=K.towelAt(0,zT)+54;
-          cap.visible=true;K.bendCover(0,0);
-          cap.position.set(0,mix(363,yT,S(.08,.24,f))+10*Math.sin(PI*m),mix(-59,zT,S(0,.17,f)));
-          cap.rotation.set(mix(-1.12,-PI+.20,m),0,0);
-          const k=f<.27||f>.57?-1:Math.min(2,Math.floor((f-.27)/.1));
-          clipGlow.forEach((c,i)=>c.forEach(q=>q.emissiveIntensity=k>=i?.4*S(.27+.1*i,.30+.1*i,f)*(1-S(.54,.57,f)):0));
-          if(k>=0)note('Clip '+(k+1),K.coverClips[k].getWorldPosition(V()).multiplyScalar(100),pulse(.27+.1*k,.29+.1*k,.35+.1*k,.37+.1*k,f),0,-64);
-          const w=S(.62,.7,f),x=mix(-190,190,S(.7,.92,f));
-          if(w>0)K.aim(V(x*.7-40,420,-150),V(x,60,-112),w);
-          note('Gap behind the screen',[x*.5,100,-112],pulse(.68,.74,2,3,f),10,-84);
+          // Leave the exact underside off-camera. The number is documented, not each attachment location.
+          const leave=S(0,.32,f);
+          coverPose({lift:245+335*leave,shift:-14-120*leave});
+          cap.visible=leave<.98;
+          const x=mix(-170,170,S(.41,.92,f));
+          if(f>.35)K.aim(V(x*.7-40,420,-150),V(x,60,-112),S(.38,.56,f));
+          note('Gap behind the radio',[x*.5,100,-112],pulse(.41,.55,.92,.99,f),10,-84);
         }
       }};
     },
@@ -267,6 +250,37 @@ export async function makeCabinJob(T,id,makeDash){
       K.bag.position.set(348,104,-46);K.bag.rotation.set(-PI/2+.06,0,-.5);
       const BOX=V(742,-622,398);K.box.position.copy(BOX);K.box.rotation.y=-.06;
       const inBox=[BOX.x-6,BOX.y+50,BOX.z-118,1.62];
+      // Show the factory plugs without guessing their releases.
+      for (const plug of K.plugs) plug.tab.visible=false;
+      const chassisHand=(side,away)=>{
+        grip(side,away);
+        palms[side<0?0:1].position.set(side*(183+58*away),102+20*away,-76+102*away);
+      };
+      const edge=V();
+      function clearPadding(){
+        // The face is tilted towards the towel. Keep the bezel and knobs above
+        // the existing padded console instead of dropping through the surface.
+        stock.updateMatrix();
+        let lift=0;
+        for (const x of [-166,0,166]) for (const y of [34,90,176]) {
+          edge.set(x,y,x===0?8:22).applyMatrix4(stock.matrix);
+          if(edge.z>=24) lift=Math.max(lift,K.towelAt(edge.x,edge.z)+3-edge.y);
+        }
+        stock.position.y+=lift;
+      }
+      function inspectLooms(){
+        const endpoint=V(),out=V(),opening=V();
+        K.plugs.forEach((plug,i)=>{
+          const loom=K.looms[i];
+          loom.visible=true;loom.castShadow=true;
+          out.set(0,0,-1).applyQuaternion(plug.g.quaternion);
+          endpoint.copy(plug.g.position).addScaledVector(out,plug.len+(plug.wires?33:0));
+          // The visible bend draws slack from inside the opening. Its hidden
+          // run and maximum available travel are deliberately unspecified.
+          opening.set(plug.x*.5+(i-2)*6,49-5*(i%3),-116);
+          K.drape(loom,endpoint,out,i<2?82:69,opening,into,78,K.lipFloor(plug.loom+1),14);
+        });
+      }
       const PILE=[[-20,30,3],[14,26,-2],[-8,52,2],[24,54,-3]];
       const keys=[[0,[-27,27,-.1,.75,.6,5.4,6.2]],[1,[-27,30,-.1,.35,1.2,5.6,6.2]],[1.5,[-12,50,0,-.75,1.35,4.7,4.9]],[2,[-8,54,0,-.7,1.3,4.0,4.5]],
         [2.14,[-14,50,-.85,-.55,1.25,2.2,2.2]],[2.46,[-14,50,-.85,-.55,1.25,2.2,2.2]],[2.62,[-6,52,.15,-.5,1.15,3.4,3.9]],[3,[-6,52,.15,-.5,1.15,3.4,3.9]],
@@ -276,36 +290,49 @@ export async function makeCabinJob(T,id,makeDash){
         K.tapeSet.forEach((g,i)=>K.layTape(i,1));
         for(const x of bolts)x.visible=false;
         const marked=b>1?1:0;for(let i=0;i<5;i++)tags(i,b===1?S(.60+.07*i,.67+.07*i,f):marked);
-        for(const p of K.plugs){p.tabMat.emissive?.setHex(0x59d8c6);p.tabMat.emissiveIntensity=0;}
-        if(b===0){radioPose(S(.12,.86,f));radioPlugs();for(const s of [-1,1]){grip(s,1-S(0,.12,f));palms[s<0?0:1].position.z-=46*S(.18,.42,f);}} // behind the glass, on the metal
-        if(b===1){radioPose(1,L(.04,.5,f));radioPlugs();}
-        if(b>=2)radioPose(1,1);
-        if(b===2){
-          // One white plug in detail, then gray, pink and black.
-          const press=pulse(.16,.26,.44,.5,f);
-          plugPose(1,S(.28,.40,f)+S(.44,.58,f),press);K.plugs[1].tabMat.emissiveIntensity=.55*pulse(.08,.16,.3,.38,f);
-          plugPose(0,0);
-          [2,3,4].forEach((i,k)=>{const a=.56+.13*k;plugPose(i,S(a+.04,a+.09,f)+S(a+.1,a+.2,f),pulse(a,a+.04,a+.12,a+.16,f));});
-          cables();
-          note('Press tab',K.plugs[1].tab.getWorldPosition(V()).multiplyScalar(100),pulse(.08,.15,.27,.33,f),-24,-70);
+        if(b===0){
+          radioPose(S(.12,.86,f));
+          for(const side of [-1,1]) chassisHand(side,1-S(0,.12,f));
+          note('Move only while the wiring is slack',[0,60,110],pulse(.32,.46,.9,1,f),0,0);
+        } else {
+          radioPose(1,b===1?L(.04,.5,f):1);
+          clearPadding();
+          if(b<4){
+            chassisHand(-1,0);
+            chassisHand(1,b===1?S(.56,.7,f):1);
+          }
         }
-        if(b>=3){for(const i of [1,2,3,4])plugPose(i,2);plugPose(0,0);}
+        if(b<4){
+          for(let i=0;i<5;i++) plugPose(i,0);
+          inspectLooms();
+        }
+        if(b===1) note('Tip only if the wiring stays slack',[0,60,110],pulse(.1,.25,.49,.59,f),0,0);
+        if(b===2){
+          const plug=K.plugs[1];
+          const housing=V(0,0,-plug.len/2).applyQuaternion(plug.g.quaternion).add(plug.g.position);
+          note('Plug body',housing,pulse(.12,.23,.5,.58,f),-20,-70);
+          note('Confirm the release on your car',[0,60,110],pulse(.58,.68,.93,1,f),0,0);
+        }
         if(b===3){
           const g=S(.1,.62,f),a=mix(-2.4,.35,g),p=K.plugs[0],c=p.g.position.clone().add(V(0,18,0));
-          K.aim(c.clone().add(V(Math.sin(a)*96-30,120+26*Math.sin(g*PI),Math.cos(a)*96)),c.clone().add(V(0,-6,8*Math.cos(a))),  .26*S(.02,.1,f));
-          p.tabMat.emissiveIntensity=.75*S(.62,.74,f);cables();
-          note('Here is the tab',p.tab.getWorldPosition(V()).multiplyScalar(100),S(.66,.76,f),30,66);
+          K.aim(c.clone().add(V(Math.sin(a)*96-30,120+26*Math.sin(g*PI),Math.cos(a)*96)),c.clone().add(V(0,-6,8*Math.cos(a))),.26*S(.02,.1,f));
+          note('Stop if the release is unclear',[0,60,110],pulse(.24,.4,.94,1,f),0,0);
         }
         if(b===4){
-          plugPose(0,S(.02,.07,f)+S(.07,.16,f),pulse(0,.03,.08,.1,f));cables();
+          // After the confirmed release: show parked plugs without demonstrating
+          // a latch action or making a connector travel while the radio moves.
+          for(let i=0;i<5;i++) plugPose(i,2);
+          inspectLooms();
+          note('Box it only after every plug is free',[0,60,110],pulse(0,.07,.16,.25,f),0,0);
           K.box.visible=true;K.bag.visible=true;
           PILE.forEach(([x,y,z],i)=>{const q=bolts[i];q.visible=true;q.position.copy(V(x,y,z).applyEuler(K.bag.rotation).add(K.bag.position));q.quaternion.setFromEuler(new T.Euler(1.5+i,.6*i,1.2));});
-          const u=L(.18,.56,f),e=ease(u);
+          const u=L(.25,.61,f),e=ease(u),supportedY=stock.position.y;
           if(u>0){
-            stock.position.set(mix(DOWN[0],inBox[0],e),mix(DOWN[1],inBox[1],S(.35,1,u))+250*Math.sin(PI*Math.min(1,u*1.02))**.9*(1-.25*u),mix(DOWN[2],inBox[2],e));
+            stock.position.set(mix(DOWN[0],inBox[0],e),mix(supportedY,inBox[1],S(.35,1,u))+250*Math.sin(PI*Math.min(1,u*1.02))**.9*(1-.25*u),mix(DOWN[2],inBox[2],e));
             stock.rotation.set(mix(DOWN[3],inBox[3],e)-.35*Math.sin(PI*u),0,.2*Math.sin(PI*u));
           }
-          const v=L(.56,.94,f),g=ease(v);
+          for(const side of [-1,1]) chassisHand(side,S(.60,.69,f));
+          const v=L(.63,.98,f),g=ease(v);
           coverPose();
           cap.position.set(mix(690,BOX.x-4,g),mix(272,BOX.y+212,S(.3,1,v))+120*Math.sin(PI*v),mix(-330,BOX.z,g));
           cap.rotation.set(mix(.18,0,g),mix(-.1,-.06,g),0);
@@ -314,7 +341,7 @@ export async function makeCabinJob(T,id,makeDash){
     },
   };
   Object.assign(ctx,{note,coverPose,radioPose,caseMatrix,seatBolt,onBolt,undo,plugPose,plugFree,cables,radioPlugs,tags,REST});
-  const lesson=lessons[id]?lessons[id]():await (await import('./cabin-final.js?v=64')).finalLessons(ctx,id);
+  const lesson=lessons[id]?lessons[id]():await (await import('./cabin-final.js?v=65')).finalLessons(ctx,id);
 
   let last=0;
   function pose(p){
@@ -323,6 +350,7 @@ export async function makeCabinJob(T,id,makeDash){
     labels=[];lesson.reset?.();K.hideAll();K.restLamp();wrench.visible=false;stock.visible=true;
     r.lamp(false,false);r.concept.visible=false;r.cabin.visible=true;for(const h of palms)h.visible=false;r.fade(r.hoodMats,1);
     lesson.update(b,f,p);
+    for(const g of [...K.coverClips,...K.coverLocks])g.visible=false;
   }
   function jobView(p){
     const k=lesson.keys,t=clamp(p)*5;

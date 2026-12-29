@@ -221,11 +221,11 @@ export function createPicker(T,camera,onChange=()=>{}){
 // The same holds for cabin-jobs.js: cover screws plugs trial function refit restore.
 const focusNames={
  avm: [
-  ["AVM360 socket"],
-  ["AVM360 socket"],
-  ["AVM360 socket"],
-  ["AVM360 socket"],
-  ["AVM360 socket"],
+  [],
+  [],
+  [],
+  ["AVM360 socket", "AR socket"],
+  [],
  ],
  label: [
   ["Example four-way camera breakout"],

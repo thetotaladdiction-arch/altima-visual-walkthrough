@@ -183,7 +183,7 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
   }
   // Paint matches the context sedan once the studio converts its clear coat.
   const paint=lacquer('Black paint',0x202128,.315,.62,.78,.115);
-  const piano=lacquer('Piano black',0x101318,.2,.3,.72,.08);
+  const piano=lacquer('Piano black',0x101318,.2,0,.72,.08);
   const chrome=tone('Satin chrome',0xc7ccd1,.24,.92);
   const darkChrome=tone('Dark satin chrome',0x868e96,.28,.86);
   const trimBlack=grain(tone('Grained black trim',0x1d1f22,.64,.02),.008,30);
@@ -191,7 +191,8 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
   const rubberBlack=tone('Black rubber',0x17191c,.84);
   const charcoal2=tone('Charcoal plastic',0x2d2f33,.7,.02);
   const thread=tone('Orange stitching',0xd2693a,.6);
-  const tint=lacquer('Tinted glass',0x1e2a33,.08,.5,.9,.04);
+  // Tint and camera glass use dielectric reflections, even with an opaque backing.
+  const tint=lacquer('Tinted glass',0x1e2a33,.08,0,.9,.04);
   const redLens=tone('Red lens',0x9d1420,.22,.26);
   const indicatorLens=tone('Unlit interior BSW lens',0x494b50,.2,.19);
   const clearLens=tone('Clear lens',0xbfc7ce,.12,.45);
@@ -2398,7 +2399,7 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
     const camera=markLayer(onto(lidFix,0,.104,.0055),'Factory rear camera · just above the plate');
     box(camera,charcoal2,.034,.024,.022,0,0,-.006,.004);
     sleeve(camera,chrome,.0085,.0065,.003,0,0,.0055,half,0,24);
-    cyl(camera,lacquer('Camera lens, rear',0x0b0e12,.06,.5,.9,.03),.0065,.006,0,0,.004,24,half);
+    cyl(camera,lacquer('Camera lens, rear',0x0b0e12,.06,0,.9,.03),.0065,.006,0,0,.004,24,half);
     // No lamp spacing or proposed attachment points are established by the photographs.
     // Latch at the bottom centre inside the lid. The owner's manual drawing (p.213) puts the
     // glow-in-the-dark release on the lid's inner panel toward the driver's side of the latch,
@@ -2960,7 +2961,7 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
     box(bracket,coated,.024,.05,.003,0,-.09,.004,.0012);
     box(bracket,coated,.034,.004,.03,0,-.113,.016,.0012);
     box(bracket,tone('Camera body',0x1f2125,.42,.2),.034,.026,.03,0,-.1,.018,.006);
-    cyl(bracket,lacquer('Camera lens, front',0x0b0e12,.06,.5,.9,.03),.0075,.006,0,-.1,.0345,24,half);
+    cyl(bracket,lacquer('Camera lens, front',0x0b0e12,.06,0,.9,.03),.0075,.006,0,-.1,.0345,24,half);
     sleeve(bracket,chrome,.0095,.0075,.003,0,-.1,.0355,half,0,24);
     const leadEnd=group(bracket,.10,-.102,-.024);
     wire(bracket,rubberBlack,.0032,[[0,-.1,.003],[.02,-.108,-.018],[.064,-.117,-.024],[.10,-.102,-.024]],20);

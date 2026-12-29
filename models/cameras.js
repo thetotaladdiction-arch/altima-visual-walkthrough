@@ -626,6 +626,24 @@ export function makeCameras(T, id, factoryRear=false) {
     box(panel,panelTop,132,-wallTop-22,door);
     box(panel+5,panelTop+2,1,-wallTop-26,'#b1b3a480');
 
+    // Extra masonry and door texture for example feeds.
+    for(let row=wallTop+25;row<-20;row+=25){
+      for(let col=-60;col<W;col+=103){
+        const x=col+(Math.round(row/25)%2)*47;
+        if(x+96>panel-3&&x<panel+138)continue;
+        const y=grade(x)+row;
+        box(x+3,y-20,93,18,sample()<.49?"#d4bda51a":"#39484922");
+        box(x+4,y-18,89,.6,"#d1d4bf40");
+      }
+    }
+    box(panel-9,panelTop-5,149,3,"#c4c8bb9a");
+    box(panel+131,panelTop+2,6,-wallTop-25,"#353b38a1");
+    box(panel+1,panelTop+4,129,9,"#232d2c5c");
+    box(panel+100,panelTop+Math.max(11,(-wallTop-30)*.54),20,2.6,"#dee0cd88");
+    for(let n=0;n<510;n++){
+      const x=panel+7+sample()*121,y=panelTop+8+sample()*(-wallTop-34);
+      box(x,y,.6+sample()*1.7,.55,n%2?"#b5c0a928":"#1f312b36");
+    }
     const ground=c.createLinearGradient(0,229,0,H);
     ground.addColorStop(0,'#6c7373');ground.addColorStop(.38,'#555e60');ground.addColorStop(1,'#383f42');
     band(0,H,ground);
@@ -1137,12 +1155,14 @@ export function makeCameras(T, id, factoryRear=false) {
         text(c,'Example layout',930,520,26,'#7d8590',500);
       });
       birdsEye(app,'Overhead diagram before activation',SW*.4,SH*.8,-SW*.25,-.05,.02,{muted:true});
-      network=screenCard('Trusted network if needed',(c)=>{
-        c.translate(640,330);c.lineWidth=24;c.lineCap='round';c.strokeStyle='#7fd3ff';
-        for(const r of [70,130,190]){c.beginPath();c.arc(0,60,r,pi*1.25,pi*1.75);c.stroke();}
-        c.fillStyle='#7fd3ff';c.beginPath();c.arc(0,60,18,0,2*pi);c.fill();
-        text(c,'TRUSTED WI-FI OR HOTSPOT',0,200,58,'#f4f6f8');
-        text(c,'only if activation needs it',0,262,32,'#aab3bd',600);
+      network=screenCard('AVM mode and signal format',c=>{
+        text(c,'JOYING    /    SETTINGS TO CHECK',640,90,48,'#c8d5df',600);
+        for(const [y,k,v] of [[259,'Mode','AVM 360'],[425,'Format','AHD 1080P25']]){
+          rr(c,65,y-72,1150,144,24);c.fillStyle='#242c36';c.fill();
+          text(c,k,235,y,64,'#e4ecf4',600);
+          text(c,v,802,y,88,'#75f8dd',700);
+        }
+        text(c,'Confirm power with Joying',640,609,57,'#f7d398',600);
       });
       record=screenCard('Record only what Joying needs',(c)=>{
         rr(c,80,110,560,500,28);c.fillStyle='#262a31';c.fill();
@@ -1220,7 +1240,7 @@ export function makeCameras(T, id, factoryRear=false) {
     const hopAt=[.472,.524,.56], hopFor=[.036,.017,.017], traceAt=[.402,.506,.54,.576];
     locate=action=>{
       if(!lensTest){
-        if(action===1)return app.visible?at(app,'360° app',-1.12,0,.06):network.visible?at(network,'Trusted network',0,.25,.06):null;
+        if(action===1)return app.visible?at(app,'360° app',-1.12,0,.06):network.visible?at(network,'Mode and format',0,.25,.06):null;
         if(action===2){
           if(record.visible)return at(record,'Activation record',-.8,-.1,.06);
           return null;
@@ -1491,6 +1511,7 @@ export function makeCameras(T, id, factoryRear=false) {
       parkState.visible=shift<=.03;
       reverseState.visible=rear;
       picture.visible=rear;
+      picture.material.color.setScalar(1-.995*pulse(t,.513,.525,.541,.551));
       music.visible=on&&!other&&(!rear||spread>.01);
       side.visible=on&&other&&!rear;
       dash.visible=!inspection;

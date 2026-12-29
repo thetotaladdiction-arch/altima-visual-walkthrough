@@ -1,6 +1,6 @@
 // The four in-car lessons with the new unit: trial, function, refit, restore.
 // Same rule as cabin-jobs.js: every pose comes from progress alone.
-import {makeNew} from './cabin-new.js?v=64';
+import {makeNew} from './cabin-new.js?v=65';
 export async function finalLessons(ctx,id){
   const {T,r,K,V,PI,S,L,mix,pulse,clamp,ease,note,coverPose,radioPose,seatBolt,onBolt,undo,plugPose,plugFree,cables,radioPlugs,tags,REST}=ctx;
   const {model,bolts,boltSeats,stock,cap,wrench}=r,N=makeNew(T,r,K);
@@ -59,7 +59,7 @@ export async function finalLessons(ctx,id){
       const side=N.own('New screen on its frame, from the side'),sf=N.frame.clone(true),ss=N.screen.clone(true);side.add(sf,ss);side.scale.setScalar(1.58);
       const mark=new T.Mesh(new T.BoxGeometry(150,1.6,1.6),lineMat);mark.userData.pickIgnore=true;side.add(mark);
       const keys=[[0,[-10,49,.05,-.95,1.5,5.8,6.2]],[.5,[-18,40,.05,-.1,1.1,6.6,6.9]],[1,[-22,24,.1,1.0,.6,6.6,7.4]],
-        [1.16,[-13,15,-2.9,1.4,0,9.2,10.4]],[1.5,[-13,15,-2.6,1.2,0,8.6,10.2]],[1.66,[-9,14,.1,-.35,.1,5.0,5.8]],[2,[-9,14,.1,-.45,.1,5.0,5.8]],
+        [1.14,[-14,13,-2.65,1.35,0,10.5,13.8]],[1.45,[-14,13,-2.65,1.35,0,10.5,13.8]],[1.69,[-10,11,-.12,1.05,.36,8.1,7.6]],[2,[-9,13,-.12,.95,.4,8.1,7.6]],
         [2.14,[-20,47,-.05,1.15,-.6,4.0,4.7]],[3,[-9,42,-.05,1.15,-.6,3.7,4.4]],
         [3.0001,[-15,50,0,.6,.05,9.0,6.1]],[4,[-9,48,0,.6,.05,8.8,5.9]],
         [4.0001,[-20,30,.1,.4,1.0,6.9,7.2]],[4.5,[-15,44,.05,-.5,1.3,6.4,6.6]],[5,[-9,50,.05,-1.0,1.5,5.2,5.6]]];
@@ -85,15 +85,13 @@ export async function finalLessons(ctx,id){
           N.unitPose();N.boxPose();N.layRibbon();edgeHand.visible=true;edgeHand.position.set(155,58,10);
           N.ghost(S(.10,.24,f));const a=mix(-.5,.35,S(.05,.9,f));
           K.aim(V(-190+230*a,380,-20),V(-46+40*a,100,-114),.8*S(.02,.14,f));
-          inch.visible=f>.46;inch.position.set(-46,101,-112);inch.scale.y=Math.max(.02,S(.46,.6,f));
-          note('Fan on top',[-46,100,-122],pulse(.24,.3,.42,.48,f),-70,-70);note('About 1 inch free',[-34,121,-112],S(.56,.64,f),84,-56);
+          note('Fan clearance',[-46,100,-122],pulse(.14,.27,.80,.94,f),-45,-65);
         }
         if(b===3){
           N.stage(demo,side);demo.position.set(0,19,-240);demo.rotation.y=0;
           side.position.set(0,140,230);side.rotation.set(-.1,0,0);
-          const u=S(.24,.52,f);hooks.position.y=-10.4*u;ss.position.set(0,2+10.4*S(.58,.80,f),12.4);
-          mark.visible=true;mark.position.set(0,98,13);
-          note('Clips one row lower',[118,34,-240+20],pulse(.26,.34,2,3,f),-20,-84);note('Screen sits higher',[90,296,236],S(.62,.72,f),40,60);
+          ss.position.set(0,2,12.4);
+          note('Check clip positions',[118,34,-220],pulse(.16,.28,.73,.9,f),-20,-84);
         }
         if(b===4){
           const s=2*S(.08,.86,f);N.unitPose(way(s));boxWithUnit(S(.2,.7,f));N.layRibbon(2);edgeHand.visible=true;edgeHand.position.set(155,58,10);
@@ -176,7 +174,7 @@ export async function finalLessons(ctx,id){
       const keys=[[0,[50,15,-8.2,-.3,1.6,13,17.4]],[.62,[50,15,-8.2,-.3,1.6,13,17.4]],[.8,[-6,62,0,1.8,-.4,5.2,6.0]],[1,[-6,64,0,1.7,-.5,4.8,5.6]],
         [1.14,[-14,50,0,1.05,-.7,4.4,5.4]],[2,[9,50,0,1.05,-.7,4.1,5.2]],
         [2.12,[-6,49,0,.85,.6,6.2,6.4]],[2.31,[-6,49,0,.85,.6,6.2,6.4]],[2.37,[-17,46,-1.9,1.0,.3,3.5,3.3]],[2.47,[-17,46,-1.9,1.0,.3,3.5,3.3]],[2.52,[17,46,1.9,1.0,.3,3.5,3.3]],[2.62,[17,46,1.9,1.0,.3,3.5,3.3]],[2.70,[-5,46,0,2.0,-.5,5.9,6.1]],[3,[5,47,0,2.0,-.5,5.7,5.9]],
-        [3.12,[-20,38,.05,2.0,-.5,5.8,6.4]],[3.5,[-18,40,.05,1.9,-.5,5.6,6.4]],[3.62,[-18,42,.05,1.9,-.5,5.6,6.4]],[3.84,[-8,69,0,1.4,-.6,4.9,5.9]],[4,[-6,70,0,1.4,-.6,4.7,5.8]],
+        [3.12,[-20,38,.05,2.0,-.5,5.8,6.4]],[3.5,[-18,40,.05,1.9,-.5,5.6,6.4]],[3.62,[-18,42,.05,1.9,-.5,5.6,6.4]],[3.78,[-12,34,0,1.7,-.3,6.4,7.6]],[3.96,[-14,13,-2.65,1.35,0,10.5,13.8]],[4,[-14,13,-2.65,1.35,0,10.5,13.8]],
         [4.16,[-12,24,-.1,-.6,1.4,8.6,6.4]],[4.46,[-12,22,-.05,-.3,1.2,8.2,6.3]],[4.7,[-10,14,.05,1.4,.5,5.8,6.2]],[5,[-9,13,.05,1.4,.5,5.6,6.1]]];
       return {keys,update(b,f){
         openDash();K.towel.visible=b>0&&b<4;K.tapeSet.forEach((g,i)=>K.layTape(i,b<4?1:0));N.unitPose();N.boxPose();N.leads(b===0?0:1);door.rotation.y=0;shift(0);outside.visible=b===0;
@@ -196,7 +194,7 @@ export async function finalLessons(ctx,id){
           const down=S(.02,.10,f)*(1-S(.62,.70,f));
           N.unitPose({open:.98*down});N.lean.position.z=2.4+16*down;N.lean.position.y+=-6*down;N.layRibbon(4*down);
           const H=pulse(.0,.03,.67,.73,f);
-          edgeHand.visible=false;holdHand.visible=H>.02;holdHand.position.set(36,EDGE+70*(1-H),10+30*(1-H));
+          edgeHand.visible=false;holdHand.visible=true;holdHand.position.set(36,EDGE,10);
           const start=(i,a,z)=>{const u=L(a,z,f),B=boltSeats[i];if(u<=0&&f<a){bolts[i].visible=false;return;}
             const out=4+24*(1-S(.3,1,u))+70*(1-S(0,.3,u)),turn=-u*9;bolts[i].visible=true;seatBolt(i);bolts[i].position.copy(B.at).addScaledVector(B.axis,out);bolts[i].rotateY(turn);};
           start(0,.10,.18);start(1,.14,.22);start(3,.18,.26);start(2,.22,.30);
@@ -210,10 +208,10 @@ export async function finalLessons(ctx,id){
         if(b===3){
           const u=S(.06,.62,f),set=S(.66,.80,f);
           N.wingPose({lift:mix(330,34,u)-34*set,z:mix(-10,0,u),tip:-.16*(1-S(.3,.95,u))});
-          note('Clips point down',[-217,N.wing.position.y-34,-40],pulse(.08,.14,.30,.36,f),60,70);note('Flat all around',[80,180,-90],S(.86,.92,f),0,96);
+          note('Clips point down',[-217,N.wing.position.y-34,-40],pulse(.08,.14,.30,.36,f),60,70);note('Check clearance',[0,-12,10],S(.88,.96,f),0,55);
         }
         if(b===4){
-          N.wingPose();r.lamp(true,false);const inR=S(.34,.46,f);shift(inR);N.show(inR>.9?P.reverse():P.home());
+          N.wingPose();r.lamp(true,false);const inR=S(.34,.46,f);shift(inR);N.show(inR>.9?P.reverse(!!ctx.leftTarget):P.home());
           note(inR>.5?'R':'P',[-48,-226,360],pulse(.12,.2,.56,.64,f),70,-24);note('Backup picture',[0,330,45],S(.76,.84,f),0,-34);
         }
       }};
@@ -222,7 +220,7 @@ export async function finalLessons(ctx,id){
     restore:async()=>{
       N.deepen();
       const leftHold=N.hand('edge',-1,N.lean);
-      const {makeBench}=await import('./bench.js?v=64');
+      const {makeBench}=await import('./bench.js?v=65');
       const battery=[makeBench(T,'off'),makeBench(T,'reconnect')];
       for(const b of battery){ctx.dash.root.add(b.root);b.root.visible=false;}
       function clamp3(i,t){for(const b of battery)b.root.visible=false;const b=battery[i];if(t===null)return;b.root.visible=true;b.update(i?'reconnect':'off',t);}

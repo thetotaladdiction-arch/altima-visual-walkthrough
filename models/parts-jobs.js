@@ -1,9 +1,9 @@
 // Lessons with the new parts on the table and at the plugs:
 // layout, kit, computer, mount, main, antenna, usb.
 // Everything follows from progress alone: five equal beats, t = progress * 5.
-import {joyingParts,SCREEN_ON_FRAME,BOX_Z} from './joying.js?v=64';
-import {makeParts} from './cabin-parts.js?v=64';
-import {makeHand} from './hand.js?v=64';
+import {joyingParts,SCREEN_ON_FRAME,BOX_Z} from './joying.js?v=65';
+import {makeParts} from './cabin-parts.js?v=65';
+import {makeHand} from './hand.js?v=65';
 const PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const ease=(a,b,t)=>{const r=clamp((t-a)/(b-a));return r*r*(3-2*r);};
 const mix=(a,b,f)=>a+(b-a)*f;
@@ -368,14 +368,14 @@ export async function makePartsJob(T,id,makeDash){
     const u=unit(),stand=J.group(bench);stand.add(u.g);const apart=standApart(u,stand);
     const F=u.frame,R=u.ribbon.userData,sw=lamp(u.box,'Tiny white switch'),sws=lamp(u.box.userData.slider);
     const lock=lamp(u.box.userData.latches),plugLamp=lamp(R.boxEnd),slot=lamp(F,'Middle plate of the frame'),socket=lamp(u.screen,'Flat cable socket'),hooks=lamp(u.screen,'Hook on the back of the screen');
-    const press=[[-75,13],[75,13],[75,-13],[-75,-13]].map(([x,y])=>halo(u.screen,10,x,y,1,'z'));
+    const holdEdges=hands(u.screen,155,-12);
     const N=[note('Toward the slot: CAN',spot(u.box,-72,-9.6,3),{dx:34,dy:-52}),note('Card slot',spot(u.box,-57.5,-14.4,.4),{dx:38,dy:46}),note('Side lock',spot(u.box,-41,-13,14),{dx:-34,dy:-50}),
-      note('Through the slot',spot(F,24,0,-3),{dx:40,dy:-60}),note('Middle of its back',spot(u.screen,20,4,-12),{dx:20,dy:-58}),note('Push here',spot(u.screen,75,13,1),{dx:-30,dy:-56})];
+      note('Through the slot',spot(F,24,0,-3),{dx:40,dy:-60}),note('Middle of its back',spot(u.screen,20,4,-12),{dx:20,dy:-58})];
     shots=[go.shot,
       {to:2,keys:[[1,[-20,26,0,26,-20,190,260]],[1.3,[-14,14,-56,14,0,58,74]],[2,[-10,12,-56,14,0,54,70]]]},
       {to:3,keys:[[2,[-34,34,-6,24,-50,170,230]],[2.42,[-30,32,-6,24,-56,140,196]],[2.6,[-28,26,0,78,10,240,320]],[2.8,[-26,22,0,92,20,240,320]],[3,[-20,20,0,92,20,220,304]]]},
       {to:4,keys:apart.view(3)},
-      {to:5,keys:[[4,[118,30,0,96,48,270,330]],[4.34,[112,28,0,96,48,240,300]],[4.56,[64,18,0,96,24,270,350]],[4.7,[14,10,0,96,20,240,350]],[5,[6,8,0,96,20,232,340]]]}];
+      {to:5,keys:[[4,[118,30,0,96,48,270,330]],[4.34,[112,28,0,96,48,240,300]],[4.54,[104,17,0,96,24,302,415]],[4.68,[80,17,0,96,20,305,450]],[5,[12,12,0,96,20,309,490]]]}];
     return {update(t){
       go.update(t);const b=Math.floor(t);
       // The box alone for the switch, then on the towel behind the frame.
@@ -399,14 +399,14 @@ export async function makePartsJob(T,id,makeDash){
         // Cable first, then the four hooks.
         const cable=ease(4.12,4.34,t),close=ease(4.42,4.62,t),S=u.screen;
         J.latch(u.box,0);J.seat(R.boxEnd,u.box.userData.socket,-5);
-        const push=[0,1,2,3].reduce((s,i)=>s+ease(4.7+i*.06,4.74+i*.06,t)*.25,0);
-        put(S,[0,mix(-6,0,close),mix(112,SCREEN_ON_FRAME+3-3*push,close),mix(-.34,0,close),0,0]);
+        put(S,[0,mix(-6,0,close),mix(112,SCREEN_ON_FRAME,close),mix(-.34,0,close),0,0]);
+        holdEdges.visible=true;
         J.latch(S,1-ease(4.32,4.4,t));J.seat(R.screenEnd,S.userData.socket,mix(46,-5,cable));
         if(cable<1){const p=R.screenEnd.position,s=1-cable;p.y-=s*22;p.z+=s*2;R.screenEnd.rotateX(-s*.6);}
         u.lay([V(-5,-62,-38),V(-1,-6,-17),V(0,-1,-6),V(0,mix(-6,-3,close),mix(26,-2,close))]);
-        press.forEach((r,i)=>r(show(t,4.68+i*.06,4.98)));
+
       }
-      socket(pulse(t,4.04,4.36));hooks(pulse(t,4.38,4.62));N[4](show(t,4.06,4.38));N[5](show(t,4.68,4.98));
+      socket(pulse(t,4.04,4.36));hooks(pulse(t,4.38,4.62));N[4](show(t,4.06,4.38));
     }};
   };
 
@@ -561,7 +561,7 @@ export async function makePartsJob(T,id,makeDash){
   jobs.main=()=>{
     const go=car.main(),b=backBench(),w=wired(),{a}=w,S=b.S,cell=phone();bench.add(cell);
     const vin=lamp(b.box,'Round yellow socket VIN'),yel=lamp([a.yellow]),pow=lamp(b.box,'Wide black power socket'),big=lamp([a.power]),fuse=lamp(b.box,'Blue fuse 15'),tag=lamp(a.case,'Label on the small box');
-    const N=[note('VIN',spot(b.box,-16.5,18,-116),{dx:-30,dy:-66}),note('Round yellow plug',spot(a.yellow,0,7,-14),{dx:-60,dy:46}),note('Power',spot(b.box,-69.5,14,-108),{dx:-34,dy:72}),note('Blue fuse',spot(b.box,-76,-11,-116),{dx:-20,dy:-60}),note('Label on the small box',spot(a.case,0,9,0),{dx:-10,dy:62})];
+    const N=[note('VIN',spot(b.box,-16.5,18,-116),{dx:-30,dy:-66}),note('Verify lead',spot(a.yellow,0,7,-14),{dx:-60,dy:46}),note('Power',spot(a.power,0,6.25,-8),{dx:-34,dy:72}),note('Blue fuse',spot(b.box,-76,-11,-116),{dx:-20,dy:-60}),note('Label on the small box',spot(a.case,0,9,0),{dx:-10,dy:62})];
     const Y=[-64,7,148,0,PI-.3],P=[-118,8.2,152,0,PI+.35];
     shots=[go.shot,
       {to:3,keys:[[2,[8,44,-30,96,50,290,330]],[2.4,[14,47,-20,170,16,180,225]],[3,[18,48,-18,172,14,138,185]]]},
@@ -569,7 +569,7 @@ export async function makePartsJob(T,id,makeDash){
       {to:5,keys:[[4,[6,40,-226,24,50,240,280]],[4.5,[0,45,-240,16,58,190,230]],[5,[-2,47,-240,16,58,182,222]]]}];
     return {update(t){
       go.update(t);if(t<2)return;
-      plugIn(a.yellow,S.vin,Y,(t-2.12)/.5,.6);plugIn(a.power,S.power,P,(t-3.1)/.52,7);
+      put(a.yellow,Y);plugIn(a.power,S.power,P,(t-3.1)/.52,7);
       w.lay({slack:.42});
       vin(pulse(t,2.06,2.62,.7));yel(pulse(t,2.06,2.5,.7));pow(pulse(t,3.05,3.6,.6));big(pulse(t,3.05,3.5,.6));fuse(pulse(t,3.02,3.42));
       N[0](show(t,2.12,2.96));N[1](show(t,2.08,2.4));N[2](show(t,3.52,3.98));N[3](show(t,3.03,3.42));
