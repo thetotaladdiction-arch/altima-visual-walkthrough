@@ -1176,14 +1176,15 @@ export async function buildModel(host,lessonId,valid=()=>true){
  }
  resize();
  const benchIntro=id==='kit',detailIntro=context&&detailIds.has(id);
- if((benchIntro||detailIntro)&&wpx&&hpx&&renderer.getViewport&&renderer.setViewport){
+ const warmPoses=id==='layout'?[.055,.164]:id==='refit'?[.248]:null;
+ if((warmPoses||benchIntro||detailIntro)&&wpx&&hpx&&renderer.getViewport&&renderer.setViewport){
   // Warm the transparent and solid bench, or the detail following the
   // exterior approach, in the same color pipeline as the visible canvas.
   const prior=renderer.getViewport(new T.Vector4());
   try{
    renderer.setViewport(0,0,4,4);
    if(detailIntro)spoken=3.71;
-   for(const pose of benchIntro?[.072,.175]:[.11]){p=pose;dirty=true;draw()}
+   for(const pose of (warmPoses||(benchIntro?[.072,.175]:[.11]))){p=pose;dirty=true;draw()}
   }finally{
    renderer.setViewport(prior);p=spoken=0;dirty=true;
    tier=0;resetPacing();

@@ -259,7 +259,7 @@ addEventListener('pointerup',voice.unlock,{once:true,capture:true});
    One model is alive at a time. studio.js owns the gestures: one finger turns, pinch or wheel zooms,
    two fingers move and twist. A still picture stands in while the model loads, or when 3D is missing. */
 let engine=null;
-const getEngine=()=>engine||=import('./studio.js'+V).catch(e=>{engine=null;throw e});
+const getEngine=()=>engine||=import('./studio.js'+V+'&motion=2').catch(e=>{engine=null;throw e});
 const viewHtml=(cls,inner='')=>`<div class="view studio ${cls}"><img class="poster" alt="" draggable="false"><div class="model-render"></div>${inner}<p class="part" hidden></p></div>`;
 /* The models name their parts for builders. The guide calls them by the words of its steps. */
 const PLAIN=[
