@@ -1,6 +1,6 @@
 // Written by compose.cjs from the master text. Edit the master, not this file.
 const GUIDE={
- "version": 63,
+ "version": 64,
  "car": "Altima SR · 2025 AWD 2.5 L",
  "jobs": [
   {
@@ -262,14 +262,14 @@ const GUIDE={
   "n": 1,
   "name": "Buy",
   "title": "What to buy",
-  "lead": "One Joying order. Install the screen first.",
+  "lead": "Buy together. Install the screen first.",
   "products": [
    {
     "id": "screen",
     "name": "13.3-inch screen",
     "model": "Joying JY-UTS23N12",
-    "has": "60 Hz. Request the matched Altima frame and harness.",
-    "price": 612,
+    "has": "Ask for the matched Altima frame and plug-in harness in writing.",
+    "price": 646,
     "url": "https://www.joyingauto.com/universal-car-radio/single-din-car-stereo/13-3-inch-qualcomm-android-car-radio-with-coaxial-output-and-96khz-24bit-audio.html",
     "action": "Shop on Joying"
    },
@@ -277,15 +277,15 @@ const GUIDE={
     "id": "cams",
     "name": "360° camera kit",
     "model": "Front, rear, left and right",
-    "has": "Includes camera harness and activation.",
+    "has": "Add once on the screen page. Includes the camera harness and activation.",
     "price": 110,
     "url": "https://www.joyingauto.com/a-complete-set-of-360-camera-with-4pcs-monitors-1080p-sony-imx307-sensor.html",
     "action": "Kit details"
    }
   ],
-  "priceNote": "Listed in USD before tax and shipping. Check the matched frame, harness and total at checkout. Mats and tools are separate.",
-  "ask": "Send this before ordering to confirm the mats. Include it with your Joying order.",
-  "message": "US 2025 Altima SR AWD 2.5L, factory 8-inch two-knob radio, CAMERA button, non-Bose, one rear camera. JY-UTS23N12 with the matched frame and plug-in harness, plus one 360 kit with harness and activation. Screen first. Does my firmware support VseeKan Auto 3D 4Cloth with 60 cm end squares, checked centers, two 4.4 × 1.2 m mats and two 1.6 × 1.2 m side mats? Please send the preset diagram, front and rear spacing, frame photos, bolt locations, fitting instructions, factory camera volts and reverse-trigger wiring before shipping.",
+  "priceNote": "Listed Dec 29, 2026 in USD. Check the total at checkout. Tax, shipping, tools and mats are separate.",
+  "ask": "Before paying, get written cancellation and return terms for an unmodified fit test. Have Joying list the matched parts and hold shipment for photo approval.",
+  "message": "US 2025 Altima SR AWD 2.5L, 8-inch two-knob radio, CAMERA button, non-Bose, one rear camera. Please include the matched frame and plug-in harness for JY-UTS23N12 plus one complete 360 kit with harness and activation. Hold shipment for my approval of frame, harness and CAN decoder photos. Confirm cancellation if mismatched and returns after an unmodified fit test. Send mounting instructions, bolt locations, decoder profile, factory camera volts and reverse-trigger wiring. I’ll use the factory camera first. Does my firmware support VseeKan Auto 3D 4Cloth with 60 cm end squares, checkerboard centers, two 4.4 × 1.2 m and two 1.6 × 1.2 m mats? Please send the preset diagram and bumper gaps.",
   "folds": [
    {
     "id": "tools",
@@ -302,8 +302,8 @@ const GUIDE={
      },
      {
       "name": "10 mm socket, ratchet, short extension",
-      "text": "Pittsburgh 63460 · ¼-in drive set, 2 and 4 in extensions included",
-      "url": "https://www.harborfreight.com/14-in-drive-metric-socket-set-21-piece-63460.html",
+      "text": "Pittsburgh 63460 · ¼-in drive with extensions. In store only.",
+      "url": "https://www.harborfreight.com/21-piece-high-visibility-14-drive-metric-socket-set-67998.html",
       "lesson": "tool-socket",
       "price": 16.99,
       "group": 0
@@ -528,11 +528,11 @@ const GUIDE={
    {
     "id": "returns",
     "title": "Delivery & returns",
-    "text": "Request activation on arrival. Test all four views within 30 days of signed delivery, before modifying anything.",
+    "text": "Contact Joying before returning anything. Keep proof of delivery and photos of any problem.",
     "items": [
      {
       "name": "Direct orders from Joying",
-      "text": "For direct Joying orders, keep the original packaging and return items in their received condition. Contact support for return instructions. You pay return shipping."
+      "text": "The 30-day window starts at signed delivery. Keep the packaging and the items in their original condition. You pay return shipping."
      }
     ],
     "links": [
@@ -545,11 +545,11 @@ const GUIDE={
    {
     "id": "joying",
     "title": "Joying’s fit information",
-    "text": "Updated December 25, 2026. Check the delivered parts against the photos.",
+    "text": "Reviewed December 29, 2026. Compare the delivered parts with the approved photos.",
     "items": [
      {
       "name": "Frame and harness",
-      "text": "Joying matched the dash photos and promised frame photos and fitting instructions before shipping. Check the mount and four bolt positions."
+      "text": "Joying matched the dashboard photos. Check the actual frame, four bolt positions, harness labels and decoder before fitting."
      },
      {
       "name": "Controls and USB",
@@ -583,25 +583,25 @@ const GUIDE={
     ]
    }
   ],
-  "order": "Under Optional accessories, select “A complete set of 360 camera” once. Skip the separate cameras.",
+  "order": "On the screen page, select “A complete set of 360 camera” once under Optional accessories.",
   "mat": {
    "name": "Sedan calibration mats",
    "model": "VseeKan · Auto 3D 4Cloth",
-   "price": "$47.49",
+   "price": "$52.29",
    "url": "https://www.aliexpress.us/item/3256808214633387.html",
-   "text": "Choose one “Auto 3D 4Cloth” set. The page may open on “Manual 2D 2Cloth”.",
-   "detail": "Two 4.4 × 1.2 m mats, two 1.6 × 1.2 m side mats and 60 cm black end squares. Check this pattern with Joying before paying for mats.",
-   "action": "Shop mats",
-   "status": "Check fit first"
+   "text": "The listing may open on “Manual 2D 2Cloth”. Choose one “Auto 3D 4Cloth” set only if Joying confirms the preset.",
+   "detail": "Match two 4.4 × 1.2 m mats, two 1.6 × 1.2 m side mats, checkerboard centers and 60 cm black end squares.",
+   "action": "View mat listing",
+   "status": "Confirm pattern first"
   },
-  "delivery": "Request activation on arrival. Test all four views within 30 days of signed delivery, before modifying anything.",
+  "delivery": "Request activation on arrival. Test all four views before modifying parts. Report issues promptly within 30 days of signed delivery.",
   "fit": "Verify the mount, harness and camera power before connecting. With the 360 kit disconnected, test the original camera in Normal reverse. Never drive without a working rear view.",
   "home": "Gather your phone and cable, car key, paper and pen, and a padded box for the original radio. Print the screen template at actual size. Both test bars must measure 100 mm.",
   "cameraPrep": "Bring eight full water bottles to hold the mats, a broom, clean cloths, a large printed sign and paper towels. Use the existing holder only if it fits. Check the actual camera mounts and cable routes before buying any cutter, sealant or extra hardware.",
   "groups": [
    {
     "name": "Screen tools",
-    "lead": "Tick what you have. Tap any item to open the exact product."
+    "lead": "The first three cover trim and radio removal ($33.97). Tick what you own. Tap a name to shop."
    },
    {
     "name": "Safety & protection",
@@ -613,7 +613,7 @@ const GUIDE={
    },
    {
     "name": "Camera supplies",
-    "lead": "For the second install. Use the kit instructions for mounts, sealing and cable protection. You already have a drill. Match any cutter to the actual mounts."
+    "lead": "Reuse your drill. Wait for the mounts and cable route before choosing any cutter, seal or pull tool."
    }
   ]
  },
@@ -2577,13 +2577,14 @@ const GUIDE={
      "how": "You want mostly ground and only a thin strip of your car. Put nothing on the front badge."
     },
     {
-     "do": "Lay a string along the rear path.",
-     "how": "From the plate down the driver’s side: trunk hinge, back seat, door sills, middle of the dash. Never the roof, it holds air bags."
+     "do": "Trace the proposed rear route with string.",
+     "how": "Allow for the trunk hinge, back seat and sills. Keep away from air bags and confirm the route before opening trim.",
+     "confirm": "entry point and cable path"
     },
     {
-     "do": "Measure the other three the same way.",
-     "how": "Front past the hood latch, sides past the door hinge, then footwell. Each cable needs a foot and a half more than its string.",
-     "confirm": "lengths of your four cables"
+     "do": "Compare each cable with its string.",
+     "how": "Allow extra length for moving parts and connectors. Stop if a route crosses a latch or pinches the cable.",
+     "confirm": "slack needed on each route"
     },
     {
      "do": "Open the trunk and slide both front seats back.",
@@ -2726,79 +2727,72 @@ const GUIDE={
    "title": "Rear camera and its cable",
    "lines": [
     {
-     "do": "Take the lining off the trunk lid.",
-     "how": "Pull ten push pins, two rubber bumpers and the pull cup. Unhook the glow handle, then slide the lining down.",
-     "confirm": "number of pins"
+     "do": "Check the trunk lid lining.",
+     "how": "Keep the emergency release clear. Verify the clip locations before removing the lining.",
+     "confirm": "clips and release handle"
     },
     {
-     "do": "Push out the plate light on the passenger side.",
-     "how": "Press its catch from inside the lid. Pass the camera’s plug in through that hole, so you drill nothing.",
-     "confirm": "plug fits through the hole"
+     "do": "Find an approved cable entry.",
+     "how": "Check the plug against the opening and seal. Leave both plate lights intact. Never notch a lamp or enlarge a hole.",
+     "confirm": "entry point and matching seal"
     },
     {
-     "do": "Tie the cable along the driver’s side hinge arm.",
-     "how": "Every 4 inches to the factory wires, loose at both ends. Raise and lower the lid ten times, but never let it latch."
+     "do": "Check the hinge through its full travel.",
+     "how": "Follow the verified route. Leave slack at the moving joint. Stop if the cable pulls, rubs or gets pinched.",
+     "confirm": "hinge side and attachment points"
     },
     {
-     "do": "Lead it behind the felt to the back seat.",
-     "how": "Take out the lower clip of the driver’s side felt and pull the felt back. Keep hands and cable off the two steel rods.",
-     "confirm": "more clips in the felt"
+     "do": "Inspect the path behind the trunk lining.",
+     "how": "Keep the cable clear of both spring rods, sharp edges and moving hinges. Protect it where it passes through metal.",
+     "confirm": "safe path into the cabin"
     },
     {
-     "do": "Bring it out beside the back seat.",
-     "how": "Pull two levers under the front edge, lift the cushion, then fold the backrest with the trunk knob. Keep the cable behind every belt.",
-     "confirm": "wires under the cushion"
+     "do": "Check the passage beside the back seat.",
+     "how": "Avoid air bags, seat belts and seat latches. If the seat must come out, get the correct removal procedure first.",
+     "confirm": "seat attachments and restraint wiring"
     }
    ],
-   "tip": "Keep the cable low and leave the narrow side cushions of the back seat alone, because the side air bags sit in there.",
+   "tip": "Keep the plate, lamps and trunk release clear. Keep mounts and cables away from the rear bumper sensors.",
    "tools": [
     {
      "name": "Forked trim tool and small flat screwdriver",
-     "why": "Raise the center of each pin, then lift the pin out.",
+     "why": "Use the trim tool only on confirmed retainers.",
      "lesson": "tool-bits",
      "when": "After the battery steps · Trunk lid"
     },
     {
      "name": "Cable ties and cloth tape",
-     "why": "Hold the cable to the factory wires and wrap it where it passes metal.",
+     "why": "Secure the cable at verified points without restricting the hinge.",
      "lesson": "tool-measurekit",
      "when": "After the cable is through · Lid and hinge arm"
     },
     {
      "name": "Bendy pull strip",
-     "why": "Pulls the cable through tight places.",
+     "why": "Only for a clear, inspected passage. Never pull on a plug.",
      "lesson": "tool-measurekit",
      "when": "While you lead the cable · Lid and back seat"
     },
     {
      "name": "Bag with a label",
-     "why": "Keeps ten pins, two bumpers and the pull cup together.",
+     "why": "Keep each fastener with the trim it came from.",
      "lesson": "tool-safegear",
      "when": "While you take the lining off · Trunk"
     }
    ],
    "decision": [
-    "The cable follows the driver’s side, stays loose when the lid moves, and no seal is pinched.",
-    "The plug is too big for the hole, or the cable goes tight.",
-    "Do not make the hole bigger. Give the cable more slack, or ask Joying for another way in.",
+    "The cable stays clear and slack throughout lid travel. The release and lights work.",
+    "A plug will not fit, a seal lifts or a cable snags.",
+    "Stop. Leave the lamp and opening intact. Get the correct route and seal for your parts.",
     "length"
    ],
    "sources": [
     [
+     "2025 Altima manual · rear bumper sensors",
+     "https://www.nissanusa.com/content/dam/Nissan/us/manuals-and-guides/altima/2025/2025-nissan-altima-owner-manual.pdf#page=374"
+    ],
+    [
      "Nissan sheet: the trunk lid lining, page 2",
      "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/W/A/1WA7.PDF#page=2"
-    ],
-    [
-     "Photo guide: plate lights of this car",
-     "https://www.paulstravelpictures.com/2019-2024-Nissan-Altima-License-Plate-Light-Bulbs-Replacement-Guide"
-    ],
-    [
-     "Nissan recall sheet: tying the camera cable, page 10",
-     "https://static.nhtsa.gov/odi/rcl/2023/RCRIT-23V628-7506.pdf#page=10"
-    ],
-    [
-     "Nissan recall sheet: the back seat cushion, page 3",
-     "https://static.nhtsa.gov/odi/rcl/2019/RCRIT-19V316-4003.pdf#page=3"
     ],
     [
      "Nissan owner’s manual, folding the back seat, page 27",
@@ -2809,14 +2803,11 @@ const GUIDE={
      "https://www.nissanusa.com/content/dam/Nissan/us/manuals-and-guides/altima/2025/2025-nissan-altima-owner-manual.pdf#page=26"
     ],
     [
-     "Nissan sheet: the clip of the trunk felt, page 1",
-     "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/V/Z/1VZ39.PDF#page=1"
-    ],
-    [
      "Nissan owner’s manual, side air bags in the back seat, page 80",
      "https://www.nissanusa.com/content/dam/Nissan/us/manuals-and-guides/altima/2025/2025-nissan-altima-owner-manual.pdf#page=80"
     ]
-   ]
+   ],
+   "hold": "Area only. Verify cable entry and route before opening trim."
   },
   "door": {
    "title": "Door panel, round cameras only",
@@ -2930,7 +2921,7 @@ const GUIDE={
     },
     {
      "name": "Cable ties and cloth tape",
-     "why": "Tie every 4 inches along the sill, tape every 8 inches under the carpet. On the passenger side never tie to the clear drain tube.",
+     "why": "Use verified attachment points away from moving parts and the drain tube. Keep clear of restraint wiring.",
      "lesson": "tool-measurekit",
      "when": "While you lay the cable · Sill and footwell"
     },
@@ -3071,8 +3062,9 @@ const GUIDE={
      "how": "The battery is still off. Same word to same word, at the camera and behind the screen. Then tape every joint."
     },
     {
-     "do": "Tape the loose cameras onto your marks.",
-     "how": "The rear one sits above the plate on the passenger side, clear of the trunk button and both plate lights."
+     "do": "Check the temporary camera positions.",
+     "how": "Keep the plate, lamps, latch and factory camera clear. Keep mounts away from the bumper sensors.",
+     "confirm": "rear bracket and field of view"
     },
     {
      "do": "Reconnect the battery and open the four pictures.",
@@ -3137,79 +3129,69 @@ const GUIDE={
    "title": "Fix the cameras for good",
    "lines": [
     {
-     "do": "Clean each spot with an alcohol wipe.",
-     "how": "Let it dry. Work at 60 degrees or warmer, because tape does not hold on cold or dirty paint."
+     "do": "Match each camera to its mount.",
+     "how": "Check the surface and fasteners. Stop if the kit has no instructions for that mount.",
+     "confirm": "kit and mounting method"
     },
     {
-     "do": "Press each stick-on camera down hard.",
-     "how": "Then leave it alone and keep the car dry for 24 hours. That is Nissan’s rule for its own stick-on parts.",
-     "confirm": "drying time on Joying’s sheet"
+     "do": "Prepare any adhesive mounts as directed.",
+     "how": "Follow the adhesive maker’s cleaning, temperature and curing instructions. Keep the car parked while the adhesive sets.",
+     "confirm": "surface and cure time"
     },
     {
-     "do": "Hang the rear camera on the plate screw.",
-     "how": "Put its bracket under the top screw on the passenger side, lens toward the middle. No new hole, and the old camera stays.",
-     "confirm": "bracket fits the plate screw"
+     "do": "Check the rear bracket before fastening it.",
+     "how": "Use only a mounting point approved for the bracket. Leave the plate, lights, original camera and sensors clear.",
+     "confirm": "mounting point and clearance"
     },
     {
-     "do": "Seal the cable at the plate light.",
-     "how": "Press soft butyl putty around it and click the light back in. Any notch goes into the light’s plastic, never into the car.",
-     "confirm": "the light sits flat again"
+     "do": "Protect the cable entry against water.",
+     "how": "Use the specified seal. Never cut the plate light or force a wire under its gasket.",
+     "confirm": "approved seal and entry point"
     },
     {
-     "do": "Test with a garden hose the next day.",
-     "how": "Shut the lid and run water over the lights for 30 seconds. Then open it and feel inside with dry paper."
+     "do": "Check for leaks after the seal cures.",
+     "how": "Follow the kit’s leak test. Inspect the inside with dry paper before replacing the lining.",
+     "confirm": "test method and cure time"
     }
    ],
    "hold": "Joying still has to send the sheet that shows how each camera is held.",
-   "tip": "The rear camera must not hide a letter of your plate or block its lights, because that can bring a ticket.",
+   "tip": "If no approved mount or sealed entry fits, stop. Leave the car intact and have an installer check the hardware.",
    "tools": [
     {
      "name": "Alcohol wipes",
-     "why": "Tape only holds on clean paint.",
+     "why": "Only if the adhesive maker allows alcohol on that surface.",
      "lesson": "tool-measurekit",
      "when": "Before a camera is fixed · On the paint"
     },
     {
-     "name": "Screwdriver for your plate screws",
-     "why": "Opens the top screw on the passenger side.",
+     "name": "Driver for the supplied fasteners",
+     "why": "Match the head on the approved bracket.",
      "lesson": "tool-bits",
-     "when": "After the tape test · Rear plate"
+     "when": "After the clearance check · Rear mount"
     },
     {
-     "name": "Butyl putty",
-     "why": "Keeps water out where the cable goes in.",
+     "name": "Specified cable seal",
+     "why": "Match it to the approved opening and cable.",
      "lesson": "",
-     "when": "Before the light clicks in · Plate light"
+     "when": "Before the leak test · Cable entry"
     },
     {
-     "name": "Garden hose and paper towel",
-     "why": "Show a leak while the lining is still off.",
+     "name": "Dry paper towel",
+     "why": "Check for dampness inside the lid.",
      "lesson": "",
-     "when": "After 24 hours · Trunk lid"
+     "when": "After the seal cures · Trunk lid"
     }
    ],
    "decision": [
     "Every camera holds when you push it lightly, and the paper stays dry.",
     "A camera lifts at one edge, or the paper is wet.",
-    "Dry the spot, clean it and use new tape or putty. Test again before anything closes.",
+    "Stop and dry the area. Check the specified mount or seal before repeating the test.",
     "fix"
    ],
    "sources": [
     [
-     "Nissan sheet: rules for stick-on parts, page 4",
-     "https://www.nissan-techinfo.com/asistgc_1/USENG/diskdocs/1/W/A/1WA7.PDF#page=4"
-    ],
-    [
-     "Nissan camera sheet: putty around a new cable, page 19",
-     "https://www.nissan-techinfo.com/asistgc_1/diskdocs/1/t/v/1tv17.pdf#page=19"
-    ],
-    [
-     "Nissan bulletin: hose test, page 11",
-     "https://static.nhtsa.gov/odi/tsbs/2021/MC-10186832-0001.pdf#page=11"
-    ],
-    [
-     "Photo guide: plate lights of this car",
-     "https://www.paulstravelpictures.com/2019-2024-Nissan-Altima-License-Plate-Light-Bulbs-Replacement-Guide"
+     "2025 Altima manual · keep the rear sensors clear",
+     "https://www.nissanusa.com/content/dam/Nissan/us/manuals-and-guides/altima/2025/2025-nissan-altima-owner-manual.pdf#page=374"
     ],
     [
      "Camera holders",
@@ -3325,7 +3307,7 @@ const GUIDE={
      "how": "No warning light and no front sensor message may stay on. Take chocks and box away, then drive slowly to the setup place."
     }
    ],
-   "tip": "Film the screen with your phone while you move the trunk lid, and the rear picture must not flicker.",
+   "tip": "Test Reverse from a cold start and again after restarting. Stop if the rear view is delayed, reversed, blocked or missing, or a sensor warning appears.",
    "tools": [
     {
      "name": "Two wheel chocks",
@@ -4474,7 +4456,7 @@ const GUIDE={
    "fix 0 1",
    "front .4 .75",
    "rear 3 4",
-   "front 1 1.95",
+   "tool-measurekit 2 3",
    "rear 1 1.9"
   ],
   "front": [
@@ -4489,7 +4471,7 @@ const GUIDE={
    "rear 2 3",
    "rear 3 4.2",
    "rear 1 1.5",
-   "rear 1.4 2"
+   "boot 0 1"
   ],
   "door": [
    "door 0 1",
@@ -4514,7 +4496,7 @@ const GUIDE={
   ],
   "fix": [
    "label 3 4",
-   "fix 0 1",
+   "rear 2 3",
    "lens 0 1",
    "dimensions 0 1",
    "mirror 2.5 3"

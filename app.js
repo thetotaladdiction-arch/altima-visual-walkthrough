@@ -5,7 +5,7 @@
    8 shared pieces  9 home  10 job  11 player  12 sheet  13 buy  14 finish  15 more pages  16 start */
 
 /* ================= 1. HELPERS ================= */
-const V='?v=63';
+const V='?v=64';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
 const beside=matchMedia('(orientation:landscape) and (max-height:560px),(min-width:900px) and (min-height:561px)'); // words beside the picture
@@ -481,7 +481,7 @@ function homePage(){
   <div class="lead"><p class="where">${esc(end?'Every step is ticked.':!begun?GUIDE.car:`${s.job.name}, step ${s.n} of ${s.job.steps.length}`)}</p>
    <h1 data-focus tabindex="-1">${esc(end?'Your Altima is finished.':!begun?'A new screen and four cameras.':s.title)}</h1></div>
   <nav class="route" aria-label="The four stages">${STAGES.map((g,i)=>{const [a,b]=count(g),st=a===b?'done':g.id===now?'now':'';
-   return `<a class="stop1 ${st}" href="#${g.id}" data-key="g-${g.id}"${st==='now'?' aria-current="step"':''}><span class="disc">${st==='done'?CHECK:ico(g.id)}</span><b>${esc(g.name)}</b><i class="sr">, ${a} of ${b} done</i>${i<STAGES.length-1?`<span class="leg"><span class="seam dim"></span>${st==='done'?'<span class="seam"></span>':''}</span>`:''}</a>`}).join('')}</nav>
+   return `<a class="stop1 ${st}" href="#${g.id}" data-key="g-${g.id}"${st==='now'?' aria-current="step"':''}><span class="disc">${st==='done'?CHECK:ico(g.id)}</span><b>${esc(g.name)}</b><i class="sr">, ${a} of ${b} ${g.id==='buy'?'Joying items ordered':'done'}</i>${i<STAGES.length-1?`<span class="leg"><span class="seam dim"></span>${st==='done'?'<span class="seam"></span>':''}</span>`:''}</a>`}).join('')}</nav>
   <div class="dock">${end?goHtml('See all steps','#steps'):!begun?goHtml('Start','#buy'):goHtml('Resume',stepHref(s),{extra:`data-step="${s.id}"`})}</div>
  </section>`);
  const view=$('.view',el),scene=live3d(view);
@@ -824,15 +824,15 @@ function buyPage(){
  const el=make(`<section class="screen buy" aria-label="${esc(BUY.title)}">${barHtml(BUY.title)}
   <div class="buyhead"><h1 data-focus tabindex="-1">${esc(BUY.title)}</h1><p>${esc(BUY.lead)}</p><nav class="jumpShop" aria-label="Shopping list"><button data-shop="mat">Mats</button><button data-shop="screen">Screen tools</button><button data-shop="camera">Camera supplies</button></nav></div>
   <div class="flow scroll">
-   <div class="bundle"><h2>Screen + four cameras <strong>$${screen.price+kit.price}</strong></h2><p>${esc(BUY.order)}</p><p class="fine">${esc(BUY.priceNote)}</p><button class="do" data-act="copy" data-key="copy">${ico('copy')}<span>Copy Altima order note</span></button></div>
+   <div class="bundle"><h2>Joying subtotal <strong>$${screen.price+kit.price}</strong></h2><p>${esc(BUY.order)}</p><p class="fine">${esc(BUY.priceNote)}</p><button class="do" data-act="copy" data-key="copy">${ico('copy')}<span>Copy Altima order note</span></button></div>
+   <div class="folds">${foldHtml('message','Read order note',`<p class="msg">${esc(BUY.ask)}<br><br>${esc(BUY.message).replace(/\n/g,'<br>')}</p>`)}</div>
    <div class="goods">${BUY.products.map(p=>`<article class="good"><div class="pic"><img src="posters/h/buy-${p.id}.webp${V}" alt="" width="960" height="640"></div>
     <div class="txt"><h2>${esc(p.name)}</h2><span class="cost">$${esc(p.price)}</span><p>${esc(p.model+'. '+p.has)}</p>
     <div class="act"><a class="buylink" href="${esc(p.url)}" rel="noreferrer" data-key="b-${p.id}">${esc(p.action)}${ico('out')}</a>
     ${owned(p)}</div></div></article>`).join('')}</div>
+   <p class="delivery"><b>At delivery</b> ${esc(BUY.delivery)}</p>
    <section class="mat" tabindex="-1" data-target="mat"><h2>${esc(mat.name)}</h2><div class="matChoice"><span>${esc(mat.model)}</span><strong>${esc(mat.price)}</strong></div><p>${esc(mat.text)}</p><p>${esc(mat.detail)}</p><p class="matCheck">${esc(mat.status)} · Sold separately</p>
     <div class="act"><a class="buylink" data-key="b-mats" href="${esc(mat.url)}" rel="noreferrer">${esc(mat.action)}${ico('out')}</a>${owned({...mat,id:'mats'})}</div></section>
-   <p class="delivery">${esc(BUY.delivery)}</p>
-   <div class="folds">${foldHtml('message','Read order note',`<p class="msg">${esc(BUY.ask)}<br><br>${esc(BUY.message).replace(/\n/g,'<br>')}</p>`)}</div>
    ${BUY.groups.map((group,i)=>`<section class="supply" tabindex="-1" data-target="${i===0?'screen':i===3?'camera':i}"><h2>${esc(group.name)}</h2><p>${esc(group.lead)}</p>
     <ul>${TOOLS.filter(x=>x.group===i).map(shop).join('')}</ul>
     ${i===2?`<p>${esc(BUY.home)}</p>${linkHtml(['Print screen template','Paper-Screen.pdf'+V])}`:i===3?`<p>${esc(BUY.cameraPrep)}</p>`:''}</section>`).join('')}
@@ -843,7 +843,7 @@ function buyPage(){
   const to=e.target.closest('[data-shop]');if(to){const section=$('[data-target='+to.dataset.shop+']',el);section.focus({preventScroll:true});section.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});return}
   const b=e.target.closest('[data-own],[data-supply]');if(!b)return;
   const {own,supply}=b.dataset,list=own?state.own:state.have,k=own||supply,on=!list[k];
-  list[k]=on;if(own)state.begun=true;save();b.setAttribute('aria-checked',on);
+  list[k]=on;if(own&&own!=='mats'&&on)state.begun=true;save();b.setAttribute('aria-checked',on);
   if(on&&own)say('Ordered')
  });
  return {el,name:BUY.title,start(){rise($$('.buyhead>*,.bundle,.good',el),{y:12,gap:32,delay:65})},
