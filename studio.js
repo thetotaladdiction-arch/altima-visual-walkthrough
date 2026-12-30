@@ -147,6 +147,7 @@ function pose(id,p){
  return values.map((n,i)=>i<5?n:n*pad)
 }
 function shot(id,p){
+ if(id==='mechanical-key')return [11-11*smooth(.15,.87,p),12-6*smooth(.2,.78,p),0,.30-.45*smooth(.27,.82,p),.03,4.35,3.6];
  // The bench moves the engine bay itself for the two battery steps.
  if(id==='off'||id==='reconnect')return [6,9,0,0,0,4.85,7.35];
  if(detailIds.has(id)||testIds.has(id))return [smooth(0,1,p)*25,9+3*Math.sin(p*Math.PI),0,0,0,4.6,7.55];
@@ -310,7 +311,7 @@ function featherGround(mesh){
 }
 function softShadow(scene,car){
  if(car){
-  const base=tireGrounding(scene);
+  const base=tireGrounding(scene);scene.userData.tireContact=base;
   const plane=new T.Mesh(new T.PlaneGeometry(18,18),new T.ShadowMaterial({color:0x020711,opacity:.206,transparent:true,depthWrite:false}));
   featherGround(base);featherGround(plane);
   plane.position.y=-.004;plane.rotation.x=-Math.PI/2;plane.receiveShadow=true;plane.renderOrder=-2;scene.add(plane);
@@ -332,44 +333,48 @@ function destroy(scene){
  materials.forEach(m=>{Object.values(m).forEach(v=>{if(v?.isTexture)textures.add(v)});m.dispose()});
  geometries.forEach(g=>g.dispose());textures.forEach(t=>t.dispose());
 }
-const sedanModule=()=>import('./models/sedan.js?v=65');
-const dashModule=()=>import('./models/dash.js?v=65');
-const pickerModule=()=>import('./models/pick.js?v=65');
-export async function buildModel(host,lessonId,valid=()=>true){
+const sedanModule=()=>import('./models/sedan.js?v=66');
+const dashModule=()=>import('./models/dash.js?v=66');
+const pickerModule=()=>import('./models/pick.js?v=66');
+export async function buildModel(host,lessonId,valid=()=>true,release=()=>{}){
  const viewId=lessonId,leftTarget=lessonId==="mounted";if(leftTarget)lessonId="refit";
  const locationOnly=locationSubjects.has(lessonId),ground=false;
  const id=lessonId,job=jobIds.has(lessonId)||partIds.has(lessonId);
  const active=()=>valid()&&host.isConnected;
  const car=ground||carIds.has(id)&&!detailIds.has(id)&&!testIds.has(id),dash=job||dashIds.has(id);
  const cabin=locationOnly||job?null:cabinScenes[id];
- const cabinModule=cabin?await dashModule():null;
- const benchModule=()=>import('./models/bench.js?v=65');
- const importContextCar=async()=> (await sedanModule()).makeSedan(T);
- const detailsModule=()=>import('./models/detail.js?v=65');
- const [lib,{createPicker}]=await Promise.all([
-  ground?sedanModule():detailIds.has(id)?detailsModule():testIds.has(id)?import('./models/cameras.js?v=65'):car?sedanModule():dash?dashModule():benchModule(),
-  pickerModule()
- ]);
+ const benchModule=()=>import('./models/bench.js?v=66');
+ const detailsModule=()=>import('./models/detail.js?v=66');
  const dashRefit=id==='close'&&host.closest('.studio')?.dataset.refit==='dash';
- const trimDetails=id==='close'&&!dashRefit?await detailsModule():null;
- const mirrors=id==='mirror'?lib:id==='permanent'?await detailsModule():null;
- const switchLib=lessonId==='reconnect'?await dashModule():null;
+ const contextNeeded=id==='park'||detailIds.has(id)&&id!=='length';
+ const withReceiver=dash&&!job&&['kit','mount','trial','checkdrive'].includes(id);
+ const partsJob=partIds.has(lessonId);
+ const [lib,{createPicker},cabinModule,trimDetails,permanentDetails,switchLib,sedan,survey,receiver,jobModule]=await Promise.all([
+  ground?sedanModule():detailIds.has(id)?detailsModule():testIds.has(id)?import('./models/cameras.js?v=66'):car?sedanModule():dash?dashModule():benchModule(),
+  pickerModule(),
+  cabin?dashModule():null,
+  id==='close'&&!dashRefit?detailsModule():null,
+  id==='permanent'?detailsModule():null,
+  lessonId==='reconnect'?dashModule():null,
+  contextNeeded||id==='rear'||id==='close'&&!dashRefit?sedanModule():null,
+  car&&!ground&&id!=='home'?import('./models/survey.js?v=66'):null,
+  withReceiver?benchModule():null,
+  partsJob?import('./models/parts-jobs.js?v=66'):job?import('./models/cabin-jobs.js?v=66'):null,
+  release()
+ ]);
  if(!active())return;
  init();
- const contextCar=(id==='park'||detailIds.has(id)&&id!=='length')?(await importContextCar()):null;
- if(!active())return;
+ const contextCar=contextNeeded?sedan.makeSedan(T):null;
  const scene=new T.Scene(), camera=new T.PerspectiveCamera(26,1,.065,300);
  const stationary=id==='look'||id==='baseline'||id==='home';
  studioLights(scene,car);renderer.toneMappingExposure=1.05;
  // The camera jig and brushed case are lit by the same softboxes as the cabin.
  if(id==='avm'){scene.environmentIntensity=.94;renderer.toneMappingExposure=1.01}
- const survey=car && !ground && id!=="home"?await import('./models/survey.js?v=65'):null;
- if(!active()){destroy(scene);return}
  const rail=rails[id]||survey?.surveyRail?.(id);
-
- const receiverMaker=dash&&!job&&['kit','mount','trial','checkdrive'].includes(id)?(await benchModule()).makeBench:null;
- if(!active()){destroy(scene);return}
- const model=partIds.has(lessonId)?await (await import('./models/parts-jobs.js?v=65')).makePartsJob(T,lessonId,lib.makeDash):job?await (await import('./models/cabin-jobs.js?v=65')).makeCabinJob(T,lessonId,lib.makeDash,leftTarget):ground?{root:lib.makeSedan(T)}:detailIds.has(id)?lib.makeDetail(T,id,locationOnly,id==='rear'?(await sedanModule()).makeTrunkBadges:null):testIds.has(id)?lib.makeCameras(T,id):car?{root:lib.makeSedan(T)}:dash?lib.makeDash(T,id,receiverMaker):lib.makeBench(T,id);
+ const mirrors=id==='mirror'?lib:permanentDetails;
+ const receiverMaker=receiver?.makeBench;
+ const model=partsJob?await jobModule.makePartsJob(T,lessonId,lib.makeDash):job?await jobModule.makeCabinJob(T,lessonId,lib.makeDash,leftTarget):ground?{root:lib.makeSedan(T)}:detailIds.has(id)?lib.makeDetail(T,id,locationOnly,id==='rear'?sedan.makeTrunkBadges:null):testIds.has(id)?lib.makeCameras(T,id):car?{root:lib.makeSedan(T)}:dash?lib.makeDash(T,id,receiverMaker):lib.makeBench(T,id);
+ if(!active()){scene.add(model.root);destroy(scene);if(contextCar)destroy(contextCar);return}
  const removal=cabinModule?.makeDash(T,id);
  if(removal){dress(removal.root,false);scene.add(removal.root)}
  scene.add(model.root);const glow=dash?null:softShadow(scene,car);
@@ -393,7 +398,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
  if(switchLib){inserts.window=switchLib.makeDash(T,'window');inserts.cabin=switchLib.makeDash(T,'function');}
  if(mirrors)inserts.fold=mirrors.makeDetail(T,'mirror-motion',true);
  if(trimDetails)for(const zone of ['door','rear']){
-  inserts[zone]=trimDetails.makeDetail(T,zone,true,zone==='rear'?(await sedanModule()).makeTrunkBadges:null);
+  inserts[zone]=trimDetails.makeDetail(T,zone,true,zone==='rear'?sedan.makeTrunkBadges:null);
  }
  if(!job&&(id==='antenna'||id==='main'))inserts.avm=lib.makeBench(T,'avm');
  for(const part of Object.values(inserts)){
@@ -698,8 +703,63 @@ export async function buildModel(host,lessonId,valid=()=>true){
   if(rail&&!inspecting)return railPose(rail,spoken);
   return inspecting?studyPose(id,p):pose(id,p);
  }
+ // Three calls this after synchronizing world matrices and before rendering
+ // shadow maps. Compare the actual opaque casters, not the narration clock.
+ // Animated shader, cutout and custom depth materials keep the full shadow
+ // pass. A real pose, visibility, geometry or light change still redraws it.
+ const shadowStates=new WeakMap();
+ let shadowCheck=false,shadowInvalidated=false,shadowCount=0,shadowComparable=false,shadowPass=0;
+ const shadowMatrix=(object,state,key)=>{
+  const matrix=object.matrixWorld.elements;
+  const old=state[key]||(state[key]=new Float64Array(16));
+  let changed=false;
+  for(let i=0;i<16;i++)if(matrix[i]!==old[i]){old[i]=matrix[i];changed=true}
+  return changed;
+ };
+ scene.onBeforeRender=()=>{
+  if(!shadowCheck)return;
+  shadowCheck=false;
+  let changed=shadowInvalidated||!shadowComparable,comparable=true,count=0;
+  const pass=++shadowPass;
+  scene.traverseVisible(object=>{
+   if(!object.castShadow)return;
+   count++;
+   let state=shadowStates.get(object);
+   if(!state){state={};shadowStates.set(object,state)}
+   if(state.pass!==pass-1||state.mask!==object.layers.mask)changed=true;
+   state.pass=pass;state.mask=object.layers.mask;
+   if(shadowMatrix(object,state,'world'))changed=true;
+   if(object.isLight){
+    if(object.target&&shadowMatrix(object.target,state,'target'))changed=true;
+    return;
+   }
+   const material=object.material,geometry=object.geometry,position=geometry?.attributes.position,index=geometry?.index;
+   if(!object.isMesh||!material?.isMeshStandardMaterial||material.alphaTest||material.alphaHash||
+      material.displacementMap||material.clippingPlanes?.length||object.customDepthMaterial||
+      object.customDistanceMaterial||object.isSkinnedMesh||object.isBatchedMesh||object.morphTargetInfluences||
+      object.onBeforeShadow!==T.Object3D.prototype.onBeforeShadow||
+      object.onAfterShadow!==T.Object3D.prototype.onAfterShadow||!position||position.isInterleavedBufferAttribute){
+    comparable=false;return;
+   }
+   const version=position.version,indexVersion=index?.version,instances=object.instanceMatrix,instanceVersion=instances?.version;
+   const {start,count:drawCount}=geometry.drawRange;
+   if(state.geometry!==geometry||state.position!==position||state.version!==version||
+      state.index!==index||state.indexVersion!==indexVersion||state.drawStart!==start||state.drawCount!==drawCount||
+      state.instances!==instances||state.instanceVersion!==instanceVersion||state.instanceCount!==object.count||
+      state.visible!==material.visible||state.side!==material.side||state.shadowSide!==material.shadowSide||
+      state.wireframe!==material.wireframe||state.wireWidth!==material.wireframeLinewidth||
+      state.frustumCulled!==object.frustumCulled)changed=true;
+   state.geometry=geometry;state.position=position;state.version=version;
+   state.index=index;state.indexVersion=indexVersion;state.drawStart=start;state.drawCount=drawCount;
+   state.instances=instances;state.instanceVersion=instanceVersion;state.instanceCount=object.count;
+   state.visible=material.visible;state.side=material.side;state.shadowSide=material.shadowSide;
+   state.wireframe=material.wireframe;state.wireWidth=material.wireframeLinewidth;state.frustumCulled=object.frustumCulled;
+  });
+  renderer.shadowMap.needsUpdate=changed||!comparable||count!==shadowCount;
+  shadowCount=count;shadowComparable=comparable;
+ };
  function draw(){
-  if(dead||!host.isConnected||!dirty||lost||host.clientWidth<1||host.clientHeight<1)return;
+  if(dead||!host.isConnected||!dirty||lost||!drawable)return;
   dirty=false;
   if(scene.environment!==environment.texture){scene.environment=environment.texture;shadowReady=false}
   const frameStart=performance.now();
@@ -707,6 +767,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
   if(wpx&&hpx&&renderer.getPixelRatio()!==ratio)renderer.setDrawingBufferSize(wpx,hpx,ratio);
   groundStudy?.(p);
   const zone=focusZone();
+  if(scene.userData.tireContact)scene.userData.tireContact.visible=!zone;
   const partProgress=Math.min(1,5*p-Math.min(4,Math.floor(5*p)));
   if(zone==='window')inserts.window.windowDemo(partProgress);
   else if(zone==='cabin')inserts.cabin.startDemo((partProgress-.5)/.5);
@@ -840,7 +901,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
   const castTime=!inspecting&&(moving.narrated||context&&intro<1)?spoken:0;
   renderer.shadowMap.autoUpdate=false;
   if(!shadowReady||inspecting!==shadowStudy||castPose!==shadowPose||castTime!==shadowTime||intro!==shadowContext){
-   renderer.shadowMap.needsUpdate=true;shadowReady=true;shadowStudy=inspecting;
+   shadowInvalidated=!shadowReady;shadowCheck=true;shadowReady=true;shadowStudy=inspecting;
    shadowPose=castPose;shadowTime=castTime;shadowContext=intro;
   }
   renderer.render(scene,camera);
@@ -853,7 +914,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
   const hideMarker=!at||(id==='reverse'&&['Rear camera view','Side camera view','Music screen'].includes(mark.label))||Math.abs(at.x)>.97||Math.abs(at.y)>.97||Math.abs(at.z)>1;
   if(marker.hidden!==hideMarker)marker.hidden=hideMarker;
   if(!hideMarker){
-   const W=host.clientWidth,H=host.clientHeight;
+   const W=wpx,H=hpx;
    const left=(at.x+1)*W/2,top=(1-at.y)*H/2;
    if(label.textContent!==mark.label)label.textContent=mark.label;
    const side=label.offsetWidth/2+6;
@@ -864,7 +925,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
   return true;
  }
  const qualityTiers=[1,.9,.82];
- let tick=0,restoreTimer=0,tier=0,full=1,wpx=0,hpx=0;
+ let tick=0,restoreTimer=0,tier=0,full=1,wpx=0,hpx=0,drawable=false;
  let cadence=16.67,prior=0,stable=0;
  let lastPresent=null,lateFrames=0,fastFrames=0,qualityChangedAt=0;
  function drawRatio(){
@@ -922,8 +983,10 @@ export async function buildModel(host,lessonId,valid=()=>true){
   tier=0;resetPacing();shadowReady=false;wpx=hpx=0;resize();redraw();
  }
  function resize(){
-  if(dead||!active()||!host.clientWidth||!host.clientHeight)return;
+  if(dead||!active())return;
   const w=host.clientWidth,h=host.clientHeight;
+  drawable=w>0&&h>0;
+  if(!drawable)return;
   // Supersample fine details on standard displays and use the device resolution on phones.
   const phone=Math.min(window.innerWidth,window.innerHeight)<650;
   // If the browser declines MSAA, give the compositor extra edge samples.
@@ -1176,7 +1239,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
  }
  resize();
  const benchIntro=id==='kit',detailIntro=context&&detailIds.has(id);
- const warmPoses=id==='layout'?[.055,.164]:id==='refit'?[.248]:null;
+ const warmPoses=id==='reconnect'?[.744,.89]:id==='layout'?[.055,.164]:id==='refit'?[.248]:null;
  if((warmPoses||benchIntro||detailIntro)&&wpx&&hpx&&renderer.getViewport&&renderer.setViewport){
   // Warm the transparent and solid bench, or the detail following the
   // exterior approach, in the same color pipeline as the visible canvas.
@@ -1203,7 +1266,7 @@ export async function buildModel(host,lessonId,valid=()=>true){
    if(study!==inspecting){picker.clear();tap=null;inspecting=study;dirty=true}
    // A short last frame can fall inside the redraw tolerance. Always land on
    // the exact assembled or separated pose, including reverse playback.
-   else if(!dirty&&(p===t||(t>0&&t<1&&Math.abs(p-t)<.00003)))return;
+   else if(!dirty&&p===t)return; // Even tiny narrated movements need a new frame at high refresh rates.
    p=t;dirty=true;if(scrub)redraw();else present()
   },resize,
  dispose(){dead=true;for(const o of host.querySelectorAll('.jobNotes'))o.remove();cancelAnimationFrame(motionFrame);resetPacing();observer.disconnect();canvas.removeEventListener('webglcontextrestored',restoreContext);cancelAnimationFrame(tick);stopEase();clearTimeout(detailTimer);fingers.clear();picker.dispose();delete canvas.dataset.picked;partLabel.remove();partStatus.remove();hand.remove();canvas.oncontextmenu=canvas.ondblclick=canvas.onwheel=canvas.onpointerdown=canvas.onpointermove=canvas.onpointerup=canvas.onkeydown=canvas.onlostpointercapture=canvas.onpointercancel=null;marker.remove();canvas.remove();destroy(scene);renderer.renderLists.dispose();}};

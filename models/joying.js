@@ -77,6 +77,8 @@ export function joyingParts(T){
     void:std(0x040506,.95),
     steel:std(0xb9c1c5,.4,.62,{bumpMap:brush,bumpScale:.12}),
     steelEdge:std(0x9aa3a8,.38,.72),
+    receiverShell:std(0xaeb8be,.4,.69,{bumpMap:brush,bumpScale:.08,envMapIntensity:.86}),
+    receiverPlate:std(0xbdc5c8,.33,.72,{bumpMap:brush,bumpScale:.052,envMapIntensity:.91}),
     nickel:std(0xcfd2d5,.22,.92),
     gold:std(0xd8a74a,.27,.95),
     white:std(0xf0ede3,.48),
@@ -142,6 +144,32 @@ export function joyingParts(T){
     const geo=new T.ExtrudeGeometry(s,{depth:depth-.5,bevelEnabled:true,bevelSize:.25,bevelOffset:-.25,bevelThickness:.25,bevelSegments:1,curveSegments:18});
     return mesh(parent,geo,mat,x,y,z-depth+.25,label);
   }
+  // Turned metal and the shadowed liner have separate surfaces. Factory
+  // port centers and their mating planes still come from box().
+  function turned(parent,profile,mat,label,segments=26){
+    const geo=new T.LatheGeometry(profile.map(([r,z])=>new T.Vector2(r,z)),segments);
+    geo.rotateX(PI/2);
+    return mesh(parent,geo,mat,0,0,0,label);
+  }
+  function screwThread(parent,label){
+    // A shallow helical ridge on the solid core takes the place of six
+    // separate round toruses. A thin thread needs only two visible flanks.
+    const steps=112,runs=5.65,points=[],indices=[];
+    for(let i=0;i<=steps;i++){
+      const u=i/steps,a=u*runs*2*PI,z=3.01+u*6.08;
+      const c=Math.cos(a),s=Math.sin(a),rise=Math.min(1,i/4,(steps-i)/4);
+      for(const [r,dz] of [[2.98,-.19],[3.03+.24*rise,0],[2.98,.19]])points.push(r*c,r*s,z+dz);
+      if(i<steps){
+        const p=i*3;
+        indices.push(p,p+3,p+1,p+1,p+3,p+4,p+1,p+4,p+2,p+2,p+4,p+5);
+      }
+    }
+    const geo=new T.BufferGeometry();
+    geo.setAttribute('position',new T.Float32BufferAttribute(points,3));
+    geo.setAttribute('uv',new T.BufferAttribute(new Float32Array((steps+1)*6),2));
+    geo.setIndex(indices);geo.computeVertexNormals();
+    return mesh(parent,geo,M.gold,0,0,0,label);
+  }
   function hex(parent,flat,z0,z1,mat,x=0,y=0,label){return rod(parent,flat/Math.sqrt(3),z0,z1,mat,x,y,label,flat/Math.sqrt(3),6);}
   function decal(parent,w,h,px,paint,x,y,z,label){
     const tex=canvas(Math.round(w*px),Math.round(h*px),paint);
@@ -197,7 +225,12 @@ export function joyingParts(T){
     geo.setAttribute('position',new T.BufferAttribute(pos,3));geo.setAttribute('normal',new T.BufferAttribute(nor,3));geo.setAttribute('uv',new T.BufferAttribute(uv,2));geo.setIndex(idx);
     const m=new T.Mesh(geo,mat);m.frustumCulled=false;m.userData.moves=true;m.castShadow=m.receiveShadow=true;
     if(label){m.name=label;m.userData.pickLabel=label;}
-    const tan=V(),nrm=V(),bin=V(),prev=V(),p=V();
+    const tan=V(),nrm=V(),bin=V(),prev=V(),p=V(),before=V(),after=V(),right=V(1,0,0);
+    const cos=[],sin=[];
+    for(let j=0;j<=sides;j++){
+      const angle=j/sides*PI*2;
+      cos.push(Math.cos(angle));sin.push(Math.sin(angle));
+    }
     // Shadows ask for a bounding sphere when the model is dressed.
     geo.boundingSphere=new T.Sphere(V(),1e4);
     let curve;
@@ -206,12 +239,17 @@ export function joyingParts(T){
       curve=new T.CatmullRomCurve3(points,false,'centripetal');
       nrm.set(0,0,0);
       for(let i=0;i<n;i++){
-        const t=i/seg*upto;curve.getPoint(t,p);curve.getTangent(t,tan);
-        if(i===0){nrm.copy(Math.abs(tan.y)>.9?V(1,0,0):up0);}
+        const t=i/seg*upto;
+        curve.getPoint(t,p);
+        // Same central difference as Curve.getTangent, with reused vectors.
+        curve.getPoint(Math.max(0,t-.0001),before);
+        curve.getPoint(Math.min(1,t+.0001),after);
+        tan.subVectors(after,before).normalize();
+        if(i===0){nrm.copy(Math.abs(tan.y)>.9?right:up0);}
         else nrm.copy(prev);
         nrm.addScaledVector(tan,-nrm.dot(tan)).normalize();prev.copy(nrm);bin.crossVectors(tan,nrm);
         for(let j=0;j<=sides;j++){
-          const a=j/sides*PI*2,c=Math.cos(a),s=Math.sin(a),k=(i*(sides+1)+j)*3;
+          const c=cos[j],s=sin[j],k=(i*(sides+1)+j)*3;
           const x=nrm.x*c+bin.x*s,y=nrm.y*c+bin.y*s,z=nrm.z*c+bin.z*s;
           pos[k]=p.x+x*r;pos[k+1]=p.y+y*r;pos[k+2]=p.z+z*r;nor[k]=x;nor[k+1]=y;nor[k+2]=z;
         }
@@ -372,10 +410,10 @@ export function joyingParts(T){
     [16.5,-19.2,'LIN'],[31.8,-19.2,'RL'],[47,-19.2,'FL'],[69.5,-19.6,'Power'],[-55,14,'WIFI'],[-41.4,14,'BT'],[-28.2,14,'WIFI'],[-14.6,14.4,'4G'],[.2,14,'4G'],[62.6,12.8,'GPS']];
   function box(){
     const g=group(null,'Radio box');
-    const body=slab(g,boxShape(),DEPTH,M.steel,0,.7,'',[],2);body.userData.pickLabel='Radio box';
+    const body=slab(g,boxShape(),DEPTH,M.receiverShell,0,.7,'',[],2);body.userData.pickLabel='Radio box';
     // Fan side: raised field, round grille, plain field beside it.
     const top=group(g,'',0,25,0);top.rotation.x=-PI/2; // local x right, y to the back, z up
-    const field=(w,h,x,y,r)=>{const s=rr(w,h,r,x,y);slab(top,s,.7,M.steel,.6,.3);};
+    const field=(w,h,x,y,r)=>{const s=rr(w,h,r,x,y);slab(top,s,.7,M.receiverPlate,.6,.3);};
     field(52,50,-29,36,5);field(52,50,29,36,5);
     const fan=group(top,'Fan grille on the radio box',-29,36,0);
     ring(fan,19.4,21,.6,M.steelEdge,0,0,1);
@@ -408,6 +446,12 @@ export function joyingParts(T){
     const slider=moving(group(sw,'Tiny white switch',-1.4,0,0));block(slider,3,2.5,3.2,M.white,0,0,1.1,.4);bake(slider);
     // Back face, local x to the right when you look at the back, z out.
     const back=group(g,'',0,0,-DEPTH);back.rotation.y=PI;
+    // Narrow visible lip where the stamped rear plate meets the shell.
+    // Keep the front of this plate below the existing port lettering.
+    slab(back,boxShape(177.2),.18,M.steelEdge,.075,.025,'Radio box',[],1);
+    const rearFace=poly([[-87.5,-24.3],[87.5,-24.3],[87.5,14.2],[70.8,14.2],
+      [60.8,24.3],[-60.8,24.3],[-70.8,14.2],[-87.5,14.2]]);
+    slab(back,rearFace,.105,M.receiverPlate,.115,.018,'Radio box',[],1);
     const sockets={},spot=(key,x,y,z)=>{const o=new T.Object3D();o.position.set(x,y,z);back.add(o);sockets[key]=o;return o;};
     decal(back,176,49,8,(c,w,hh)=>{
       c.fillStyle='#23282d';c.font='600 19px "DM Sans Var",Arial,sans-serif';c.textAlign='center';c.textBaseline='middle';
@@ -415,32 +459,50 @@ export function joyingParts(T){
     },0,0,.14);
     const camera=(key,x,w,label)=>{
       const s=group(back,label,x,5,0);
-      slab(s,rr(w,10.6,.5),6,M.white,4.6,.35,label,[hole(w-2.2,8.2,.3)]);slab(s,rr(w-2,8.4,.3),.4,M.nylon,.6,0,label);
+      slab(s,rr(w+.55,11.15,.6),.55,M.steelEdge,.52,.10,label);
+      slab(s,rr(w,10.6,.5),6,M.white,4.6,.35,label,[hole(w-2.2,8.2,.3)]);
+      slab(s,rr(w-2,8.4,.3),.4,M.nylon,.63,0,label);
       const n=key==='avm'?6:5;for(let i=0;i<n;i++)for(const v of [-1.7,1.7])mesh(s,new T.BoxGeometry(.6,.6,3),M.nickel,(i-(n-1)/2)*2,v,2,label);
       block(s,6,1.4,4,M.white,0,5.6,2.6,.3,label);spot(key,x,5,4.6);
     };
     camera('avm',-76,14.6,'AVM360 socket');camera('ar',-60.6,13,'AR socket');
     // Round radio antenna socket.
     const ant=group(back,'Radio-ANT socket',-74.3,-12.7,0);
-    ring(ant,5,6.8,7,M.nickel,0,0,6.2);rod(ant,5,.1,1.4,M.boot);rod(ant,1.9,1.4,1.7,M.void);spot('antenna',-74.3,-12.7,6.2);
+    turned(ant,[[4.85,.14],[6.4,.14],[6.8,.48],[6.75,5.72],[6.49,6.19],
+      [5.45,6.19],[5.03,5.83],[4.95,1.53],[4.85,.14]],M.nickel);
+    turned(ant,[[1.9,.35],[4.98,.35],[5,1.33],[4.15,2.24],[2.43,2.13],[1.9,1.61],[1.9,.35]],M.boot);
+    rod(ant,1.9,1.4,1.7,M.void);spot('antenna',-74.3,-12.7,6.2);
     // Two USB ports, one above the other.
     const usb=(x,y,key,label)=>{
       const s=group(back,label,x,y,0);
-      slab(s,rr(15,6.6,.6),8,M.nickel,2.2,.25,label,[hole(13.4,5.2,.3)]);slab(s,rr(13.4,5.2,.3),.4,M.void,-1.8,0,label);
-      block(s,11.4,1.9,3.4,M.black,0,1,0,.2,label);if(key)spot(key,x,y,2.2);
+      slab(s,rr(15,6.6,.6),8,M.nickel,2.2,.25,label,[hole(13.4,5.2,.3)]);
+      // The dark liner sits over the solid case mesh, behind the stamped lip.
+      slab(s,rr(13.6,5.4,.3),.2,M.void,.29,0,label);
+      block(s,11.4,1.35,3.4,M.black,0,.94,-.12,.2,label);if(key)spot(key,x,y,2.2);
     };
-    slab(back,rr(16.8,17,.8,-54.3,-11),1.2,M.nickel,1.1,.3,'USB ports');
+    slab(back,rr(16.8,17,.8,-54.3,-11),1.2,M.steelEdge,1.1,.3,'USB ports',
+      [hole(14.2,5.7,.4,-54.3,-7),hole(14.2,5.7,.4,-54.3,-15)]);
     usb(-54.3,-7,'usbTop','USB port');usb(-54.3,-15,'usbLow','USB port');usb(-22,-3,'otg','USB-OTG port');
     const mic=group(back,'MIC socket',-38,-12.4,0);ring(mic,1.9,3.8,3.6,M.black,0,0,3);rod(mic,1.9,.1,.5,M.void);ring(mic,1.8,2.5,3.7,M.nickel,0,0,3.1);spot('mic',-38,-12.4,3.1);
-    const wide=(x,y,label)=>{const s=poly([[-8,3],[8,3],[8,-.6],[5.8,-3],[-5.8,-3],[-8,-.6]]);const k=group(back,label,x,y,0);slab(k,s,2,M.nickel,1.2,.2,label);
-      slab(k,poly([[-7,2.1],[7,2.1],[7,-.3],[5.3,-2.1],[-5.3,-2.1],[-7,-.3]]),.3,M.void,1.36,0,label);block(k,10,1,1,M.black,0,.3,1.2,.2,label);};
+    const wide=(x,y,label)=>{
+      const shell=poly([[-8,3],[8,3],[8,-.6],[5.8,-3],[-5.8,-3],[-8,-.6]]);
+      const mouth=[[-7,2.1],[7,2.1],[7,-.3],[5.3,-2.1],[-5.3,-2.1],[-7,-.3]];
+      const k=group(back,label,x,y,0);
+      slab(k,shell,2,M.nickel,1.2,.2,label,[poly(mouth)]);
+      slab(k,poly(mouth),.19,M.void,.34,0,label);
+      block(k,10,.88,.89,M.black,0,.3,.64,.18,label);
+    };
     wide(-37.7,7.3,'HDMI IN socket');wide(-21.7,-15.7,'HDMI OUT socket');
-    const tc=group(back,'Type-C port',-16,9.7,0);slab(tc,rr(9.4,3.6,1.8),2,M.nickel,1.2,.2,'',[hole(8,2.3,1.1)]);slab(tc,rr(8,2.3,1.1),.3,M.void,-.2,0);block(tc,5.6,.7,1,M.black,0,0,.4,.2);
+    const tc=group(back,'Type-C port',-16,9.7,0);slab(tc,rr(9.4,3.6,1.8),2,M.nickel,1.2,.2,'',[hole(8,2.3,1.1)]);slab(tc,rr(8,2.3,1.1),.22,M.void,.31,0);block(tc,5.6,.7,1,M.black,0,0,.5,.2);
     const op=group(back,'Optical socket',-.4,-11.8,0);block(op,10,10,3.4,M.black,0,0,1.4,.6);slab(op,rr(6.4,6.4,1.2),.3,M.absDark,3.2,0);
     // Colored round sockets.
     const rca=(x,y,mat,key,label)=>{
       const s=group(back,label,x,y,0);
-      rod(s,5.6,.1,1.6,M.nickel,0,0,label);rod(s,4.15,1.6,10.6,M.nickel,0,0,label,4.15);ring(s,1.9,3.6,.7,mat,0,0,11.1,label);rod(s,1.9,10.6,10.72,M.void,0,0,label);
+      turned(s,[[3.6,.1],[5.43,.1],[5.6,.33],[5.6,1.22],[5.36,1.6],
+        [4.16,1.6],[4.16,10.2],[4.05,10.57],[3.81,10.72],[3.5,10.72],[3.6,.1]],M.nickel,label);
+      turned(s,[[1.88,9.25],[3.58,9.25],[3.6,10.8],[3.43,11.1],
+        [2.12,11.1],[1.88,10.82],[1.88,9.25]],mat,label);
+      rod(s,1.87,9.31,9.52,M.void,0,0,label,1.87,16);
       if(key)spot(key,x,y,11);
     };
     rca(16.5,18,M.yellow,'vin','Round yellow socket VIN');rca(31.8,18,M.green,'','Green round socket');rca(47,18,M.black,'','Black round socket');
@@ -449,9 +511,13 @@ export function joyingParts(T){
     // Gold screw sockets along the top edge.
     const gold=(x,y,key,label)=>{
       const s=group(back,label,x,y,0);
-      hex(s,8,.1,2.6,M.gold,0,0,label);rod(s,3.1,2.6,10,M.gold,0,0,label);
-      for(let i=0;i<6;i++){const t=mesh(s,new T.TorusGeometry(3.12,.22,5,20),M.gold,0,0,3.6+i*1.05,label);}
-      ring(s,1.5,2.7,.4,M.white,0,0,10.2,label);rod(s,.6,10,10.4,M.gold,0,0,label,.6,8);
+      hex(s,8,.12,2.6,M.gold,0,0,label);
+      turned(s,[[1.6,2.6],[3.48,2.6],[3.48,2.86],[3.04,3.12],
+        [3.04,9.36],[3.11,9.6],[2.94,10],[2.36,10],[2.2,9.7],[1.6,2.6]],M.gold,label,24);
+      screwThread(s,label);
+      turned(s,[[.69,9.58],[2.39,9.58],[2.44,9.88],[2.27,10.2],[.75,10.2],[.69,9.58]],M.white,label,20);
+      rod(s,.69,9.59,9.76,M.void,0,0,label,.69,10);
+      rod(s,.39,9.76,10.01,M.gold,0,0,label,.39,8);
       spot(key,x,y,10.2);
     };
     gold(-56.6,20.4,'wifi','WIFI socket');gold(-41.4,20.4,'bt','BT socket');gold(-28.2,20.4,'wifi2','WIFI socket 2');gold(-14.6,20.4,'lte','4G socket');gold(.2,20.4,'lte2','4G socket 2');gold(62.6,19.4,'gps','GPS socket');
@@ -545,7 +611,9 @@ export function joyingParts(T){
         const t=i/seg;c.getPoint(t,p);
         const f=t*(points.length-1),k=Math.min(points.length-2,Math.floor(f));
         x.copy(points[k].x||right).lerp(points[k+1].x||right,f-k).normalize().multiplyScalar(W/2);
-        pos.set([p.x-x.x,p.y-x.y,p.z-x.z,p.x+x.x,p.y+x.y,p.z+x.z],i*6);
+        const k6=i*6;
+        pos[k6]=p.x-x.x;pos[k6+1]=p.y-x.y;pos[k6+2]=p.z-x.z;
+        pos[k6+3]=p.x+x.x;pos[k6+4]=p.y+x.y;pos[k6+5]=p.z+x.z;
       }
       geo.attributes.position.needsUpdate=true;geo.computeVertexNormals();geo.computeBoundingBox();
     };

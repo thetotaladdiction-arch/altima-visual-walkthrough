@@ -135,9 +135,9 @@
  "usb": [
   "Check the front USB adapter. Connect it only if both ends match. Test the front ports separately.",
   "Skip this route without an extension. If you have a compatible USB lead, use only a clear path to the glove box. Never force it.",
-  "Plug in the small microphone. Its socket is marked MIC. Wrap tape once around the base of the plug, then clip the microphone near the gauges.",
+  "Find the MIC socket. Confirm the microphone mount and cable route before connecting it. Keep the gauges and air bag areas clear.",
   "Tape bare wire ends and tidy the cables. Nothing may touch the pedals, the shifter, the steering column or the fan. Tie nothing to a yellow or orange plug.",
-  "Set the screen loosely in the opening. It must not fall, and the shifter must move freely. If it wobbles, start two of the four bolts by hand."
+  "Support the screen and receiver. Keep both secure before restoring power. Leave the shifter clear and keep weight off the flat cable."
  ],
  "avm": [
   "Do the battery steps again. Both waits of 3 minutes count here too. Then lay towels over the shifter and the console.",
@@ -323,8 +323,8 @@
  ],
  "tool-bits": [
   "Use plastic tools on all trim. Metal leaves marks. The screwdriver is only for screws.",
-  "Lift an edge with the hooked tool. Then slide the thin flat tool into the gap, close to the clip or lock.",
-  "Move along in small steps. Free one clip, then go to the next. Never pull on the far end of the trim.",
+  "Match the edge to the removal drawing. Use a plastic tool only at a confirmed release point. Stay clear of the glass.",
+  "Check the other end. If the cover resists, stop. Use a light to see what is holding it before lifting.",
   "Lift push pins with the forked tool. Raise the small round center first. Then slide the fork under the pin and lift it straight out.",
   "Choose a Phillips tip that fills the cross. It must not wobble. Push firmly while you turn."
  ],

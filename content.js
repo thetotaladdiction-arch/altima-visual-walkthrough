@@ -1,6 +1,6 @@
 // Written by compose.cjs from the master text. Edit the master, not this file.
 const GUIDE={
- "version": 65,
+ "version": 66,
  "car": "Altima SR · 2025 AWD 2.5 L",
  "jobs": [
   {
@@ -1999,16 +1999,16 @@ const GUIDE={
      "confirm": "compatible lead and clear route"
     },
     {
-     "do": "Plug in the small microphone.",
-     "how": "Its socket is marked MIC. Wrap tape once around the base of the plug, then clip the microphone near the gauges."
+     "do": "Find the MIC socket.",
+     "how": "Confirm the microphone mount and cable route before connecting it. Keep the gauges and air bag areas clear."
     },
     {
      "do": "Tape bare wire ends and tidy the cables.",
      "how": "Nothing may touch the pedals, the shifter, the steering column or the fan. Tie nothing to a yellow or orange plug."
     },
     {
-     "do": "Set the screen loosely in the opening.",
-     "how": "It must not fall, and the shifter must move freely. If it wobbles, start two of the four bolts by hand."
+     "do": "Support the screen and receiver.",
+     "how": "Keep both secure before restoring power. Leave the shifter clear and keep weight off the flat cable."
     }
    ],
    "tip": "The extension shown is optional. Joying does not include one. Test both front ports separately.",
@@ -2030,12 +2030,6 @@ const GUIDE={
      "why": "Pulls a cable end down to the glove box.",
      "lesson": "",
      "when": "While the dash is open · Glove box"
-    },
-    {
-     "name": "Tape",
-     "why": "Keeps the microphone plug off the metal box, or calls can hum.",
-     "lesson": "",
-     "when": "Before you plug it in · Microphone plug"
     }
    ],
    "decision": [
@@ -3831,12 +3825,12 @@ const GUIDE={
      "how": "Metal leaves marks. The screwdriver is only for screws."
     },
     {
-     "do": "Lift an edge with the hooked tool.",
-     "how": "Then slide the thin flat tool into the gap, close to the clip or lock."
+     "do": "Match the edge to the removal drawing.",
+     "how": "Use a plastic tool only at a confirmed release point. Stay clear of the glass."
     },
     {
-     "do": "Move along in small steps.",
-     "how": "Free one clip, then go to the next. Never pull on the far end of the trim."
+     "do": "Check the other end.",
+     "how": "If the cover resists, stop. Use a light to see what is holding it before lifting."
     },
     {
      "do": "Lift push pins with the forked tool.",
@@ -3851,7 +3845,7 @@ const GUIDE={
    "tools": [
     {
      "name": "Hooked and flat plastic tools",
-     "why": "Lift the cover behind the screen.",
+     "why": "Protect the trim at a confirmed release point.",
      "lesson": "",
      "when": "Before you lift trim · Behind the screen"
     },
@@ -4291,9 +4285,9 @@ const GUIDE={
   "label": [
    "label 0 2",
    "label 3 4",
-   "usb 3 3.35",
+   "usb 3 3.31",
    "label 2 3",
-   "usb 4 5"
+   "usb 4 4.57"
   ],
   "activation": [
    "reconnect 1 2",
@@ -4423,7 +4417,7 @@ const GUIDE={
   ],
   "checkdrive": [
    "function 2 3",
-   "function 3 3.4",
+   "function 3.02 3.16",
    "refit 4 5",
    "park 1.9 1.2",
    "rear 1 2"
@@ -4447,7 +4441,7 @@ const GUIDE={
    null,
    null,
    null,
-   null
+   "tool-socket 2.66 2.92 wide"
   ],
   "tool-safegear": [
    null,
@@ -4455,6 +4449,13 @@ const GUIDE={
    "off 3 4",
    "cover 0 .6",
    "screws 4 5"
+  ],
+  "tool-measurekit": [
+   null,
+   null,
+   null,
+   null,
+   "mats 4 5 wide"
   ],
   "tool-holdtools": [
    "fix 0 1",
@@ -4472,3 +4473,6 @@ const GUIDE={
   ]
  }
 };
+
+// Model-only view; the lesson and its narration retain their existing IDs.
+GUIDE.modelViews={park:{3:'mechanical-key 0 5 wide'}};

@@ -2,9 +2,9 @@
 // radio box, its cables, the winged cover, hands, live screen pictures, and
 // cabin parts that have to move (shifter, foot brake, driver's door).
 // Dash units: 1.58 per mm, +x passenger side, +y up, +z towards the seats.
-import {joyingParts,SCREEN_ON_FRAME} from './joying.js?v=65';
-import {makeScreens} from './cabin-screens.js?v=65';
-import {makeHand} from './hand.js?v=65';
+import {joyingParts,SCREEN_ON_FRAME} from './joying.js?v=66';
+import {makeScreens} from './cabin-screens.js?v=66';
+import {makeHand} from './hand.js?v=66';
 export function makeNew(T,r,K){
   const {model,cabin}=r,SC=1.58,PI=Math.PI,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
   const J=joyingParts(T),pages=makeScreens(T).pages;
@@ -175,23 +175,16 @@ export function makeNew(T,r,K){
     }
     const w=k=>{g.visible=k>.01;mat.opacity=k;};w(0);washes.push(w);return w;
   }
-  // A plain work shoe with a trouser leg, toe towards -z, sole at y = 0.
-  function shoe(){
-    const g=new T.Group(),L=440,N=44,M=30,I=(p,s)=>{let i=0;while(i<p.length-2&&s>p[i+1][0])i++;const [a,A]=p[i],[b,B]=p[i+1],t=clamp((s-a)/(b-a)),q=t*t*(3-2*t);return A+(B-A)*q;};
-    const W=[[0,30],[.06,50],[.3,50],[.5,56],[.72,74],[.9,58],[1,16]],H=[[0,96],[.12,138],[.34,132],[.55,92],[.75,66],[.92,50],[1,20]];
-    const mk=(rows,mat)=>{const p=[],ix=[];rows.forEach(r=>r.forEach(q=>p.push(...q)));const m=rows[0].length;for(let j=0;j<rows.length-1;j++)for(let i=0;i<m-1;i++){const a=j*m+i;ix.push(a,a+1,a+m,a+1,a+m+1,a+m);}
-      const e=new T.BufferGeometry();e.setAttribute('position',new T.Float32BufferAttribute(p,3));e.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(p.length/3*2),2));e.setIndex(ix);e.computeVertexNormals();const o=new T.Mesh(e,mat);o.castShadow=o.receiveShadow=true;g.add(o);return o;};
-    const pow=(v,k)=>Math.sign(v)*Math.abs(v)**k,up=new T.MeshStandardMaterial({color:0x3a3f45,roughness:.86,side:T.DoubleSide}),sole=new T.MeshStandardMaterial({color:0xc9c6bd,roughness:.8,side:T.DoubleSide}),cloth=new T.MeshStandardMaterial({color:0x2a3a52,roughness:.95,side:T.DoubleSide});
-    const upper=[],base=[];
-    for(let j=0;j<=N;j++){const s=j/N,w=I(W,s),h=I(H,s),z=-s*L,a=[],b=[];
-      for(let i=0;i<=M;i++){const t=PI*i/M;a.push([w*pow(Math.cos(t),.72),30+(h-30)*pow(Math.sin(t),.8),z]);}
-      const w2=w+5;for(const [x,y] of [[-w2+3,1],[-w2,7],[-w2,30],[-w2+4,34],[0,34],[w2-4,34],[w2,30],[w2,7],[w2-3,1],[0,0],[-w2+3,1]])b.push([x,y+(s>.86?(s-.86)*60:0),z]);
-      upper.push(a);base.push(b);}
-    mk(upper,up);mk(base,sole);
-    // Laces across the instep.
-    for(let i=0;i<5;i++){const s=.40+i*.055,h=I(H,s),l=new T.Mesh(new T.CapsuleGeometry(3.2,54-i*4,4,10),sole);l.rotation.z=PI/2;l.position.set(0,h+1.5,-s*L);g.add(l);}
-    const leg=[];for(let j=0;j<=16;j++){const t=j/16,r0=58+22*t+2.5*Math.sin(j*1.9),c=V(0,104+t*560,-70+t*70),a=[];for(let i=0;i<=26;i++){const q=2*PI*i/26;a.push([c.x+r0*Math.cos(q),c.y+r0*.32*Math.sin(q)*.3,c.z+(r0+8)*Math.sin(q)]);}leg.push(a);}
-    mk(leg,cloth);g.userData.pickLabel='Your foot';return g;
+  // Get a point on the driver-facing pad of the existing brake mesh.
+  function brakeFace(pedal){
+    const positions=pedal.children.filter(o=>o.isMesh).map(o=>o.geometry.getAttribute("position"));
+    let front=-Infinity;
+    for(const p of positions)for(let i=0;i<p.count;i++)front=Math.max(front,p.getZ(i));
+    const bounds=new T.Box3(),point=V();
+    for(const p of positions)for(let i=0;i<p.count;i++){
+      if(p.getZ(i)>=front-10)bounds.expandByPoint(point.fromBufferAttribute(p,i));
+    }
+    return bounds.isEmpty()?null:bounds.getCenter(point);
   }
   // ---- a towel on its own, for parts laid out beside the car
   const table=own('Towel');
@@ -215,6 +208,6 @@ export function makeNew(T,r,K){
     for(const p of parts)p.visible=false;for(const l of LEADS)l.plug.visible=false;for(const h of handList)h.visible=false;for(const w of washes)w(0);
     old.visible=false;ghost(0);show(null);lean.rotation.x=0;
   }
-  return {J,SC,pages,road,shoe,unit,mm,frame,screen,lean,ears,unitPose,ghost,show,area,old,box,boxIn,BOX,boxPose,ribbon,layRibbon,wing,WING,wingPose,LEADS,leads,deepen,
+  return {J,SC,pages,road,brakeFace,unit,mm,frame,screen,lean,ears,unitPose,ghost,show,area,old,box,boxIn,BOX,boxPose,ribbon,layRibbon,wing,WING,wingPose,LEADS,leads,deepen,
     hand,take,faces,wash,table,stage,reset,HOME,TILT,UP,own,mix};
 }

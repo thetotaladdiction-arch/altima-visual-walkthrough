@@ -1,6 +1,6 @@
 // The four in-car lessons with the new unit: trial, function, refit, restore.
 // Same rule as cabin-jobs.js: every pose comes from progress alone.
-import {makeNew} from './cabin-new.js?v=65';
+import {makeNew} from './cabin-new.js?v=66';
 export async function finalLessons(ctx,id){
   const {T,r,K,V,PI,S,L,mix,pulse,clamp,ease,note,coverPose,radioPose,seatBolt,onBolt,undo,plugPose,plugFree,cables,radioPlugs,tags,REST}=ctx;
   const {model,bolts,boltSeats,stock,cap,wrench}=r,N=makeNew(T,r,K);
@@ -105,16 +105,8 @@ export async function finalLessons(ctx,id){
       N.deepen();
       const shift=makeShifter();
       const pedal=N.take(['Brake pedal'],'Foot brake',[-467,-60,-175]);
-      const foot=N.shoe();pedal.add(foot);foot.rotation.x=.87;
-      const redGlow=new T.Mesh(new T.PlaneGeometry(74,74),new T.MeshBasicMaterial({map:K.text(128,128,(c,w,h)=>{const g=c.createRadialGradient(w/2,h/2,2,w/2,h/2,w/2);g.addColorStop(0,'rgba(255,70,50,.85)');g.addColorStop(.35,'rgba(255,50,30,.26)');g.addColorStop(1,'rgba(255,40,20,0)');c.fillStyle=g;c.fillRect(0,0,w,h);}),transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false}));
-      redGlow.visible=false;
-      const signOf=ink=>new T.MeshBasicMaterial({transparent:true,depthTest:false,depthWrite:false,toneMapped:false,map:K.text(256,256,(c,w,h)=>{
-        c.fillStyle='#101317';c.strokeStyle='#59606a';c.lineWidth=5;c.beginPath();c.roundRect(8,8,w-16,h-16,38);c.fill();c.stroke();
-        c.fillStyle=c.strokeStyle=ink;c.lineCap='round';c.lineJoin='round';c.beginPath();c.arc(104,64,21,0,7);c.fill();
-        c.lineWidth=24;c.beginPath();c.moveTo(94,106);c.lineTo(104,164);c.lineTo(162,170);c.lineTo(176,220);c.stroke();
-        c.lineWidth=12;c.beginPath();c.moveTo(70,100);c.lineTo(80,196);c.stroke();c.beginPath();c.arc(176,112,38,0,7);c.fill();})});
-      const signOn=new T.Mesh(new T.PlaneGeometry(46,46),signOf('#ff4334')),signOff=new T.Mesh(signOn.geometry,signOf('#3a3f47'));
-      for(const m of [signOn,signOff]){m.position.set(-565,190,70);m.rotation.x=-.2;m.renderOrder=20;m.raycast=()=>{};m.userData.pickIgnore=true;m.name='Sample of the air bag sign';model.add(m);}
+      const brakeFace=N.brakeFace(pedal),brakePoint=V();
+      // The check shows the cluster without assigning a lamp position.
       const wheelLit=N.wash(['Volume up','Volume down','OK button','Up arrow','Down arrow','Left arrow','Right arrow','Previous track','Next track','Steering wheel Back button','Voice control','Steering wheel Phone button']);
       const pedalLit=N.wash(['Passenger air bag status indicator'],r.factory);
       // Sound rings.
@@ -134,11 +126,11 @@ export async function finalLessons(ctx,id){
       return {keys,update(b,f){
         openDash();K.towel.visible=false;K.tapeSet.forEach((g,i)=>K.layTape(i,0));N.unitPose();N.boxPose();N.layRibbon();N.leads(1);
         for(const s of SPOTS)s.g.visible=false;rear.visible=false;shift(0);pedal.rotation.x=0;
-        r.lamp(true,false);signOn.visible=b===0&&f<.30;signOff.visible=b===0&&f>=.30&&f<.52;foot.visible=b===3;
+        r.lamp(true,false);
         const P=N.pages;
         if(b===0){
           N.show(P.start(),.9*S(.5,.6,f));pedalLit(.0+.9*pulse(.66,.74,2,3,f)*(.75+.25*Math.sin(f*40)));
-          note(f<.30?'Find this red sign in your gauges':'It goes out after 7 seconds',[-565,152,70],pulse(.03,.07,.48,.52,f),0,0);
+          note('Check the instrument cluster',[-565,132,65],pulse(.03,.07,.48,.52,f),32,-81);
           note('Stays on',[0,16,9],pulse(.62,.68,2,3,f),10,62);
         }
         if(b===1){
@@ -154,11 +146,16 @@ export async function finalLessons(ctx,id){
           note('Rear shelf',rear.at,pulse(.55,.58,.72,.755,f),40,-80);note('Wheel buttons',[-840,0,410],S(.82,.88,f),40,-90);
         }
         if(b===3){
-          pedal.rotation.x=.17*S(.04,.12,f);{const q=70*(1-S(0,.04,f));foot.position.set(0,-538+.64*q,342+.77*q);}
-          if(f<.175){K.aim(V(-900,60,900),V(-467,-400,0),1.1);K.beam.visible=false;}
+          pedal.rotation.x=.17*S(.04,.12,f);
+          if(f<.175&&brakeFace){
+            brakePoint.copy(brakeFace);
+            model.worldToLocal(pedal.localToWorld(brakePoint));
+            K.aim(V(-900,60,900),brakePoint,1.26);K.beam.visible=false;
+            note('Brake pedal',brakePoint,pulse(.02,.05,.14,.17,f),20,-74);
+          }
           const inR=S(.26,.34,f)*(1-S(.68,.72,f))+S(.80,.85,f);shift(inR);
           N.show(inR>.9?P.reverse():f<.72?P.home():P.music());
-          note('Hold the foot brake',[-467,-320,-40],pulse(.02,.05,.14,.17,f),20,-96);note(inR>.5?'R':'P',[-48,-226,360],pulse(.2,.24,.38,.42,f),66,-30);
+          note(inR>.5?'R':'P',[-48,-226,360],pulse(.2,.24,.38,.42,f),66,-30);
           note('By itself',[0,330,45],pulse(.44,.5,.62,.67,f),0,-34);note('Music on',[0,330,45],pulse(.73,.75,.79,.81,f),0,-34);note('Backup picture',[0,330,45],S(.88,.93,f),0,-34);
         }
         if(b===4){N.show(P.settings(f>.4));}
@@ -185,9 +182,9 @@ export async function finalLessons(ctx,id){
           note('Still open behind it',[60,120,-110],S(.84,.92,f),0,96);
         }
         if(b===1){
-          N.layRibbon();N.leads(L(.26,.74,f));N.ghost(S(.06,.18,f)*(1-S(.94,1,f)));
+          N.layRibbon();N.leads(1,{only:0});N.ghost(S(.06,.18,f)*(1-S(.94,1,f)));
           K.aim(V(-130,396,10),V(mix(-60,10,S(.1,.9,f)),95,-116),.7*S(.02,.1,f));
-          note('Fan stays free',[-46,100,-122],S(.76,.84,f),20,-90);note('Cables to the sides',[-188,48,-140],S(.8,.88,f),30,96);
+          note('Keep the fan clear',[-46,100,-122],S(.76,.84,f),20,-90);
         }
         if(b===2){
           // Screen unclipped and leaning forward for the lower pair, back up for the upper.
@@ -220,7 +217,7 @@ export async function finalLessons(ctx,id){
     restore:async()=>{
       N.deepen();
       const leftHold=N.hand('edge',-1,N.lean);
-      const {makeBench}=await import('./bench.js?v=65');
+      const {makeBench}=await import('./bench.js?v=66');
       const battery=[makeBench(T,'off'),makeBench(T,'reconnect')];
       for(const b of battery){ctx.dash.root.add(b.root);b.root.visible=false;}
       function clamp3(i,t){for(const b of battery)b.root.visible=false;const b=battery[i];if(t===null)return;b.root.visible=true;b.update(i?'reconnect':'off',t);}

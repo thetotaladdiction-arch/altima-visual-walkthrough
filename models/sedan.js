@@ -34,21 +34,21 @@ export function makeSedan(THREE) {
   // Reference photographs show a very dark neutral body and black mirror caps.
   // The exact paint code is unknown. Keep the base neutral so the studio's
   // clearcoat reflections, not the paint itself, carry any colour.
-  const paint = finish('Graphite metallic', 0x1b1c1f, .49, .235);
-  const crease = finish('Panel gaps', 0x0a1018, .16, .52);
+  const paint = finish('Graphite metallic', 0x191a1b, .49, .235);
+  const crease = finish('Panel gaps', 0x111214, .10, .56);
   const dark = finish('Piano black', 0x11151c, .36, .23);
-  const glass = finish('Smoked glazing', 0x27343f, .43, .15);
+  const glass = finish('Smoked glazing', 0x293136, .43, .15);
   // Machined faces read near-white in every reference photograph.
-  const silver = finish('Machined alloy', 0xe4e7ea, .45, .26);
+  const silver = finish('Machined alloy', 0xdce0e3, .57, .305);
   const chrome = finish('Gunmetal brightwork', 0x687887, .63, .24);
   const black = finish('Wheel wells and trim', 0x0e1218, .03, .76);
-  const rubber = finish('Sidewalls', 0x1b1d22, .03, .71);
-  const red = finish('Tail lenses', 0x88131d, .16, .23);
-  const ruby = finish('Red optical guides', 0xb8262b, .12, .22);
+  const rubber = finish('Sidewalls', 0x191a1c, .015, .77);
+  const red = finish('Tail lenses', 0x831620, .12, .245);
+  const ruby = finish('Red optical guides', 0xa8262b, .10, .27);
   const white = finish('Headlight guides', 0xf4fcff, .16, .19, 0xa5d7ff);
   const amber = finish('Amber reflectors', 0xee8926, .16, .25, 0x5a2900);
-  const smokedAmber = finish('Unlit rear indicators', 0x784319, .16, .28);
-  const amberRibs = finish('Rear indicator lens ribs', 0x9c601f, .16, .31);
+  const smokedAmber = finish('Unlit rear indicators', 0x603a19, .10, .32);
+  const amberRibs = finish('Rear indicator lens ribs', 0x82501f, .10, .35);
   const valance = finish('Molded rear valance', 0x14161a, .08, .44);
   const plate = finish('Plate', 0xd5dae0, .14, .43);
   const {abs, cos, sin, sqrt, PI, max, min} = Math, TAU = PI * 2;
@@ -663,9 +663,11 @@ export function makeSedan(THREE) {
     grid(crease,8,1,(u,v)=>tail(.205+.19*u,.415+.032*v,.022));
     grid(ruby,22,3,(u,v)=>tail(.075+.873*u,.784+.066*v+.034*u,.025+.002*sin(PI*v)));
     path(crease,.0048,16,u=>tail(.216+.192*u,.441+.021*u,.025),4);
-    grid(silver,8,3,(u,v)=>tail(.058+.139*u,.146+.493*v,.024+.003*u));
-    for(let j=0;j<5;j++)grid(plate,1,3,(u,v)=>tail(.069+.023*j+.013*u,.185+.379*v,.03));
-    path(dark,.006,8,u=>tail(.197,.137+.552*u,.029),4);
+    // A tapered clear reverse chamber with molded, mostly vertical facets.
+    const reversePrism=(u,v,d)=>tail(.056+.022*v+(.158-.039*v)*u,.159+.487*v,d);
+    grid(silver,9,4,(u,v)=>reversePrism(u,v,.023+.002*sin(PI*v)));
+    for(let j=0;j<6;j++)grid(plate,1,3,(u,v)=>reversePrism(.11+.125*j+.050*u,.08+.84*v,.0258));
+    path(dark,.0038,8,u=>reversePrism(1,u,.0254),4);
     // Quarter-panel part of the lamp, measured on both side photographs:
     // red from about 0.87 m to 0.98 m at the corner, tapering to a thin
     // tip near z -1.87, with the amber band low at the rear corner.
@@ -706,9 +708,9 @@ export function makeSedan(THREE) {
     pickPart('Trunk lid lower trim');
     // Lid lower edge and the slim, dark lid accent with a reflective rim.
     path(crease,.0048,15,u=>R(s*.47*u,.6+.013*u**8,.003),4);
-    const lidAccent=(u,v,d)=>R(s*.352*u,.640+.004*u**6+.004*v*sqrt(1-u*u),d);
-    grid(chrome,26,4,(u,v)=>lidAccent(u,2*v-1,.003));
-    grid(dark,26,4,(u,v)=>lidAccent(u,.63*(2*v-1),.0038));
+    const lidAccent=(u,v,d)=>R(s*.352*u,.640+.004*u**6+.0031*v*sqrt(1-u*u),d);
+    grid(chrome,26,4,(u,v)=>lidAccent(u,2*v-1,.0026+.0011*sin(PI*v)));
+    grid(dark,26,4,(u,v)=>lidAccent(u,.69*(2*v-1),.004));
     pickPart('Rear bumper reflector');
     // Beveled reflector pocket in each corner of the rear bumper.
     const pocket=(u,v,d)=>R(s*mix(.536+.063*(1-v),.768,u),.347+.133*v+.006*u,d);
@@ -817,7 +819,7 @@ export function makeSedan(THREE) {
     const caliper=(u,v,h)=>wheel((z>0?-1:1)*(1.04+.846*u),.107+v*.067-.013*(2*u-1)**4,h);
     grid(chrome,9,4,(u,v)=>caliper(u,v,.068+.011*sin(v*PI)*sin(u*PI)));
     for(const edge of [0,1])grid(dark,8,1,(u,v)=>caliper(u,edge,.047+.021*v));
-    for(const q of [.18,.57])grid(silver,3,2,(u,v)=>caliper(q+.13*u,.309+.541*v,.08));
+    for(const q of [.18,.57])grid(chrome,3,2,(u,v)=>caliper(q+.13*u,.309+.541*v,.08));
     pickPart(side+'alloy wheel');
     lathe(dark,[[.201,.084],[.222,.102],[.245,.106],[.249,.103]]);
     lathe(black,[[.231,.106],[.238,.109],[.246,.108],[.249,.105]],70);
@@ -844,24 +846,34 @@ export function makeSedan(THREE) {
       // point to the next strip, and two thin black blades cross each window.
       const at=(X,Y,h)=>wheel(angle-s*Math.atan2(X,Y),Math.hypot(X,Y),h);
       const level=.1125, rim=.2368;
-      const ribbon=(mat,pts,w,h,wall)=>{
+      // Recessed castings and rounded machined spoke faces.
+      const faceDepth=(x,y)=>level-.0055*(1-ease((Math.hypot(x,y)-.049)/.182));
+      const ribbon=(mat,pts,w,wall)=>{
         const n=pts.length-1;
         const nrm=pts.map((p,k)=>{
           const a=pts[max(0,k-1)],b=pts[min(n,k+1)],dx=b[0]-a[0],dy=b[1]-a[1],m=Math.hypot(dx,dy);
           return [dy/m,-dx/m];
         });
         const edge=(k,e)=>[pts[k][0]+nrm[k][0]*(e-.5)*w[k],pts[k][1]+nrm[k][1]*(e-.5)*w[k]];
-        grid(mat,n,1,(u,v,k)=>at(...edge(k,v),h));
-        for(const e of [0,1]) grid(black,n,1,(u,v,k)=>at(...edge(k,e),h-wall*v));
+        const bevel=[[0,-.00125],[.17,-.0003],[.83,-.0003],[1,-.00125]];
+        grid(mat,n,bevel.length-1,(u,v,k,j)=>{
+          const [across,drop]=bevel[j];
+          const [x,y]=edge(k,across);
+          return at(x,y,faceDepth(x,y)+drop);
+        });
+        for(const e of [0,1]) grid(black,n,1,(u,v,k)=>{
+          const [x,y]=edge(k,e);
+          return at(x,y,faceDepth(x,y)-.00125-wall*v);
+        });
       };
       const P1=[-.00574,.02843], K=[.171*sin(-.733),.171*cos(-.733)], P2=[rim*sin(-.628),rim*cos(-.628)];
       const strip=Array.from({length:11},(_,k)=>k<=7?lerp(P1,K,.04+.96*k/7):lerp(K,P2,(k-7)/3));
-      ribbon(silver,strip,strip.map((_,k)=>.008+.011*k/10),level,.02);
+      ribbon(silver,strip,strip.map((_,k)=>.008+.011*k/10),.02);
       const arc=[], lip=rim-.0072;
       for(let k=0;k<=14;k++){const t=mix(-.662,.02,k/14);arc.push([lip*sin(t),lip*cos(t)]);}
       const A=arc[14], C=[lip*sin(.12),lip*cos(.12)], T=[.1965*sin(.227),.1965*cos(.227)];
       for(let k=1;k<=6;k++){const t=k/6;arc.push([0,1].map(j=>(1-t)**2*A[j]+2*t*(1-t)*C[j]+t*t*T[j]));}
-      ribbon(silver,arc,arc.map((_,k)=>k<=14?.0144:.0144*(1-(k-14)/6)**.8),level,.02);
+      ribbon(silver,arc,arc.map((_,k)=>k<=14?.0144:.0144*(1-(k-14)/6)**.8),.02);
       // Black body: from the hook back to the centre of the next strip.
       // The casting meets the back of both legs of the machined face.
       const stripAt=r=>{
@@ -874,10 +886,11 @@ export function makeSedan(THREE) {
       const left=profile([[.075,.3],[.1965,.227],[.2085,.19],[.22,.13],[.2296,.06],[.2362,.03]]);
       const body=(u,v,h)=>{
         const r=mix(.075,.2362,u), t=mix(left(r),TAU/5+stripAt(r),v);
-        return at(r*sin(t),r*cos(t),h);
+        const x=r*sin(t),y=r*cos(t);
+        return at(x,y,faceDepth(x,y)-.003+h);
       };
-      grid(dark,12,8,(u,v)=>body(u,v,level-.003));
-      grid(black,12,1,(u,v)=>body(u,0,level-.003-.02*v));
+      grid(dark,12,8,(u,v)=>body(u,v,0));
+      grid(black,12,1,(u,v)=>body(u,0,-.02*v));
       for(const [t0,t1] of [[-.22,-.17],[.1,0]]) {
         const vane=(u,v,h)=>{
           const r=mix(.08,.224,u), t=mix(t0,t1,u)+(2*v-1)*(.0037+.0012*u)/r;

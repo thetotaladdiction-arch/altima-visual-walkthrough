@@ -14,11 +14,11 @@ export function makeBench(T, id) {
         dark=plastic(0x2a2d31), white=plastic(0xe6e7e3), ivory=plastic(0xece6d6),
         teal=plastic(0x078675,.37), mint=plastic(0x6cddbe), orange=plastic(0xe8792b),
         red=plastic(0xc4302a), gun=plastic(0x6e7377,.39,.68),
-        steel=plastic(0xcdcecc,.27,.7), bright=plastic(0xe8e8e5,.22,.62),
-        gold=plastic(0xd9a650,.262,.746), glass=plastic(0x0e1114,.094,.34);
-  const bezel=plastic(0x5b6063,.25,.77), satin=plastic(0xcacac8,.38,.6),
-        zinc=plastic(0xa2a4a3,.42,.66), seam=plastic(0x0f1012,.63),
-        nickel=plastic(0xe2e1d9,.22,.88), brass=plastic(0xc58840,.33,.8);
+        steel=plastic(0xd0d1ce,.29,.91), bright=plastic(0xe2e4e3,.23,.96),
+        gold=plastic(0xd9a650,.262,.746), glass=plastic(0x0e1114,.094,0);
+  const bezel=plastic(0x5b6063,.31,.77), satin=plastic(0xc3c5c4,.43,.86),
+        zinc=plastic(0xa2a4a3,.52,.72), seam=plastic(0x0f1012,.74),
+        nickel=plastic(0xe2e1d9,.27,.91), brass=plastic(0xc58840,.33,.8);
   const charcoal='#1d1f22', sea='#056d5e', frost='#f6faf9';
   const toolCloseup=['tools','tool-socket','tool-torque','tool-bits'].includes(id);
   // Small periodic relief maps, built only for surfaces in this chapter. Mipmaps
@@ -66,7 +66,8 @@ export function makeBench(T, id) {
       used.add(m);
       const kind=id==='avm'?'molded':m.userData.felt?'felt':soft.has(m)?'grip':m.metalness>.6?'turned':'molded';
       // v26: realistic shading shows relief plainly, so molded plastic keeps only a fine texture.
-      const depth=kind==='felt'?.32:kind==='grip'?.093:kind==='molded'?.022:m===bright||m===nickel?.016:.029;
+      const standardDepth=kind==='felt'?.32:kind==='grip'?.081:kind==='molded'?.022:m===bright||m===nickel?.012:.026;
+      const depth=m.userData.reliefScale??standardDepth;
       m.normalMap=relief(kind);
       m.normalScale.set(depth,depth);
       m.userData.nativeFinish=true;
@@ -387,7 +388,7 @@ export function makeBench(T, id) {
     cyl(arm,bright,.052,.029,0,0,.125,40,half);
     sleeve(arm,satin,.044,.035,.007,0,0,.14,half);
   }
-  function ratchet(p,len=1.6) {
+  function ratchet(p,len=1.6,onReverseLever) {
     const arm=group(p); pick(arm,'Ratchet');
     if(toolCloseup) driveHead(arm,1/1.65,-Math.atan(.8));
     else box(arm,satin,.1,.1,.15,0,0,-.165,.012);
@@ -413,6 +414,7 @@ export function makeBench(T, id) {
     for (let i=0;i<5;i++) box(arm,seam,.212,.022,.152,0,gy+.18+i*(gl-.36)/4,0,.008);
     box(arm,red,.205,.06,.145,0,gy+.05,0,.02);
     cyl(arm,satin,.055,.03,0,gy+gl-.1,.072,20,half);
+    onReverseLever?.(lever);
     return arm;
   }
   // Click-type torque wrench on the same axis: head, tube, a main scale with
@@ -437,15 +439,15 @@ export function makeBench(T, id) {
     const sy=.46+len*.38;
     cyl(arm,satin,.108,.62,0,sy+.31,0,40);
     band(arm,.111,.54,(ctx,W,H)=>{
-      ctx.fillStyle='#e9ecee'; ctx.fillRect(W*.16,4,W*.68,H-8);
-      ctx.strokeStyle=ctx.fillStyle='#16191c'; ctx.lineWidth=2.4;
+      // Markings sit on the existing metal scale sleeve.
+      ctx.strokeStyle=ctx.fillStyle='#12181d'; ctx.lineWidth=3;
       ctx.beginPath(); ctx.moveTo(W/2,8); ctx.lineTo(W/2,H-8); ctx.stroke();
       for (let k=0;k<13;k++) {
         const y=14+k*(H-28)/12, l=k%4?7:14;
         ctx.beginPath(); ctx.moveTo(W/2-l,y); ctx.lineTo(W/2,y); ctx.moveTo(W/2,y); ctx.lineTo(W/2+l*.9,y); ctx.stroke();
       }
       if(printUnitMarks){
-        ctx.font='bold 17px Arial, sans-serif'; ctx.textBaseline='middle';
+        ctx.font='bold 18px Arial, sans-serif'; ctx.textBaseline='middle';
         ctx.save(); ctx.translate(W*.3,H/2); ctx.rotate(-half); ctx.textAlign='center'; ctx.fillText('N·m',0,0); ctx.restore();
         ctx.save(); ctx.translate(W*.71,H/2); ctx.rotate(-half); ctx.textAlign='center'; ctx.fillText('in·lb',0,0); ctx.restore();
       }
@@ -756,7 +758,53 @@ export function makeBench(T, id) {
     return rest;
   }
 
-  if (['park','minus','off','reconnect'].includes(id)) {
+  if(id==='mechanical-key'){
+    const fob=pick(group(stage,0,.65,0),'Back of the Intelligent Key');
+    const housing=plastic(0x282a2d,.48,.12),back=plastic(0x17191b,.58,.07),slider=plastic(0x42464a,.63,.09),blank=plastic(0xc6c7c7,.31,.74);
+    function shellOutline(open,s){
+      const q=new T.Shape(),p=(x,y)=>[s*x,s*y];
+      q.moveTo(...p(0,1.05));q.bezierCurveTo(...p(.45,1.05),...p(.67,.76),...p(.67,.22));
+      q.bezierCurveTo(...p(.65,-.24),...p(.55,-.67),...p(.43,-.92));
+      q.quadraticCurveTo(...p(.40,-1),...p(.32,-1));
+      if(open){q.lineTo(...p(.255,-1));q.lineTo(...p(.255,-.77));q.quadraticCurveTo(...p(.255,-.72),...p(.19,-.72));q.lineTo(...p(-.19,-.72));q.quadraticCurveTo(...p(-.255,-.72),...p(-.255,-.77));q.lineTo(...p(-.255,-1));}
+      q.lineTo(...p(-.32,-1));q.quadraticCurveTo(...p(-.40,-1),...p(-.43,-.92));
+      q.bezierCurveTo(...p(-.55,-.67),...p(-.65,-.24),...p(-.67,.22));q.bezierCurveTo(...p(-.67,.76),...p(-.45,1.05),...p(0,1.05));q.closePath();return q;
+    }
+    const shell=(shape,mat,z,d,r)=>mesh(fob,new T.ExtrudeGeometry(shape,{depth:d,bevelThickness:r,bevelSize:r,bevelSegments:3,curveSegments:18}),mat,0,0,z);
+    shell(shellOutline(false,1),housing,-.218,.212,.069);
+    shell(shellOutline(true,.988),back,.037,.114,.049);
+    box(fob,seam,.411,.209,.065,0,-.435,.193,.03);
+    box(fob,seam,.413,.225,.044,0,-.845,.115,.029);
+    const knob=pick(group(fob,-.084,-.435,.229),'Lock knob on the back');
+    box(knob,slider,.219,.135,.056,0,0,0,.021);
+    for(const x of [-.058,-.019,.019,.058])box(knob,slate,.008,.071,.008,x,0,.03,.003);
+    const key=pick(group(stage),'Mechanical key');
+    box(key,blank,.248,.94,.061,0,.432,.113,.023);
+    const bow=new T.Shape();bow.moveTo(-.274,.09);bow.quadraticCurveTo(-.274,.174,-.177,.182);
+    bow.lineTo(.177,.182);bow.quadraticCurveTo(.274,.174,.274,.09);bow.lineTo(.274,-.244);
+    bow.quadraticCurveTo(.274,-.337,.183,-.339);bow.lineTo(-.183,-.339);
+    bow.quadraticCurveTo(-.274,-.337,-.274,-.244);bow.closePath();
+    const ring=new T.Path();ring.absellipse(0,-.212,.151,.065,0,2*pi,true);bow.holes.push(ring);
+    mesh(key,new T.ExtrudeGeometry(bow,{depth:.109,bevelSize:.018,bevelThickness:.018,bevelSegments:3,curveSegments:14}),housing,0,0,.055);
+    box(key,blank,.239,.13,.062,0,.166,.112,.016);
+    const cueArrow=(parent,x,y,z,rz)=>decal(parent,.52,.218,(c,W,H)=>{
+      c.strokeStyle=c.fillStyle='#9af1d8';c.lineWidth=12;c.lineCap='round';
+      c.beginPath();c.moveTo(14,H*.5);c.lineTo(W*.72,H*.5);c.stroke();
+      c.beginPath();c.moveTo(W*.69,H*.19);c.lineTo(W*.91,H*.5);c.lineTo(W*.69,H*.81);c.fill();
+    },x,y,z,0,0,rz);
+    const unlock=cueArrow(fob,0,-.659,.242,0),pull=cueArrow(stage,.55,-.74,.175,-half);
+    const indicate=(arrow,t,a,b,c,d)=>{if(!arrow)return;arrow.material.opacity=soften(t,a,b)*(1-soften(t,c,d));arrow.visible=arrow.material.opacity>.015;};
+    pose=(t,inspect)=>{
+      const slide=soften(t,.15,.35)*(1-soften(t,.77,.87));
+      const out=soften(t,.4,.81);
+      knob.position.x=-.084+.161*slide;
+      key.position.set(0,-.399-1.33*out,0);
+      stage.rotation.z=.075-.13*soften(t,0,1);
+      indicate(unlock,inspect?1:t,.055,.14,.35,.45);indicate(pull,inspect?1:t,.38,.49,.74,.85);
+      if(t<.4)target(0,knob,'Release lock knob',0,0,.04);
+      else target(0,key,'Mechanical key',0,.05,.12);
+    };
+  } else if (['park','minus','off','reconnect'].includes(id)) {
     // Shared engine bay for the battery steps: US 2025 Altima SR 2.5 (L34).
     // True scale in decimetres (1 unit = 10 cm): +x toward the driver fender,
     // +y up, +z toward the front bumper.
@@ -780,18 +828,19 @@ export function makeBench(T, id) {
       new T.MeshPhysicalMaterial({color,roughness,metalness,clearcoat,clearcoatRoughness});
     const paint=coat(0x060709,.3,.22,1,.045), shellPaint=coat(0x0b0c0e,.44,.16,.5,.2);
     const pp=plastic(0x17181a,.74), ppSatin=plastic(0x1f2124,.55), ppGrey=plastic(0x3b3e42,.6),
-          caseBlack=plastic(0x141517,.5), lidBlack=plastic(0x1c1e21,.44), felt=plastic(0x1c1c1e,.97),
-          hook=plastic(0x2c2d30,.92), jacket=plastic(0x0e0f10,.52), loom=plastic(0x121315,.6),
-          seal=plastic(0x0b0c0d,.82), lead=plastic(0x8b8d8a,.6,.42), terminal=plastic(0xaeb0ac,.38,.8),
-          zincBolt=plastic(0xcfd1cd,.28,.86), blackBolt=plastic(0x2a2c2f,.42,.55), clampSteel=plastic(0x222428,.48,.5),
-          capRed=plastic(0xb3121a,.33), ridgeRed=plastic(0xcf2229,.36), sensorBody=plastic(0x2e3135,.48),
+          caseBlack=plastic(0x141517,.68), lidBlack=plastic(0x1c1e21,.57), felt=plastic(0x1c1c1e,.97),
+          hook=plastic(0x2c2d30,.92), jacket=plastic(0x0e0f10,.66), loom=plastic(0x121315,.76),
+          seal=plastic(0x0b0c0d,.82), lead=plastic(0x8b8d8a,.65,.58), terminal=plastic(0xaeb0ac,.54,.81),
+          zincBolt=plastic(0xcfd1cd,.41,.88), blackBolt=plastic(0x2a2c2f,.52,.55), clampSteel=plastic(0x222428,.52,.65),
+          capRed=plastic(0xb3121a,.44), ridgeRed=plastic(0xcf2229,.47), sensorBody=plastic(0x292b2f,.61),
           alu=plastic(0x8e9295,.46,.78), castAlu=plastic(0x6c7074,.62,.6), engine=plastic(0x222427,.62,.25),
           camGrey=plastic(0x2c2e31,.58,.12), milky=plastic(0xd5d1c3,.4), dipYellow=plastic(0xe9b821,.45),
           markGrey=plastic(0xb4b7ba,.5), bootOrange=plastic(0xe0641c,.68), strapYellow=plastic(0xe7bf2c,.58),
           core=plastic(0x3c4043,.56,.55), floor=plastic(0x060607,1), rodBlack=plastic(0x15161a,.36,.5);
     felt.userData.felt=true;
-    // Smooth moulded surfaces. The shared grain reads as leather this close.
-    for(const m of [lidBlack,caseBlack,bootOrange,capRed,sensorBody,milky,paint,shellPaint])m.userData.plain=m.userData.nativeFinish=true;
+    // Fine molded grain reuses the existing normal map. Keep the painted panels and reservoir smooth.
+    for(const m of [lidBlack,caseBlack,capRed,sensorBody])m.userData.reliefScale=.016;
+    for(const m of [bootOrange,milky,paint,shellPaint])m.userData.plain=m.userData.nativeFinish=true;
     const glowMat=(depthTest=true)=>new T.MeshBasicMaterial({color:0x5fe0bd,transparent:true,opacity:0,depthWrite:false,depthTest,toneMapped:false});
     const B=(p,m,w,h,d,x,y,z,r=.03,rx=0,ry=0,rz=0)=>box(p,m,w,h,d,x,y,z,r,rx,ry,rz);
     const lathe=(p,m,pts,n,x,y,z,rx=0,ry=0,rz=0)=>
@@ -1122,11 +1171,10 @@ export function makeBench(T, id) {
         return {center,next:center.clone(),weight:1-soften(u,.08,.95),slack:Math.sin(pi*u)**2};
       });
       span.frustumCulled=false;
-      let last='';
+      let lastX,lastY,lastZ;
       flex.push((dx,dy,dz)=>{
-        const key=[dx,dy,dz].join();
-        if(key===last)return;
-        last=key;
+        if(dx===lastX&&dy===lastY&&dz===lastZ)return;
+        lastX=dx;lastY=dy;lastZ=dz;
         for(const r of rings)r.next.set(r.weight*dx,r.weight*dy-.12*Math.abs(dx)*r.slack,r.weight*dz).add(r.center);
         for(let i=0;i<=n;i++){
           const l=rings[Math.max(0,i-1)],rr=rings[Math.min(n,i+1)],r=rings[i];
@@ -1524,8 +1572,25 @@ export function makeBench(T, id) {
         for(const o of timer.children){
           o.frustumCulled=false;
           o.onBeforeRender=(r,s,camera)=>{
-            const d=6,u=2*d*Math.tan(camera.fov*pi/360)/camera.zoom/Math.max(4.85,7.35/camera.aspect),k=1.045*u*timer.scale.x;
-            hud.makeScale(k,k,k).setPosition(-2.32*u,.17*u,-d);
+            const d = 6;
+            const halfHeight = d * Math.tan(camera.fov * pi / 360) / camera.zoom;
+            const halfWidth = halfHeight * camera.aspect;
+            const unit = 2 * halfHeight / Math.max(4.85, 7.35 / camera.aspect);
+            const k = 1.045 * unit * timer.scale.x;
+            // The 2.62-unit caption is wider than the dial. Allow for its
+            // near-facing projection plus a margin within the full frame.
+            const labelHalfWidth = 1.34 * k;
+            let x = Math.max(-2.32 * unit, -.93 * halfWidth + labelHalfWidth);
+            let y = .17 * unit;
+            const view = camera.view;
+            if (view?.enabled) {
+              // Cancel scene panning. Keep the tile crop during 4K export
+              // so the overlay remains a single dial across tile edges.
+              const tile = camera.userData.exportTile;
+              x += 2 * halfWidth * (view.offsetX - (tile?.x ?? 0)) / view.fullWidth;
+              y -= 2 * halfHeight * (view.offsetY - (tile?.y ?? 0)) / view.fullHeight;
+            }
+            hud.makeScale(k, k, k).setPosition(x, y, -d);
             o.matrixWorld.copy(camera.matrixWorld).multiply(hud).multiply(place.compose(o.position,o.quaternion,o.scale));
           };
         }
@@ -1533,32 +1598,18 @@ export function makeBench(T, id) {
         timer.set=(size,left,turn)=>{
           timer.visible=size>.35;timer.scale.setScalar(Math.max(.001,.94*(.6+.4*size)));
           if(!timer.visible)return;
-          const s=Math.max(0,Math.min(180,Math.ceil(left*36)*5)),key=turn+'/'+s;
+          const key='wait'+turn;
           notes.forEach((n,i)=>{if(n)n.visible=i===turn-1;});
           if(key===shown)return;shown=key;
-          const done=s===0,C=256;
+          const C=256;
           ctx.clearRect(0,0,512,512);
           const bg=ctx.createRadialGradient(C,190,30,C,C,256);bg.addColorStop(0,'#1d252b');bg.addColorStop(1,'#0b0f13');
           ctx.fillStyle=bg;ctx.beginPath();ctx.arc(C,C,254,0,2*pi);ctx.fill();
-          ctx.lineWidth=17;ctx.lineCap='butt';
-          for(let k=0;k<36;k++){
-            const a=-half+(k+.5)*2*pi/36,on=done||k<36*(1-s/180);
-            ctx.strokeStyle=on?'#5fe6c2':'#333d45';
-            ctx.beginPath();ctx.arc(C,C,225,a-.062,a+.062);ctx.stroke();
-          }
-          ctx.textAlign='center';ctx.textBaseline='middle';
-          ctx.fillStyle='#ffd27a';ctx.font='700 47px "DM Sans Var",Arial,sans-serif';ctx.fillText('WAIT 3 MIN',C,136);
-          ctx.fillStyle=done?'#7ff0d0':'#ffffff';ctx.font='700 150px "DM Sans Var",Arial,sans-serif';
-          ctx.fillText(Math.floor(s/60)+':'+String(s%60).padStart(2,'0'),C,262);
-          ctx.fillStyle='#b9c6cc';ctx.font='600 42px "DM Sans Var",Arial,sans-serif';
-          if(done){
-            ctx.strokeStyle='#5fe6c2';ctx.lineWidth=15;ctx.lineCap=ctx.lineJoin='round';
-            ctx.beginPath();ctx.moveTo(C-32,378);ctx.lineTo(C-8,402);ctx.lineTo(C+38,350);ctx.stroke();
-          }else{
-            ctx.fillText(turn+' of 2',C-(s<180?26:0),376);
-            // Fast-forward marks: the picture runs quicker than the wait.
-            if(s<180)for(const x of [44,66]){ctx.beginPath();ctx.moveTo(C+x,360);ctx.lineTo(C+x+20,376);ctx.lineTo(C+x,392);ctx.closePath();ctx.fill();}
-          }
+          ctx.lineWidth=10;ctx.strokeStyle='#ffcb72';ctx.beginPath();ctx.arc(C,C,235,0,2*pi);ctx.stroke();
+          ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#ffcb72';
+          ctx.font='700 52px "DM Sans Var",Arial,sans-serif';ctx.fillText('FULL WAIT',C,142);
+          ctx.font='800 112px "DM Sans Var",Arial,sans-serif';ctx.fillStyle='#fff';ctx.fillText('3 MIN',C,256);
+          ctx.font='600 58px "DM Sans Var",Arial,sans-serif';ctx.fillStyle='#dce3e8';ctx.fillText(turn+' of 2',C,365);
           map.needsUpdate=true;
         };
       }
@@ -2762,7 +2813,7 @@ export function makeBench(T, id) {
       return g;
     };
     if(torque) {
-      // Neutral scale ticks show the tool without suggesting a setting or units.
+      // The setting is a separate guide label so it reads on a narrow phone.
       const holder=group(stage,0,.42,0,0,0,.14);
       const wrench=lay(holder,-2.55,0,0,[1,0,0],[0,-1,0]);
       wrench.scale.setScalar(1.72);
@@ -2771,14 +2822,22 @@ export function makeBench(T, id) {
       socket.scale.setScalar(.9);
       driveSocket(socket,true);
       target(1,wrench,'Wrench scale',.115,1.81,0);
-      target(2,socket,'Drive socket',.41,.46,0);
+      target(2,wrench,'Wrench scale',.115,1.81,0);
       target(3,wrench,'Scale pointer',.12,2.15,0);
+      const setting=group(stage);
+      setting.userData.pickIgnore=true;
+      text(setting,'44 in-lb · 5 N·m',2.54,.43,1.06,-.95,.44,sea);
+      const leader=wire(setting,mint,.012,[[.56,.47,.225],[.66,.16,.32],[.84,-.68,.44]],8);
+      leader.castShadow=false;
       pose=(t,inspect)=>{
         const separation=inspect?sweep(t):1-soften(t,.123,.779);
         const focus=inspect?.566:t;
         socket.position.y=-.176-1.1*separation;
-        stage.rotation.set(.3-.2*soften(focus,.088,.899),-.22+.3*focus,0);
-        stage.position.y=.2;
+        const readScale=!inspect?soften(t,.402,.444)*(1-soften(t,.564,.599)):0;
+        setting.visible=readScale>.15;
+        stage.rotation.set(.3-.2*soften(focus,.088,.899)-.11*readScale,-.22+.3*focus,0);
+        stage.scale.setScalar(1+.14*readScale);
+        stage.position.set(-.08*readScale,.2,0);
       };
     } else {
       // Ratchet, extension and a 10 mm socket on one drive line, with an
@@ -2786,7 +2845,8 @@ export function makeBench(T, id) {
       const line=group(stage,0,0,0,0,0,.24), set=group(line);
       const wrench=lay(set,-2.25,0,0,[0,-1,.8],[1,0,0]);
       wrench.scale.setScalar(1.65);
-      ratchet(wrench,1.5);
+      let reverseLever;
+      ratchet(wrench,1.5,lever=>{reverseLever=lever;});
       const ext=pick(group(set,0,0,0,0,0,-half),'Socket extension'), socket=pick(group(set,0,0,0,0,0,-half),'10 mm socket');
       driveSocket(socket,true);
       squareReceiver(ext,.32,.409,.174);
@@ -2818,6 +2878,8 @@ export function makeBench(T, id) {
       legend.legendMaterial=legend.children[0]?.material;
       target(1,socket,'10 mm socket',.41,.62,0);
       if(id==='tool-socket'){
+        pick(reverseLever,'Ratchet direction lever');
+        target(1,reverseLever,'Ratchet direction lever',0,.12,.022);
         target(2,ext,'Square drive',.157,1.727,0);
         target(3,socket,'Socket joint',.41,.1,0);
       }
@@ -2856,9 +2918,12 @@ export function makeBench(T, id) {
         ext.position.set(-2.06+.41*(1-join),0,0);
         socket.position.set(-.51+.85*(1-join),0,0);
         const focus=inspect?.351:t;
-        stage.rotation.set(.14+.12*focus,inspect?.12:.18-.3*focus,0);
+        const seeLever=socketLesson&&!inspect?soften(t,.20,.237)*(1-soften(t,.361,.399)):0;
+        stage.rotation.set(.14+.12*focus,(inspect?.12:.18-.3*focus)+.96*seeLever,0);
         stage.position.set(id==='tools'?-.05:0,id==='tools'?.05:-.12,-.3);
-        const fade=inspect?1:soften(t,.16,.24)*(1-soften(t,.56,.64))+soften(t,.84,.9);
+        reverseLever.rotation.z=.34-.61*seeLever*soften(t,.262,.335);
+        const legendFade=inspect?1:soften(t,.16,.24)*(1-soften(t,.56,.64))+soften(t,.84,.9);
+        const fade=legendFade*(1-seeLever);
         legend.visible=fade>0;
         if(legend.legendMaterial) legend.legendMaterial.opacity=fade;
         // In the tool lesson the legend follows the socket, away from the bolt.
@@ -3115,7 +3180,7 @@ export function makeBench(T, id) {
   // is inferred from a workbench example.
   function protectiveGear(stage) {
     const glasses=group(stage,0,.693,0,.115); pick(glasses,'Safety glasses');
-    const clear=new T.MeshPhysicalMaterial({color:0xd4e4e8,roughness:.105,transparent:true,opacity:.36,depthWrite:false,clearcoat:.54,side:T.DoubleSide});
+    const clear=new T.MeshPhysicalMaterial({color:0xebeff0,roughness:.11,transparent:true,opacity:.23,depthWrite:false,clearcoat:.54,side:T.DoubleSide});
     const chocks=[];
     for(const s of [-1,1]){
       const lens=group(glasses,s*.874,0,0,0,s*.188);
@@ -3132,7 +3197,7 @@ export function makeBench(T, id) {
       const c=pick(group(stage,1.17*s,-1.468,0),'Wheel chock');
       chocks.push(c);
       profile(c,rubber,[[-.874,0],[.869,0],[.869,1.037],[.532,1.011],[-.043,.478],[-.836,.211]],.847,.044);
-      profile(c,orange,[[-.591,.111],[.708,.111],[.708,.866],[.568,.866],[.04,.366],[-.571,.166]],.033,.011,0,0,.471);
+      profile(c,plastic(0xd18a3e,.67),[[-.591,.111],[.708,.111],[.708,.866],[.568,.866],[.04,.366],[-.571,.166]],.033,.011,0,0,.471);
       for(let i=0;i<6;i++) box(c,seam,.174,.043,.858,-.684+i*.277,-.041,0,.021);
       for(let i=0;i<3;i++){
         const r=.054+i*.028;

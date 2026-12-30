@@ -246,7 +246,7 @@ export function makeDash(THREE,lesson='look',receiverMaker=null,job=false) {
   const cue = () => paint(0xbcc0c8,.31,.45);
   const knobs=cue(), tabs=cue(), climate=cue(), surround=cue();
   const rightKnob=knobs.clone(), rightTab=tabs.clone();
-  const hazard=paint(0x464749), airbag=paint(0x35373c);
+  const hazard=paint(0x38393b,.56,.06), airbag=paint(0x2b2c2d,.34,.08);
   const steel = paint(0x999ea6,.4,.59);
   // Trim panel behind the screen: the same black grained plastic as the dash
   // top around it (owner photo: shoulders and dash top read as one tone).
@@ -536,7 +536,7 @@ export function makeDash(THREE,lesson='look',receiverMaker=null,job=false) {
   const opening=mirror([[223,28,7],[185,-17,12],[157,-30,14]]);
   bezel.holes.push(profile(opening,10));
   // Black centre bezel; the silver comes from the trim lines around it (photos).
-  slab(body,bezel,paint(0x1a1b1f,.4,.12),4,15,4,1.3);
+  slab(body,bezel,paint(0x19191b,.29,.12),4,15,4,1.3);
   for(const side of [-1,1]){
     const trace=(points,z)=>points.map(([x,y])=>[side*x,y,z]);
     lip(body,trace([[410,92],[333,92],[269,92],[261,69],[247,48],[221,24],[180,-22],[156,-31],[0,-32]],4.15),.86,satin);
@@ -548,15 +548,17 @@ export function makeDash(THREE,lesson='look',receiverMaker=null,job=false) {
   identifyPart(vent,"Center air vents");
   slab(vent,opening,cavity,1.65,5,9,0);
   const sliders=[];
-  // Recessed blades with bright bevels and two individual vent levers.
+  // v66: Molded vent louvers with a soft edge reflection.
+  // The adjustable tabs keep their separate satin faces and landmarks.
+  const louver=paint(0x252527,.37,.06);
   for(const side of [-1,1]) {
     partLabel=side<0?'Left center air vent':'Right center air vent';
     for(let i=0;i<3;i++) {
       const end=[211,198,181][i], start=36-i*2;
       const y=19-i*16;
-      const path=[[start*side,y+1.15],[(end+2)*side,y+.8],[(end-3)*side,y-1.7],[start*side,y-1.6]];
-      slab(vent,path,plastic,5,4,1,.24);
-      block(vent,side*(end+start)*.5,y+.6,5.3,end-start,1.1,1.2,satin,0);
+      const section=[[1.9,y+.8,.2],[3.62,y+1.1,.27],[4.82,y+.95,.27],
+        [5.12,y+.27,.39],[4.96,y-.6,.29],[3.69,y-1.37,.22],[1.9,y-1.52,.19]];
+      fin(vent,section,louver,end-start,side*(end+start)*.5,.24,.20);
     }
     for(let j=0;j<7;j++) {
       const x=side*(50+j*20);
@@ -3349,15 +3351,15 @@ function addConsole(T, parent) {
   const paint = (color, roughness, metalness = 0, bumpScale = 0) => new T.MeshStandardMaterial({
     color, roughness, metalness, ...(bumpScale ? {bumpMap: grain, bumpScale:bumpScale*.095} : {})
   });
-  const shell = paint(0x252326, .74, .03, .6);
-  // v27: black leather bolsters and armrest (cabin photos), a little sheen.
-  const rail = paint(0x2c2a2b, .5, .04, .85);
-  const hide = paint(0x323031, .46, .04, .95);
-  const bootSkin = paint(0x403938, .56, 0, .88);
+  const shell = paint(0x252426, .74, .03, .6);
+  // The cabin photos show dark leather with a broad, subdued sheen.
+  const rail = paint(0x2a2929, .57, .03, .85);
+  const hide = paint(0x302e2e, .53, .035, .95);
+  const bootSkin = paint(0x393535, .61, 0, .88);
   bootSkin.userData.recess=true;
   const shade = paint(0x121215, .81);
   const rubber = paint(0x2a2828, .86, 0, 1.2);
-  const gloss = paint(0x19191e, .32, .11);
+  const gloss = paint(0x171718, .245, .11);
   const steel = paint(0xa9a7a1, .38, .42);
   const bright = paint(0xd6d4cf, .29, .47);
   const edge = paint(0x777571, .39, .39);
@@ -3582,8 +3584,9 @@ function addConsole(T, parent) {
   // One continuous rolled rim encloses a low molded divider and two wells.
   partLabel=null;
   skin(wells, 'Outer ring', edge, [bowl(1,1),bowl(.998,6),bowl(.986,10)]);
-  skin(wells, 'Polished cup rim', bright, [bowl(.986,10),bowl(.969,13),bowl(.934,12),bowl(.911,8)]);
-  skin(wells, 'Inner rim', steel, [bowl(.911,8),bowl(.895,5),bowl(.883,0)]);
+  skin(wells, 'Polished cup rim', bright, [bowl(.986,10),bowl(.98,11.7),bowl(.967,13),
+    bowl(.951,13),bowl(.934,12),bowl(.922,10.7),bowl(.911,8)]);
+  skin(wells, 'Inner rim', steel, [bowl(.911,8),bowl(.9,6.6),bowl(.89,3.4),bowl(.883,0)]);
   // Recede along the deck normal. The front lips occlude the two seats
   // differently as the camera tilts. All distances are illustration units.
   const drift = d => .64 * d / (1 + .64 ** 2);
@@ -3593,15 +3596,15 @@ function addConsole(T, parent) {
     m.userData.recess=true;
     return m;
   };
-  const inner = recess(0x424659,.83), graphite = recess(0x131521), liner = recess(0x0d0e17);
-  const lip = recess(0x34394a,.48), shadowRubber = recess(0x1c1f2b);
+  const inner = recess(0x41403e,.77), graphite = recess(0x171717), liner = recess(0x111111);
+  const lip = recess(0x333332,.55), shadowRubber = recess(0x202020);
   inner.vertexColors=true;
   const deepWall=(name,rows,levels)=>{
     const mesh=skin(wells,name,inner,rows);
     const colors=[];
     rows.forEach((row,j)=>row.forEach(([x,y])=>{
-      const a=levels[j]*(.78+.22*Math.cos(x*.021-y*.012));
-      colors.push(.88*a,.95*a,a);
+      const a=levels[j]*(.90+.10*Math.cos(x*.021-y*.012));
+      colors.push(a,a,a);
     }));
     mesh.geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3));
   };
@@ -3609,7 +3612,7 @@ function addConsole(T, parent) {
   deepWall('Rolled throat and tapered inner walls',[
     throat(.883,0),throat(.872,3),throat(.864,8),throat(.86,14),
     throat(.856,22),throat(.845,42),throat(.833,74),throat(.827,86),ledge
-  ],[.26,.87,.54,.34,.24,.16,.082,.058,.052]);
+  ],[.31,.76,.57,.41,.31,.21,.12,.077,.055]);
   const seat=(x,y)=>(s,d)=>{
     const path=ellipse(x,y,71*s,46*s,64).map(([u,v])=>[u+(v-y)*.56,v]);
     return profile(path,{x,y,z:deckZ,moveY:drift(d),offset:-d});
@@ -3626,7 +3629,7 @@ function addConsole(T, parent) {
   }
   // Opposed fingers rise from the connected liner. Sample the actual side
   // curves at each depth, so the shoulders stay seated against the walls.
-  const blade = recess(0x353541,.53);
+  const blade = recess(0x303030,.59);
   const contour = (ring,y,side) => {
     const xs=[];
     ring.forEach(([x,a],i)=>{
@@ -3761,7 +3764,7 @@ function addConsole(T, parent) {
 
   // Cabin design units: X is lateral, Y is image height, and positive Z
   // faces the driver. Each row describes a complete XZ cross-section.
-  const gripLeather=paint(0x333236,.48,.045,.77);
+  const gripLeather=paint(0x302f30,.55,.035,.77);
   const palmCrease=paint(0x222125,.61,.01);
   const satinSilver=paint(0xaab0b3,.33,.42);
   const brightSilver=paint(0xd8ddde,.28,.46);

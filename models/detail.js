@@ -2038,7 +2038,10 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
     // Glass run under the upper frame, the frame itself, and the gloss black sash trim
     // that closes the door's rear edge.
     wire(upper,rubberBlack,.05,[[.125,2.58,.6],[.125,2.62,1.6],[.125,2.67,2.62]],24);
-    box(upper,paint,.3,.2,2.15,.14,2.8,1.55,.08);
+    box(upper,paint,.3,.2,2.31,.14,2.8,1.48,.08);
+    // Join the sloping weatherstrip to the top sash without a daylight gap.
+    wire(upper,rubberBlack,.055,[[.42,2.36,.225],[.385,2.51,.52],[.24,2.57,.68],[.125,2.59,.88]],24);
+    wire(upper,paint,.103,[[.14,2.58,.32],[.14,2.715,.55],[.14,2.774,.75],[.14,2.8,.98]],24);
     side(upper,piano,[[2.58,-.32],[2.84,-.32],[2.84,2.88,.07],[2.58,2.88,.07]],-.02,.22,.012,.04);
     box(upper,rubberBlack,.26,2.3,.12,.125,1.03,-.05,.04);
     // Gloss black outer corner ahead of the glass, and the door frame above it.
@@ -2316,7 +2319,7 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
     const zinc=tone('Zinc plate',0xaeb2ab,.36,.82);
     const armCoat=tone('Black hinge steel',0x2c2f34,.42,.5);
     const deep=tone('Black recess',0x0e0f11,.8,.02);
-    const redDeep=tone('Tail lamp red',0x8a1019,.2,.3,0x2a0004);
+    const redDeep=tone('Tail lamp red',0xb51720,.225,.12,0x470005);
     const satinBlack=tone('Satin black diffuser',0x16171a,.5,.08);
     const linerBoard=grain(tone('Lid liner board',0x34373b,.9),.02,26,true);
     const plateWhite=tone('Blank plate',0xe8ebec,.48,.05);
@@ -2474,7 +2477,82 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
     // Trunk: carpet floor, felt sides with wheel-arch bulges, ribbed sill plate with the
     // striker in its centre pocket (owner's photos), weatherstrip on the opening flange.
     const trunk=markLayer(group(body),'Trunk opening and compartment');
-    box(trunk,greyCarpet,1.12,.03,.88,0,-.415,-.51,.008);
+    // Owner trunk view: pile darkens at the edge of the inset floor,
+    // arch liners curve inward, split seatback behind. No through-body path.
+    const nap=printed(1024,768,(c,w,h)=>{
+      const shade=c.createRadialGradient(.52*w,.67*h,0,.52*w,.6*h,.71*w);
+      shade.addColorStop(0,'#95928f');shade.addColorStop(.48,'#797675');shade.addColorStop(.82,'#514f4f');shade.addColorStop(1,'#2f3033');
+      c.fillStyle=shade;c.fillRect(0,0,w,h);
+      let seed=7283;const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)>>>8)/16777216;
+      const a=c.getImageData(0,0,w,h);
+      for(let k=0;k<a.data.length;k+=4){
+        const fuzz=(rnd()+rnd()+rnd()-1.5)*34;
+        a.data[k]+=fuzz;a.data[k+1]+=fuzz;a.data[k+2]+=fuzz;
+      }
+      c.putImageData(a,0,0);
+      c.lineWidth=4;c.beginPath();c.moveTo(30,726);c.quadraticCurveTo(521,757,994,726);c.lineTo(997,475);
+      c.bezierCurveTo(909,456,904,251,897,13);c.lineTo(121,13);
+      c.bezierCurveTo(111,261,90,453,27,469);c.closePath();c.strokeStyle='#393a3d';c.stroke();
+      c.translate(512,535);c.fillStyle='#121215';c.fillRect(-74,-13,148,26);
+      c.fillStyle='#e7e6e4';c.textAlign='center';c.textBaseline='middle';c.font='italic 900 19px Arial';c.scale(1.6,1);c.fillText('ALTIMA',0,1);
+    });
+    const matPile=new T.MeshStandardMaterial({name:'Altima luggage floor',map:nap,color:0x999595,roughness:.97});
+    box(trunk,blackFelt,1.12,.026,.88,0,-.419,-.51,.008);
+    const floorPile=mesh(trunk,new T.PlaneGeometry(1.12,.88),matPile,0,-.4,-.51);
+    floorPile.rotation.x=-half;
+    box(trunk,blackFelt,1.13,.64,.024,0,-.079,-.952,.01);
+    box(trunk,deep,.003,.6,.003,-.11,-.079,-.939,.001);
+    box(trunk,blackFelt,1.1,.035,.42,0,.244,-.786,.008);
+    // The laminated rear window rises beyond the deck. Keep it behind the hinge sweep.
+    const backGlass=lacquer('Rear glass',0x101920,.135,.13,.94,.075);
+    const glassLine=(u,v,o,dx=0)=>{
+      const x=2*u-1;
+      o.set(x*(.706-.108*v),.29+.325*v+.028*(1-x*x)-.04*v*v+dx+.028*Math.sin(pi*v),-.768-.55*v-.115*x*x);
+      return o;
+    };
+    surface(trunk,backGlass,52,19,(u,v,o)=>glassLine(u,v,o));
+    // Continuous curved roof return and inset perimeter around the rear glass.
+    const cap=(u,v,o)=>{
+      glassLine(u,1,o);
+      o.y+=.078*v-.051*v*v+.011*v*(1-(2*u-1)**2);
+      o.z-=.537*v;
+      o.x*=1+.033*v;
+      return o;
+    };
+    surface(trunk,paint,56,14,cap);
+    for(const edge of [0,1]){
+      const line=[];
+      for(let i=0;i<=26;i++)line.push(glassLine(i/26,edge,new T.Vector3(),.001).toArray());
+      wire(trunk,trimBlack,.004,line,60);
+    }
+    // Tapered shark-fin housing visible on the owner's rear elevation.
+    surface(trunk,paint,32,18,(u,v,o)=>{
+      const a=-2*pi*u,b=.5-.5*Math.cos(pi*v);
+      const z=-1.557+.109*Math.sin(a)*(1-b)+.071*b;
+      o.set(.046*Math.cos(a)*(1-b),.622+.067*b,z);return o;
+    },true);
+    for(const sg of [1,-1]){
+      const side=sg>0?trunk:nearSide;
+      surface(side,paint,18,13,(u,v,o)=>{
+        const a=sg===1?u:1-u;
+        cap(sg===1?1:0,v,o);
+        o.x+=sg*a*.112;o.y+=.008*Math.sin(pi*a)-(.214-.068*v)*a*a;o.z+=.092*a;return o;
+      });
+      const edge=[];
+      for(let i=0;i<=16;i++)edge.push(glassLine(sg===1?1:0,i/16,new T.Vector3(),.001).toArray());
+      wire(side,trimBlack,.0045,edge,36);
+    }
+    for(const sg of [1,-1]){
+      const side=sg>0?trunk:nearSide;
+      surface(side,paint,18,19,(u,v,o)=>{
+        const a=sg===1?u:1-u;
+        glassLine(sg===1?1:0,v,o);
+        o.x+=sg*a*(.19-.078*v);o.y+=.008*Math.sin(pi*a)-(.048+.166*v)*a*a;o.z+=.092*a;return o;
+      });
+    }
+    surface(trunk,paint,42,6,(u,v,o)=>{
+      glassLine(u,0,o);o.z+=(.298+.114*(u*2-1)**2)*(1-v);o.y-=(.046-.009*(2*u-1)**2)*(1-v);return o;
+    });
     box(trunk,blackFelt,1.12,.2,.02,0,-.31,-.068,.006);
     for(const sg of [1,-1]){
       const side=sg>0?trunk:nearSide;
@@ -2484,8 +2562,11 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
     const sill=identifyPart(group(trunk,0,-.205,-.042),'Trunk sill trim');
     box(sill,trimBlack,1.0,.012,.075,0,0,0,.004);
     repeats(sill,trimBlack,boxShape(.004,.004,.06,.0015),Array.from({length:44},(_,i)=>[-.47+i*.0218,.008,0]).filter(([x])=>Math.abs(x)>.05));
-    box(sill,deep,.08,.006,.05,0,.004,0,.003);
-    wire(sill,zinc,.0042,[[-.012,.004,-.012],[-.012,.02,-.01],[0,.026,-.008],[.012,.02,-.01],[.012,.004,-.012]],16);
+    box(sill,deep,.092,.006,.056,0,.004,0,.003);
+    // Rounded striker pocket and fore-aft loop, as seen from the rear.
+    for(const x of [-.048,.048])box(sill,trimBlack,.008,.008,.062,x,.006,0,.003);
+    for(const z of [-.03,.03])box(sill,trimBlack,.097,.008,.008,0,.006,z,.003);
+    wire(sill,zinc,.0042,[[0,.005,-.019],[0,.022,-.014],[0,.025,0],[0,.022,.014],[0,.005,.019]],16);
     const seal=markLayer(group(trunk),'Weatherstrip · never trap the wire');
     const sealPts=[[-.55,-.203,-.09],[0,-.203,-.092],[.55,-.203,-.09],[.585,-.05,-.085],[.595,.18,-.09],[.575,.23,-.30],[.545,.255,-.47],
       [0,.262,-.485],[-.545,.255,-.47],[-.575,.23,-.30],[-.595,.18,-.09],[-.585,-.05,-.085]];

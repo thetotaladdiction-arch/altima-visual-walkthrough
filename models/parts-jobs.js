@@ -1,9 +1,9 @@
 // Lessons with the new parts on the table and at the plugs:
 // layout, kit, computer, mount, main, antenna, usb.
 // Everything follows from progress alone: five equal beats, t = progress * 5.
-import {joyingParts,SCREEN_ON_FRAME,BOX_Z} from './joying.js?v=65';
-import {makeParts} from './cabin-parts.js?v=65';
-import {makeHand} from './hand.js?v=65';
+import {joyingParts,SCREEN_ON_FRAME,BOX_Z} from './joying.js?v=66';
+import {makeParts} from './cabin-parts.js?v=66';
+import {makeHand} from './hand.js?v=66';
 const PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const ease=(a,b,t)=>{const r=clamp((t-a)/(b-a));return r*r*(3-2*r);};
 const mix=(a,b,f)=>a+(b-a)*f;
@@ -369,7 +369,7 @@ export async function makePartsJob(T,id,makeDash){
     const F=u.frame,R=u.ribbon.userData,sw=lamp(u.box,'Tiny white switch'),sws=lamp(u.box.userData.slider);
     const lock=lamp(u.box.userData.latches),plugLamp=lamp(R.boxEnd),slot=lamp(F,'Middle plate of the frame'),socket=lamp(u.screen,'Flat cable socket'),hooks=lamp(u.screen,'Hook on the back of the screen');
     const holdEdges=hands(u.screen,155,-12);
-    const N=[note('Toward the slot: CAN',spot(u.box,-72,-9.6,3),{dx:34,dy:-52}),note('Card slot',spot(u.box,-57.5,-14.4,.4),{dx:38,dy:46}),note('Side lock',spot(u.box,-41,-13,14),{dx:-34,dy:-50}),
+    const N=[note('CAN switch',spot(u.box,-72,-9.6,3),{dx:34,dy:-52}),note('Card slot',spot(u.box,-57.5,-14.4,.4),{dx:38,dy:46}),note('Side lock',spot(u.box,-41,-13,14),{dx:-34,dy:-50}),
       note('Through the slot',spot(F,24,0,-3),{dx:40,dy:-60}),note('Middle of its back',spot(u.screen,20,4,-12),{dx:20,dy:-58})];
     shots=[go.shot,
       {to:2,keys:[[1,[-20,26,0,26,-20,190,260]],[1.3,[-14,14,-56,14,0,58,74]],[2,[-10,12,-56,14,0,54,70]]]},
@@ -382,7 +382,7 @@ export async function makePartsJob(T,id,makeDash){
       stand.visible=b>0;apart.low.visible=b>1;
       if(b===1)u.box.position.set(0,0,0);else u.box.position.set(...APART);u.g.position.y=b===1?25.2:96.6;
       F.visible=b>1;u.ribbon.visible=b>1;u.screen.visible=b===4;F.position.set(0,0,0);
-      const slide=ease(1.5,1.68,t);u.box.userData.slider.position.x=-1.4+2.8*(b>1?1:slide);
+      // Identify the switch; the actual decoder determines its position.
       sw(pulse(t,1.24,1.98,.5));sws(pulse(t,1.24,1.98,.9));N[0](show(t,1.36,1.98));N[1](show(t,1.36,1.7));
       if(b===2){
         const come=ease(2.08,2.32,t),shut=ease(2.34,2.44,t),up=ease(2.46,2.62,t),on=ease(2.52,2.82,t),droop=ease(2.84,2.98,t);
@@ -492,11 +492,13 @@ export async function makePartsJob(T,id,makeDash){
       a.lay({floor:-151,slack:.24});
       const L=[lamp(a.wide,'Label on the white plug'),lamp(a.small,'Label on the white plug'),lamp(a.case,'Label on the small box')],W=[lamp(c.wide),lamp(c.small)];
       const S=[a.wide,a.small].map(p=>spot(p,0,0,17)),rest=[[-62/D,-96/D,74/D,.9,0,0],[66/D,-92/D,78/D,.9,.1,0]];
-      const N=[note('Label',spot(a.wide,0,13,-2),{dx:-34,dy:-50}),note('Wide plug',spot(c.wide,0,10,0),{dx:-40,dy:-54}),note('Small plug',spot(c.small,0,8,0),{dx:44,dy:-54})];
+      const N=[note('Label',spot(a.wide,0,13,-2),{dx:-34,dy:-50}),note('Wide plug example',spot(c.wide,0,10,0),{dx:-40,dy:-54}),note('Small plug example',spot(c.small,0,8,0),{dx:44,dy:-54})];
       return {shot:{to:2,on:'dash',keys:[[0,[-20,36,0,-120,170,560,600]],[.5,[-14,46,0,-205,286,330,350]],[1,[-12,48,0,-205,280,315,340]],[1.14,[-20,34,0,-150,150,330,360]],[1.5,[-16,40,0,-195,180,250,290]],[2,[-14,42,0,-200,192,235,280]]]},
         update(t){
           [c.wide,c.small].forEach((p,i)=>{
-            const f=clamp((t-(1.12+i*.4))/.36);plugIn(p,S[i],rest[i],t<1?0:f,0,34);
+            // v66: keep unverified factory plugs apart.
+            const f=clamp((t-(1.12+i*.4))/.36);
+            plugIn(p,S[i],rest[i],t<1?0:.62*f,0,50);
             const x=i?70:-66;p.userData.lead(fromPocket(x),{via:lip(x,ease(.3,.9,t<1?0:f)).reverse(),slack:.06,fan:22});
           });
           L.forEach(l=>l(pulse(t,.4,.98)));N[0](show(t,.42,.98));W[0](pulse(t,1.06,1.48,.6));W[1](pulse(t,1.5,1.9,.6));N[1](show(t,1.08,1.46));N[2](show(t,1.52,1.88));
@@ -527,32 +529,30 @@ export async function makePartsJob(T,id,makeDash){
     },
     // Glove box, microphone, moving parts, and the screen in the opening.
     usb(){
-      const {r,set,K}=openDash(),lead=J.usbLead('USB cable'),q=lead.userData,mic=J.mic(),m=mic.userData;set.add(mic,lead);
+      const {r,set}=openDash(),lead=J.usbLead('USB cable'),q=lead.userData;set.add(lead);
       const glove=lamp(r.model,['Glove box','Glove box handle']),shift=lamp(r.model,['Gear selector','Gear selector boot','Gear positions']),feet=lamp(r.model,['Brake pedal','Accelerator pedal']),column=lamp(r.model,['Steering column']);
       // The cable ends on the passenger side of the opening. Its way down is
       // for you to find, so none is drawn.
       q.plug.visible=false;put(q.plug,[-40,18,-66,0,PI-.9,0]);put(q.end,[104,21,-14,0,PI/2-.12,0]);q.lay({via:[V(-6,18.6,-44),V(44,18.6,-20)],slack:.2});
-      const ends=lamp([q.end]),head=lamp([m.head]);
-      put(m.plug,[-150,40,-60,0,0,0]);
+      const ends=lamp([q.end]);
       const u=unit();put(u.g,HOME);set.add(u.g);u.joined();u.g.userData.sit=true;u.screen.position.y=RAISE;const hold=hands(u.g,155,RAISE-12),face=lamp([u.screen]);
       // Low behind the frame, out of sight: where the box sits is Joying's answer.
       u.box.position.y=-52;u.joined();u.ribbon.visible=false;
-      const N=[note('Cable end',spot(q.end,0,5,4),{dx:-20,dy:-56}),note('Glove box',spot(r.model,440,-150,-70),{dx:20,dy:54}),note('Edge above the gauges',spot(m.head,0,4,0),{dx:-24,dy:-54}),note('Pedals',spot(r.model,-400,-300,-40),{dx:-10,dy:50}),note('Shifter',spot(r.model,-48,-240,320),{dx:20,dy:-54}),note('Steering column',spot(r.model,-560,40,150),{dx:-20,dy:-56}),
+      const N=[note('Cable end',spot(q.end,0,5,4),{dx:-20,dy:-56}),note('Glove box',spot(r.model,440,-150,-70),{dx:20,dy:54}),note('Pedals',spot(r.model,-400,-300,-40),{dx:-10,dy:50}),note('Shifter',spot(r.model,-48,-240,320),{dx:20,dy:-54}),note('Steering column',spot(r.model,-560,40,150),{dx:-20,dy:-56}),
         note('Shifter stays free',spot(r.model,-48,-250,310),{dx:80,dy:-20}),note('Gap stays open',spot(r.model,-222,128,-36),{dx:-10,dy:-74})];
       return {shots:{glove:{to:2,on:'dash',keys:[[1.5,[8,28,250,-10,-10,560,660]],[1.76,[10,27,270,-40,-20,480,570]],[2,[11,26,274,-44,-20,465,550]]]},
-          mic:{to:3,on:'dash',keys:[[2.56,[-6,20,-500,250,40,420,520]],[2.8,[8,18,-560,290,90,170,230]],[3,[8,18,-560,290,90,160,220]]]},
           move:{to:3.8,on:'dash',keys:[[3.32,[52,17,-330,-170,120,760,820]],[3.8,[48,17,-330,-170,120,720,780]]]},
-          fit:{to:5,on:'dash',keys:[[4,[-30,20,-40,90,120,760,860]],[4.45,[-22,17,0,60,80,720,820]],[4.66,[-24,24,0,20,90,720,800]],[4.86,[-48,40,-150,190,-20,380,440]],[5,[-49,41,-150,190,-20,365,425]]]}},
+          fit:{to:4.58,on:'dash',keys:[[4,[-30,20,-40,90,120,760,860]],[4.45,[-22,17,0,60,80,720,820]],[4.58,[-24,21,0,36,90,735,850]]]}},
         update(t){
-          const mm=t>=2&&t<3;lead.visible=t>=1&&t<2;mic.visible=mm;u.g.visible=t>=4;
+          lead.visible=t>=1&&t<2;u.g.visible=t>=4&&t<4.58;
           ends(pulse(t,1.52,1.98,1));N[0](show(t,1.54,1.98));glove(pulse(t,1.64,1.98,.9));N[1](show(t,1.66,1.98));
-          if(mm){const f=ease(2.62,2.84,t);put(m.head,[mix(-300,-356,f),mix(232,199,f),mix(110,60,f),0,-.06,0]);
-            m.lay({via:[V(-336,193.5,26),V(-318,190,-8),V(-286,175,-34),V(-238,150,-44),V(-196,76,-46)],slack:.1});m.plug.visible=false;}
-          head(pulse(t,2.62,2.98,.6));N[2](show(t,2.76,2.99));
           feet(pulse(t,3.34,3.52,2));shift(pulse(t,3.48,3.66,1)+pulse(t,4.56,4.8,.6));column(pulse(t,3.62,3.8,1.6));
-          N[3](show(t,3.35,3.52));N[4](show(t,3.49,3.66));N[5](show(t,3.63,3.8));
-          if(t>=4){follow(u.g,[[4,[-34,60,250,-.34,-.12,0]],[4.42,HOME],[5,HOME]],t);const off=ease(4.5,4.66,t);hold.position.set(0,-110*off,190*off);hold.visible=off<.98;}
-          face(pulse(t,4.02,4.4,.25));N[6](show(t,4.56,4.8));N[7](show(t,4.8,4.99));
+          N[2](show(t,3.35,3.52));N[3](show(t,3.49,3.66));N[4](show(t,3.63,3.8));
+          if(t>=4&&t<4.58){
+            follow(u.g,[[4,[-34,60,250,-.34,-.12,0]],[4.42,HOME],[4.58,HOME]],t);
+            hold.visible=true;
+          }
+          face(pulse(t,4.02,4.4,.25));N[5](show(t,4.42,4.57));N[6](show(t,4.42,4.57));
         }};
     }
   };
@@ -580,7 +580,9 @@ export async function makePartsJob(T,id,makeDash){
 
   // ---------- 6. Connect the antennas
   jobs.antenna=()=>{
-    const go=car.antenna(),b=backBench(),w=wired(),{a}=w,S=b.S;J.seat(a.power,S.power,7);J.seat(a.yellow,S.vin,.6);
+    const go=car.antenna(),b=backBench(),w=wired(),{a}=w,S=b.S;
+    J.seat(a.power,S.power,7);
+    a.yellow.visible=a.trunks[3].visible=false;
     const ad=J.antennaAdapter(),v=ad.userData,gray=J.carPlugs().gray,gps=J.gps(),wifi=J.smaLead('Wi-Fi antenna');bench.add(ad,gray,gps,wifi);
     put(v.socket,[236,8.2,-40,0,PI-.1]);J.seat(gray,spot(v.socket,0,0,16),1.5);gray.userData.lead({p:V(200,4,-470),d:V(0,0,1)},{floor:0});
     put(gps.userData.puck,[-196,6.6,214,0,.5]);put(wifi.userData.bar,[228,2.7,176,0,1.35]);
@@ -624,20 +626,38 @@ export async function makePartsJob(T,id,makeDash){
   }
   jobs.usb=()=>{
     const go=car.usb(),b=backBench(),S=b.S,usb=J.usbLead('USB cable'),sq=J.squareAdapter(),black=J.carPlugs().black,mic=J.mic(),q=usb.userData,s=sq.userData,m=mic.userData;bench.add(usb,sq,black,mic);
-    const w=wired();J.seat(w.a.power,S.power,7);J.seat(w.a.yellow,S.vin,.6);w.lay({slack:.42});
+    const w=wired();J.seat(w.a.power,S.power,7);
+    w.a.yellow.visible=w.a.trunks[3].visible=false;
+    w.lay({slack:.42});
+    // Separate padded supports only. This bench cutaway asserts no dash fit.
+    const supported=J.group(root,'Separate padded supports before power');
+    supported.scale.copy(bench.scale);
+    cloth(1150,1000,0,20,'Support surface',supported);
+    const previewScreen=J.screen(),previewBox=J.box();
+    const cradle=pad(302,22.5,72,'Screen edge support');
+    const backrest=pad(263,111,58,'Padded display backrest');
+    const platform=pad(215,18,132,'Padded receiver support');
+    supported.add(cradle,backrest,platform,previewScreen,previewBox);
+    put(cradle,[-71,0,57]);put(backrest,[-71,0,11]);
+    put(previewScreen,[-71,116.5,45,-.18]);
+    put(platform,[150,0,-105]);put(previewBox,[150,43,-57,0,-.15]);
+    const screenSupport=note('Padded screen support',spot(cradle,0,24,34),{dx:-20,dy:73});
+    const boxSupport=note('Receiver rests separately',spot(platform,8,15,53),{dx:16,dy:-59});
+
     put(s.socket,[232,9.4,64,0,PI-.05]);const into=spot(s.socket,0,0,18);
     // A thin loose wire with a bare copper end.
     const wire=J.cable(1.05,J.std(0xe4e1d8,.5),'Thin loose wire');bench.add(wire);wire.userData.run([V(350,1.4,330),V(268,1.4,268),V(222,3.4,247),V(200,6.2,245),V(186,6.4,245),V(166,6.4,245)]);
     const bare=J.group(bench,'Bare end of the wire');put(bare,[166,6.4,245]);for(let i=0;i<7;i++){const a=i/6*PI*2,c=i===6?0:.52;const g=new T.CylinderGeometry(.24,.24,9-i%3*.7,8);g.rotateZ(PI/2);J.mesh(bare,g,J.std(0xc67a45,.32,.85),-4.2+i%3*.35,Math.cos(a)*c,Math.sin(a)*c,'Bare end of the wire');}
     const tape=tapeTurn(bench,163,6.4,245);
     const port=lamp(b.box,'USB port'),cab=lamp([q.plug]),shell=lamp([s.socket]),plug=lamp([black]),ms=lamp(b.box,'MIC socket'),mp=lamp([m.plug]),fan=lamp(b.box,'Fan grille on the radio box');
-    const N=[note('USB',spot(b.box,54.3,-7,-108),{dx:34,dy:-70}),note('To the glove box',spot(q.end,0,5,0),{dx:-6,dy:-46}),note('Black plug from the car',spot(black,0,8,0),{dx:-40,dy:-52}),note('Square adapter',spot(s.socket,0,10,6),{dx:-46,dy:58}),note('MIC',spot(b.box,38,-12.4,-109),{dx:-56,dy:64}),note('One turn of tape',spot(m.plug,0,4,-2),{dx:-84,dy:-24}),note('Fan stays clear',spot(b.box,-29,26,-36),{dx:-10,dy:-56}),note('Bare end',spot(bare,-4,1,0),{dx:-20,dy:-54})];
+    const N=[note('USB',spot(b.box,54.3,-7,-108),{dx:34,dy:-70}),note('To the glove box',spot(q.end,0,5,0),{dx:-6,dy:-46}),note('Black plug from the car',spot(black,0,8,0),{dx:-40,dy:-52}),note('Square adapter',spot(s.socket,0,10,6),{dx:-46,dy:58}),note('MIC',spot(b.box,38,-12.4,-109),{dx:-56,dy:64}),note('Optional mic lead',spot(m.plug,0,4,-2),{dx:-84,dy:-24}),note('Fan stays clear',spot(b.box,-29,26,-36),{dx:-10,dy:-56}),note('Bare end',spot(bare,-4,1,0),{dx:-20,dy:-54})];
     const UP=[72,4.6,156,0,PI+.2],SP=[124,4.6,150,0,PI-.25],MP=[24,4.4,148,0,PI-.2];
     shots=[{to:1,keys:[[0,[14,42,200,30,40,260,300]],[.32,[10,44,232,20,30,180,220]],[.5,[14,44,150,90,40,280,320]],[.76,[18,47,56,170,4,156,200]],[1,[20,47,56,172,2,142,186]]]},
       {to:1.5,keys:[[1,[10,44,60,100,60,290,330]],[1.28,[18,47,56,170,4,156,200]],[1.5,[20,44,120,120,40,300,350]]]},go.shots.glove,
-      {to:2.56,keys:[[2,[8,44,34,140,30,210,255]],[2.3,[12,47,38,172,-4,116,152]],[2.56,[14,47,38,173,-6,106,140]]]},go.shots.mic,
+      {to:3,keys:[[2,[8,44,34,140,30,210,255]],[2.35,[12,47,38,166,18,155,195]],[3,[14,47,38,166,15,145,185]]]},
       {to:3.32,keys:[[3,[-16,40,176,4,246,84,112]],[3.32,[-10,42,168,5,245,58,78]]]},
-      go.shots.move,{to:4,keys:[[3.8,[16,24,-8,90,30,250,310]],[4,[14,24,-8,90,30,240,300]]]},go.shots.fit];
+      go.shots.move,{to:4,keys:[[3.8,[16,24,-8,90,30,250,310]],[4,[14,24,-8,90,30,240,300]]]},go.shots.fit,
+      {to:5,keys:[[4.58,[15,28,15,60,-5,396,630]],[5,[8,31,15,60,-8,366,602]]]}];
     return {update(t){
       go.update(t);
       const click=clamp((t-.08)/.34);plugIn(black,into,[256,7,-44,0,-.12],click,3,30);black.userData.lead({p:V(220,4,-470),d:V(0,0,1)},{floor:0});
@@ -645,11 +665,18 @@ export async function makePartsJob(T,id,makeDash){
       plugIn(q.plug,S.usbLow,UP,(t-1.06)/.26,1.5,34);
       // The free end leads off to the passenger side.
       const side=ease(1.3,1.48,t);put(q.end,[mix(48,262,side),5.2+10*Math.sin(PI*side),mix(214,150,side),0,mix(.2,1.35,side)]);q.lay({floor:0});
-      plugIn(m.plug,S.mic,MP,(t-2.08)/.38,.5,28);put(m.head,[24,11,216,0,-.5]);m.lay({floor:0});
-      usb.visible=t>=1;mic.visible=t>=2;wire.visible=bare.visible=t>=3;tape(ease(3.08,3.27,t)).visible=t>=3.03;
+      plugIn(m.plug,S.mic,MP,.62*clamp((t-2.08)/.45),.5,41);
+      put(m.head,[24,11,216,0,-.5]);m.lay({floor:0});
+      const checkSupports=t>=4.58;
+      supported.visible=checkSupports; if(checkSupports)bench.visible=false;
+      b.g.visible=w.h.visible=w.car.wide.visible=w.car.small.visible=sq.visible=black.visible=!checkSupports;
+      usb.visible=t>=1&&!checkSupports;mic.visible=t>=2&&!checkSupports;
+      wire.visible=bare.visible=t>=3&&!checkSupports;
+      tape(ease(3.08,3.27,t)).visible=t>=3.03&&!checkSupports;
+      screenSupport(show(t,4.64,4.99));boxSupport(show(t,4.7,4.99));
       plug(pulse(t,.04,.4,.6));shell(pulse(t,.04,.46,.6));N[2](show(t,.06,.42));N[3](show(t,.1,.46));
       port(pulse(t,.5,.98,.5)+pulse(t,1.04,1.4,.5));cab(pulse(t,1.04,1.3,.6));N[0](show(t,.54,.98)+show(t,1.06,1.34));N[1](show(t,1.36,1.5));
-      ms(pulse(t,2.05,2.54,.7));mp(pulse(t,2.05,2.4,.6));N[4](show(t,2.06,2.54));N[5](show(t,2.1,2.42));
+      ms(pulse(t,2.05,2.97,.7));mp(pulse(t,2.05,2.78,.6));N[4](show(t,2.06,2.97));N[5](show(t,2.18,2.78));
       N[7](show(t,3.01,3.14));fan(pulse(t,3.8,3.99));N[6](show(t,3.8,3.99));
     }};
   };

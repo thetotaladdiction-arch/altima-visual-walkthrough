@@ -5,7 +5,7 @@
    8 shared pieces  9 home  10 job  11 player  12 sheet  13 buy  14 finish  15 more pages  16 start */
 
 /* ================= 1. HELPERS ================= */
-const V='?v=65';
+const V='?v=66';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
 const beside=matchMedia('(orientation:landscape) and (max-height:560px),(min-width:900px) and (min-height:561px)'); // words beside the picture
@@ -73,7 +73,7 @@ function timesOf(id){
 /* which scene shows a line: GUIDE.views[lesson][line] is "scene from to" in fifths of that scene, also backwards. A fourth word keeps the whole view instead of moving in on a part */
 const VIEWS=GUIDE.views||{};
 function shot(id,i,w=0){
- const v=VIEWS[id]?.[i],[scene,a,b,far]=v?v.split(' '):[id,i,i+1],u=clamp(+a+(b-a)*w,0,5),k=Math.min(4,Math.floor(u+1e-6)),c=SCENE[scene]||timesOf(scene);
+ const v=GUIDE.modelViews?.[id]?.[i]||VIEWS[id]?.[i],[scene,a,b,far]=v?v.split(' '):[id,i,i+1],u=clamp(+a+(b-a)*w,0,5),k=Math.min(4,Math.floor(u+1e-6)),c=SCENE[scene]||timesOf(LESSON[scene]?scene:id);
  return {id:scene,wide:!!far,k:Math.min(4,Math.floor(Math.min(+a,+b)+.001)),p:u/5,t:c[k]+(u-k)*(c[k+1]-c[k])};
 }
 const linesOf=step=>{
@@ -81,7 +81,7 @@ const linesOf=step=>{
  const lines=parts.flatMap(p=>p.lesson.lines.slice(0,5).map((x,i)=>({...x,part:p,i,n:n++,from:p.start+p.cut[i],to:p.start+p.cut[i+1]})));
  return {parts,lines,total:at};
 };
-const poster=id=>`posters/${beside.matches?"w":"p"}/${id}.webp${V}`,thumb=id=>`posters/t/${id}.webp${V}`;
+const poster=view=>{const id=view==='mechanical-key'?'park':view;return `posters/${beside.matches?"w":"p"}/${id}.webp${V}`;};const thumb=id=>`posters/t/${id}.webp${V}`;
 const picture=(id,cls='',lazy=true)=>`<img class="${cls}" src="${thumb(id)}" alt="" width="288" height="192"${lazy?' loading="lazy"':''} data-old="posters/${id}.jpg${V}">`;
 document.addEventListener('error',e=>{const o=e.target?.dataset?.old;if(o){e.target.removeAttribute('data-old');e.target.src=o}},true); // no small picture yet: use the large one
 
@@ -259,7 +259,7 @@ addEventListener('pointerup',voice.unlock,{once:true,capture:true});
    One model is alive at a time. studio.js owns the gestures: one finger turns, pinch or wheel zooms,
    two fingers move and twist. A still picture stands in while the model loads, or when 3D is missing. */
 let engine=null;
-const getEngine=()=>engine||=import('./studio.js'+V+'&motion=2').catch(e=>{engine=null;throw e});
+const getEngine=()=>engine||=import('./studio.js'+V).catch(e=>{engine=null;throw e});
 const viewHtml=(cls,inner='')=>`<div class="view studio ${cls}"><img class="poster" alt="" draggable="false"><div class="model-render"></div>${inner}<p class="part" hidden></p></div>`;
 /* The models name their parts for builders. The guide calls them by the words of its steps. */
 const PLAIN=[
@@ -349,7 +349,7 @@ function partHtml(raw){
 }
 function live3d(view,{onLive=()=>{},onFlat=()=>{},fits=()=>true}={}){
  const host=$('.model-render',view),img=$('.poster',view),tag=$('.part',view);
- let serial=0,model=null,retiring=null,canvas=null,done=()=>{},wait=Promise.resolve();
+ let serial=0,model=null,retiring=null,retireAt=0,canvas=null,done=()=>{},wait=Promise.resolve();
  function name(){
   let lit=canvas?.dataset.focusPart||'';
   if(lit&&!fits(lit)){model.focusCue(null);delete canvas.dataset.focusPart;lit=''}
@@ -375,22 +375,25 @@ function live3d(view,{onLive=()=>{},onFlat=()=>{},fits=()=>true}={}){
  }
  function drop(){
   const previous=model||retiring;
-  retiring=null;detach();previous?.dispose();
+  retiring=null;retireAt=0;detach();previous?.dispose();
  }
  async function open(id,first){
   const mine=++serial;done();wait=new Promise(r=>done=r);
   img.dataset.old=`posters/${id}.jpg${V}`;img.src=poster(id);view.classList.remove('flat');
   if(model){
-   const lit=view.classList.contains('lit');
-   // The old canvas can fade out, but playback and controls now target the new scene.
-   retiring=model;detach();view.classList.remove('lit');
-   if(lit&&!calm.matches)await sleep(210);
-   if(mine!==serial)return;
+   const fade=view.classList.contains('lit')&&!calm.matches?210:0;
+   retiring=model;retireAt=performance.now()+fade;detach();view.classList.remove('lit');
   }
-  if(retiring)drop();
+  // Fetch the chosen scene's modules during the existing fade. Release the
+  // shared renderer before the incoming scene creates or attaches anything.
+  const release=async()=>{
+   const remaining=retireAt-performance.now();
+   if(retiring&&remaining>0)await sleep(remaining);
+   if(mine===serial&&retiring)drop();
+  };
   try{
    const lib=await getEngine();if(mine!==serial)return;
-   const m=await lib.buildModel(host,id,()=>mine===serial);
+   const m=await lib.buildModel(host,id,()=>mine===serial,release);
    if(mine!==serial){m?.dispose();return}
    if(!m)throw Error('no model');
    model=m;canvas=$('canvas',host);delete canvas.dataset.focusPart;delete canvas.dataset.picked; // the engine keeps one canvas for all scenes, with the last scene's names on it
@@ -400,7 +403,7 @@ function live3d(view,{onLive=()=>{},onFlat=()=>{},fits=()=>true}={}){
    first?.(m);onLive(m);view.classList.add('lit');name();
   }catch(e){
    if(mine!==serial)return;
-   console.warn('3D view: '+e.message);if(model)drop();view.classList.add('flat');onFlat();
+   console.warn('3D view: '+e.message);if(model||retiring)drop();view.classList.add('flat');onFlat();
   }
   done();
  }
@@ -636,6 +639,9 @@ function playPage(r,place){
   let x=n<0?0:n;while(x<last&&t>=lines[x+1].from-.0005)x++;while(x>0&&t<lines[x].from-.0005)x--;
   if(mode==='line'&&playing)x=n;
   setLine(x,quick);
+  // Scene framing can read layout. Submit the picture before styling the
+  // independent clock and progress controls so they can batch in this frame.
+  draw();
   const f=t/total,s=Math.floor(t+.02);
   sewed.style.clipPath=`inset(0 ${100-100*f}% 0 0)`;run.style.setProperty('--f',f);knob.style.setProperty('--p',f*100);
   if(s!==lastSecond){lastSecond=s;clock.textContent=mmss(t);range.setAttribute('aria-valuetext',`${spoken(t)} of ${spoken(total)}, instruction ${n+1}`)}
@@ -643,7 +649,6 @@ function playPage(r,place){
    const thumb=Math.min(+range.max,Math.round(t*10)/10);
    if(range.valueAsNumber!==thumb)range.valueAsNumber=thumb;
   }
-  draw();
  }
  function buttons(){
   knob.classList.toggle('on',playing);knob.classList.toggle('busy',!!mode&&!playing);el.classList.toggle('playing',playing);

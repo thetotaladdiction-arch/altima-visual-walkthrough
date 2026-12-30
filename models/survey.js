@@ -12,6 +12,42 @@ const layout=[90,78,0,.16,0,6.38,10.98];
 const frontMat=[90,84,0,.14,3.36,5.61,3.48];
 const notebook=[68,21,1.59,1.101,.66,1.93,2.51];
 const journal=[68,21,1.73,1.128,.307,1.43,1.51];
+// Ground color stays fixed in world space. A small mipmapped tile replaces
+// per-pixel procedural noise; the scene owns and disposes the texture.
+let concretePixels;
+const concreteSize=128;
+function concreteTexture(T){
+  if(!concretePixels){
+    const pixels=new Uint8Array(concreteSize*concreteSize*4);
+    function grain(x,y,seed){
+      const v=Math.imul(x+seed,374761393)+Math.imul(y+seed,668265263);
+      const bits=Math.imul(v^(v>>>13),1274126177);
+      return ((bits^(bits>>>16))>>>0)/4294967296;
+    }
+    function tileNoise(u,v,nx,ny,seed){
+      const x=u*nx,y=v*ny,i=Math.floor(x),j=Math.floor(y);
+      const fx=x-i,fy=y-j;
+      const ax=fx*fx*(3-2*fx),ay=fy*fy*(3-2*fy);
+      const left=grain(i,j,seed)*(1-ay)+grain(i,(j+1)%ny,seed)*ay;
+      const right=grain((i+1)%nx,j,seed)*(1-ay)+grain((i+1)%nx,(j+1)%ny,seed)*ay;
+      return left*(1-ax)+right*ax;
+    }
+    for(let y=0;y<concreteSize;y++)for(let x=0;x<concreteSize;x++){
+      const u=x/concreteSize,v=y/concreteSize,o=(y*concreteSize+x)*4;
+      pixels[o]=255*(.65*tileNoise(u,v,4,4,11)+.35*tileNoise(u,v,11,11,23));
+      pixels[o+1]=255*(.72*tileNoise(u,v,34,34,41)+.28*grain(x,y,53));
+      pixels[o+2]=255*tileNoise(u,v,12,3,37);
+      pixels[o+3]=255;
+    }
+    concretePixels=pixels;
+  }
+  const tex=new T.DataTexture(concretePixels,concreteSize,concreteSize,T.RGBAFormat);
+  tex.wrapS=tex.wrapT=T.RepeatWrapping;
+  tex.minFilter=T.LinearMipmapLinearFilter;tex.magFilter=T.LinearFilter;
+  tex.generateMipmaps=true;tex.needsUpdate=true;
+  return tex;
+}
+
 const shots={
   plan:[
     [0,...overview],[5.17,58,36,0,.52,0,5.27,7.12],
@@ -81,7 +117,7 @@ export function makeSurvey(T,root,id) {
   const steel=material(0x69757e,.28,.78),brass=material(0xce9c5b,.3,.61);
   // True-colour ground set. Cloth, tape and blade take the studio light; the
   // print, chalk and lettering keep their exact colours at every exposure.
-  const cloth=material(0xf3f4f1,.94,0),hem=material(0xc9ccc8,.9,0),maskTape=material(0xe8dcc1,.82,0);
+  const cloth=material(0xf0f0e9,.96,0),hem=material(0xc2c1b9,.87,0),maskTape=material(0xe8dcc1,.82,0);
   const printedCloth=material(0x171919,.89,0),microfibre=material(0x4a86c6,.95,0);
   const blade=material(0xf6c41c,.4,.22),blueTape=material(0x3a83dc,.55,.04);
   const black=flat(0x0a0b0c),paper=flat(0xf4f6f6),slate=flat(0x15191c),caution=flat(0xf3a43b);
@@ -89,7 +125,7 @@ export function makeSurvey(T,root,id) {
   const cube=new T.BoxGeometry(),disk=new T.CylinderGeometry(1,1,1,32),dome=new T.SphereGeometry(1,24,12);
   // Materials follow each piece through motion. Suppress subpixel texture
   // before it aliases on mobile and keep the printed markings separate.
-  function surfaceGrain(mat,frequency,amount,crossGrain){
+  function surfaceGrain(mat,frequency,amount,crossGrain,weave=false){
     mat.onBeforeCompile=shader=>{
       shader.vertexShader='varying vec3 vSurveyFinish;\n'+shader.vertexShader.replace('#include <begin_vertex>',
         `#include <begin_vertex>
@@ -101,11 +137,13 @@ export function makeSurvey(T,root,id) {
  vec2 surveyFilter=fwidth(surveyUV);
  float surveyDetail=(sin(surveyUV.x)*sin(surveyUV.y)+.45*sin(dot(surveyUV,vec2(1.83,2.17))))
    *(1.-smoothstep(.55,2.8,max(surveyFilter.x,surveyFilter.y)));
- diffuseColor.rgb*=1.+${amount.toFixed(3)}*surveyDetail;`);
+ diffuseColor.rgb*=1.+${amount.toFixed(3)}*surveyDetail${weave?
+   "+.052*sin(vSurveyFinish.x*43.1+1.9*sin(vSurveyFinish.z*8.2))*sin(vSurveyFinish.z*31.3)" : ""};`);
     };
-    mat.customProgramCacheKey=()=>`survey-finish-${frequency}-${amount}-${crossGrain}`;
+    mat.customProgramCacheKey=()=>`survey-finish-${frequency}-${amount}-${crossGrain}-${weave}`;
   }
-  for(const m of [cloth,hem,printedCloth,microfibre])surfaceGrain(m,1940,.105,1.16);
+  for(const m of [cloth,hem,printedCloth])surfaceGrain(m,1740,.138,1.16,true);
+  surfaceGrain(microfibre,1450,.115,1.22,true);
   for(const m of [rubber,navy,amber,jade])surfaceGrain(m,3120,.045,.91);
   for(const m of [silver,steel,blade])surfaceGrain(m,1820,.056,.11);
   for(const m of [ivory,maskTape,blueTape])surfaceGrain(m,1570,.069,1.65);
@@ -206,6 +244,31 @@ export function makeSurvey(T,root,id) {
     const o=mesh(p,contactPlane,contactMaterial,x,y,z);
     o.name='Close contact shadow';o.rotation.set(-half,0,yaw,'YXZ');o.scale.set(w,d,1);o.renderOrder=-1;
     return o;
+  }
+  function clothContact(holder,width){
+    // Centered under the deployed rectangle. The shadow never changes mat
+    // dimensions or becomes visible over the printed targets.
+    const size=new T.Vector2(.104,width+.104);
+    const material=new T.ShaderMaterial({
+      transparent:true,depthWrite:false,uniforms:{span:{value:size}},
+      vertexShader:`varying vec2 vClothContact;
+        void main(){
+          vClothContact=uv;
+          gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+        }`,
+      fragmentShader:`varying vec2 vClothContact;
+        uniform vec2 span;
+        void main(){
+          vec2 edge=abs((vClothContact-.5)*span)-(.5*span-vec2(.052));
+          float d=length(max(edge,vec2(0.)))+min(max(edge.x,edge.y),0.);
+          float alpha=.29*(1.-smoothstep(-.008,.052,d));
+          gl_FragColor=vec4(.026,.023,.020,alpha);
+        }`
+    });
+    const shadow=mesh(holder,contactPlane,material,0,.00022,0);
+    shadow.name='Calibration cloth contact';
+    shadow.rotation.x=-half;shadow.userData.pickIgnore=true;shadow.renderOrder=-1;
+    return {shadow,size};
   }
   const steps=[],cues=[];
   let seconds=0;
@@ -368,33 +431,23 @@ export function makeSurvey(T,root,id) {
     return sk;
   }
 
-  // Level, swept concrete. Procedural in the shader, so the grain stays
-  // crisp at any zoom and fades below the pixel size instead of shimmering.
+  // An even reference surface. Texture adds scale without putting a seam or
+  // a painted mark near any of the illustrative calibration targets.
   if(root.parent?.isScene){
-    const ground=new T.MeshBasicMaterial({color:0x606264,transparent:true,depthWrite:false,toneMapped:false});
+    const ground=new T.MeshBasicMaterial({
+      color:0x62615e,map:concreteTexture(T),transparent:true,depthWrite:false,toneMapped:false
+    });
     ground.onBeforeCompile=shader=>{
       shader.vertexShader='varying vec2 vGround;\n'+shader.vertexShader.replace('#include <begin_vertex>',
         '#include <begin_vertex>\n vGround=(modelMatrix*vec4(transformed,1.)).xz;');
-      shader.fragmentShader=`varying vec2 vGround;
-float gHash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
-float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
- return mix(mix(gHash(i),gHash(i+vec2(1.,0.)),u.x),mix(gHash(i+vec2(0.,1.)),gHash(i+vec2(1.,1.)),u.x),u.y);}
-`+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
- vec2 gq=vGround;
- float gfw=max(fwidth(gq.x),fwidth(gq.y));
- float broad=gNoise(gq*.27)*.5+gNoise(gq*.83+11.3)*.3+gNoise(gq*2.3+4.1)*.2;
- float fine=gNoise(gq*7.5+2.7)*.6+gNoise(gq*19.+8.2)*.4;
- float sweep=gNoise(vec2(gq.x+gq.y*.17,gq.y)*vec2(5.7,.81));
- vec2 gc=gq*85.,gi=floor(gc),gf=fract(gc);
- vec2 gd=vec2(gHash(gi),gHash(gi+17.31))*.56+.22;
- float grad=.1+.16*gHash(gi+5.71),gaa=max(fwidth(gc.x),fwidth(gc.y))*.75;
- float pebble=(1.-smoothstep(grad-gaa,grad+gaa,length(gf-gd)))*step(.6,gHash(gi+2.93));
- pebble*=(gHash(gi+9.17)>.55?1.:-.75)*(1.-smoothstep(.12,.45,gaa));
- float gr=length(gq/vec2(8.6,10.8));
- diffuseColor.rgb*=.93+.12*(broad-.5)+.042*(sweep-.5)+.05*(fine-.5)*(1.-smoothstep(.006,.03,gfw))+.045*pebble+.1*(1.-smoothstep(.05,.85,gr));
- diffuseColor.a*=1.-smoothstep(.56,1.,gr);`);
+      shader.fragmentShader='varying vec2 vGround;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+        vec3 broad=texture2D(map,vGround*.31).rgb;
+        float grit=texture2D(map,vGround*2.4).g;
+        float fade=length(vGround/vec2(8.6,10.8));
+        diffuseColor.rgb*=.99+.23*(broad.r-.5)+.10*(broad.b-.5)+.09*(grit-.5);
+        diffuseColor.a*=1.-smoothstep(.56,1.,fade);`);
     };
-    ground.customProgramCacheKey=()=>'survey-ground-v45';
+    ground.customProgramCacheKey=()=>'survey-concrete-v66';
     const floor=mesh(root.parent,new T.PlaneGeometry(28,32),ground,0,-.009,0);
     floor.name='Workshop floor';floor.rotation.x=-half;floor.renderOrder=-3;
   }
@@ -420,12 +473,14 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
   // of the same wheel pair remain supported when test material comes away.
   const chocks=[];
   if(!['plan','records'].includes(id)){
+    const chockShell=material(0xcc8c2e,.66,.04);
+    surfaceGrain(chockShell,2670,.051,.92);
     const wedge=new T.Shape();
     wedge.moveTo(0,0);wedge.lineTo(.23,0);wedge.lineTo(.21,.12);
     wedge.lineTo(.17,.12);wedge.closePath();
     const geo=new T.ExtrudeGeometry(wedge,{depth:.174,bevelSegments:2,bevelThickness:.006,bevelSize:.006});
     for(const side of [-1,1])for(const end of [-1,1]){
-      const pad=mesh(g,geo,amber,side*.7975+end*.087,.009,-1.385+end*.129);
+      const pad=mesh(g,geo,chockShell,side*.7975+end*.087,.009,-1.385+end*.129);
       pad.rotation.y=-end*half;chocks.push(pad);
       contact(g,side*.7975,pad.position.z+end*.113,.25,.32);
       casework(pad,rubber,.115,-.003,.087,.222,.006,.166,.003);
@@ -453,9 +508,21 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
       marks.seg(t,edge,t,edge+reach,.00045,0);
       if(numbered&&j%20===0){const n=j/2;letter(n%100?marks:reds,String(n),t,.0122,.0104,{align:.5,weight:.95});}
     }
+    // The printed tick positions stay fixed. Only the reel's edge changes.
+    // Clip marks on the GPU instead of copying the entire vertex buffer at 60 fps.
+    const tapeEnd={value:0};
     const clip=[[marks,black],[reds,redInk]].filter(([s])=>!s.empty).map(([s,m])=>{
-      const o=mesh(frame,s.build(),m,0,bladeY+.0006,0),a=o.geometry.attributes.position;
-      return {o,a,x0:Float32Array.from({length:a.count},(_,i)=>a.getX(i))};
+      const printed=m.clone();
+      printed.onBeforeCompile=shader=>{
+        shader.uniforms.tapeEnd=tapeEnd;
+        shader.vertexShader='varying float vTapeX;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+          '#include <begin_vertex>\n vTapeX=transformed.x;');
+        shader.fragmentShader='varying float vTapeX;\n uniform float tapeEnd;\n'+
+          shader.fragmentShader.replace('#include <clipping_planes_fragment>',
+            '#include <clipping_planes_fragment>\n if(vTapeX>tapeEnd)discard;');
+      };
+      printed.customProgramCacheKey=()=>'survey-metric-tape-v66';
+      return mesh(frame,s.build(),printed,0,bladeY+.0006,0);
     });
     const hook=group(frame,'Hook');
     box(hook,steel,-.0035,.0029,0,.0016,.0058,bladeW+.004);
@@ -472,16 +539,12 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
     casework(reel,silver,.014,.086,0,.024,.01,.02,.003);
     box(reel,rubber,.002,bladeY+.004,0,.006,.009,bladeW+.006);
     contact(reel,.046,0,.136,.083);
-    let shown=-1;
     const set=u=>{
       const d=clamp(u)*length;
       strip.position.x=d*.5;strip.scale.x=Math.max(.0001,d);
       strip.visible=d>.002;reel.position.x=d;
-      if(d!==shown){
-        shown=d;
-        for(const {a,x0} of clip){for(let i=0;i<a.count;i++)a.array[3*i]=Math.min(x0[i],d-.001);a.needsUpdate=true;}
-      }
-      for(const {o} of clip)o.visible=d>.01;
+      tapeEnd.value=d-.001;
+      for(const printed of clip)printed.visible=d>.01;
     };
     set.frame=frame;
     return set;
@@ -503,6 +566,7 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
     const len=spec.long?4.4:1.6,wid=1.2;
     const holder=group(g,spec.name,spec.x,0,spec.z);holder.rotation.y=spec.yaw;
     const base=mesh(holder,sketch().rect(-len/2,-wid/2,len/2,wid/2).build(true),cloth,0,.0012,0);
+    const {shadow,size}=clothContact(holder,wid);
     const print=sketch();
     if(spec.long){
       for(const s of [-1,1])print.rect(Math.min(s*1.3,s*1.9),-.3,Math.max(s*1.3,s*1.9),.3); // both black squares face up
@@ -510,7 +574,9 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
     }
     for(let i=0;i<7;i++)for(let j=0;j<5;j++)if((i+j)%2===0)print.rect(-.7+i*.2,-.5+j*.2,-.5+i*.2,-.3+j*.2);
     const printed=mesh(holder,print.build(true),printedCloth,0,.0024,0);
-    const binding=mesh(holder,sketch().outline(-len/2+.003,-wid/2+.003,len/2-.003,wid/2-.003,.006).build(true),hem,0,.0018,0);
+    const edging=sketch().outline(-len/2+.003,-wid/2+.003,len/2-.003,wid/2-.003,.0045)
+      .outline(-len/2+.012,-wid/2+.012,len/2-.012,wid/2-.012,.0016);
+    const binding=mesh(holder,edging.build(true),hem,0,.0018,0);
     const guide=sketch(),hw=.0075;
     guide.outline(-len/2-.035,-wid/2-.035,len/2+.035,wid/2+.035,hw).outline(-.718,-.518,.718,.518,hw);
     if(spec.long)for(const s of [-1,1])guide.outline(Math.min(s*1.282,s*1.918),-.318,Math.max(s*1.282,s*1.918),.318,hw);
@@ -531,6 +597,9 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
           for(const {a,x0} of clip){for(let i=0;i<a.count;i++)a.array[3*i]=Math.min(x0[i],edge);a.needsUpdate=true;}
         }
         base.visible=printed.visible=binding.visible=u>.0005;
+        shadow.visible=u>.018&&holder.position.y<.004;
+        shadow.position.x=(u-1)*len*.5;
+        size.x=u*len+.104;shadow.scale.set(size.x,size.y,1);
         const r=Math.sqrt(core*core+(R0*R0-core*core)*(1-u))*Math.max(.001,ready);
         roll.visible=u<.9995&&ready>.002;roll.scale.set(r,r,Math.max(.001,ready));
         roll.position.set(-len/2+len*u,r+.0012,0);roll.rotation.z=-len*u/R0*1.6;
@@ -539,6 +608,7 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
         holder.position.set(spec.x+spec.nudge[0]*(1-adjust)+out.x*1.4*lift,.28*Math.sin(pi*lift),
           spec.z+spec.nudge[1]*(1-adjust)+out.y*1.4*lift);
         holder.visible=lift<.9999;holder.scale.setScalar(Math.max(.0001,1-lift));
+        shadow.visible=shown>.018&&holder.position.y<.004;
       }
     };
   }
@@ -1121,7 +1191,9 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
         cyl(bottle,ivory,0,.083,0,.0337,.045);
         cyl(bottle,blueTape,0,.094,0,.034,.014);
         const edge = ring(g, teal, bottle.position.x, .014, bottle.position.z, .061, .014);
-        bottles.push({bottle, edge});
+        const foot=contact(g,bottle.position.x,bottle.position.z,.092,.092,0,.0028);
+        foot.userData.pickIgnore=true;
+        bottles.push({bottle, edge, foot});
       }
     }
     cue(29.15,33.4,bottles[0].bottle,"Weights on white edges",0,.19,0);
@@ -1146,11 +1218,11 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
       for(const t of [never,...unknown,...clothTags])vis(t,0);
       for(const d of diagonals)show(d.o,s>=(d.side<0?21.32:23.68)&&s<26.52);
       fold.scale.y=.032*(1-ease(s,26.65,28.26));fold.visible=s>9.9&&s<28.26;
-      bottles.forEach(({bottle, edge},i)=>{
+      bottles.forEach(({bottle, edge, foot},i)=>{
         const t=28.32+.54*i;
         bottle.visible=s>=t;
         bottle.position.y=.002+.25*(1-ease(s,t,t+.47));
-        edge.visible=s>=t+.47;
+        foot.visible=edge.visible=s>=t+.47;
       });
       zones.show(0);
     });
@@ -1175,24 +1247,19 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
       ring(head,steel,0,0,.147,.117,.007,'z');
       cyl(head,coating,0,0,.162,.088,.024,'z');
       ring(head,navy,0,0,.17,.083,.009,'z');
-      mesh(head,dome,glass,0,0,.17).scale.set(.072,.072,.022);
+      const optic=mesh(head,dome,glass,0,0,.17);
+      optic.scale.set(.072,.072,.022);
       const halo=ring(head,mint,0,0,.021,.222,.018,'z');
       const side=j<2;
       head.scale.setScalar(side?.197:.234);
       cyl(head,navy,0,0,-.089,.139,.016,'z');
-      if(!j) {
-        const height = group(g,'Example camera height',loc[0]+.32,0,loc[2]);
-        const upper = box(height,mint,0,0,0,.14,.015,.017);
-        const rule = box(height,mint,0,.5,0,.018,1,.018);
+      const height=j===0?group(g,'Example camera height'):null;
+      let upper,rule;
+      if(height){
+        upper=box(height,mint,0,0,0,.14,.015,.017);
+        rule=box(height,mint,0,.5,0,.018,1,.018);
         box(height,mint,0,.015,0,.16,.016,.022);
         cue(4.5,9.4,height,'Example height',0,.48,0);
-        steps.push((_p,study)=>{
-          const lensY=loc[1]+.071*(1-ease(seconds,3,7.47));
-          height.visible=!study&&seconds>=4.35&&seconds<9.8;
-          upper.position.y=lensY;
-          rule.scale.y=lensY;
-          rule.position.y=lensY*.5;
-        });
         cue(38.85,40.95,head,'Check for binding',0,.12,0);
       }
       steps.push((p,study)=>{
@@ -1204,6 +1271,17 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
         head.rotation.x=(side?.14:.042)-.31*(1-bring);
         halo.visible=check>.0001;
         halo.scale.setScalar(Math.max(.001,ease(check,0,.26))*(1+.33*check));
+        if(height){
+          height.visible=!study&&seconds>=4.35&&seconds<9.8;
+          if(height.visible){
+            // Project the current illustrative lens center straight down to the ground.
+            head.updateMatrix();holder.updateMatrix();
+            const point=height.position.copy(optic.position).applyMatrix4(head.matrix).applyMatrix4(holder.matrix);
+            const y=point.y;point.y=0;
+            upper.position.y=y;
+            rule.scale.y=y;rule.position.y=y*.5;
+          }
+        }
       });
     }
     const match=tag(g,'EXAMPLE CLOTHS · MATCH COUNT AND PATTERN TO YOUR APP',-2.98,0,.1,{plate:caution,ink:slate});
@@ -1262,6 +1340,7 @@ float gNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
       for(const ray of rays)show(ray,r);
       vis(auto,study?0:pulse(seconds,8.1,8.7,10.6,11.2));
       vis(target,study?ease(p,.5,.6):pulse(seconds,10.8,11.4,13.4,14));
+
       zones.show(study?0:pulse(seconds,22.5,23.3,29.1,29.9),
         {front:1-.6*ease(seconds,25.1,25.8),rear:1-.6*ease(seconds,25.1,25.8)});
       vis(sides,study?0:pulse(seconds,25.2,25.9,29.1,29.8));
