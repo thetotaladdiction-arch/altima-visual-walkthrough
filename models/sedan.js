@@ -37,19 +37,20 @@ export function makeSedan(THREE) {
   const paint = finish('Graphite metallic', 0x191a1b, .49, .235);
   const crease = finish('Panel gaps', 0x111214, .10, .56);
   const dark = finish('Piano black', 0x11151c, .36, .23);
-  const glass = finish('Smoked glazing', 0x293136, .43, .15);
+  // Exterior reflectance calibrated to the side references in v67.
+  const glass = finish('Smoked glazing', 0x31373a, 0, .15);
   // Machined faces read near-white in every reference photograph.
-  const silver = finish('Machined alloy', 0xdce0e3, .57, .305);
-  const chrome = finish('Gunmetal brightwork', 0x687887, .63, .24);
-  const black = finish('Wheel wells and trim', 0x0e1218, .03, .76);
+  const silver = finish('Machined alloy', 0xd8dbdb, .75, .32);
+  const chrome = finish('Gunmetal brightwork', 0x6c7377, .75, .29);
+  const black = finish('Wheel wells and trim', 0x101214, .015, .81);
   const rubber = finish('Sidewalls', 0x191a1c, .015, .77);
   const red = finish('Tail lenses', 0x831620, .12, .245);
   const ruby = finish('Red optical guides', 0xa8262b, .10, .27);
-  const white = finish('Headlight guides', 0xf4fcff, .16, .19, 0xa5d7ff);
-  const amber = finish('Amber reflectors', 0xee8926, .16, .25, 0x5a2900);
+  const white = finish('Headlight guides', 0xecf3f6, 0, .24, 0xb5c8d3);
+  const amber = finish('Amber reflectors', 0xd78122, 0, .27);
   const smokedAmber = finish('Unlit rear indicators', 0x603a19, .10, .32);
   const amberRibs = finish('Rear indicator lens ribs', 0x82501f, .10, .35);
-  const valance = finish('Molded rear valance', 0x14161a, .08, .44);
+  const valance = finish('Molded rear valance', 0x151618, 0, .65);
   const plate = finish('Plate', 0xd5dae0, .14, .43);
   const {abs, cos, sin, sqrt, PI, max, min} = Math, TAU = PI * 2;
   const mix = (a,b,t) => a + (b-a)*t;
@@ -553,7 +554,7 @@ export function makeSedan(THREE) {
     oval(crease,s*.089,.382,2.4692,.0043,.0036,.0005,18,6);
   }
   pickPart('Trunk lid badges');
-  const rearFinish={alloy:finish('Satin trunk chrome',0xdce1e7,.54,.205),red:finish('SR enamel',0xb12924,.38,.26),black:dark};
+  const rearFinish={alloy:finish('Satin trunk chrome',0xdee0e0,.77,.29),red:finish('SR enamel',0xb12924,0,.29),black:dark};
   makeTrunkBadges(THREE,(x,y,d)=>R(-x,.793+y,d),(name,geo)=>{
     const bin=rearFinish[name],a=geo.getAttribute('position'),start=bin.p.length/3;
     for(let i=0;i<a.count;i++){bin.p.push(a.getX(i),a.getY(i),a.getZ(i));bin.i.push(start+i)}
@@ -918,7 +919,9 @@ export function makeSedan(THREE) {
     geo.setIndex(i);
     geo.computeVertexNormals();
     geo.computeBoundingSphere();
-    const mat=new THREE.MeshStandardMaterial({name,color,metalness,roughness,emissive,side:THREE.DoubleSide});
+    // Existing material uniforms separate the tinted glazing's reflected light and the white lamp guides.
+    const mat=new THREE.MeshStandardMaterial({name,color,metalness,roughness,emissive,side:THREE.DoubleSide,
+      envMapIntensity:name===glass.name?.84:1,emissiveIntensity:name===white.name?.6:1});
     const mesh=new THREE.Mesh(geo,mat);
     mesh.castShadow=true;
     mesh.name=name;

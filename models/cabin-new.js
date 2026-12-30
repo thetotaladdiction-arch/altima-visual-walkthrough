@@ -2,12 +2,12 @@
 // radio box, its cables, the winged cover, hands, live screen pictures, and
 // cabin parts that have to move (shifter, foot brake, driver's door).
 // Dash units: 1.58 per mm, +x passenger side, +y up, +z towards the seats.
-import {joyingParts,SCREEN_ON_FRAME} from './joying.js?v=66';
-import {makeScreens} from './cabin-screens.js?v=66';
-import {makeHand} from './hand.js?v=66';
+import {joyingParts,SCREEN_ON_FRAME} from './joying.js?v=67';
+import {makeScreens} from './cabin-screens.js?v=67';
+import {makeHand} from './hand.js?v=67';
 export function makeNew(T,r,K){
   const {model,cabin}=r,SC=1.58,PI=Math.PI,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
-  const J=joyingParts(T),pages=makeScreens(T).pages;
+  const J=joyingParts(T),{pages,cache:screenPages}=makeScreens(T);
   const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t;
   const own=(name)=>{const g=new T.Group();g.name=name;model.add(g);K.own.push(g);g.visible=false;parts.push(g);return g;},parts=[];
 
@@ -45,6 +45,10 @@ export function makeNew(T,r,K){
   // ---- live picture
   const area=screen.getObjectByName('Display area'),darkMat=area.material;screen.traverse(o=>{if(o.isMesh&&o.material.isMeshPhysicalMaterial&&o.material.roughness<.35){o.material.clearcoat=.16;o.material.specularIntensity=.25;}});darkMat.clearcoat=.16;darkMat.specularIntensity=.25;
   const lit=new T.MeshBasicMaterial({toneMapped:false});
+  area.collectDisplayResources=(materials,textures)=>{
+    materials.add(darkMat);materials.add(lit);
+    for(const page of screenPages.values())textures.add(page)
+  };
   function show(map,level=1){if(!map||level<=.01){area.material=darkMat;return;}if(lit.map!==map){const had=!!lit.map;lit.map=map;if(!had)lit.needsUpdate=true;}lit.color.setScalar(level);area.material=lit;}
   // The factory screen can show the same picture.
   const old=new T.Mesh(new T.PlaneGeometry(262,148),new T.MeshBasicMaterial({map:pages.reverse(),toneMapped:false}));
@@ -64,13 +68,20 @@ export function makeNew(T,r,K){
   // ---- flat cable between box and screen, through the slot of the frame
   const tapeHold=own('Flat cable holder'),ribbon=J.ribbon();tapeHold.scale.setScalar(SC);tapeHold.add(ribbon);
   const slot=new T.Object3D();slot.position.set(0,-1,-14);frame.add(slot);
+  const lastRibbonPoints=Array.from({length:6},()=>V());
+  let ribbonLaid=false;
   function layRibbon(sag=0){
     tapeHold.visible=true;const a=ribbon.userData.boxEnd,b=ribbon.userData.screenEnd;
     J.seat(a,boxIn.userData.socket,-5);J.seat(b,screen.userData.socket,-5);
     const e=J.tail(a,ribbon),f=J.tail(b,ribbon);slot.updateWorldMatrix(true,false);
     const m=new T.Matrix4().copy(ribbon.matrixWorld).invert().multiply(slot.matrixWorld),p=V().applyMatrix4(m),q=V(0,0,-7).applyMatrix4(m);
     const mid=e.p.clone().addScaledVector(e.d,9).lerp(q,.5);mid.y-=sag;
-    ribbon.userData.run([{p:e.p},{p:e.p.clone().addScaledVector(e.d,6)},{p:mid},{p:q},{p},{p:f.p}]);
+    const points=[e.p,e.p.clone().addScaledVector(e.d,6),mid,q,p,f.p];
+    // Seating above uses the current parent transforms even when the strip is unchanged.
+    if(ribbonLaid&&points.every((point,i)=>point.equals(lastRibbonPoints[i])))return;
+    ribbon.userData.run(points.map(point=>({p:point})));
+    points.forEach((point,i)=>lastRibbonPoints[i].copy(point));
+    ribbonLaid=true;
   }
   J.latch(boxIn,0);J.latch(screen,0);
   // ---- winged cover
@@ -101,7 +112,9 @@ export function makeNew(T,r,K){
     LEADS.forEach((l,i)=>{
       l.m.visible=l.plug.visible=i<only;if(i>=only)return;
       const s=l.side,k=clamp(u*1.5-.08*(i%4)),e=k*k*(3-2*k),h=l.h;
-      sock[l.s].updateWorldMatrix(true,false);const a=model.worldToLocal(sock[l.s].getWorldPosition(pA)).clone();
+      const a=model.worldToLocal(sock[l.s].getWorldPosition(pA));
+      if(l.previousAnchor?.equals(a)&&l.previousProgress===e)return;
+      const previousAnchor=l.previousAnchor||=V();
       const c=a.clone();c.z-=30;const w=a.clone();w.z-=46;
       const top=101+l.r,j=(i*37%23)-11;
       const over=[V(a.x*.7+j,top+22,a.z+26),V(-70+j*3+h,top+3+(i%3)*l.r,-160),V(-46-h*1.3+j,top+1+(i%2)*5,-96),V(-s*(20-j)+h,top+2+(i%3)*4,-84),V(s*64+h,top+(i%3)*4,-122),V(s*172,72+h*.6,-190)];
@@ -109,6 +122,8 @@ export function makeNew(T,r,K){
       const pts=[a,c,...over.map((p,q)=>{const t=p.lerp(side[q],e);t.y+=34*Math.sin(PI*e)*(q>0&&q<5?1:.3);return t;}),V(s*(200-h*.3),54+h*.5,-296)];
       const curve=new T.CatmullRomCurve3(pts,false,'centripetal'),P=l.m.pts;for(let q=0;q<P.length;q++)curve.getPoint(q/(P.length-1),P[q]);
       l.m.lay(P);
+      // Visibility is written on every call; hiding does not change the mesh.
+      previousAnchor.copy(a);l.previousProgress=e;
     });
   }
   // The box is deeper than the factory radio's lower half: open the back up.

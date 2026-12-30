@@ -1,6 +1,6 @@
 // The four in-car lessons with the new unit: trial, function, refit, restore.
 // Same rule as cabin-jobs.js: every pose comes from progress alone.
-import {makeNew} from './cabin-new.js?v=66';
+import {makeNew} from './cabin-new.js?v=67';
 export async function finalLessons(ctx,id){
   const {T,r,K,V,PI,S,L,mix,pulse,clamp,ease,note,coverPose,radioPose,seatBolt,onBolt,undo,plugPose,plugFree,cables,radioPlugs,tags,REST}=ctx;
   const {model,bolts,boltSeats,stock,cap,wrench}=r,N=makeNew(T,r,K);
@@ -216,8 +216,13 @@ export async function finalLessons(ctx,id){
     // =====================================================================
     restore:async()=>{
       N.deepen();
+      // Set up the same side supports used during removal before the first draw.
+      ctx.grip(-1,1);
+      const {makeHand}=await import('./hand.js?v=67');
+      const brace=makeHand(T,{thick:30,pose:'support'});brace.scale.set(-1.58,1.58,1.58);
+      brace.rotation.z=-PI/2;brace.visible=false;stock.add(brace);
       const leftHold=N.hand('edge',-1,N.lean);
-      const {makeBench}=await import('./bench.js?v=66');
+      const {makeBench}=await import('./bench.js?v=67');
       const battery=[makeBench(T,'off'),makeBench(T,'reconnect')];
       for(const b of battery){ctx.dash.root.add(b.root);b.root.visible=false;}
       function clamp3(i,t){for(const b of battery)b.root.visible=false;const b=battery[i];if(t===null)return;b.root.visible=true;b.update(i?'reconnect':'off',t);}
@@ -245,14 +250,14 @@ export async function finalLessons(ctx,id){
       const keys=[[0,[-56,46,-1.05,.85,.5,5.8,5.1]],[.5,[-52,46,-1.05,.8,.5,5.5,4.8]],[.5001,[-10,49,.1,.2,-.3,9.6,7.6]],[1,[-7,48,.1,.2,-.3,9.3,7.4]],
         [1.0001,[-16,32,.05,1.9,-.2,6.4,6.8]],[1.24,[-10,45,0,1.0,.5,6.3,6.6]],[1.46,[-10,46,0,1.1,.3,6.2,6.6]],[1.55,[-19,36,.1,.2,1.2,7.0,7.4]],[1.69,[-10,46,-.05,0,.9,4.6,5.1]],[2,[-8,47,-.05,0,.9,4.4,4.9]],
         [2.0001,[-10,50,-.1,-.55,1.25,4.4,4.7]],[3,[-6,54,0,-.6,1.2,3.7,4.3]],
-        [3.0001,[-20,28,0,.5,.9,6.8,6.9]],[3.32,[-14,34,0,1.0,.2,5.6,5.8]],[3.42,[-7,46,0,1.0,-.3,5.3,5.5]],[3.68,[-7,46,0,1.0,-.3,5.3,5.5]],[3.8,[-16,34,0,1.6,-.4,5.9,6.4]],[4,[-13,26,0,1.6,-.3,5.9,6.4]],
+        [3.0001,[-20,28,0,.5,.9,6.8,6.9]],[3.24,[-7,47,0,1.0,.2,6.2,6.6]],[3.42,[-7,46,0,1.0,-.3,5.3,5.5]],[3.55,[-7,46,0,1.0,-.3,5.3,5.5]],[3.635,[8,46,0,1.0,-.3,5.3,5.5]],[3.68,[8,46,0,1.0,-.3,5.3,5.5]],[3.8,[-2,34,0,1.6,-.4,5.9,6.4]],[4,[-13,26,0,1.6,-.3,5.9,6.4]],
         [4.0001,[-56,46,-1.05,.75,.5,5.8,5.1]],[4.42,[-52,46,-1.1,.45,.5,4.7,4.1]],[4.4201,[-12,24,-.1,-.7,1.3,8.0,6.2]],[4.72,[-12,22,-.1,-.6,1.2,7.8,6.1]],[4.86,[-9,14,.05,1.2,.4,5.2,5.6]],[5,[-8,13,.05,1.2,.4,5.0,5.5]]];
       const TABLE={radio:[-20,-60,30],cap:[10,0,-230],bag:[250,8,210]};
       const PILE=[[-20,30,3],[14,26,-2],[-8,52,2],[24,54,-3]];
       function bagOf(x,y,z,ry){K.bag.visible=true;K.bag.position.set(x,y,z);K.bag.rotation.set(-PI/2+.06,0,ry);
         PILE.forEach(([a,c,d],i)=>{const q=bolts[i];q.visible=true;q.position.copy(V(a,c,d).applyEuler(K.bag.rotation).add(K.bag.position));q.quaternion.setFromEuler(new T.Euler(1.5+i,.6*i,1.2));});}
       return {keys,update(b,f){
-        model.visible=true;clamp3(0,null);shift(0);for(const x of bolts)x.visible=false;
+        brace.visible=false;model.visible=true;clamp3(0,null);shift(0);for(const x of bolts)x.visible=false;
         for(let i=0;i<5;i++)tags(i,1);
         if(b===0){
           if(f<.5){clamp3(0,.795);model.visible=false;return;}
@@ -291,6 +296,11 @@ export async function finalLessons(ctx,id){
         }
         if(b===3){
           const tip=1-S(.02,.14,f),slide=1-S(.13,.30,f);radioPose(tip>0?1:slide,tip);radioPlugs();
+          // The hand is attached to the radio, not the dashboard. Keep a
+          // supporting grip through the last socket stroke, then withdraw.
+          ctx.grip(-1,S(.10,.15,f));ctx.grip(1,S(.23,.31,f));
+          const clear=1-S(.15,.23,f)+S(.68,.75,f);
+          brace.visible=clear<.99;brace.position.set(44-16*clear,231+78*clear,0+125*clear);
           const start=(i,a,z)=>{const u=L(a,z,f),B=boltSeats[i];if(f<a){bolts[i].visible=false;return;}seatBolt(i);bolts[i].position.copy(B.at).addScaledVector(B.axis,3+24*(1-S(.3,1,u))+70*(1-S(0,.3,u)));bolts[i].rotateY(-u*9);};
           [[0,.32],[1,.35],[3,.38],[2,.41]].forEach(([i,a])=>start(i,a,a+.08));
           const snug=(i,a,z)=>{const u=L(a,z,f);if(u<=0)return;if(u>=1){seatBolt(i);return;}const t=S(.26,.76,u),c=S(.84,1,u);onBolt(i,{gap:110*(1-S(0,.2,u))+110*c,out:3*(1-t),angle:-.9*t,swing:-.45*t+.22});if(c>0)seatBolt(i);};

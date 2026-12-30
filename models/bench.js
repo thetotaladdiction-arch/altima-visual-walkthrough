@@ -21,6 +21,11 @@ export function makeBench(T, id) {
         nickel=plastic(0xe2e1d9,.27,.91), brass=plastic(0xc58840,.33,.8);
   const charcoal='#1d1f22', sea='#056d5e', frost='#f6faf9';
   const toolCloseup=['tools','tool-socket','tool-torque','tool-bits'].includes(id);
+  if(toolCloseup){
+    for(const material of [bright,nickel,satin,steel])material.envMapIntensity=.87;
+    bright.roughness=.275;nickel.roughness=.32;
+    rubber.roughness=.79;seam.roughness=.81;
+  }
   // Small periodic relief maps, built only for surfaces in this chapter. Mipmaps
   // average the fine relief away in the wide shot. No external image or shader.
   function applyFinishes(stage) {
@@ -66,7 +71,7 @@ export function makeBench(T, id) {
       used.add(m);
       const kind=id==='avm'?'molded':m.userData.felt?'felt':soft.has(m)?'grip':m.metalness>.6?'turned':'molded';
       // v26: realistic shading shows relief plainly, so molded plastic keeps only a fine texture.
-      const standardDepth=kind==='felt'?.32:kind==='grip'?.081:kind==='molded'?.022:m===bright||m===nickel?.012:.026;
+      const standardDepth=kind==='felt'?.205:kind==='grip'?.066:kind==='molded'?.019:m===bright||m===nickel?.012:.024;
       const depth=m.userData.reliefScale??standardDepth;
       m.normalMap=relief(kind);
       m.normalScale.set(depth,depth);
@@ -608,7 +613,8 @@ export function makeBench(T, id) {
       data.setAttribute('normal',new T.BufferAttribute(norm,3));
       data.setAttribute('uv',new T.BufferAttribute(uv,2));
       data.setIndex(new T.BufferAttribute(faces,1));
-      mesh(p,data,material);
+      const baked=mesh(p,data,material);
+      baked.matrixAutoUpdate=false;
     }
   }
   let pose,seconds,labelCue;
@@ -745,22 +751,22 @@ export function makeBench(T, id) {
       lines.forEach((s,k)=>{ ctx.font=`bold ${k?30:44}px Arial, sans-serif`; ctx.fillText(s,W/2,lines.length===1?66:k?94:42,W-20); });
     },x,y,z,0,0,0,{roughness:.6,metalness:0},px);
   }
-  const foam=plastic(0x4d5862,.9);
+  const foam=plastic(0x4a565e,.96);
   foam.userData.felt=true;
   function paddedRest(parent,x,y,z,w,d){
     const rest=group(parent,x,y,z); pick(rest,'Padded receiver support');
     box(rest,ink,w,.231,d,0,-.204,0,.074);
     box(rest,foam,w-.06,.115,d-.052,0,-.056,0,.051);
     for(const side of [-1,1]){
-      box(rest,dark,.123,.179,d-.119,side*(w/2-.086),-.004,0,.045);
-      for(const z of [-1,1])box(rest,rubber,.39,.095,.329,side*(w/2-.28),-.349,z*(d/2-.24),.046);
+      box(rest,rubber,.123,.179,d-.119,side*(w/2-.086),-.004,0,.045);
+      for(const z of [-1,1])box(rest,seam,.39,.095,.329,side*(w/2-.28),-.349,z*(d/2-.24),.046);
     }
     return rest;
   }
 
   if(id==='mechanical-key'){
     const fob=pick(group(stage,0,.65,0),'Back of the Intelligent Key');
-    const housing=plastic(0x282a2d,.48,.12),back=plastic(0x17191b,.58,.07),slider=plastic(0x42464a,.63,.09),blank=plastic(0xc6c7c7,.31,.74);
+    const housing=plastic(0x282a2d,.55,.08),back=plastic(0x17191b,.67,.055),slider=plastic(0x404348,.66,.065),blank=plastic(0xbfc2c2,.35,.72);
     function shellOutline(open,s){
       const q=new T.Shape(),p=(x,y)=>[s*x,s*y];
       q.moveTo(...p(0,1.05));q.bezierCurveTo(...p(.45,1.05),...p(.67,.76),...p(.67,.22));
@@ -826,16 +832,16 @@ export function makeBench(T, id) {
     const END={park:42,minus:37.8854,off:43.1035,reconnect:56.4426}[id];
     const coat=(color,roughness,metalness,clearcoat,clearcoatRoughness)=>
       new T.MeshPhysicalMaterial({color,roughness,metalness,clearcoat,clearcoatRoughness});
-    const paint=coat(0x060709,.3,.22,1,.045), shellPaint=coat(0x0b0c0e,.44,.16,.5,.2);
+    const paint=coat(0x060709,.35,.19,.84,.091), shellPaint=coat(0x0b0c0e,.47,.13,.41,.24);
     const pp=plastic(0x17181a,.74), ppSatin=plastic(0x1f2124,.55), ppGrey=plastic(0x3b3e42,.6),
-          caseBlack=plastic(0x141517,.68), lidBlack=plastic(0x1c1e21,.57), felt=plastic(0x1c1c1e,.97),
+          caseBlack=plastic(0x141517,.735), lidBlack=plastic(0x1e2023,.61), felt=plastic(0x1c1d1e,.98),
           hook=plastic(0x2c2d30,.92), jacket=plastic(0x0e0f10,.66), loom=plastic(0x121315,.76),
           seal=plastic(0x0b0c0d,.82), lead=plastic(0x8b8d8a,.65,.58), terminal=plastic(0xaeb0ac,.54,.81),
           zincBolt=plastic(0xcfd1cd,.41,.88), blackBolt=plastic(0x2a2c2f,.52,.55), clampSteel=plastic(0x222428,.52,.65),
-          capRed=plastic(0xb3121a,.44), ridgeRed=plastic(0xcf2229,.47), sensorBody=plastic(0x292b2f,.61),
+          capRed=plastic(0xaf1a21,.57), ridgeRed=plastic(0xc92a2d,.61), sensorBody=plastic(0x292b2f,.67),
           alu=plastic(0x8e9295,.46,.78), castAlu=plastic(0x6c7074,.62,.6), engine=plastic(0x222427,.62,.25),
-          camGrey=plastic(0x2c2e31,.58,.12), milky=plastic(0xd5d1c3,.4), dipYellow=plastic(0xe9b821,.45),
-          markGrey=plastic(0xb4b7ba,.5), bootOrange=plastic(0xe0641c,.68), strapYellow=plastic(0xe7bf2c,.58),
+          camGrey=plastic(0x2c2e31,.58,.12), milky=plastic(0xd5d1c3,.49), dipYellow=plastic(0xe9b821,.45),
+          markGrey=plastic(0xb4b7ba,.5), bootOrange=plastic(0xd46626,.822), strapYellow=plastic(0xe4bb33,.69),
           core=plastic(0x3c4043,.56,.55), floor=plastic(0x060607,1), rodBlack=plastic(0x15161a,.36,.5);
     felt.userData.felt=true;
     // Fine molded grain reuses the existing normal map. Keep the painted panels and reservoir smooth.
@@ -1931,7 +1937,7 @@ export function makeBench(T, id) {
         for(const k of c.views)w+=v.g[k]||0;
         if(inspect)w=c.views.includes('clamp')?1:0;
         // During identification, name the pinch nut instead of the adjacent sensor.
-        const nutCue=minus&&!inspect&&t>=.4&&t<.6;
+        const nutCue=minus&&!inspect&&t>=.4&&t<.52;
         if(!inspect&&c.key==='clampNut')w=nutCue?1:0;
         if(nutCue&&c.key==='sensor')w=0;
         if(c.key==='rod')w*=1-stow;
@@ -3420,27 +3426,29 @@ export function makeBench(T, id) {
     batchRigid(alt);
 
   }
+  // Glide 67: reuse the finish and pose state during paused inspection.
+  const silentCues={
+    off:[0,7.9655,19.5804,28.1681,35.5066,43],
+    reconnect:[0,6.4618,18.614,32.0629,46.8784,57],
+    plugs:[0,6.2864,15.7401,24.1199,33.2433,42],
+    main:[0,6.5645,14.565,22.0164,29.1507,36.1792],
+    label:[0,3.3779,10.8874,17.407,25.0821,31.2224],
+    function:[0,12.6009,25.3935,39.7984,48.9374,62.7829],
+    fault:[0,7.1385,21.4554,35.4055,49.0803,59.743],
+    antenna:[0,3.4241,11.5345,17.6881,25.3101,31.1355]
+  }[id];
+  let lastProgress=NaN,lastInspect,lastSeconds,lastLabel,lastParent;
   function seek(t,inspect,spoken,labelProgress) {
     seconds=inspect?undefined:spoken;
-    if(!inspect&&!talking()&&Number.isFinite(t)){
-      // The silent preview uses five equally weighted action beats.
-      const cues={
-        off:[0,7.9655,19.5804,28.1681,35.5066,43],
-        reconnect:[0,6.4618,18.614,32.0629,46.8784,57],
-        plugs:[0,6.2864,15.7401,24.1199,33.2433,42],
-        main:[0,6.5645,14.565,22.0164,29.1507,36.1792],
-        label:[0,3.3779,10.8874,17.407,25.0821,31.2224],
-        function:[0,12.6009,25.3935,39.7984,48.9374,62.7829],
-        fault:[0,7.1385,21.4554,35.4055,49.0803,59.743],
-        antenna:[0,3.4241,11.5345,17.6881,25.3101,31.1355]
-      }[id];
-      if(cues){
-        const step=Math.max(0,Math.min(5,t*5)),i=Math.min(4,Math.floor(step));
-        seconds=cues[i]+(step-i)*(cues[i+1]-cues[i]);
-      }
+    const progress=Number.isFinite(t)?Math.max(0,Math.min(1,t)):0;
+    if(!inspect&&!talking()&&Number.isFinite(t)&&silentCues){
+      const step=progress*5,i=Math.min(4,Math.floor(step));
+      seconds=silentCues[i]+(step-i)*(silentCues[i+1]-silentCues[i]);
     }
-    pose(Number.isFinite(t)?Math.max(0,Math.min(1,t)):0,inspect,labelProgress);
+    if(progress===lastProgress&&inspect===lastInspect&&seconds===lastSeconds&&labelProgress===lastLabel&&root.parent===lastParent)return;
+    pose(progress,inspect,labelProgress);
     root.updateMatrixWorld(true);
+    lastProgress=progress;lastInspect=inspect;lastSeconds=seconds;lastLabel=labelProgress;lastParent=root.parent;
   }
   const update=(_id,t,spoken)=>seek(t,false,spoken);
   const study=(_id,t)=>seek(t,true);

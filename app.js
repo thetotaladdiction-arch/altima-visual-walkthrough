@@ -5,7 +5,7 @@
    8 shared pieces  9 home  10 job  11 player  12 sheet  13 buy  14 finish  15 more pages  16 start */
 
 /* ================= 1. HELPERS ================= */
-const V='?v=66';
+const V='?v=67';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
 const beside=matchMedia('(orientation:landscape) and (max-height:560px),(min-width:900px) and (min-height:561px)'); // words beside the picture
@@ -233,25 +233,79 @@ const ACTS={back:goBack};
 /* ================= 5. VOICE ================= */
 const voice=(()=>{
  const el=new Audio();el.preload='auto';el.setAttribute('playsinline','');
- const urls=new Map();let open=false,now='';
+ const urls=new Map();
+ let open=false,now='',requested='',epoch=0,stopMetadata=null,stopStart=null;
+
+ function cancel(){
+  epoch++;requested='';
+  stopMetadata?.();stopStart?.();
+  el.pause();
+ }
  /* phones allow sound only after a touch, so the first touch plays a moment of silence */
  function unlock(){if(open)return;open=true;if(!now){el.src='data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';el.play().catch(()=>{})}}
  function load(id){
   if(!urls.has(id)){
-   urls.set(id,fetch('voice/'+id+'.m4a'+V).then(r=>r.ok?r.blob():Promise.reject()).then(b=>URL.createObjectURL(b)).catch(()=>{urls.delete(id);return ''}));
-   for(const k of [...urls.keys()]){if(urls.size<=4)break;if(k!==id&&k!==now){urls.get(k).then(u=>u&&URL.revokeObjectURL(u));urls.delete(k)}}
+   const recording=fetch('voice/'+id+'.m4a'+V)
+    .then(r=>r.ok?r.blob():Promise.reject())
+    .then(b=>URL.createObjectURL(b))
+    .catch(()=>{if(urls.get(id)===recording)urls.delete(id);return ''});
+   urls.set(id,recording);
+   for(const k of urls.keys()){
+    if(urls.size<=4)break;
+    if(k===id||k===now||k===requested)continue;
+    urls.get(k).then(u=>u&&URL.revokeObjectURL(u));urls.delete(k);
+   }
   }
   return urls.get(id);
  }
- /* put the recording of one lesson at one time. False when there is none: the clock then runs in silence. */
+ function metadata(id,url){
+  const switchSource=now!==id||el.src!==url||!!el.error;
+  if(!switchSource&&el.currentSrc===url&&el.readyState>=1)return Promise.resolve(true);
+  return new Promise(resolve=>{
+   const finish=ok=>{
+    if(stopMetadata!==abort)return;
+    stopMetadata=null;
+    el.removeEventListener('loadedmetadata',loaded);
+    el.removeEventListener('error',failed);
+    resolve(ok);
+   };
+   const abort=()=>finish(false);
+   const loaded=()=>{if(el.currentSrc===url&&el.readyState>=1)finish(true)};
+   const failed=()=>{if(el.src===url&&el.error&&(!el.currentSrc||el.currentSrc===url))finish(false)};
+   stopMetadata=abort;
+   el.addEventListener('loadedmetadata',loaded);
+   el.addEventListener('error',failed);
+   if(switchSource){now=id;el.src=url}
+   loaded();failed();
+  });
+ }
+
+ /* A cancelled request may finish downloading, but may not select or seek the shared player. */
  async function cue(id,t){
-  const url=await load(id);if(!url)return false;
-  if(now!==id||el.src!==url){now=id;await new Promise(r=>{el.onloadedmetadata=el.onerror=()=>r();el.src=url})}
-  if(el.error){now='';return false}
+  const mine=epoch;requested=id;
+  const url=await load(id);
+  if(mine!==epoch||!url)return false;
+  const ready=await metadata(id,url);
+  if(mine!==epoch||!ready)return false;
   if(Math.abs(el.currentTime-t)>.02)el.currentTime=t;
   return true;
  }
- return {el,unlock,load,cue};
+
+ function start(){
+  return new Promise(resolve=>{
+   let deadline;
+   const finish=ok=>{
+    if(stopStart!==abort)return;
+    stopStart=null;clearTimeout(deadline);resolve(ok);
+   };
+   const abort=()=>finish(false);
+   stopStart=abort;
+   deadline=setTimeout(()=>{if(stopStart===abort)cancel()},7000);
+   try{Promise.resolve(el.play()).then(()=>finish(true),()=>finish(false))}
+   catch{finish(false)}
+  });
+ }
+ return {el,unlock,load,cue,start,cancel};
 })();
 addEventListener('pointerup',voice.unlock,{once:true,capture:true});
 
@@ -347,6 +401,30 @@ function partHtml(raw){
  const rule=PLAIN.find(([r])=>r.test(name)),plain=rule?name.replace(...rule):name;
  return `<b>${esc(plain[0].toUpperCase()+plain.slice(1))}</b>${sample?'<small>example picture</small>':check?'<small>check the label</small>':''}`;
 }
+function firstPicture(canvas,valid){
+    return new Promise(resolve=>{
+     // A high refresh display can advance twice before the first texture
+     // upload completes. Only start narration after that picture is ready.
+     // Poll without blocking the browser, and bound even a lost GPU context.
+     const surface=canvas,gl=surface?.getContext('webgl2')
+     const fence=gl&&!gl.isContextLost()?gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0):null
+     if(fence)gl.flush()
+     let frame=0,checks=0
+     const finish=()=>{
+      clearTimeout(expiry);cancelAnimationFrame(frame)
+      if(fence&&!gl.isContextLost())gl.deleteSync(fence)
+      resolve()
+     }
+     const check=()=>{
+      if(!valid())return finish()
+      if(++checks<2||(fence&&!gl.isContextLost()&&gl.clientWaitSync(fence,0,0)===gl.TIMEOUT_EXPIRED)){
+       frame=requestAnimationFrame(check)
+      }else finish()
+     }
+     const expiry=setTimeout(finish,165)
+     frame=requestAnimationFrame(check)
+    });
+}
 function live3d(view,{onLive=()=>{},onFlat=()=>{},fits=()=>true}={}){
  const host=$('.model-render',view),img=$('.poster',view),tag=$('.part',view);
  let serial=0,model=null,retiring=null,retireAt=0,canvas=null,done=()=>{},wait=Promise.resolve();
@@ -381,7 +459,7 @@ function live3d(view,{onLive=()=>{},onFlat=()=>{},fits=()=>true}={}){
   const mine=++serial;done();wait=new Promise(r=>done=r);
   img.dataset.old=`posters/${id}.jpg${V}`;img.src=poster(id);view.classList.remove('flat');
   if(model){
-   const fade=view.classList.contains('lit')&&!calm.matches?210:0;
+   const fade=view.classList.contains('lit')&&!calm.matches?80:0;
    retiring=model;retireAt=performance.now()+fade;detach();view.classList.remove('lit');
   }
   // Fetch the chosen scene's modules during the existing fade. Release the
@@ -393,7 +471,7 @@ function live3d(view,{onLive=()=>{},onFlat=()=>{},fits=()=>true}={}){
   };
   try{
    const lib=await getEngine();if(mine!==serial)return;
-   const m=await lib.buildModel(host,id,()=>mine===serial,release);
+   const m=await lib.buildModel(host,id,()=>mine===serial,release,SCENE[id]||TIMES[id]);
    if(mine!==serial){m?.dispose();return}
    if(!m)throw Error('no model');
    model=m;canvas=$('canvas',host);delete canvas.dataset.focusPart;delete canvas.dataset.picked; // the engine keeps one canvas for all scenes, with the last scene's names on it
@@ -401,6 +479,10 @@ function live3d(view,{onLive=()=>{},onFlat=()=>{},fits=()=>true}={}){
    eye.observe(canvas,{attributes:true,attributeFilter:['data-picked','data-focus-part']});
    ringOn=$('.targetSpot',view);if(ringOn){eye2.observe(ringOn,{attributes:true,attributeFilter:['hidden'],childList:true,characterData:true,subtree:true});ringKey='';rings()}
    first?.(m);onLive(m);view.classList.add('lit');name();
+   if(document.visibilityState==='visible'){
+    await firstPicture(canvas,()=>mine===serial);
+    if(mine!==serial)return
+   }
   }catch(e){
    if(mine!==serial)return;
    console.warn('3D view: '+e.message);if(model||retiring)drop();view.classList.add('flat');onFlat();
@@ -612,10 +694,11 @@ function playPage(r,place){
  function fit(){
   if(view.classList.contains('wide-view'))return;
   const [lo,hi]=beside.matches?innerWidth>=900&&innerHeight>560?[21,44]:[17,27]:innerWidth<360?[14,25]:[17,31];
+  const key=deck.clientWidth+'x'+deck.clientHeight;
   for(const c of cards.slice(Math.max(0,n-1),n+2)){
-   if(c._fit===deck.clientWidth+'x'+deck.clientHeight)continue;
+   if(c._fit===key)continue;
    let a=lo,b=hi;while(a<b){const m=Math.ceil((a+b)/2);c.style.setProperty('--fs',m+'px');if(c.scrollHeight<=c.clientHeight)a=m;else b=m-1}
-   c.style.setProperty('--fs',a+'px');c.classList.toggle('long',c.scrollHeight>c.clientHeight);c._fit=deck.clientWidth+'x'+deck.clientHeight;
+   c.style.setProperty('--fs',a+'px');c.classList.toggle('long',c.scrollHeight>c.clientHeight);c._fit=key;
   }
  }
  function setLine(x,quick){
@@ -654,21 +737,55 @@ function playPage(r,place){
   knob.classList.toggle('on',playing);knob.classList.toggle('busy',!!mode&&!playing);el.classList.toggle('playing',playing);
   knob.setAttribute('aria-label',mode?'Pause':t>=total-.1?'Play the whole step again':'Play the whole step');
  }
- function halt(){turn++;cancelAnimationFrame(frame);voice.el.pause();playing=false;mode='';buttons()}
+ function halt(){turn++;cancelAnimationFrame(frame);voice.cancel();playing=false;mode='';buttons()}
  async function play(how,from){
   halt();const mine=turn;mode=how;if(from!=null)paint(from);buttons();
   const p=now().part;openScene(shown().id,p.id!==last61&&p.lesson.title);last61=p.id;
   // wait for the picture and the voice, but never for ever
   const [,ok]=await Promise.race([Promise.all([scene.ready(),voice.cue(p.id,t-p.start)]),sleep(7000).then(()=>[0,false])]);
   if(mine!==turn||gone)return;
-  if(how==='line')setFocus(true);else if(focus)setFocus(false);
-  quiet=!ok;
-  if(ok){voice.el.muted=!state.sound;try{await voice.el.play()}catch{quiet=true}if(mine!==turn){voice.el.pause();return}}
+  if(how==='line'){
+   setFocus(true);
+   // A replay can reuse a ready model. Submit its new focus first, then
+   // check that picture rather than relying on the earlier scene fence.
+   const current=scene.model
+   if(current&&document.visibilityState==='visible'){
+    await new Promise(resolve=>{
+     let frame=0
+     const finish=()=>{clearTimeout(expiry);cancelAnimationFrame(frame);resolve()}
+     const expiry=setTimeout(finish,70)
+     frame=requestAnimationFrame(finish)
+    })
+    if(mine!==turn||gone)return;
+    await firstPicture(view.querySelector('.model-render canvas'),()=>mine===turn&&!gone&&current===scene.model)
+    if(mine!==turn||gone)return;
+   }
+  }else if(focus)setFocus(false);
+  let silent=true;
+  if(ok){
+   voice.el.muted=!state.sound;
+   silent=!(await voice.start());
+   if(mine!==turn||gone)return;
+  }else voice.cancel(); // Discard any cue still pending when the readiness wait expires.
+  quiet=silent;
   q0=performance.now()-(t-p.start)*1000;playing=true;buttons();
   let e=n;while(lines[e+1]?.part===p&&shot(p.id,lines[e+1].i).id===open)e++; // play on until another scene is needed
   const only=n,stop=how==='line'?lines[only].to-.03:lines[e].to-.03;
+  let previous=null,visual=t
+  function betweenSamples(v,stamp){
+   const dt=previous===null?0:(stamp-previous)*.001
+   previous=stamp
+   const a=voice.el,line=now()
+   if(quiet||dt<=0||dt>.09||a.seeking||a.paused||a.readyState<3||
+      v<line.from||v>=line.to-.0005||visual<line.from||visual>line.to)return visual=v
+   const step=dt*a.playbackRate,guess=visual+step,delta=v-guess
+   const leash=.048*a.playbackRate
+   if(Math.abs(delta)>leash*2)return visual=v
+   const value=guess+clamp(delta*.16,-step*.4,step*.4)
+   return visual=Math.min(line.to-.001,v+leash,Math.max(visual,value,v-leash))
+  }
   (function tick(){
-   frame=requestAnimationFrame(()=>{
+   frame=requestAnimationFrame(stamp=>{
     if(mine!==turn)return;
     const v=p.start+(quiet?(performance.now()-q0)/1000:voice.el.currentTime);
     if(v>=stop||!quiet&&voice.el.ended){
@@ -677,7 +794,7 @@ function playPage(r,place){
      if(how==='all'&&after){halt();play('all',after.from+.001)}else{halt();if(n===last)anim(next,[{transform:'none'},{transform:'scale(1.045)'},{transform:'none'}],{duration:620,easing:'ease-in-out'})}
      return;
     }
-    paint(Math.max(v,how==='line'?lines[only].from:0));tick();
+    paint(Math.max(betweenSamples(v,stamp),lines[only].from));tick();
    });
   })();
  }

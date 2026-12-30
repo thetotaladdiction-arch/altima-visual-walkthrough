@@ -386,5 +386,5 @@ export function makeScreens(T){
     rr(c,24,23,447,59,15);c.fillStyle='#142127dd';c.fill();
     type(c,'ILLUSTRATIVE REAR VIEW',45,55,30,'#f4f7f4',700);
   }
-  return {pages,W,H};
+  return {pages,W,H,cache};
 }

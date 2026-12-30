@@ -255,7 +255,7 @@ function sampleCount(){
 }
 function init(){
  if(renderer)return;
- renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:"default",preserveDrawingBuffer:false});
+ renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:"high-performance",preserveDrawingBuffer:false});
  edgeSamples=sampleCount();
  renderer.domElement.addEventListener('webglcontextlost',event=>{event.preventDefault();lost=true;});
  renderer.domElement.addEventListener('webglcontextrestored',()=>{
@@ -329,37 +329,37 @@ function softShadow(scene,car){
 }
 function destroy(scene){
  const materials=new Set(),geometries=new Set(),textures=new Set();
- scene.traverse(m=>{m.shadow?.dispose();if(m.geometry)geometries.add(m.geometry);if(m.material)[m.material].flat().forEach(a=>materials.add(a))});
+ scene.traverse(m=>{m.collectDisplayResources?.(materials,textures);m.shadow?.dispose();if(m.geometry)geometries.add(m.geometry);if(m.material)[m.material].flat().forEach(a=>materials.add(a))});
  materials.forEach(m=>{Object.values(m).forEach(v=>{if(v?.isTexture)textures.add(v)});m.dispose()});
  geometries.forEach(g=>g.dispose());textures.forEach(t=>t.dispose());
 }
-const sedanModule=()=>import('./models/sedan.js?v=66');
-const dashModule=()=>import('./models/dash.js?v=66');
-const pickerModule=()=>import('./models/pick.js?v=66');
-export async function buildModel(host,lessonId,valid=()=>true,release=()=>{}){
+const sedanModule=()=>import('./models/sedan.js?v=67');
+const dashModule=()=>import('./models/dash.js?v=67');
+const pickerModule=()=>import('./models/pick.js?v=67');
+export async function buildModel(host,lessonId,valid=()=>true,release=()=>{},cuts){
  const viewId=lessonId,leftTarget=lessonId==="mounted";if(leftTarget)lessonId="refit";
  const locationOnly=locationSubjects.has(lessonId),ground=false;
  const id=lessonId,job=jobIds.has(lessonId)||partIds.has(lessonId);
  const active=()=>valid()&&host.isConnected;
  const car=ground||carIds.has(id)&&!detailIds.has(id)&&!testIds.has(id),dash=job||dashIds.has(id);
  const cabin=locationOnly||job?null:cabinScenes[id];
- const benchModule=()=>import('./models/bench.js?v=66');
- const detailsModule=()=>import('./models/detail.js?v=66');
+ const benchModule=()=>import('./models/bench.js?v=67');
+ const detailsModule=()=>import('./models/detail.js?v=67');
  const dashRefit=id==='close'&&host.closest('.studio')?.dataset.refit==='dash';
  const contextNeeded=id==='park'||detailIds.has(id)&&id!=='length';
  const withReceiver=dash&&!job&&['kit','mount','trial','checkdrive'].includes(id);
  const partsJob=partIds.has(lessonId);
  const [lib,{createPicker},cabinModule,trimDetails,permanentDetails,switchLib,sedan,survey,receiver,jobModule]=await Promise.all([
-  ground?sedanModule():detailIds.has(id)?detailsModule():testIds.has(id)?import('./models/cameras.js?v=66'):car?sedanModule():dash?dashModule():benchModule(),
+  ground?sedanModule():detailIds.has(id)?detailsModule():testIds.has(id)?import('./models/cameras.js?v=67'):car?sedanModule():dash?dashModule():benchModule(),
   pickerModule(),
   cabin?dashModule():null,
   id==='close'&&!dashRefit?detailsModule():null,
   id==='permanent'?detailsModule():null,
   lessonId==='reconnect'?dashModule():null,
   contextNeeded||id==='rear'||id==='close'&&!dashRefit?sedanModule():null,
-  car&&!ground&&id!=='home'?import('./models/survey.js?v=66'):null,
+  car&&!ground&&id!=='home'?import('./models/survey.js?v=67'):null,
   withReceiver?benchModule():null,
-  partsJob?import('./models/parts-jobs.js?v=66'):job?import('./models/cabin-jobs.js?v=66'):null,
+  partsJob?import('./models/parts-jobs.js?v=67'):job?import('./models/cabin-jobs.js?v=67'):null,
   release()
  ]);
  if(!active())return;
@@ -924,7 +924,7 @@ export async function buildModel(host,lessonId,valid=()=>true,release=()=>{}){
   }else if(badge?.style)badge.style.translate='';
   return true;
  }
- const qualityTiers=[1,.9,.82];
+ const qualityTiers=[1,.91,.82,.73,.65];
  let tick=0,restoreTimer=0,tier=0,full=1,wpx=0,hpx=0,drawable=false;
  let cadence=16.67,prior=0,stable=0;
  let lastPresent=null,lateFrames=0,fastFrames=0,qualityChangedAt=0;
@@ -949,9 +949,9 @@ export async function buildModel(host,lessonId,valid=()=>true,release=()=>{}){
   lateFrames=continuous?(interval>cadence*1.17?lateFrames+2:Math.max(0,lateFrames-1)):0;
   fastFrames=continuous&&interval<cadence*1.08?fastFrames+1:0;
   if(stamp-qualityChangedAt>=350){
-   if(lateFrames>=16&&tier<qualityTiers.length-1){
+   if(lateFrames>=8&&tier<qualityTiers.length-1){
     tier++;qualityChangedAt=stamp;lateFrames=fastFrames=0;
-   }else if(fastFrames>=60&&tier>0){
+   }else if(fastFrames>=120&&stamp-qualityChangedAt>1800&&tier>0){
     tier--;qualityChangedAt=stamp;lateFrames=fastFrames=0;
    }
   }
@@ -1025,9 +1025,16 @@ export async function buildModel(host,lessonId,valid=()=>true,release=()=>{}){
  function highRes(){
   if(!model.detail&&!removal?.detail)return;
   clearTimeout(detailTimer);
-  detailTimer=setTimeout(()=>{
-   if(!dead&&!lost&&host.isConnected&&(showingRemoval()?removal:model).detail?.(activeFocus?.z||zoom,renderer.capabilities.maxTextureSize))redraw()
-  },145);
+  // Rasterize one newly needed page at a time. A new gesture cancels the
+  // pending work. Export still requests the complete atlas synchronously.
+  function upgrade(){
+   if(dead||lost||!active()||!host.isConnected)return;
+   const subject=showingRemoval()?removal:model;
+   if(subject?.detail?.(activeFocus?.z||zoom,renderer.capabilities.maxTextureSize,true)){
+    redraw();detailTimer=setTimeout(upgrade,56)
+   }
+  }
+  detailTimer=setTimeout(upgrade,160);
  }
  function zoomAt(value,x=0,y=0,dx=0,dy=0){
   const next=clamp(value,.52,10),r=next/zoom,bound=.38+Math.max(0,(next-1)*.535);
@@ -1048,8 +1055,14 @@ export async function buildModel(host,lessonId,valid=()=>true,release=()=>{}){
   }
   easing=requestAnimationFrame(frame)
  }
+ let cursorRect,cursorStamp,cursorW,cursorH;
  function point(x,y){
-   const r=canvas.getBoundingClientRect();
+   // Both pointers arrive in the same refresh. Use the same transform for both.
+   const stamp=document.timeline?.currentTime
+   if(!cursorRect||stamp==null||stamp!==cursorStamp||cursorW!==wpx||cursorH!==hpx){
+    cursorStamp=stamp;cursorRect=canvas.getBoundingClientRect();cursorW=wpx;cursorH=hpx;
+   }
+   const r=cursorRect
    return [(x-r.left)/r.width-.5,(y-r.top)/r.height-.5]
  }
  function measure(){
@@ -1239,17 +1252,39 @@ export async function buildModel(host,lessonId,valid=()=>true,release=()=>{}){
  }
  resize();
  const benchIntro=id==='kit',detailIntro=context&&detailIds.has(id);
- const warmPoses=id==='reconnect'?[.744,.89]:id==='layout'?[.055,.164]:id==='refit'?[.248]:null;
+ // Prepare the actually used material variants while the poster is up.
+ // These are absolute poses of the existing animation, never extra play time.
+ const warmPoses=({
+  reconnect:[.04,.744,.89], layout:[.055,.164,.33], refit:[.248,.425,.62],
+  restore:[.035,.153,.22,.288,.366,.503,.89], trial:[.15,.27,.49,.7,.92],
+  kit:[.072,.175,.263,.475,.89], antenna:[.11,.275,.46,.899],
+  mount:[.09,.278,.55,.83], main:[.081,.324,.45,.72], computer:[.104,.45],
+  usb:[.1,.265,.351,.523,.65,.71,.85,.931], screws:[.16,.485,.74,.906],
+  function:[.155,.298,.352,.433,.489,.531,.576,.748,.752,.864,.916], cover:[.145,.398,.718], plugs:[.112,.379,.79],
+  'tool-socket':[.24,.74], tools:[.09,.225,.393,.444,.66], 'tool-torque':[.24,.71],
+  label:[.06,.55,.739],off:[.139,.37,.511],minus:[.099,.42,.793],
+  baseline:[.085,.58,.655],size:[.096,.38,.76],look:[.075,.261,.457],
+  mats:[.085,.229,.51],fix:[.23,.58,.739],space:[.128,.741,.94],corners:[.06,.52,.85],front:[.065,.272,.491],reverse:[.076,.748],seams:[.055,.666],activation:[.039,.447]
+ })[id];
  if((warmPoses||benchIntro||detailIntro)&&wpx&&hpx&&renderer.getViewport&&renderer.setViewport){
   // Warm the transparent and solid bench, or the detail following the
   // exterior approach, in the same color pipeline as the visible canvas.
   const prior=renderer.getViewport(new T.Vector4());
+  const clipBefore=renderer.getScissor(new T.Vector4()),testBefore=renderer.getScissorTest();
   try{
-   renderer.setViewport(0,0,4,4);
+   renderer.setViewport(0,0,4,4);renderer.setScissor(0,0,4,4);renderer.setScissorTest(true);
    if(detailIntro)spoken=3.71;
-   for(const pose of (warmPoses||(benchIntro?[.072,.175]:[.11]))){p=pose;dirty=true;draw()}
+   const points=warmPoses||(benchIntro?[.072,.175]:[.11])
+   for(const pose of points){
+    p=pose;
+    const i=Math.min(4,Math.floor(5*pose));
+    spoken=Array.isArray(cuts)&&cuts.length===6?mix(cuts[i],cuts[i+1],5*pose-i):0;
+    if(detailIntro)spoken=Math.max(3.71,spoken);
+    dirty=true;draw()
+   }
   }finally{
-   renderer.setViewport(prior);p=spoken=0;dirty=true;
+   renderer.setViewport(prior);renderer.setScissor(clipBefore);renderer.setScissorTest(testBefore);
+   p=spoken=0;dirty=true;shadowReady=false;
    tier=0;resetPacing();
   }
  }

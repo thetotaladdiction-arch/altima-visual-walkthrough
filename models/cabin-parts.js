@@ -388,24 +388,35 @@ export function makeParts(T,r){
 
   // ---- Cables --------------------------------------------------------------
   const RN=30,SN=9;
+  const ring=Array.from({length:SN},(_,j)=>{const a=2*PI*j/SN;return [Math.cos(a),Math.sin(a)];});
   function cable(parent,mat,radius,label){
     const pos=new Float32Array(RN*SN*3),nor=new Float32Array(RN*SN*3),ix=[];
     for(let k=0;k<RN-1;k++)for(let j=0;j<SN;j++){const a=k*SN+j,b=a+SN,c=k*SN+(j+1)%SN,d=c+SN;ix.push(a,c,b,c,d,b);}
     const geo=new T.BufferGeometry();
-    geo.setAttribute('position',new T.BufferAttribute(pos,3));geo.setAttribute('normal',new T.BufferAttribute(nor,3));
+    geo.setAttribute('position',new T.BufferAttribute(pos,3).setUsage(T.DynamicDrawUsage));
+    geo.setAttribute('normal',new T.BufferAttribute(nor,3).setUsage(T.DynamicDrawUsage));
     geo.setAttribute('uv',new T.BufferAttribute(new Float32Array(RN*SN*2),2));geo.setIndex(ix);
     const m=mesh(parent,geo,mat);m.frustumCulled=false;if(label)identifyPart(m,label);
-    const N=V(),B=V(),D=V();
+    const N=V(),B=V(),D=V(),previous=new Float64Array(RN*3);
+    let laid=false;
     m.lay=pts=>{
+      // Compare sample coordinates, not the mutable pts array identity.
+      let changed=!laid;
+      for(let k=0;k<RN;k++){
+        const {x,y,z}=pts[k],i=3*k;
+        if(x!==previous[i]||y!==previous[i+1]||z!==previous[i+2])changed=true;
+        previous[i]=x;previous[i+1]=y;previous[i+2]=z;
+      }
+      if(!changed)return;
       N.set(1,0,0);
       for(let k=0;k<RN;k++){
         const p=pts[k];D.copy(pts[Math.min(RN-1,k+1)]).sub(pts[Math.max(0,k-1)]).normalize();
         N.addScaledVector(D,-N.dot(D));if(N.lengthSq()<1e-6)N.set(0,0,1).addScaledVector(D,-D.z);N.normalize();B.crossVectors(D,N);
-        for(let j=0;j<SN;j++){const a=2*PI*j/SN,c=Math.cos(a),s=Math.sin(a),o=3*(k*SN+j);
+        for(let j=0;j<SN;j++){const [c,s]=ring[j],o=3*(k*SN+j);
           nor[o]=c*N.x+s*B.x;nor[o+1]=c*N.y+s*B.y;nor[o+2]=c*N.z+s*B.z;
           pos[o]=p.x+radius*nor[o];pos[o+1]=p.y+radius*nor[o+1];pos[o+2]=p.z+radius*nor[o+2];}
       }
-      geo.attributes.position.needsUpdate=geo.attributes.normal.needsUpdate=true;geo.computeBoundingSphere();
+      geo.attributes.position.needsUpdate=geo.attributes.normal.needsUpdate=true;geo.computeBoundingSphere();laid=true;
     };
     m.pts=Array.from({length:RN},()=>V());
     return m;

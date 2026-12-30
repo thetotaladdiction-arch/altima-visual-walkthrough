@@ -1,8 +1,8 @@
 // The in-car lessons: cover, screws, plugs, trial, function, refit, restore.
 // One pose per moment, computed from progress alone: five equal beats, so
 // playing, scrubbing and stepping back always give the same picture.
-import {makeParts} from './cabin-parts.js?v=66';
-import {makeHand} from './hand.js?v=66';
+import {makeParts} from './cabin-parts.js?v=67';
+import {makeHand} from './hand.js?v=67';
 
 export async function makeCabinJob(T,id,makeDash,leftTarget=false){
   const dash=makeDash(T,'job',null,true),r=dash.rig;
@@ -340,8 +340,8 @@ export async function makeCabinJob(T,id,makeDash,leftTarget=false){
       }};
     },
   };
-  Object.assign(ctx,{note,coverPose,radioPose,caseMatrix,seatBolt,onBolt,undo,plugPose,plugFree,cables,radioPlugs,tags,REST});
-  const lesson=lessons[id]?lessons[id]():await (await import('./cabin-final.js?v=66')).finalLessons(ctx,id);
+  Object.assign(ctx,{note,grip,coverPose,radioPose,caseMatrix,seatBolt,onBolt,undo,plugPose,plugFree,cables,radioPlugs,tags,REST});
+  const lesson=lessons[id]?lessons[id]():await (await import('./cabin-final.js?v=67')).finalLessons(ctx,id);
 
   let last=0;
   function pose(p){

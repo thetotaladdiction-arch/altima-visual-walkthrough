@@ -77,8 +77,8 @@ export function joyingParts(T){
     void:std(0x040506,.95),
     steel:std(0xb9c1c5,.4,.62,{bumpMap:brush,bumpScale:.12}),
     steelEdge:std(0x9aa3a8,.38,.72),
-    receiverShell:std(0xaeb8be,.4,.69,{bumpMap:brush,bumpScale:.08,envMapIntensity:.86}),
-    receiverPlate:std(0xbdc5c8,.33,.72,{bumpMap:brush,bumpScale:.052,envMapIntensity:.91}),
+    receiverShell:std(0xa9b0b5,.43,.74,{bumpMap:brush,bumpScale:.069,envMapIntensity:.94}),
+    receiverPlate:std(0xb8c0c3,.36,.76,{bumpMap:brush,bumpScale:.044,envMapIntensity:.98}),
     nickel:std(0xcfd2d5,.22,.92),
     gold:std(0xd8a74a,.27,.95),
     white:std(0xf0ede3,.48),
@@ -87,6 +87,8 @@ export function joyingParts(T){
     lime:std(0xe3d52e,.42),
     black:std(0x15161a,.5),
     rubber:std(0x17181b,.72),
+    cableJacket:std(0x202124,.62,.015),
+    wrappedHarness:std(0x18191c,.82,.01),
     gray:std(0x858b91,.54),
     blueFuse:new T.MeshPhysicalMaterial({color:0x2f7fe0,roughness:.2,clearcoat:.6}),
     yellow:std(0xf2c21a,.42),
@@ -222,8 +224,11 @@ export function joyingParts(T){
     const n=seg+1,geo=new T.BufferGeometry();
     const pos=new Float32Array(n*(sides+1)*3),nor=new Float32Array(n*(sides+1)*3),uv=new Float32Array(n*(sides+1)*2),idx=[];
     for(let i=0;i<seg;i++)for(let j=0;j<sides;j++){const a=i*(sides+1)+j,b=a+sides+1;idx.push(a,b,a+1,b,b+1,a+1);}
-    geo.setAttribute('position',new T.BufferAttribute(pos,3));geo.setAttribute('normal',new T.BufferAttribute(nor,3));geo.setAttribute('uv',new T.BufferAttribute(uv,2));geo.setIndex(idx);
-    const m=new T.Mesh(geo,mat);m.frustumCulled=false;m.userData.moves=true;m.castShadow=m.receiveShadow=true;
+    geo.setAttribute('position',new T.BufferAttribute(pos,3).setUsage(T.DynamicDrawUsage));
+    geo.setAttribute('normal',new T.BufferAttribute(nor,3).setUsage(T.DynamicDrawUsage));
+    geo.setAttribute('uv',new T.BufferAttribute(uv,2));geo.setIndex(idx);
+    const finish=mat===M.rubber?M.cableJacket:mat===M.tape?M.wrappedHarness:mat;
+    const m=new T.Mesh(geo,finish);m.frustumCulled=false;m.userData.moves=true;m.castShadow=m.receiveShadow=true;
     if(label){m.name=label;m.userData.pickLabel=label;}
     const tan=V(),nrm=V(),bin=V(),prev=V(),p=V(),before=V(),after=V(),right=V(1,0,0);
     const cos=[],sin=[];
@@ -233,10 +238,19 @@ export function joyingParts(T){
     }
     // Shadows ask for a bounding sphere when the model is dressed.
     geo.boundingSphere=new T.Sphere(V(),1e4);
-    let curve;
-    m.userData.curve=()=>curve;
+    // Rebuild the tube only when its path or drawn length changes.
+    const saved=[];
+    const curve=new T.CatmullRomCurve3(saved,false,'centripetal');
+    let drawnLength;
+    m.userData.curve=()=>drawnLength===undefined?undefined:curve;
     m.userData.run=(points,upto=1)=>{
-      curve=new T.CatmullRomCurve3(points,false,'centripetal');
+      if(drawnLength===upto&&saved.length===points.length&&points.every((p,i)=>p.equals(saved[i])))return;
+      saved.length=points.length;
+      for(let i=0;i<points.length;i++){
+        if(saved[i])saved[i].copy(points[i]);
+        else saved[i]=points[i].clone();
+      }
+      curve.needsUpdate=true;drawnLength=upto;
       nrm.set(0,0,0);
       for(let i=0;i<n;i++){
         const t=i/seg*upto;
@@ -279,13 +293,13 @@ export function joyingParts(T){
     if(floor!==null)pts.forEach((p,i)=>{if(i>0&&i<m&&p.y<floor+r)p.y=floor+r;});
     return pts;
   }
-  const q0=new T.Quaternion(),flip=new T.Quaternion().setFromAxisAngle(V(0,1,0),PI),m0=new T.Matrix4(),s0=V();
+  const q0=new T.Quaternion(),flip=new T.Quaternion().setFromAxisAngle(V(0,1,0),PI),m0=new T.Matrix4(),s0=V(),seatDirection=V();
   // Put a plug in front of a socket, nose towards it. parent holds the plug.
   function seat(plug,socket,gap=0,spin=0){
     const parent=plug.parent;parent.updateWorldMatrix(true,false);socket.updateWorldMatrix(true,false);
     m0.copy(parent.matrixWorld).invert().multiply(socket.matrixWorld);
     m0.decompose(plug.position,q0,s0);
-    const out=V(0,0,1).applyQuaternion(q0);
+    const out=seatDirection.set(0,0,1).applyQuaternion(q0);
     plug.position.addScaledVector(out,gap);
     plug.quaternion.copy(q0).multiply(flip);
     if(spin)plug.rotateZ(spin);
@@ -587,7 +601,7 @@ export function joyingParts(T){
     const col=['#8a4a2c','#c9352f','#e07a2c','#ecc06a','#4f8f56','#3565b8','#6f5aa3','#8d9196','#eceae2','#3a3c40'];
     for(let i=0;i<40;i++){const x=i*8;c.fillStyle=col[i%10];c.fillRect(x,0,8,h);c.fillStyle='rgba(255,255,255,.22)';c.fillRect(x+2,0,2,h);c.fillStyle='rgba(0,0,0,.34)';c.fillRect(x+7,0,1,h);}
   });
-  const stripeMat=new T.MeshStandardMaterial({map:stripes,roughness:.5,side:T.DoubleSide});
+  const stripeMat=new T.MeshStandardMaterial({map:stripes,roughness:.59,side:T.DoubleSide});
   function idc(parent){
     const g=moving(group(parent,'Flat cable plug'));
     block(g,53,6,8,M.black,0,0,4,.6);block(g,53,6.4,3,M.rubber,0,0,-1.8,.6);block(g,10,1.4,6,M.black,0,3.4,4,.4);
@@ -604,13 +618,21 @@ export function joyingParts(T){
     const m=mesh(g,geo,stripeMat,0,0,0,'Flat cable');m.frustumCulled=false;moving(m);
     if(stripes){stripes.wrapT=T.RepeatWrapping;}
     // points: [{p:Vector3, x?:Vector3}] centre line and optional wide direction.
-    const right=V(1,0,0),x=V(),p=V();
+    const right=V(1,0,0),x=V(),p=V(),centers=[],across=[];
+    const c=new T.CatmullRomCurve3(centers,false,'centripetal');
     g.userData.run=points=>{
-      const c=new T.CatmullRomCurve3(points.map(q=>q.p),false,'centripetal');
+      if(centers.length===points.length&&points.every((q,i)=>
+        q.p.equals(centers[i])&&(q.x||right).equals(across[i])))return;
+      centers.length=across.length=points.length;
+      for(let i=0;i<points.length;i++){
+        const q=points[i];
+        (centers[i]||(centers[i]=V())).copy(q.p);
+        (across[i]||(across[i]=V())).copy(q.x||right);
+      }
       for(let i=0;i<n;i++){
         const t=i/seg;c.getPoint(t,p);
         const f=t*(points.length-1),k=Math.min(points.length-2,Math.floor(f));
-        x.copy(points[k].x||right).lerp(points[k+1].x||right,f-k).normalize().multiplyScalar(W/2);
+        x.copy(across[k]).lerp(across[k+1],f-k).normalize().multiplyScalar(W/2);
         const k6=i*6;
         pos[k6]=p.x-x.x;pos[k6+1]=p.y-x.y;pos[k6+2]=p.z-x.z;
         pos[k6+3]=p.x+x.x;pos[k6+4]=p.y+x.y;pos[k6+5]=p.z+x.z;
@@ -713,7 +735,7 @@ export function joyingParts(T){
       b.userData.run(drape(B,port(1,7),{floor:f,r:3.8,slack:o.slack??.36,via:o.smallVia||[],sag:o.sag||0}));
       c.userData.run(drape(C,port(-1,0),{floor:f,r:5.2,slack:o.slack??.36,via:o.powerVia||[],sag:o.sag||0}));
       lay(fans[0][1],wide,g,A);lay(fans[1][1],small,g,B);lay(fans[2][1],power,g,C);
-      y.userData.run(drape(tail(yellow,g),port(-1,8),{floor:f,r:1.9,slack:o.slack??.4,via:o.yellowVia||[]}));
+      if(y.visible)y.userData.run(drape(tail(yellow,g),port(-1,8),{floor:f,r:1.9,slack:o.slack??.4,via:o.yellowVia||[]}));
       bl.userData.run(drape(tail(blue,g),port(-1,-8),{floor:f,r:1.1,slack:o.slack??.4,via:o.blueVia||[]}));
     };
     Object.assign(g.userData,{wide,small,power,yellow,blue,case:box,trunks:[a,b,c,y,bl]});

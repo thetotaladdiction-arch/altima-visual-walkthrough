@@ -12,7 +12,7 @@ export function makeHand(T,{thick=30,pose='edge'}={}){
     [[27,-34,2,9.4],[18,-36,-35,8.2],[1,-35,-45,7.6],[-13,-33,-36,6.9]]];
   for(const f of fingers)f.forEach((q,i)=>{if(i)q[2]+=reach*(i===1?.8:1);});
   const thumb=[[38,-28,42,14],[25,-13,36,12],[6,2,25,10.4],[-17,9,11,9]];
-  const tray=pose==='tray',wrist=tray?[66,-56,14]:[46,-34,70],arm=tray?[92,-96,14]:[62,-66,108];
+  const tray=pose==='tray',bench=pose==='bench',wrist=tray?[66,-56,14]:bench?[46,-18,70]:[46,-34,70],arm=tray?[92,-96,14]:bench?[56,-18,106]:pose==='support'?[48,-42,108]:[62,-66,108];
   const bones=[];
   const bone=(a,b,ra,rb)=>{const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]];return {a,d,l:d[0]*d[0]+d[1]*d[1]+d[2]*d[2],ra,rb}};
   const dist=(o,x,y,z)=>{const px=x-o.a[0],py=y-o.a[1],pz=z-o.a[2],t=Math.max(0,Math.min(1,(px*o.d[0]+py*o.d[1]+pz*o.d[2])/o.l));
@@ -73,6 +73,11 @@ export function makeHand(T,{thick=30,pose='edge'}={}){
   const rib=[];for(let i=0;i<=26;i++)rib.push([23.6+i*.09+(i%2?.7:0),8+i*1.5]);
   lathe(rib,0x6b747b,.9);
   const sleeve=[[24,38],[29.5,36],[31,40]];for(let i=1;i<=40;i++)sleeve.push([31+i*.42+1.1*Math.sin(i*.9)*Math.max(0,1-i/26),40+i*6.4]);
+  if(bench)sleeve.push([48,335],[47,376],[49,455],[50,650]);
+  if(pose==='support')sleeve.push([47,346],[48,431],[50,560]);
+  if(bench||pose==='support'){
+    const [r,y]=sleeve[sleeve.length-1];sleeve.push([r-1,y+4],[r-5,y+7],[0,y+7])
+  }
   lathe(sleeve,0x23303d,.94);
   g.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;}});
   return g;

@@ -365,7 +365,7 @@ export function makeDash(THREE,lesson='look',receiverMaker=null,job=false) {
     const map=scalable(printMap(canvas),pen=>{for(const paint of artwork)paint(pen)});
     for(const m of [printed,indicator]){m.map=map;m.transparent=true;m.depthWrite=false;}
   }
-  function detail(zoom,maxTexture){
+  function detail(zoom,maxTexture,incremental=false){
     if(!ctx||!Number.isFinite(maxTexture))return false;
     let changed=false;
     for(const p of pages){
@@ -386,6 +386,7 @@ export function makeDash(THREE,lesson='look',receiverMaker=null,job=false) {
       p.scale=scale;changed=true;
       if(scale===cap)p.draw=null;
       if(p.map===printed.map)artwork.length=0;
+      if(incremental)break;
     }
     return changed;
   }
@@ -606,11 +607,13 @@ export function makeDash(THREE,lesson='look',receiverMaker=null,job=false) {
   slab(panel,climateShape,climate,3,8,8,1.2);
   slab(panel,mirror([[177,39,18],[198,19,15],[198,-19,20],[179,-32,14],[135,-25,8],[101,-39,11]]),
     piano,6,6,9,1.2);
-  block(panel,0,-1,7,231,27,4,dark,5);
+  block(panel,0,-1,7,231,27,4,piano,5);
   // v27, climate photo: the two blank keys in the top row (left and right
   // ends) are wider and reach towards the knobs; every working key has a
   // lamp slit, lit amber for recirculation, A/C and the face vents.
-  const lampOff=paint(0x6a6c70,.42,.2);
+  // The climate keys are satin molded plastic, set into gloss trim.
+  const climateKey=paint(0x333235,.49,.035);
+  const lampOff=paint(0x434347,.49,.08);
   const upperClimate=['Left blank switch cover','Windshield defroster','Rear window defroster','Air recirculation','Right blank switch cover'];
   const lowerClimate=['Air conditioning','Face vents','Face and foot vents','Foot vents','Foot vents and defroster'];
   for (let row of [-1,1]) {
@@ -618,7 +621,7 @@ export function makeDash(THREE,lesson='look',receiverMaker=null,job=false) {
       const blank=row===1&&Math.abs(col)===2;
       const x=col*44.5+(blank?col*2:0),y=row*22;
       partLabel=(row===1?upperClimate:lowerClimate)[col+2];
-      block(panel,x,y,9.1,blank?50.7:42.7,21.7,5,plastic,2,.6);
+      block(panel,x,y,9.1,blank?50.7:42.7,21.7,5,climateKey,2,.48);
       if(blank)continue;
       const lit=(row===1 && col===1)||(row===-1 && col<=-1);
       block(panel,x,y+7.2,9.6,10.3,2.1,1,lit?amber:lampOff,1,.15);
@@ -679,10 +682,12 @@ export function makeDash(THREE,lesson='look',receiverMaker=null,job=false) {
     turned(g,x,y,z,[[r+1.9,-1],[r+2,.5],[r+1.65,1.3],[r+.8,1.8],[r-.3,2]],ring,56,true);
     arc(g,x,y,z+1.76,r+1.2,.28,chrome);
     round(g,x,y,z+7,r,6,rubber);
-    const ridges=r>25?94:66;
+    const climateKnob=r>25,ridges=climateKnob?94:66;
+    const ridgeRadius=climateKnob?r-.05:r;
     for(let i=0;i<ridges;i++){
       const a=2*PI*i/ridges;
-      const m=block(g,x+r*Math.sin(a),y+r*Math.cos(a),z+7,.69,1,5,satin,0);
+      const m=block(g,x+ridgeRadius*Math.sin(a),y+ridgeRadius*Math.cos(a),z+7,
+        climateKnob?.6:.69,climateKnob?.77:1,5,satin,0);
       m.rotation.z=-a;
       m.rotateX(.09);
     }
@@ -1494,7 +1499,7 @@ export function makeDash(THREE,lesson='look',receiverMaker=null,job=false) {
   finish([charcoal,panelGlow],stipple,83,.00092);
   // The trim panel matches the fine-grained dash top around it.
   finish([coverEdge],stipple,83,.00092);
-  finish([rubber,plastic,graphite,dial,trayMat,slatePad,cardboard,toolNylon,plugWhite,plugGray,capField],stipple,41,.00032);
+  finish([rubber,plastic,graphite,dial,trayMat,slatePad,cardboard,toolNylon,plugWhite,plugGray,capField,climateKey],stipple,41,.00032);
   finish([towel],stipple,23,.0011);
   finish([ribbon,brushed,edge,zinc],brush,94,.00042);
   finish([steel,aluminum,steelBlue,satin,fanRim,bracketSteel,lowerBracket,frameSteel,toolChrome,...boltMats],brush,41,.00016);
@@ -3227,14 +3232,14 @@ function addShell(T,parent) {
   partLabel="Accelerator pedal";
   line(carpet,0x15151b,10,[[1352,935,-250],[1361,1044,-160],[1360,1160,-111]],10);
   partLabel="Brake pedal";
-  pad(carpet,0x27282c,1067,1163,-57,133,74,9,5,38);
-  for(let i=0;i<5;i++)line(carpet,0x38393c,2.7,
+  pad(carpet,0x303031,1067,1163,-57,133,74,9,5,38);
+  for(let i=0;i<5;i++)line(carpet,0x424244,2.7,
     [[1078+i*19,1225,-56],[1104+i*19,1177,-56]],1);
   partLabel="Accelerator pedal";
-  panel(carpet,0x232429,-61,[[1332,1133],[1389,1131],[1386,1243],[1341,1253]],12,84,4);
+  panel(carpet,0x2b2b2d,-61,[[1332,1133],[1389,1131],[1386,1243],[1341,1253]],12,84,4);
   for(let i=0;i<4;i++){
     const x=1344+i*11;
-    line(carpet,0x313236,2,[[x,1150,-60],[x+4,1231,-60]],1);
+    line(carpet,0x3b3b3e,2,[[x,1150,-60],[x+4,1231,-60]],1);
   }
   partLabel="Center console side trim";
   // Side walls of the tunnel, shaded under the console rails.
@@ -3355,14 +3360,14 @@ function addConsole(T, parent) {
   // The cabin photos show dark leather with a broad, subdued sheen.
   const rail = paint(0x2a2929, .57, .03, .85);
   const hide = paint(0x302e2e, .53, .035, .95);
-  const bootSkin = paint(0x393535, .61, 0, .88);
+  const bootSkin = paint(0x333131, .54, 0, .71);
   bootSkin.userData.recess=true;
   const shade = paint(0x121215, .81);
   const rubber = paint(0x2a2828, .86, 0, 1.2);
-  const gloss = paint(0x171718, .245, .11);
-  const steel = paint(0xa9a7a1, .38, .42);
-  const bright = paint(0xd6d4cf, .29, .47);
-  const edge = paint(0x777571, .39, .39);
+  const gloss = paint(0x171718, .27, .1);
+  const steel = paint(0xabadad, .35, .45);
+  const bright = paint(0xd3d3d2, .32, .51);
+  const edge = paint(0x6f7070, .43, .35);
   const seam = paint(0x1e1716, .85);
   const stitch = paint(0xc47d65, .73);
   const socket = paint(0x6e6a65, .39, .39);
@@ -3485,8 +3490,8 @@ function addConsole(T, parent) {
   const portZ = (x,y) => backZ(x,y)-23;
   partLabel="Front media panel";
   const media = part('Front media panel and accessory outlet');
-  const resin = paint(0x39383b,.69,.03,.36);
-  const trim = paint(0xbcbcb9,.43,.27);
+  const resin = paint(0x343336,.66,.025,.43);
+  const trim = paint(0xbcbdbd,.39,.46);
   const bore = paint(0x09090b,.89);
   const mediaDepth = h => (x,y) => portZ(x,y)+h;
   // Rounded rectangular profiles with independent corner radii. Each opening
@@ -3612,7 +3617,7 @@ function addConsole(T, parent) {
   deepWall('Rolled throat and tapered inner walls',[
     throat(.883,0),throat(.872,3),throat(.864,8),throat(.86,14),
     throat(.856,22),throat(.845,42),throat(.833,74),throat(.827,86),ledge
-  ],[.31,.76,.57,.41,.31,.21,.12,.077,.055]);
+  ],[.29,.70,.56,.44,.33,.22,.126,.079,.055]);
   const seat=(x,y)=>(s,d)=>{
     const path=ellipse(x,y,71*s,46*s,64).map(([u,v])=>[u+(v-y)*.56,v]);
     return profile(path,{x,y,z:deckZ,moveY:drift(d),offset:-d});

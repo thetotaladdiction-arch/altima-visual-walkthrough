@@ -1,9 +1,9 @@
 // Lessons with the new parts on the table and at the plugs:
 // layout, kit, computer, mount, main, antenna, usb.
 // Everything follows from progress alone: five equal beats, t = progress * 5.
-import {joyingParts,SCREEN_ON_FRAME,BOX_Z} from './joying.js?v=66';
-import {makeParts} from './cabin-parts.js?v=66';
-import {makeHand} from './hand.js?v=66';
+import {joyingParts,SCREEN_ON_FRAME,BOX_Z} from './joying.js?v=67';
+import {makeParts} from './cabin-parts.js?v=67';
+import {makeHand} from './hand.js?v=67';
 const PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const ease=(a,b,t)=>{const r=clamp((t-a)/(b-a));return r*r*(3-2*r);};
 const mix=(a,b,f)=>a+(b-a)*f;
@@ -368,7 +368,7 @@ export async function makePartsJob(T,id,makeDash){
     const u=unit(),stand=J.group(bench);stand.add(u.g);const apart=standApart(u,stand);
     const F=u.frame,R=u.ribbon.userData,sw=lamp(u.box,'Tiny white switch'),sws=lamp(u.box.userData.slider);
     const lock=lamp(u.box.userData.latches),plugLamp=lamp(R.boxEnd),slot=lamp(F,'Middle plate of the frame'),socket=lamp(u.screen,'Flat cable socket'),hooks=lamp(u.screen,'Hook on the back of the screen');
-    const holdEdges=hands(u.screen,155,-12);
+    const holdEdges=hands(u.screen,155,-12,'bench');
     const N=[note('CAN switch',spot(u.box,-72,-9.6,3),{dx:34,dy:-52}),note('Card slot',spot(u.box,-57.5,-14.4,.4),{dx:38,dy:46}),note('Side lock',spot(u.box,-41,-13,14),{dx:-34,dy:-50}),
       note('Through the slot',spot(F,24,0,-3),{dx:40,dy:-60}),note('Middle of its back',spot(u.screen,20,4,-12),{dx:20,dy:-58})];
     shots=[go.shot,
@@ -423,19 +423,19 @@ export async function makePartsJob(T,id,makeDash){
     return {r,set,K};
   }
   // Two gloved hands that hold a flat part of half width x by its edges.
-  function hands(parent,x,y=-14){
-    const R=makeHand(T),L=R.clone(true),g=J.group(parent);L.scale.x=-1;R.position.set(x,y,0);L.position.set(-x,y,0);g.add(R,L);return g;
+  function hands(parent,x,y=-14,pose){
+    const R=makeHand(T,{pose}),L=R.clone(true),g=J.group(parent);L.scale.x=-1;R.position.set(x,y,0);L.position.set(-x,y,0);g.add(R,L);return g;
   }
   const inDash=()=>({p:V(),d:V(0,.3,1).normalize()});
   // The new unit in its place, its middle a little below the glass.
   const HOME=[0,163/D,(65-SCREEN_ON_FRAME*D)/D,-.077],RAISE=19;
   // Plug with a start pose and a socket: f 0..1 brings it over and pushes it in.
-  const qa=new T.Quaternion(),pa=V(),Eu=new T.Euler();
+  const qa=new T.Quaternion(),socketRotation=new T.Quaternion(),pa=V(),Eu=new T.Euler();
   function plugIn(plug,socket,rest,f,gap,far=46){
     const over=ease(0,.62,f),push=ease(.68,1,f);
     J.seat(plug,socket,mix(far,gap,push));pa.copy(plug.position);
     qa.setFromEuler(Eu.set(rest[3]||0,rest[4]||0,rest[5]||0));
-    plug.quaternion.slerpQuaternions(qa,plug.quaternion.clone(),over);
+    plug.quaternion.slerpQuaternions(qa,socketRotation.copy(plug.quaternion),over);
     plug.position.set(mix(rest[0],pa.x,over),mix(rest[1],pa.y,over)+10*Math.sin(PI*over),mix(rest[2],pa.z,over));
   }
   // The unit on the towel with its back to you: sockets in front, fan side up.

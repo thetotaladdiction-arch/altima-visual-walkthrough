@@ -1,6 +1,6 @@
 /* Altima SR guide, version 61.
    Black cabin. Orange thread means sewn (done). Teal means now. The red triangle means stop. */
-@font-face{font-family:"DM Sans Var";src:url("DMSansVar.ttf?v=66") format("truetype");font-weight:100 1000;font-style:normal;font-display:swap}
+@font-face{font-family:"DM Sans Var";src:url("DMSansVar.ttf?v=67") format("truetype");font-weight:100 1000;font-style:normal;font-display:swap}
 :root{
  color-scheme:dark;
  --black:#07080a;--cabin:#0f1013;--panel:#16171b;--raise:#212328;
