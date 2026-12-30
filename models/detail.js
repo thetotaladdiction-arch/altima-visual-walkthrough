@@ -220,7 +220,7 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
     prints.set(tex,{width,height,draw});
     return tex;
   }
-  function detail(zoom,maxTexture=2048){
+  function detail(zoom,maxTexture=2048,incremental=false,prepareTexture){
     if(!prints.size)return false;
     const visible=new Set();
     root.traverseVisible(o=>{
@@ -245,7 +245,10 @@ export function makeDetail(T, id, locationOnly=false, rearBadges=null) {
       // Free the old GPU allocation before a different-size upload. Retain the
       // same texture object for shared colour/emissive maps and sampler settings.
       t.dispose();t.image=next;t.needsUpdate=true;
+      // Limit idle work to one texture. Keep the synchronous export path.
+      if(visible.has(t))prepareTexture?.(t);
       old.width=old.height=1;
+      if(incremental)return true;
       changed=true;
     }
     return changed;

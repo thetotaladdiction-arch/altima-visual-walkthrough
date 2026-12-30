@@ -1,6 +1,6 @@
 // The four in-car lessons with the new unit: trial, function, refit, restore.
 // Same rule as cabin-jobs.js: every pose comes from progress alone.
-import {makeNew} from './cabin-new.js?v=67';
+import {makeNew} from './cabin-new.js?v=68';
 export async function finalLessons(ctx,id){
   const {T,r,K,V,PI,S,L,mix,pulse,clamp,ease,note,coverPose,radioPose,seatBolt,onBolt,undo,plugPose,plugFree,cables,radioPlugs,tags,REST}=ctx;
   const {model,bolts,boltSeats,stock,cap,wrench}=r,N=makeNew(T,r,K);
@@ -218,12 +218,15 @@ export async function finalLessons(ctx,id){
       N.deepen();
       // Set up the same side supports used during removal before the first draw.
       ctx.grip(-1,1);
-      const {makeHand}=await import('./hand.js?v=67');
+      const {makeHand}=await import('./hand.js?v=68');
       const brace=makeHand(T,{thick:30,pose:'support'});brace.scale.set(-1.58,1.58,1.58);
       brace.rotation.z=-PI/2;brace.visible=false;stock.add(brace);
       const leftHold=N.hand('edge',-1,N.lean);
-      const {makeBench}=await import('./bench.js?v=67');
-      const battery=[makeBench(T,'off'),makeBench(T,'reconnect')];
+      const battery=[];
+      if(!ctx.radioTail){
+        const {makeBench}=await import('./bench.js?v=68');
+        battery.push(makeBench(T,'off'),makeBench(T,'reconnect'));
+      }
       for(const b of battery){ctx.dash.root.add(b.root);b.root.visible=false;}
       function clamp3(i,t){for(const b of battery)b.root.visible=false;const b=battery[i];if(t===null)return;b.root.visible=true;b.update(i?'reconnect':'off',t);}
       const shift=makeShifter();

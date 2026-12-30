@@ -2,6 +2,9 @@
 // blended into one soft skin (surface nets), with a coated palm and a cuff.
 // Units: 1 = 1 mm. The held part fills x < 0, its front face is z = 0 and its
 // back is about z = -30. The arm leaves towards +z and down. Mirror x for left.
+// Each size has identical skin in every scene. Keep only a bounded CPU
+// template. Never keep a rendered material, transform, or GPU-side buffer.
+const gloveSkins=new Map();
 export function makeHand(T,{thick=30,pose='edge'}={}){
   const reach=30-thick;
   const V=(x,y,z)=>new T.Vector3(x,y,z);
@@ -13,10 +16,14 @@ export function makeHand(T,{thick=30,pose='edge'}={}){
   for(const f of fingers)f.forEach((q,i)=>{if(i)q[2]+=reach*(i===1?.8:1);});
   const thumb=[[38,-28,42,14],[25,-13,36,12],[6,2,25,10.4],[-17,9,11,9]];
   const tray=pose==='tray',bench=pose==='bench',wrist=tray?[66,-56,14]:bench?[46,-18,70]:[46,-34,70],arm=tray?[92,-96,14]:bench?[56,-18,106]:pose==='support'?[48,-42,108]:[62,-66,108];
+  const key=pose+'/'+thick;
+  const skinForSize=()=>{
   const bones=[];
   const bone=(a,b,ra,rb)=>{const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]];return {a,d,l:d[0]*d[0]+d[1]*d[1]+d[2]*d[2],ra,rb}};
   const dist=(o,x,y,z)=>{const px=x-o.a[0],py=y-o.a[1],pz=z-o.a[2],t=Math.max(0,Math.min(1,(px*o.d[0]+py*o.d[1]+pz*o.d[2])/o.l));
-    return Math.hypot(px-o.d[0]*t,py-o.d[1]*t,pz-o.d[2]*t)-o.ra-(o.rb-o.ra)*t};
+    // Distances are bounded by the glove's millimetre grid.
+    const u=px-o.d[0]*t,v=py-o.d[1]*t,w=pz-o.d[2]*t;
+    return Math.sqrt(u*u+v*v+w*w)-o.ra-(o.rb-o.ra)*t};
   const smin=(a,b,k)=>{const h=Math.max(k-Math.abs(a-b),0)/k;return Math.min(a,b)-h*h*k*.25};
   const chains=fingers.map(f=>f.slice(1).map((q,i)=>bone(f[i],q,f[i][3],q[3])));
   const thumbs=thumb.slice(1).map((q,i)=>bone(thumb[i],q,thumb[i][3],q[3]));
@@ -61,11 +68,20 @@ export function makeHand(T,{thick=30,pose='edge'}={}){
     const inner=-a*.9+(z<10?.25:0),k=Math.max(Math.min(1,Math.max(0,(3.4-tip)/3)),Math.min(1,Math.max(0,(inner+.1)*2.6)))*Math.min(1,Math.max(0,tray?(y+52)/7:(64-z)/7));
     c.copy(knit).lerp(coat,k);col.set([c.r,c.g,c.b],i);
   }
-  const g=new T.Group();g.name='Gloved hand';g.userData.pickLabel='Your hand';
+
   const geo=new T.BufferGeometry();
   geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('normal',new T.BufferAttribute(nor,3));
   geo.setAttribute('color',new T.BufferAttribute(col,3));geo.setIndex(idx);
-  const skin=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,roughness:.72,metalness:0}));g.add(skin);
+  return geo;
+  };
+  let template=gloveSkins.get(key);
+  if(!template){
+    template=skinForSize();
+    if(gloveSkins.size>=6)gloveSkins.delete(gloveSkins.keys().next().value);
+    gloveSkins.set(key,template);
+  }
+  const g=new T.Group();g.name='Gloved hand';g.userData.pickLabel='Your hand';
+  const skin=new T.Mesh(template.clone(),new T.MeshStandardMaterial({vertexColors:true,roughness:.72,metalness:0}));g.add(skin);
   // Ribbed cuff and a dark sleeve along the arm.
   const axis=V(arm[0]-wrist[0],arm[1]-wrist[1],arm[2]-wrist[2]).normalize(),q=new T.Quaternion().setFromUnitVectors(V(0,1,0),axis);
   const limb=new T.Group();limb.position.set(...wrist);limb.quaternion.copy(q);limb.scale.x=1.12;g.add(limb);

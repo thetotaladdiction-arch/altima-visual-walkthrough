@@ -1,6 +1,6 @@
 /* Altima SR guide, version 61.
    Black cabin. Orange thread means sewn (done). Teal means now. The red triangle means stop. */
-@font-face{font-family:"DM Sans Var";src:url("DMSansVar.ttf?v=67") format("truetype");font-weight:100 1000;font-style:normal;font-display:swap}
+@font-face{font-family:"DM Sans Var";src:url("DMSansVar.ttf?v=68") format("truetype");font-weight:100 1000;font-style:normal;font-display:swap}
 :root{
  color-scheme:dark;
  --black:#07080a;--cabin:#0f1013;--panel:#16171b;--raise:#212328;
@@ -730,3 +730,7 @@ input:focus,textarea:focus{outline:2px solid var(--teal);outline-offset:-1px}
 .buy .matChoice{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 10px;font-size:16px;line-height:1.4;font-weight:600;margin:8px 0}.buy .matChoice strong{margin-left:auto}.buy .mat .buylink .i{color:inherit}.buy .mat .matCheck{color:#ffce85;font-size:14px;font-weight:600;margin:9px 0 5px}.buy .mat .buylink{background:var(--teal);color:#041b1a;font-weight:650}
 
 .buy .delivery b{color:var(--ink);margin-right:.3em}.buy .bundle+.folds{margin:0 0 16px}.buy .bundle+.folds .fold>button{min-height:45px}.buy .bundle .do{margin-bottom:0}.buy .fine{font-variant-numeric:tabular-nums}
+
+.frameMeter{font:600 clamp(10px,2.9vw,13px)/1.25 system-ui;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 1px 3px #000}
+
+.play .card.near{will-change:opacity}

@@ -1239,7 +1239,11 @@ export function makeBench(T, id) {
       const strapMat=strapYellow.clone();strapMat.side=T.DoubleSide;
       const band=mesh(restraint,flat,strapMat);moving.add(band);
       const n=24*(path.length-1);
-      wrap=u=>{restraint.visible=u>.01;flat.setDrawRange(0,u<1?24*Math.round(u*n/24):Infinity);};
+      wrap=u=>{
+        restraint.visible=u>.01;
+        const count=u<1?24*Math.round(u*n/24):Infinity;
+        if(count!==flat.drawRange.count)flat.setDrawRange(0,count);
+      };
     }else{
       mesh(restraint,reuse('bay:strap',()=>new T.TorusGeometry(.36,.03,8,36)),strapYellow,.1,.12,0,half,0,0);
     }
@@ -1339,6 +1343,11 @@ export function makeBench(T, id) {
       }
       return v;
     }
+    // Pace 68: reuse battery callout layout scratch state.
+    const placed=[],cols=[],rows=[];
+    function reserve(bounds,x,y,hw,hh){
+      bounds.x=x;bounds.y=y;bounds.hw=hw;bounds.hh=hh;placed.push(bounds);
+    }
     let laid=-1;
     function layout(renderer,camera){
       const frame=renderer.info.render.frame;
@@ -1348,7 +1357,9 @@ export function makeBench(T, id) {
       renderer.getSize(screen);
       const ch=el.clientHeight||screen.y,cw=ch*camera.aspect;
       const target=Math.min(64,Math.max(42,.07*Math.min(ch,1.4*cw)));
-      const span=Math.tan(camera.fov*pi/360)/camera.zoom,placed=[];
+      const span=Math.tan(camera.fov*pi/360)/camera.zoom;
+      const caption=camera.userData.exportTile?0:camera.userData.captionHeight||0;
+      placed.length=0;
       // Reserve the leader endpoints first so a clamped card cannot cover
       // its own landmark or the end of a neighbouring leader.
       for(const c of callouts){
@@ -1357,8 +1368,9 @@ export function makeBench(T, id) {
         c.dot.getWorldPosition(c.a);
         toFull(ndc.copy(c.a).project(camera),camera);
         if(Math.abs(ndc.x)>.98||Math.abs(ndc.y)>.98||Math.abs(ndc.z)>1)continue;
+        if(caption&&ndc.y<2*(caption+6)/ch-1)continue;
         c.inView=true;
-        placed.push({x:ndc.x,y:ndc.y,hw:18/cw,hh:18/ch});
+        reserve(c.endBounds,ndc.x,ndc.y,18/cw,18/ch);
       }
       for(const c of callouts){
         if(!c.inView)continue;
@@ -1374,7 +1386,7 @@ export function makeBench(T, id) {
         const hw=c.ratio*.155*c.k*2/(tall*camera.aspect),hh=.155*c.k*2/tall;
         const lx=Math.max(0,.96-hw);
         const ly=1-hh-2*Math.max((camera.userData.noteTop||0)+6,Math.min(46,ch*.18))/ch;
-        const low=-1+hh+2*Math.max((camera.userData.noteBottom||0)+6,Math.min(66,ch*.24))/ch;
+        const low=-1+hh+2*Math.max((camera.userData.noteBottom||0)+6,caption+6,Math.min(66,ch*.24))/ch;
         if(low>ly)continue;
         const aim=Math.max(-lx,Math.min(lx,ndc.x)),want=Math.max(low,Math.min(ly,ndc.y));
         // Test every available row against *all* the earlier cards. Shifting
@@ -1389,7 +1401,8 @@ export function makeBench(T, id) {
         };
         consider(aim,want);
         if(y===undefined){
-          const cols=[aim],rows=[want];
+          cols.length=0;rows.length=0;
+          cols.push(aim);rows.push(want);
           for(const p of placed){
             cols.push(p.x+p.hw+hw+.012,p.x-p.hw-hw-.012);
             rows.push(p.y+p.hh+hh+.012,p.y-p.hh-hh-.012);
@@ -1398,7 +1411,7 @@ export function makeBench(T, id) {
         }
         if(y===undefined)continue;
         c.hide=false;
-        placed.push({x,y,hw,hh});
+        reserve(c.cardBounds,x,y,hw,hh);
         if(x!==ndc.x||y!==ndc.y){
           ndc.x=x;ndc.y=y;
           c.shift.copy(fromFull(ndc,camera).unproject(camera)).sub(c.b);
@@ -1428,7 +1441,7 @@ export function makeBench(T, id) {
       stem.renderOrder=dot.renderOrder=8;stem.name=dot.name='Leader';
       stem.frustumCulled=dot.frustumCulled=false;
       const c={card,tag,stem,dot,line,views,key,ratio:W/128,k:1,on:false,hide:true,
-        shift:new T.Vector3(),a:new T.Vector3(),b:new T.Vector3()};
+        shift:new T.Vector3(),a:new T.Vector3(),b:new T.Vector3(),endBounds:{},cardBounds:{}};
       stem.onBeforeRender=(r,s,camera)=>{
         layout(r,camera);
         span3.copy(c.b).add(c.shift).sub(c.a);
@@ -1666,12 +1679,15 @@ export function makeBench(T, id) {
       aside:{f:[4.5,1.85,-3.6],s:2.7,yaw:-.62,pitch:.82,g:'clamp'},
       gap:{f:[4.02,1.85,-3.55],s:2.35,yaw:-.45,pitch:.84,g:'clamp'}
     });
+    const viewGroups=['wide','fan','battery','clamp'];
+    const blend={f:[0,0,0],s:1,yaw:0,pitch:0,g:{}};
     function mixView(a,b,u){
       const s=a.s*Math.pow(b.s/a.s,u);
       const w=Math.abs(b.s-a.s)<1e-6?u:(1-a.s/s)/(1-a.s/b.s);
-      const g={};
-      for(const k of ['wide','fan','battery','clamp'])g[k]=(a.g===k?1-u:0)+(b.g===k?u:0);
-      return {f:a.f.map((n,i)=>n+(b.f[i]-n)*w),s,yaw:a.yaw+(b.yaw-a.yaw)*u,pitch:a.pitch+(b.pitch-a.pitch)*u,g};
+      for(const k of viewGroups)blend.g[k]=(a.g===k?1-u:0)+(b.g===k?u:0);
+      for(let i=0;i<3;i++)blend.f[i]=a.f[i]+(b.f[i]-a.f[i])*w;
+      blend.s=s;blend.yaw=a.yaw+(b.yaw-a.yaw)*u;blend.pitch=a.pitch+(b.pitch-a.pitch)*u;
+      return blend;
     }
     function viewAt(sec){
       let i=0;
@@ -1680,20 +1696,23 @@ export function makeBench(T, id) {
       return mixView(views[k0],views[k1],t1>t0?soften(sec,t0,t1):0);
     }
     const qTurn=new T.Quaternion(),eFace=new T.Euler(0,0,0,'YXZ');
-    let hoodParts=null;
+    let hoodParts=null,lastHoodOpacity;
     // Off and reconnect. t runs 0 to 1 over five equal beats.
     const PARK=[.05,-.19,-1.18],LIFT=.52;
     const face3=new T.Euler(-9*pi/180,6*pi/180,0,'YXZ');
     function setHood(alpha){
       if(!hoodParts){
         hoodParts=[];
-        hood.traverse(o=>{if(!o.isMesh)return;o.material=o.material.clone();if(o.material.clearcoat>.9)o.material.envMapIntensity=.5;hoodParts.push(o);});
+        hood.traverse(o=>{if(!o.isMesh)return;o.material=o.material.clone();if(real&&o.material.clearcoat>.9)o.material.envMapIntensity=.5;hoodParts.push(o);});
       }
       hood.visible=rod.visible=alpha>0;
+      const changed=alpha!==lastHoodOpacity,fading=alpha>0&&alpha<1;
+      lastHoodOpacity=alpha;
       for(const o of hoodParts){
         // The raised hood would shade the whole battery corner.
         o.castShadow=false;
-        const m=o.material,fading=alpha>0&&alpha<1;
+        if(!changed)continue;
+        const m=o.material;
         m.opacity=alpha;
         if(m.transparent!==fading){m.transparent=fading;m.depthWrite=!fading;m.needsUpdate=true;}
       }
@@ -1893,32 +1912,7 @@ export function makeBench(T, id) {
       const stow=back&&timed?tt(33.4,34.4):0,lower=back&&timed?tt(34.5,35.9):0,drop=back&&timed?tt(36.0,36.3):0;
       hood.rotation.set(-(OPEN+(HELD-OPEN)*lower+(CLOSED-HELD)*drop),0,0);
       rod.quaternion.slerpQuaternions(propped,stowed,stow);
-      // The raised hood would throw the key light's shadow across the whole
-      // battery corner, so it receives light but casts none.
-      // Use a cutaway for close views, including portrait and inspection.
-      // Clone only the hood finishes so the rest of the body stays opaque.
-      if(!hoodParts){
-        hoodParts=[];
-        hood.traverse(o=>{
-          if(!o.isMesh)return;
-          o.material=o.material.clone();
-          hoodParts.push(o);
-        });
-      }
-      const hoodAlpha=soften(v.g.wide||0,.06,.84);
-      hood.visible=hoodAlpha>0;
-      rod.visible=hood.visible;
-      for(const o of hoodParts){
-        o.castShadow=false;
-        const m=o.material;
-        m.opacity=hoodAlpha;
-        const fading=hoodAlpha>0&&hoodAlpha<1;
-        if(m.transparent!==fading){
-          m.transparent=fading;
-          m.depthWrite=!fading;
-          m.needsUpdate=true;
-        }
-      }
+      setHood(soften(v.g.wide||0,.06,.84));
       // Separate wait cues. The dial never supplies a service interval.
       const wait=park?1:id==='off'&&timed?tt(28.17,29.12):0;
       if(!clockParts){clockParts=[];clock.traverse(o=>{if(o.isMesh)clockParts.push(o);});}
@@ -3098,7 +3092,8 @@ export function makeBench(T, id) {
         const x=.111+(i?1.728:2.951)*soften(t,.05+i*.192,.738+i*.211);
         tape.scale.x=x; hook.position.x=x;
         const shown=Math.min(30,Math.max(0,Math.ceil((x-.095)/.105)));
-        ticks.setDrawRange(0,shown*ticks.index.count/30);
+        const count=shown*ticks.index.count/30;
+        if(count!==ticks.drawRange.count)ticks.setDrawRange(0,count);
       });
       for(const [list,a] of [[first,.2],[later,.42]]){
         const f=inspect?1:soften(t,a,a+.08);

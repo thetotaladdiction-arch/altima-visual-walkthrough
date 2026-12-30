@@ -333,33 +333,34 @@ function destroy(scene){
  materials.forEach(m=>{Object.values(m).forEach(v=>{if(v?.isTexture)textures.add(v)});m.dispose()});
  geometries.forEach(g=>g.dispose());textures.forEach(t=>t.dispose());
 }
-const sedanModule=()=>import('./models/sedan.js?v=67');
-const dashModule=()=>import('./models/dash.js?v=67');
-const pickerModule=()=>import('./models/pick.js?v=67');
-export async function buildModel(host,lessonId,valid=()=>true,release=()=>{},cuts){
+const sedanModule=()=>import('./models/sedan.js?v=68');
+const dashModule=()=>import('./models/dash.js?v=68');
+const pickerModule=()=>import('./models/pick.js?v=68');
+export async function buildModel(host,lessonId,valid=()=>true,release=()=>{},cuts,radioTail=false){
+ radioTail=radioTail&&lessonId==="restore";
  const viewId=lessonId,leftTarget=lessonId==="mounted";if(leftTarget)lessonId="refit";
  const locationOnly=locationSubjects.has(lessonId),ground=false;
  const id=lessonId,job=jobIds.has(lessonId)||partIds.has(lessonId);
  const active=()=>valid()&&host.isConnected;
  const car=ground||carIds.has(id)&&!detailIds.has(id)&&!testIds.has(id),dash=job||dashIds.has(id);
  const cabin=locationOnly||job?null:cabinScenes[id];
- const benchModule=()=>import('./models/bench.js?v=67');
- const detailsModule=()=>import('./models/detail.js?v=67');
+ const benchModule=()=>import('./models/bench.js?v=68');
+ const detailsModule=()=>import('./models/detail.js?v=68');
  const dashRefit=id==='close'&&host.closest('.studio')?.dataset.refit==='dash';
  const contextNeeded=id==='park'||detailIds.has(id)&&id!=='length';
  const withReceiver=dash&&!job&&['kit','mount','trial','checkdrive'].includes(id);
  const partsJob=partIds.has(lessonId);
  const [lib,{createPicker},cabinModule,trimDetails,permanentDetails,switchLib,sedan,survey,receiver,jobModule]=await Promise.all([
-  ground?sedanModule():detailIds.has(id)?detailsModule():testIds.has(id)?import('./models/cameras.js?v=67'):car?sedanModule():dash?dashModule():benchModule(),
+  ground?sedanModule():detailIds.has(id)?detailsModule():testIds.has(id)?import('./models/cameras.js?v=68'):car?sedanModule():dash?dashModule():benchModule(),
   pickerModule(),
   cabin?dashModule():null,
   id==='close'&&!dashRefit?detailsModule():null,
   id==='permanent'?detailsModule():null,
   lessonId==='reconnect'?dashModule():null,
   contextNeeded||id==='rear'||id==='close'&&!dashRefit?sedanModule():null,
-  car&&!ground&&id!=='home'?import('./models/survey.js?v=67'):null,
+  car&&!ground&&id!=='home'?import('./models/survey.js?v=68'):null,
   withReceiver?benchModule():null,
-  partsJob?import('./models/parts-jobs.js?v=67'):job?import('./models/cabin-jobs.js?v=67'):null,
+  partsJob?import('./models/parts-jobs.js?v=68'):job?import('./models/cabin-jobs.js?v=68'):null,
   release()
  ]);
  if(!active())return;
@@ -373,7 +374,7 @@ export async function buildModel(host,lessonId,valid=()=>true,release=()=>{},cut
  const rail=rails[id]||survey?.surveyRail?.(id);
  const mirrors=id==='mirror'?lib:permanentDetails;
  const receiverMaker=receiver?.makeBench;
- const model=partsJob?await jobModule.makePartsJob(T,lessonId,lib.makeDash):job?await jobModule.makeCabinJob(T,lessonId,lib.makeDash,leftTarget):ground?{root:lib.makeSedan(T)}:detailIds.has(id)?lib.makeDetail(T,id,locationOnly,id==='rear'?sedan.makeTrunkBadges:null):testIds.has(id)?lib.makeCameras(T,id):car?{root:lib.makeSedan(T)}:dash?lib.makeDash(T,id,receiverMaker):lib.makeBench(T,id);
+ const model=partsJob?await jobModule.makePartsJob(T,lessonId,lib.makeDash):job?await jobModule.makeCabinJob(T,lessonId,lib.makeDash,leftTarget,radioTail):ground?{root:lib.makeSedan(T)}:detailIds.has(id)?lib.makeDetail(T,id,locationOnly,id==='rear'?sedan.makeTrunkBadges:null):testIds.has(id)?lib.makeCameras(T,id):car?{root:lib.makeSedan(T)}:dash?lib.makeDash(T,id,receiverMaker):lib.makeBench(T,id);
  if(!active()){scene.add(model.root);destroy(scene);if(contextCar)destroy(contextCar);return}
  const removal=cabinModule?.makeDash(T,id);
  if(removal){dress(removal.root,false);scene.add(removal.root)}
@@ -449,7 +450,7 @@ export async function buildModel(host,lessonId,valid=()=>true,release=()=>{},cut
   if(dismiss){picker.clear();canvas.focus({preventScroll:true});}
  };
  canvas.setAttribute('aria-label','3D model. Tap a part to identify it. Use Enter to identify the part at the center, or Escape to clear. Drag or use arrow keys to turn. Pinch or scroll to zoom. Two fingers, right-drag or Shift and drag to move. Double-tap or press Home to reset.');canvas.tabIndex=0;
- let az=0,el=0,zoom=1,p=0,inspecting=false,dirty=true,down=null,tap=null,pickContext=0,dead=false;
+ let az=0,el=0,zoom=1,p=radioTail?.92:0,inspecting=false,dirty=true,down=null,tap=null,pickContext=0,dead=false;
  let spoken=0,shadowReady=false,shadowStudy=false,shadowPose=-1,shadowTime=-1,shadowContext=-1;
  // v26: one drag turns, pinch or wheel zooms, two fingers or right-drag move,
  // all at once. pan3 is the turning pivot in world space.
@@ -509,16 +510,30 @@ export async function buildModel(host,lessonId,valid=()=>true,release=()=>{},cut
  // inserted examples, get a second constraint on their entire silhouette.
  const stage=host.closest('.studio'),badge=stage?.querySelector?.('.model-flag');
  const projection=new T.Matrix4(),clip=new T.Matrix4(),instance=new T.Matrix4(),instanceProjection=new T.Matrix4();
+ const authoredLook=new T.Vector3();
+ const markProjection=new T.Vector3();
+ let authoredPhi,authoredAlpha,authoredDistance;
  let margins,layoutKey,framingX=0,framingY=0,framingScale=1;
  function usableFrame(){
-  const state=[wpx,hpx,host.className,stage?.className,badge?.textContent,inspecting].join('|');
+  const expanded=stage?.classList.contains('wide-view');
+  const state=[wpx,hpx,host.className,stage?.className,badge?.textContent,inspecting,expanded?stage.style.getPropertyValue('--low'):''].join('|');
   if(state===layoutKey)return margins;
   layoutKey=state;
   if(badge?.style)badge.style.translate='';
-  let top=0,bottom=0;
+  let top=0,bottom=0,captionHeight=0;
   const boxes=[];
   if(stage?.querySelectorAll&&host.getBoundingClientRect){
    const r=host.getBoundingClientRect();
+   // Expanded playback overlays the instruction below the model. Keep the
+   // camera framing unchanged but don't label parts behind that instruction.
+   if(expanded){
+    const deck=stage.parentElement?.querySelector('.panel .deck');
+    if(deck){
+     // Measure the settled bottom edge even while the panel slides up.
+     const panel=deck.parentElement;
+     captionHeight=Math.max(0,panel.offsetHeight-(deck.getBoundingClientRect().top-panel.getBoundingClientRect().top));
+    }
+   }
    for(const control of stage.querySelectorAll('.model-flag,.rigTools button,.view-tools button,.viewMenu,.view-tools select')){
     const box=control.getBoundingClientRect();
     if(!box.width||!box.height||box.bottom<=r.top||box.top>=r.bottom||box.right<=r.left||box.left>=r.right)continue;
@@ -529,7 +544,7 @@ export async function buildModel(host,lessonId,valid=()=>true,release=()=>{},cut
   }
   const pad=Math.min(14,Math.max(6,hpx*.032));
   top=Math.min(top,.23*hpx);bottom=Math.min(bottom,.23*hpx);
-  return margins={top,bottom,boxes,pad,l:pad/wpx-.5,r:.5-pad/wpx,t:(top+pad)/hpx-.5,b:.5-(bottom+pad)/hpx};
+  return margins={top,bottom,captionHeight,boxes,pad,l:pad/wpx-.5,r:.5-pad/wpx,t:(top+pad)/hpx-.5,b:.5-(bottom+pad)/hpx};
  }
  // Keep the ring on its actual 3D landmark. Only the caption and status
  // badge can move. Work in CSS pixels, independent of supersampling.
@@ -633,14 +648,20 @@ export async function buildModel(host,lessonId,valid=()=>true,release=()=>{},cut
   return {z,x:clamp(x,safe.l-l*z,safe.r-r*z),y:clamp(y,safe.t-t*z,safe.b-b*z)};
  }
  function applyLens(z,x,y){
-  camera.zoom=framingScale*z;
-  const dx=framingX*z+x,dy=framingY*z+y;
-  // Keep the offset projection active at zero shift too on short screens.
-  // This lets a moving subject pass through center without changing lenses.
+  const nextZoom=framingScale*z,zoomChanged=camera.zoom!==nextZoom;
+  const dx=framingX*z+x,dy=framingY*z+y,view=camera.view;
+  camera.zoom=nextZoom;
+  // Keep the offset projection active at zero shift on short screens.
   const compact=id!=='home'&&wpx<=640&&hpx<=295&&!host.closest('.wide-view');
-  if(compact||dx||dy)camera.setViewOffset(wpx,hpx,-dx*wpx,-dy*hpx,wpx,hpx);
-  else if(camera.view?.enabled)camera.clearViewOffset();
-  else camera.updateProjectionMatrix();
+  if(compact||dx||dy){
+   const offsetX=-dx*wpx,offsetY=-dy*hpx;
+   if(zoomChanged||!view?.enabled||camera.aspect!==wpx/hpx||
+      view.fullWidth!==wpx||view.fullHeight!==hpx||view.width!==wpx||view.height!==hpx||
+      view.offsetX!==offsetX||view.offsetY!==offsetY){
+    camera.setViewOffset(wpx,hpx,offsetX,offsetY,wpx,hpx);
+   }
+  }else if(view?.enabled)camera.clearViewOffset();
+  else if(zoomChanged)camera.updateProjectionMatrix();
  }
  function toScreen(bounds,fit){
   if(!bounds)return null;
@@ -763,8 +784,6 @@ export async function buildModel(host,lessonId,valid=()=>true,release=()=>{},cut
   dirty=false;
   if(scene.environment!==environment.texture){scene.environment=environment.texture;shadowReady=false}
   const frameStart=performance.now();
-  const ratio=drawRatio();
-  if(wpx&&hpx&&renderer.getPixelRatio()!==ratio)renderer.setDrawingBufferSize(wpx,hpx,ratio);
   groundStudy?.(p);
   const zone=focusZone();
   if(scene.userData.tireContact)scene.userData.tireContact.visible=!zone;
@@ -859,22 +878,30 @@ export async function buildModel(host,lessonId,valid=()=>true,release=()=>{},cut
   const punch=pull||timed||id==='kit'?1:1+(dash?.19:car?.13:.052)*push;
   if(rail&&!inspecting&&camera.aspect>2.24)h=Math.min(h,Math.max(w*.375,Math.min(h,24/camera.aspect)));
   const fov=rail&&!inspecting?9:26;
-  const cameraScale=punch;
-  if(camera.zoom!==cameraScale||camera.fov!==fov){camera.zoom=cameraScale;camera.fov=fov;camera.updateProjectionMatrix()}
   const safe=usableFrame();
   if(['minus','park','off','reconnect'].includes(id)){
-   camera.userData.noteTop=safe.top;camera.userData.noteBottom=safe.bottom;
+   camera.userData.noteTop=safe.top;camera.userData.noteBottom=safe.bottom;camera.userData.captionHeight=safe.captionHeight;
   }
-  const d=Math.max(h,w/camera.aspect)*.5/Math.tan(camera.fov*rad/2);
+  const d=Math.max(h,w/camera.aspect)*.5/Math.tan(fov*rad/2);
   lastD=d;lastSpan=Math.max(h,w);
   // Depth precision stays stable on phones even in a very tall viewport.
   const near=Math.max(.055,d*.14),far=d+66;
-  if(near!==camera.near||far!==camera.far){camera.near=near;camera.far=far;camera.updateProjectionMatrix()}
+  // The silhouette uses the authored lens before the manual lens is applied.
+  // Set all authored values first so the projection only updates once.
+  if(camera.zoom!==punch||camera.fov!==fov||camera.near!==near||camera.far!==far||camera.view?.enabled){
+   camera.zoom=punch;camera.fov=fov;camera.near=near;camera.far=far;
+   if(camera.view?.enabled)camera.clearViewOffset();
+   else camera.updateProjectionMatrix();
+  }
   const hideGrip=!activeFocus&&!(Math.abs(tx)+Math.abs(ty)+Math.abs(az)+Math.abs(el)+pan3.length()>.001||Math.abs(zoom-1)>.001);
   if(grip.hidden!==hideGrip)grip.hidden=hideGrip;
-  if(camera.view?.enabled)camera.clearViewOffset();
-  camera.position.set(x+d*Math.sin(phi)*Math.cos(alpha),y+d*Math.sin(alpha),z+d*Math.cos(phi)*Math.cos(alpha));
-  camera.lookAt(x,y,z);camera.updateMatrixWorld();
+  // Pure optical zoom and screen pan do not change this world-space pose.
+  if(phi!==authoredPhi||alpha!==authoredAlpha||d!==authoredDistance||
+     x!==authoredLook.x||y!==authoredLook.y||z!==authoredLook.z){
+   authoredPhi=phi;authoredAlpha=alpha;authoredDistance=d;authoredLook.set(x,y,z);
+   camera.position.set(x+d*Math.sin(phi)*Math.cos(alpha),y+d*Math.sin(alpha),z+d*Math.cos(phi)*Math.cos(alpha));
+   camera.lookAt(authoredLook);camera.updateMatrixWorld();
+  }
   extras?.(inspecting?1-p:p,camera);
   if(picker.setRoots([zone?inserts[zone].root:pull?removal.root:model.root,zone||pull?null:contextCar])){tap=null;pickContext++;}
   picker.refresh();
@@ -910,7 +937,7 @@ export async function buildModel(host,lessonId,valid=()=>true,release=()=>{},cut
   // The walkthrough's reticle assumes the authored line of sight.
   // After a manual turn it could otherwise point through an opaque panel.
   const authoredAngle=Math.abs(az%360)<.01&&Math.abs(el)<.01;
-  const at=authoredAngle&&!activeFocus&&push>.025?mark.point.clone().project(camera):null;
+  const at=authoredAngle&&!activeFocus&&push>.025?markProjection.copy(mark.point).project(camera):null;
   const hideMarker=!at||(id==='reverse'&&['Rear camera view','Side camera view','Music screen'].includes(mark.label))||Math.abs(at.x)>.97||Math.abs(at.y)>.97||Math.abs(at.z)>1;
   if(marker.hidden!==hideMarker)marker.hidden=hideMarker;
   if(!hideMarker){
@@ -924,53 +951,48 @@ export async function buildModel(host,lessonId,valid=()=>true,release=()=>{},cut
   }else if(badge?.style)badge.style.translate='';
   return true;
  }
- const qualityTiers=[1,.91,.82,.73,.65];
- let tick=0,restoreTimer=0,tier=0,full=1,wpx=0,hpx=0,drawable=false;
- let cadence=16.67,prior=0,stable=0;
- let lastPresent=null,lateFrames=0,fastFrames=0,qualityChangedAt=0;
- function drawRatio(){
-  const floor=Math.min(full,edgeSamples>1?1.25:1.5);
-  return Math.max(floor,full*qualityTiers[tier]);
- }
- function resetPacing(){
-  lastPresent=null;lateFrames=fastFrames=0;qualityChangedAt=0;
-  clearTimeout(restoreTimer);restoreTimer=0;
- }
- function sampleBudget(stamp,interval){
-  // Consecutive presented frames capture missed refreshes, including GPU
-  // stalls that do not appear in the Javascript time spent submitting draws.
-  const continuous=interval>0&&interval<200;
-  // A browser can cap a background display or a phone in low power mode at 30 Hz.
-  // Only treat a sustained, very even cadence as a native refresh limit.
-  const fixed=interval>18&&interval<35&&(Math.abs(interval-20)<.7||Math.abs(interval-33.333)<.7);
-  stable=fixed&&Math.abs(prior-interval)<1?stable+1:0;prior=interval;
-  if(stable>=6)cadence=interval<25?20:33.333;
-  else if(interval>0&&interval<18)cadence=16.67;
-  lateFrames=continuous?(interval>cadence*1.17?lateFrames+2:Math.max(0,lateFrames-1)):0;
-  fastFrames=continuous&&interval<cadence*1.08?fastFrames+1:0;
-  if(stamp-qualityChangedAt>=350){
-   if(lateFrames>=8&&tier<qualityTiers.length-1){
-    tier++;qualityChangedAt=stamp;lateFrames=fastFrames=0;
-   }else if(fastFrames>=120&&stamp-qualityChangedAt>1800&&tier>0){
-    tier--;qualityChangedAt=stamp;lateFrames=fastFrames=0;
+ // Allocate the full backing buffer once per viewport. Never change it in a gesture.
+ let tick=0,full=1,wpx=0,hpx=0,drawable=false,lastPresent=null,lastDensity=0;
+ function resetPacing(){lastPresent=null;meter?.reset()}
+ function makeMeter(){
+  if(!new URLSearchParams(location.search).has('fps'))return;
+  const player=host.closest('.play'),slot=player?.querySelector('.bar .mid');
+  if(!slot)return;
+  const out=document.createElement('span');
+  out.className='frameMeter';out.setAttribute('aria-hidden','true');
+  slot.replaceChildren(out);out.textContent='FPS · Play';
+  let first=null,last=null,n=0,gap=0;
+  function reset(){first=last=null;n=gap=0}
+  function submit(stamp){
+   // One count per submitted frame, never pointer events or offscreen warm-ups.
+   if(document.hidden||!player.classList.contains('playing')){reset();return}
+   if(last===null){last=first=stamp;return}
+   if(stamp<=last)return;
+   gap=Math.max(gap,stamp-last);last=stamp;n++;
+   const span=stamp-first;
+   if(span>=750){
+    out.textContent=Math.round(1000*n/span)+' fps · '+Math.round(gap)+' ms';
+    n=0;gap=0;first=stamp;
    }
   }
-  clearTimeout(restoreTimer);
-  restoreTimer=tier>0?setTimeout(()=>{
-   if(dead||lost||!active())return;
-   tier=0;resetPacing();redraw();
-  },240):0;
+  const check=()=>{if(document.hidden||!player.classList.contains('playing'))reset()};
+  const obs=new MutationObserver(check);obs.observe(player,{attributes:true,attributeFilter:['class']});
+  document.addEventListener('visibilitychange',check);
+  return {reset,submit,stop(){obs.disconnect();document.removeEventListener('visibilitychange',check)}}
  }
+ const meter=makeMeter();
  function present(stamp=document.timeline?.currentTime){
   // Playback already runs in a frame callback. Keep its first draw in that
   // frame and combine any overlapping gesture or focus redraw with it.
   if(!dirty||dead||lost||!active())return;
+  // A fold can deliver the new CSS size one frame before the density,
+  // with no second resize or media query event. Do not poll while idle.
+  if(lastDensity!==(window.devicePixelRatio||1))resize();
   if(stamp!=null&&stamp===lastPresent){redraw();return}
   if(tick){cancelAnimationFrame(tick);tick=0}
-  const previous=lastPresent;
   if(draw()&&stamp!=null){
    lastPresent=stamp;
-   sampleBudget(stamp,previous==null?0:stamp-previous);
+   meter?.submit(stamp);
   }
  }
  function redraw(){
@@ -980,7 +1002,7 @@ export async function buildModel(host,lessonId,valid=()=>true,release=()=>{},cut
  }
  function restoreContext(){
   if(dead||!active()||canvas.parentNode!==host)return;
-  tier=0;resetPacing();shadowReady=false;wpx=hpx=0;resize();redraw();
+  resetPacing();shadowReady=false;wpx=hpx=0;resize();redraw();
  }
  function resize(){
   if(dead||!active())return;
@@ -990,22 +1012,34 @@ export async function buildModel(host,lessonId,valid=()=>true,release=()=>{},cut
   // Supersample fine details on standard displays and use the device resolution on phones.
   const phone=Math.min(window.innerWidth,window.innerHeight)<650;
   // If the browser declines MSAA, give the compositor extra edge samples.
-  // This is the full-quality target. Motion can temporarily use a lower tier.
   const limit=Math.min(renderer.capabilities.maxTextureSize,phone?3840:4608);
   const budget=phone?6500000:8400000;
-  const ratio=Math.min(Math.max(edgeSamples>1?2.35:2.65,window.devicePixelRatio||1),3,limit/Math.max(w,h),Math.sqrt(budget/(w*h)));
-  if(w===wpx&&h===hpx&&full===ratio)return;
-  if(wpx&&hpx){
+  lastDensity=window.devicePixelRatio||1;
+  const ratio=Math.min(Math.max(edgeSamples>1?2.35:2.65,lastDensity),3,limit/Math.max(w,h),Math.sqrt(budget/(w*h)));
+  if(w===wpx&&h===hpx&&full===ratio){cursorRect=null;return}
+  const rebase=wpx&&hpx;
+  wpx=w;hpx=h;full=ratio;resetPacing();
+  cursorRect=null;
+  if(rebase){
    stopEase();
    if(fingers.size===2)pinch=measure();
    if(down&&fingers.has(down[4]))down=[...fingers.get(down[4]),az,el,down[4],true,down[6],false];
   }
-  wpx=w;hpx=h;full=ratio;tier=0;resetPacing();
   if(!lost)renderer.setDrawingBufferSize(w,h,ratio);
 
   camera.aspect=w/h;camera.updateProjectionMatrix();model.setAspect?.(camera.aspect);redraw();
  }
  const observer=new ResizeObserver(resize);observer.observe(host);
+ // Folding may change display density without changing the host's CSS size.
+ let density;
+ function watchDensity(){
+  density?.removeEventListener?.('change',displayChanged);
+  density=window.matchMedia?.('(resolution: '+window.devicePixelRatio+'dppx)');
+  density?.addEventListener?.('change',displayChanged);
+ }
+ function displayChanged(){watchDensity();resize()}
+ watchDensity();
+ window.addEventListener('resize',resize);
  canvas.addEventListener('webglcontextrestored',restoreContext);
  function control(a){
   if(!['bright','studio','recover'].includes(a))releaseGuide(a!=='reset');
@@ -1020,21 +1054,44 @@ export async function buildModel(host,lessonId,valid=()=>true,release=()=>{},cut
   redraw();
  }
  const fingers=new Map();
- let pinch=null,tx=0,ty=0,easing=0,goal=1,detailTimer=0;
+ let pinch=null,tx=0,ty=0,easing=0,goal=1,detailTimer=0,detailIdle=0,detailDue=0;
  const reduceMotion=matchMedia('(prefers-reduced-motion:reduce)').matches;
- function highRes(){
-  if(!model.detail&&!removal?.detail)return;
+ function cancelDetailUpgrade(){
   clearTimeout(detailTimer);
-  // Rasterize one newly needed page at a time. A new gesture cancels the
-  // pending work. Export still requests the complete atlas synchronously.
-  function upgrade(){
-   if(dead||lost||!active()||!host.isConnected)return;
-   const subject=showingRemoval()?removal:model;
-   if(subject?.detail?.(activeFocus?.z||zoom,renderer.capabilities.maxTextureSize,true)){
-    redraw();detailTimer=setTimeout(upgrade,56)
-   }
+  if(detailIdle)window.cancelIdleCallback(detailIdle);
+  detailTimer=detailIdle=0;
+ }
+ function detailLive(){return !dead&&!lost&&active()}
+ function uploadDetailTexture(texture){renderer.initTexture(texture)}
+ function waitForDetail(delay){detailTimer=setTimeout(queueDetailUpgrade,delay)}
+ function upgradeDetail(deadline){
+  detailIdle=0;
+  if(!detailLive())return;
+  // Recheck after the idle callback was queued. A pointer may have started
+  // turning or panning without changing zoom in the meantime.
+  if(fingers.size||easing||(deadline&&!deadline.didTimeout&&deadline.timeRemaining()<5&&performance.now()<detailDue)){
+   waitForDetail(56);return;
   }
-  detailTimer=setTimeout(upgrade,160);
+  const subject=showingRemoval()?removal:model;
+  if(subject?.detail?.(activeFocus?.z||zoom,renderer.capabilities.maxTextureSize,true,uploadDetailTexture)){
+   detailDue=performance.now()+180;
+   redraw();waitForDetail(56);
+  }
+ }
+ function queueDetailUpgrade(){
+  detailTimer=0;
+  if(!detailLive())return;
+  if(fingers.size||easing){waitForDetail(56);return;}
+  if(typeof window.requestIdleCallback==='function'&&typeof window.cancelIdleCallback==='function'){
+   // Set a timeout so narrated playback can still gain full detail even
+   // when there is no long idle period between its frames.
+   detailIdle=window.requestIdleCallback(upgradeDetail,{timeout:Math.max(1,detailDue-performance.now())});
+  }else upgradeDetail();
+ }
+ function highRes(){
+  const target=showingRemoval()?removal:model;
+  if(!target?.detail||target.detail.ready)return;
+  cancelDetailUpgrade();detailDue=performance.now()+340;waitForDetail(160);
  }
  function zoomAt(value,x=0,y=0,dx=0,dy=0){
   const next=clamp(value,.52,10),r=next/zoom,bound=.38+Math.max(0,(next-1)*.535);
@@ -1049,7 +1106,7 @@ export async function buildModel(host,lessonId,valid=()=>true,release=()=>{},cut
   const from=zoom,t0=performance.now();
   function frame(now){
    const k=clamp((now-t0)/155);
-   zoomAt(mix(from,goal,1-(1-k)**3),x,y);
+   zoomAt(mix(from,goal,1-(1-k)**3),x,y);present(now);
    if(k<1)easing=requestAnimationFrame(frame);
    else easing=0;
   }
@@ -1071,13 +1128,14 @@ export async function buildModel(host,lessonId,valid=()=>true,release=()=>{},cut
  }
  // Fold the on-screen offset into the pivot before turning, so the model
  // turns about the part being looked at instead of swinging out of view.
+ const orbitX=new T.Vector3(),orbitY=new T.Vector3();
  function centrePivot(){
   if(!tx&&!ty)return;
   // A simultaneous pinch changes zoom before the next rendered frame.
   const span=2*lastD*Math.tan(camera.fov*rad/2)/(framingScale*zoom||1);
   camera.updateMatrixWorld();
-  const right=new T.Vector3().setFromMatrixColumn(camera.matrixWorld,0);
-  const up=new T.Vector3().setFromMatrixColumn(camera.matrixWorld,1);
+  const right=orbitX.setFromMatrixColumn(camera.matrixWorld,0);
+  const up=orbitY.setFromMatrixColumn(camera.matrixWorld,1);
   pan3.addScaledVector(right,-tx*span*camera.aspect).addScaledVector(up,ty*span);
   if(pan3.length()>lastSpan*.8)pan3.setLength(lastSpan*.8);
   tx=ty=0;
@@ -1251,20 +1309,26 @@ export async function buildModel(host,lessonId,valid=()=>true,release=()=>{},cut
   hand.prepend(animate);run(!reduceMotion)
  }
  resize();
+ // Build the dashboard's largest inspection legends before a pinch can begin.
+ // Use the same device caps as snapshots and upload only maps actually drawn.
+ if(host.closest('.play')){
+  model.detail?.prepare?.(renderer.capabilities.maxTextureSize);
+  removal?.detail?.prepare?.(renderer.capabilities.maxTextureSize);
+ }
  const benchIntro=id==='kit',detailIntro=context&&detailIds.has(id);
  // Prepare the actually used material variants while the poster is up.
  // These are absolute poses of the existing animation, never extra play time.
  const warmPoses=({
   reconnect:[.04,.744,.89], layout:[.055,.164,.33], refit:[.248,.425,.62],
-  restore:[.035,.153,.22,.288,.366,.503,.89], trial:[.15,.27,.49,.7,.92],
+  restore:radioTail?[.92,.933]:[.035,.153,.22,.288,.366,.503,.89,.933], trial:[.15,.27,.49,.7,.92],
   kit:[.072,.175,.263,.475,.89], antenna:[.11,.275,.46,.899],
   mount:[.09,.278,.55,.83], main:[.081,.324,.45,.72], computer:[.104,.45],
   usb:[.1,.265,.351,.523,.65,.71,.85,.931], screws:[.16,.485,.74,.906],
   function:[.155,.298,.352,.433,.489,.531,.576,.748,.752,.864,.916], cover:[.145,.398,.718], plugs:[.112,.379,.79],
   'tool-socket':[.24,.74], tools:[.09,.225,.393,.444,.66], 'tool-torque':[.24,.71],
-  label:[.06,.55,.739],off:[.139,.37,.511],minus:[.099,.42,.793],
+  label:[.06,.55,.739],off:[.139,.37,.511],minus:[.052,.099,.42,.793],
   baseline:[.085,.58,.655],size:[.096,.38,.76],look:[.075,.261,.457],
-  mats:[.085,.229,.51],fix:[.23,.58,.739],space:[.128,.741,.94],corners:[.06,.52,.85],front:[.065,.272,.491],reverse:[.076,.748],seams:[.055,.666],activation:[.039,.447]
+  mats:[.085,.229,.51],fix:[.23,.58,.739],space:[.128,.54,.741,.94],corners:[.06,.52,.85],front:[.065,.272,.491],reverse:[.076,.748],seams:[.055,.666],activation:[.039,.24,.334,.447,.55]
  })[id];
  if((warmPoses||benchIntro||detailIntro)&&wpx&&hpx&&renderer.getViewport&&renderer.setViewport){
   // Warm the transparent and solid bench, or the detail following the
@@ -1284,8 +1348,8 @@ export async function buildModel(host,lessonId,valid=()=>true,release=()=>{},cut
    }
   }finally{
    renderer.setViewport(prior);renderer.setScissor(clipBefore);renderer.setScissorTest(testBefore);
-   p=spoken=0;dirty=true;shadowReady=false;
-   tier=0;resetPacing();
+   p=radioTail?.92:0;spoken=0;dirty=true;shadowReady=false;
+   resetPacing();
   }
  }
  draw();
@@ -1304,7 +1368,7 @@ export async function buildModel(host,lessonId,valid=()=>true,release=()=>{},cut
    else if(!dirty&&p===t)return; // Even tiny narrated movements need a new frame at high refresh rates.
    p=t;dirty=true;if(scrub)redraw();else present()
   },resize,
- dispose(){dead=true;for(const o of host.querySelectorAll('.jobNotes'))o.remove();cancelAnimationFrame(motionFrame);resetPacing();observer.disconnect();canvas.removeEventListener('webglcontextrestored',restoreContext);cancelAnimationFrame(tick);stopEase();clearTimeout(detailTimer);fingers.clear();picker.dispose();delete canvas.dataset.picked;partLabel.remove();partStatus.remove();hand.remove();canvas.oncontextmenu=canvas.ondblclick=canvas.onwheel=canvas.onpointerdown=canvas.onpointermove=canvas.onpointerup=canvas.onkeydown=canvas.onlostpointercapture=canvas.onpointercancel=null;marker.remove();canvas.remove();destroy(scene);renderer.renderLists.dispose();}};
+ dispose(){dead=true;for(const o of host.querySelectorAll('.jobNotes'))o.remove();cancelAnimationFrame(motionFrame);resetPacing();meter?.stop();density?.removeEventListener?.('change',displayChanged);window.removeEventListener('resize',resize);observer.disconnect();canvas.removeEventListener('webglcontextrestored',restoreContext);cancelAnimationFrame(tick);stopEase();cancelDetailUpgrade();fingers.clear();picker.dispose();delete canvas.dataset.picked;partLabel.remove();partStatus.remove();hand.remove();canvas.oncontextmenu=canvas.ondblclick=canvas.onwheel=canvas.onpointerdown=canvas.onpointermove=canvas.onpointerup=canvas.onkeydown=canvas.onlostpointercapture=canvas.onpointercancel=null;marker.remove();canvas.remove();destroy(scene);renderer.renderLists.dispose();}};
 }
 
 

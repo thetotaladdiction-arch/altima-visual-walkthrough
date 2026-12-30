@@ -1,10 +1,10 @@
 // The in-car lessons: cover, screws, plugs, trial, function, refit, restore.
 // One pose per moment, computed from progress alone: five equal beats, so
 // playing, scrubbing and stepping back always give the same picture.
-import {makeParts} from './cabin-parts.js?v=67';
-import {makeHand} from './hand.js?v=67';
+import {makeParts} from './cabin-parts.js?v=68';
+import {makeHand} from './hand.js?v=68';
 
-export async function makeCabinJob(T,id,makeDash,leftTarget=false){
+export async function makeCabinJob(T,id,makeDash,leftTarget=false,radioTail=false){
   const dash=makeDash(T,'job',null,true),r=dash.rig;
   dash.update('look',0,-1);
   const PI=Math.PI,rad=PI/180,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
@@ -16,7 +16,7 @@ export async function makeCabinJob(T,id,makeDash,leftTarget=false){
   const pulse=(a,b,c,d,t)=>S(a,b,t)*(1-S(c,d,t));
   const K=makeParts(T,r);
   const {model,cap,stock,wrench,drive,ratchet,bolts,boltSeats,HOOD}=r;
-  const ctx={leftTarget,T,r,K,dash,PI,rad,V,clamp,ease,S,L,mix,pulse};
+  const ctx={radioTail,leftTarget,T,r,K,dash,PI,rad,V,clamp,ease,S,L,mix,pulse};
 
   // Everything that belongs to other lessons stays out of these scenes.
   for(const g of [r.harness,r.rest,r.displayRest,r.stockDeck,r.kitDeck,r.stackedFrame,r.panelTool,r.paper,r.comparison,r.shroud,r.bay,r.recess])g.visible=false;
@@ -341,7 +341,7 @@ export async function makeCabinJob(T,id,makeDash,leftTarget=false){
     },
   };
   Object.assign(ctx,{note,grip,coverPose,radioPose,caseMatrix,seatBolt,onBolt,undo,plugPose,plugFree,cables,radioPlugs,tags,REST});
-  const lesson=lessons[id]?lessons[id]():await (await import('./cabin-final.js?v=67')).finalLessons(ctx,id);
+  const lesson=lessons[id]?lessons[id]():await (await import('./cabin-final.js?v=68')).finalLessons(ctx,id);
 
   let last=0;
   function pose(p){
@@ -358,7 +358,7 @@ export async function makeCabinJob(T,id,makeDash,leftTarget=false){
     const [a,A]=k[i],[c,C]=k[i+1],u=ease((t-a)/Math.max(1e-6,c-a));
     return A.map((v,j)=>mix(v,C[j],u));
   }
-  pose(0);
+  pose(radioTail?.92:0);
   return {root:dash.root,setAspect:dash.setAspect,detail:dash.detail,sightline:(yaw,pitch)=>dash.sightline(yaw,pitch>1.05&&pitch<1.46?1.05:pitch),
     update:(_,p)=>pose(p),study:(_,p)=>pose(p),focus:()=>null,jobView,notes};
 }

@@ -365,7 +365,8 @@ export function makeDash(THREE,lesson='look',receiverMaker=null,job=false) {
     const map=scalable(printMap(canvas),pen=>{for(const paint of artwork)paint(pen)});
     for(const m of [printed,indicator]){m.map=map;m.transparent=true;m.depthWrite=false;}
   }
-  function detail(zoom,maxTexture,incremental=false){
+  detail.prepare=max=>{detail(2,max);detail.ready=pages.every(p=>!p.draw)};
+  function detail(zoom,maxTexture,incremental=false,prepareTexture){
     if(!ctx||!Number.isFinite(maxTexture))return false;
     let changed=false;
     for(const p of pages){
@@ -384,8 +385,13 @@ export function makeDash(THREE,lesson='look',receiverMaker=null,job=false) {
       p.map.dispose();p.map.image=page;p.map.needsUpdate=true;
       old.width=old.height=1;
       p.scale=scale;changed=true;
-      if(scale===cap)p.draw=null;
-      if(p.map===printed.map)artwork.length=0;
+      if(scale===cap){
+        p.draw=null;
+        if(p.map===printed.map)artwork.length=0;
+      }
+      // Interactive callers upload in the idle job. The synchronous export
+      // caller keeps its existing behavior and uploads when drawing the tile.
+      prepareTexture?.(p.map);
       if(incremental)break;
     }
     return changed;

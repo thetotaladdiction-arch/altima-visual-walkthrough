@@ -2,9 +2,9 @@
 // radio box, its cables, the winged cover, hands, live screen pictures, and
 // cabin parts that have to move (shifter, foot brake, driver's door).
 // Dash units: 1.58 per mm, +x passenger side, +y up, +z towards the seats.
-import {joyingParts,SCREEN_ON_FRAME} from './joying.js?v=67';
-import {makeScreens} from './cabin-screens.js?v=67';
-import {makeHand} from './hand.js?v=67';
+import {joyingParts,SCREEN_ON_FRAME} from './joying.js?v=68';
+import {makeScreens} from './cabin-screens.js?v=68';
+import {makeHand} from './hand.js?v=68';
 export function makeNew(T,r,K){
   const {model,cabin}=r,SC=1.58,PI=Math.PI,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
   const J=joyingParts(T),{pages,cache:screenPages}=makeScreens(T);

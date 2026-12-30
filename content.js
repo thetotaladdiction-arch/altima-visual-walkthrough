@@ -1,6 +1,6 @@
 // Written by compose.cjs from the master text. Edit the master, not this file.
 const GUIDE={
- "version": 67,
+ "version": 68,
  "car": "Altima SR · 2025 AWD 2.5 L",
  "jobs": [
   {

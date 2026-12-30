@@ -5,7 +5,7 @@
    8 shared pieces  9 home  10 job  11 player  12 sheet  13 buy  14 finish  15 more pages  16 start */
 
 /* ================= 1. HELPERS ================= */
-const V='?v=67';
+const V='?v=68';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
 const beside=matchMedia('(orientation:landscape) and (max-height:560px),(min-width:900px) and (min-height:561px)'); // words beside the picture
@@ -198,7 +198,7 @@ function show(hash,st,dir,place){
 /* the Back button names the page it leads to; where that name does not fit it just says Back */
 function backName(){
  const name=cur.from||cur.page.upName||'Home';
- $$('.backto',cur.page.el).forEach(b=>{$('.sr',b).textContent='Back to '+name;const s=$('b',b);s.textContent=name;if(s.scrollWidth>s.clientWidth)s.textContent='Back'});
+ $$('.backto',cur.page.el).forEach(b=>{$('.sr',b).textContent='Back to '+name;const s=$('b',b);s.textContent=name==='More'&&cur.page.el.classList.contains('play')?'Back':name;if(s.scrollWidth>s.clientWidth)s.textContent='Back'});
 }
 addEventListener('resize',()=>cur&&backName());
 document.fonts?.ready.then(()=>cur&&backName());
@@ -455,7 +455,7 @@ function live3d(view,{onLive=()=>{},onFlat=()=>{},fits=()=>true}={}){
   const previous=model||retiring;
   retiring=null;retireAt=0;detach();previous?.dispose();
  }
- async function open(id,first){
+ async function open(id,first,radioTail=false){
   const mine=++serial;done();wait=new Promise(r=>done=r);
   img.dataset.old=`posters/${id}.jpg${V}`;img.src=poster(id);view.classList.remove('flat');
   if(model){
@@ -471,7 +471,7 @@ function live3d(view,{onLive=()=>{},onFlat=()=>{},fits=()=>true}={}){
   };
   try{
    const lib=await getEngine();if(mine!==serial)return;
-   const m=await lib.buildModel(host,id,()=>mine===serial,release,SCENE[id]||TIMES[id]);
+   const m=await lib.buildModel(host,id,()=>mine===serial,release,SCENE[id]||TIMES[id],radioTail);
    if(mine!==serial){m?.dispose();return}
    if(!m)throw Error('no model');
    model=m;canvas=$('canvas',host);delete canvas.dataset.focusPart;delete canvas.dataset.picked; // the engine keeps one canvas for all scenes, with the last scene's names on it
@@ -671,6 +671,11 @@ function playPage(r,place){
  let last61='',n=-1,t=0,mode='',playing=false,turn=0,quiet=false,q0=0,frame=0,hand=false,focus=false,dragging=false,open='',flat=null,gone=false,lastSecond=-1;
  const now=()=>lines[n],shown=()=>shot(now().part.id,now().i),at=x=>lines[x].part;
  const clampLine=x=>clamp(x,0,last);
+ // Put animated custom properties directly on the two elements that consume
+ // them, so each update affects only the progress dot and ring arc.
+ const dotStyle=$('i',run).style,arcStyle=$('.arc',knob).style,fillStyle=sewed.style;
+ const thumbMax=+range.max,spokenTotal=spoken(total);
+ let lastProgress=null,lastThumb=null;
 
  /* ---- the live view ---- */
  const scene=live3d(view,{fits:part=>belongs(part,now()),onLive:m=>{if(place.view&&place.view.lesson===open){m.restoreView(place.view);setHand(true);place.view=null}else if(focus)m.focusCue(shown().wide?null:shown().k)},onFlat(){flat=pad(view,$('.poster',view),setHand,6)}});
@@ -683,7 +688,11 @@ function playPage(r,place){
   if(open===id)return;
   const far=open;open=id;setHand(false);flat?.stop();flat=null;
   if(far&&title&&!calm.matches){cut.textContent=title;cut._x?.cancel();cut._x=cut.animate([{opacity:0,transform:'scale(.97)'},{opacity:1,transform:'scale(.99)',offset:.3},{opacity:1,transform:'scale(1.01)',offset:.68},{opacity:0,transform:'scale(1.03)'}],{duration:900,delay:120,easing:'ease-in-out'})}
-  scene.open(id,()=>{const f=focus;focus=false;draw();focus=f});
+  const radioTail=id==='restore'&&lines.every(({part,i})=>{
+   const a=shot(part.id,i,0),b=shot(part.id,i,1);
+   return a.id!==id||Math.min(a.p,b.p)>.91;
+  });
+  scene.open(id,()=>{const f=focus;focus=false;draw();focus=f},radioTail);
  }
  function setFocus(on){
   focus=on;const m=scene.model;if(!m||shown().id!==open)return;
@@ -725,12 +734,22 @@ function playPage(r,place){
   // Scene framing can read layout. Submit the picture before styling the
   // independent clock and progress controls so they can batch in this frame.
   draw();
-  const f=t/total,s=Math.floor(t+.02);
-  sewed.style.clipPath=`inset(0 ${100-100*f}% 0 0)`;run.style.setProperty('--f',f);knob.style.setProperty('--p',f*100);
-  if(s!==lastSecond){lastSecond=s;clock.textContent=mmss(t);range.setAttribute('aria-valuetext',`${spoken(t)} of ${spoken(total)}, instruction ${n+1}`)}
-  if(!dragging){
-   const thumb=Math.min(+range.max,Math.round(t*10)/10);
-   if(range.valueAsNumber!==thumb)range.valueAsNumber=thumb;
+  if(t!==lastProgress){
+   const f=t/total,p=f*100;
+   fillStyle.clipPath=`inset(0 ${100-p}% 0 0)`;
+   dotStyle.setProperty('--f',f);arcStyle.setProperty('--p',p);
+   lastProgress=t;
+  }
+  const s=Math.floor(t+.02);
+  if(s!==lastSecond){lastSecond=s;clock.textContent=mmss(t);range.setAttribute('aria-valuetext',`${spoken(t)} of ${spokenTotal}, instruction ${n+1}`)}
+  if(dragging)lastThumb=null;
+  else{
+   const thumb=Math.min(thumbMax,Math.round(t*10)/10);
+   if(thumb!==lastThumb){
+    // Native input owns this value while dragging. Reconcile it on release.
+    if(range.valueAsNumber!==thumb)range.valueAsNumber=thumb;
+    lastThumb=thumb;
+   }
   }
  }
  function buttons(){
